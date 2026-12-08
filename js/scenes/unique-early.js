@@ -1,13 +1,13 @@
-// 18 Bespoke Kurzgesagt Dioramas Ã¢â‚¬â€ Prehistory, Neolithic, Bronze Age & Classical (#003Ã¢â‚¬â€œ#047)
+// 18 Bespoke Kurzgesagt Dioramas ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Prehistory, Neolithic, Bronze Age & Classical (#003ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“#047)
 // Eliminates all shared-template clones so every single event has its own one-of-a-kind scene!
-import { kzBird, kzCloud, kzGlow, kzMountainRange, kzSparkles, kzTree, seamlessGround } from './helpers.js?v=11';
+import { kzBird, kzCloud, kzGlow, kzMountainRange, kzSparkles, kzTree, seamlessGround } from './helpers.js?v=17';
 import { kzHorse } from './horse.js?v=6';
 
 export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
   const id = event.id;
 
   switch (id) {
-    // #003 Emergence of Homo Sapiens Ã¢â‚¬â€ Luminous Savanna Tree of Humanity & Starlit Horizon
+    // #003 Emergence of Homo Sapiens ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Luminous Savanna Tree of Humanity & Starlit Horizon
     case 3:
       return `
         ${kzGlow(uid, 170, 128, 96, '#FFB800', 0.34)}
@@ -32,7 +32,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(248, 218, 0.84, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none')}
       `;
 
-    // #005 Symbolic Language & Ochre Ã¢â‚¬â€ Carved Geometric Ochre Plaque & Floating Sound Waves
+    // #005 Symbolic Language & Ochre ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Carved Geometric Ochre Plaque & Floating Sound Waves
     case 5:
       return `
         ${kzGlow(uid, 170, 140, 92, '#FF6B2B', 0.3)}
@@ -60,7 +60,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(256, 218, 0.82, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none')}
       `;
 
-    // #011 Peopling of the Americas Ã¢â‚¬â€ Glacial Ice-Bridge Arch, Aurora & Canoe
+    // #011 Peopling of the Americas ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Glacial Ice-Bridge Arch, Aurora & Canoe
     case 11:
       return `
         ${kzGlow(uid, 170, 118, 92, '#6BF0FF', 0.3)}
@@ -82,7 +82,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(248, 208, 0.8, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none')}
       `;
 
-    // #016 Brewing & Fermentation Ã¢â‚¬â€ Foaming Oak Fermentation Vat, Barley & Golden Mugs
+    // #016 Brewing & Fermentation ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Foaming Oak Fermentation Vat, Barley & Golden Mugs
     case 16:
       return `
         ${kzGlow(uid, 170, 146, 92, '#FFB800', 0.3)}
@@ -111,7 +111,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(264, 218, 0.82, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none')}
       `;
 
-    // #017 Irrigation & Canal Farming Ã¢â‚¬â€ Wooden Waterwheel, Sparkling Aqueduct Canal & Lush Terraces
+    // #017 Irrigation & Canal Farming ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Wooden Waterwheel, Sparkling Aqueduct Canal & Lush Terraces
     case 17:
       return `
         ${kzGlow(uid, 170, 146, 92, '#00D4E6', 0.28)}
@@ -139,7 +139,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(254, 220, 0.82, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none')}
       `;
 
-    // #019 Domestication of the Horse Ã¢â‚¬â€ Stylized Kurzgesagt Galloping Steppe Horse & Wind Streaks
+    // #019 Domestication of the Horse ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Stylized Kurzgesagt Galloping Steppe Horse & Wind Streaks
     case 19:
       return `
         ${kzGlow(uid, 170, 140, 92, '#FF8C42', 0.28)}
@@ -155,7 +155,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(80, 218, 0.84, '#00D4E6', '#3A86FF', '#FFB800', false, 'none')}
       `;
 
-    // #023 Dawn of the Bronze Age Ã¢â‚¬â€ Molten Pouring Crucible & Gleaming Bronze Sword/Shield Mold
+    // #023 Dawn of the Bronze Age ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Molten Pouring Crucible & Gleaming Bronze Sword/Shield Mold
     case 23:
       return `
         ${kzGlow(uid, 170, 148, 96, '#FFB800', 0.34)}
@@ -180,7 +180,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(264, 218, 0.82, '#00D4E6', '#3A86FF', '#FFB800', true, 'none')}
       `;
 
-    // #024 Unification of Ancient Egypt Ã¢â‚¬â€ Twin Golden Obelisks & The Iconic Double Crown (Pschent)
+    // #024 Unification of Ancient Egypt ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Twin Golden Obelisks & The Iconic Double Crown (Pschent)
     case 24:
       return `
         ${kzGlow(uid, 170, 126, 94, '#FFB800', 0.34)}
@@ -205,7 +205,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(210, 220, 0.82, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none')}
       `;
 
-    // #028 Oldest Board Games Ã¢â‚¬â€ Royal Game of Ur Checkered Inlaid Board & Glowing Rosettes
+    // #028 Oldest Board Games ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Royal Game of Ur Checkered Inlaid Board & Glowing Rosettes
     case 28:
       return `
         ${kzGlow(uid, 170, 146, 92, '#FF4D79', 0.28)}
@@ -230,7 +230,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(266, 218, 0.84, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none')}
       `;
 
-    // #029 First Empire: Akkad Ã¢â‚¬â€ Sun-Disc Royal Standard & Twin Mesopotamian Gate Towers
+    // #029 First Empire: Akkad ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Sun-Disc Royal Standard & Twin Mesopotamian Gate Towers
     case 29:
       return `
         ${kzGlow(uid, 170, 128, 92, '#FFB800', 0.3)}
@@ -255,7 +255,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(248, 220, 0.82, '#00D4E6', '#3A86FF', '#FFB800', true, 'helmet')}
       `;
 
-    // #030 Code of Hammurabi Ã¢â‚¬â€ Kurzgesagt Babylonian Law Plaza, Ishtar Glazed Pillars & Scales of Justice
+    // #030 Code of Hammurabi ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Kurzgesagt Babylonian Law Plaza, Ishtar Glazed Pillars & Scales of Justice
     case 30:
       return `
         ${kzGlow(uid, 170, 140, 94, '#FFB800', 0.3)}
@@ -307,7 +307,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(276, 220, 0.82, '#00D4E6', '#3A86FF', '#FFB800', true, 'glasses')}
       `;
 
-    // #031 Shang Dynasty & Oracle Bones Ã¢â‚¬â€ Multi-Tiered Kurzgesagt Chinese Imperial Palace
+    // #031 Shang Dynasty & Oracle Bones ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Multi-Tiered Kurzgesagt Chinese Imperial Palace
     case 31:
       return `
         ${kzGlow(uid, 170, 146, 92, '#FFB800', 0.28)}
@@ -368,7 +368,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(276, 220, 0.82, '#FFB800', '#FF6B2B', '#FF4D79', true, 'crown')}
       `;
 
-    // #037 Athenian Democracy Ã¢â‚¬â€ Terracotta Ballot Urn, Pebbles & Marble Pnyx Assembly Podium
+    // #037 Athenian Democracy ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Terracotta Ballot Urn, Pebbles & Marble Pnyx Assembly Podium
     case 37:
       return `
         ${kzGlow(uid, 170, 140, 92, '#00D4E6', 0.28)}
@@ -396,7 +396,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(256, 218, 0.84, '#FF4D79', '#9B5CFF', '#FFB800', true, 'laurel')}
       `;
 
-    // #038 Alexander & The Hellenistic World Ã¢â‚¬â€ Lighthouse of Alexandria & Radiant Sunburst
+    // #038 Alexander & The Hellenistic World ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Lighthouse of Alexandria & Radiant Sunburst
     case 38:
       return `
         ${kzGlow(uid, 170, 88, 76, '#FFE066', 0.38)}
@@ -418,7 +418,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(260, 216, 0.82, '#00F5D4', '#3A86FF', '#FFB800', true, 'laurel')}
       `;
 
-    // #040 Opening of the Silk Road Ã¢â‚¬â€ Glowing Silk Ribbon Arch, Desert Oasis & Camel Caravan
+    // #040 Opening of the Silk Road ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Glowing Silk Ribbon Arch, Desert Oasis & Camel Caravan
     case 40:
       return `
         ${kzGlow(uid, 170, 124, 94, '#FF4D79', 0.28)}
@@ -448,7 +448,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(276, 218, 0.84, '#00F5D4', '#3A86FF', '#FFB800', true, 'none')}
       `;
 
-    // #042 Invention of Paper Ã¢â‚¬â€ Hanging Drying Paper Sheets & Bamboo Pulp Vat
+    // #042 Invention of Paper ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Hanging Drying Paper Sheets & Bamboo Pulp Vat
     case 42:
       return `
         ${kzGlow(uid, 170, 142, 90, '#6BF0FF', 0.28)}
@@ -476,7 +476,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(268, 218, 0.82, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none')}
       `;
 
-    // #045 Fall of Western Rome Ã¢â‚¬â€ Broken Triumphal Arch, Ivy Vines & Sunset Horizon
+    // #045 Fall of Western Rome ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Broken Triumphal Arch, Ivy Vines & Sunset Horizon
     case 45:
       return `
         ${kzGlow(uid, 170, 128, 94, '#FF4D79', 0.3)}
@@ -495,7 +495,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(260, 218, 0.82, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none')}
       `;
 
-    // #047 Woodblock Printing in East Asia Ã¢â‚¬â€ Carved Cherrywood Stamp Block & Red Vermilion Scroll
+    // #047 Woodblock Printing in East Asia ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Carved Cherrywood Stamp Block & Red Vermilion Scroll
     case 47:
       return `
         ${kzGlow(uid, 170, 144, 92, '#FF4D79', 0.28)}
