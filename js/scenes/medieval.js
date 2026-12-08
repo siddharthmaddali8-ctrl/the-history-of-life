@@ -15,22 +15,31 @@ export function renderMedievalScene(scene, event, uid, [c1, c2, c3]) {
   switch (scene) {
     case 'compass':
       return `
-        ${kzGlow(uid, 170, 134, 88, c2, 0.26)}
+        ${kzGlow(uid, 170, 134, 94, c2, 0.3)}
         ${kzSparkles(s, c2, c1)}
-        ${kzCloud(68, 62, 0.85, '#6BF0FF', 0.2)}
+        ${kzCloud(68, 62, 0.85, '#6BF0FF', 0.22)}
         <g transform="translate(170, 142)">
+          <!-- Outer rotating brass astrolabe ring -->
+          <g class="kz-spin-slow">
+            <circle cx="0" cy="0" r="82" fill="none" stroke="${c1}" stroke-width="2" stroke-dasharray="3 9" opacity="0.55"/>
+            <circle cx="0" cy="-82" r="4" fill="${c2}"/>
+            <circle cx="0" cy="82" r="4" fill="${c3}"/>
+          </g>
+          <!-- Cel-shaded compass housing & specular bezel -->
           <circle cx="0" cy="0" r="72" fill="#172B54" stroke="${c2}" stroke-width="8"/>
+          <path d="M-54 -48 A70 70 0 0 1 44 -56" fill="none" stroke="#FFF3B0" stroke-width="3" opacity="0.6"/>
           <circle cx="0" cy="0" r="56" fill="none" stroke="${c1}" stroke-width="2.5" stroke-dasharray="6 5"/>
-          <circle cx="0" cy="0" r="42" fill="#0F1F42"/>
-          <polygon points="0,-62 12,-14 0,-22 -12,-14" fill="${c3}"/>
-          <polygon points="0,62 12,14 0,22 -12,14" fill="${c1}"/>
-          <polygon points="-62,0 -14,-12 -22,0 -14,12" fill="${c2}"/>
-          <polygon points="62,0 14,-12 22,0 14,12" fill="${c2}"/>
+          <circle cx="0" cy="0" r="44" fill="#0F1F42"/>
+          <!-- Soft curved compass rose petals -->
+          <path d="M0 -62 Q10 -26 12 -14 Q0 -22 -12 -14 Q-10 -26 0 -62 Z" fill="${c3}"/>
+          <path d="M0 62 Q10 26 12 14 Q0 22 -12 14 Q-10 26 0 62 Z" fill="${c1}"/>
+          <path d="M-62 0 Q-26 -10 -14 -12 Q-22 0 -14 12 Q-26 10 -62 0 Z" fill="${c2}"/>
+          <path d="M62 0 Q26 -10 14 -12 Q22 0 14 12 Q26 10 62 0 Z" fill="${c2}"/>
           <g class="kz-tilt">
-            <polygon points="0,-46 11,0 -11,0" fill="${c3}"/>
-            <polygon points="0,46 11,0 -11,0" fill="#B8EEFF"/>
-            <circle cx="0" cy="0" r="9" fill="${c2}"/>
-            <circle cx="0" cy="0" r="4" fill="#FFFFFF"/>
+            <path d="M0 -46 Q8 -12 10 0 L-10 0 Q-8 -12 0 -46 Z" fill="${c3}"/>
+            <path d="M0 46 Q8 12 10 0 L-10 0 Q-8 12 0 46 Z" fill="#B8EEFF"/>
+            <circle cx="0" cy="0" r="9.5" fill="${c2}"/>
+            <circle cx="-2" cy="-2" r="3.8" fill="#FFFFFF" opacity="0.85"/>
           </g>
         </g>
         ${seamlessGround(uid, '#0096C7', '#023E8A', 'ocean', s)}
@@ -40,33 +49,43 @@ export function renderMedievalScene(scene, event, uid, [c1, c2, c3]) {
 
     case 'printing':
       return `
-        ${kzGlow(uid, 170, 138, 86, c1, 0.26)}
+        ${kzGlow(uid, 170, 138, 92, c1, 0.28)}
         ${kzSparkles(s, c2, c1)}
-        ${kzTree(42, 240, 0.84, '#6B3423', '#9B5CFF', '#5A189A', 'round')}
-        ${kzTree(298, 240, 0.84, '#6B3423', '#00D4E6', '#0077B6', 'round')}
+        ${kzTree(42, 240, 0.86, '#6B3423', '#9B5CFF', '#5A189A', 'round')}
+        ${kzTree(298, 240, 0.86, '#6B3423', '#00D4E6', '#0077B6', 'round')}
         ${seamlessGround(uid, '#43316E', '#1E1A40', 'city', s)}
-        <rect x="96" y="96" width="16" height="148" rx="4" fill="#7D3B24"/>
-        <rect x="228" y="96" width="16" height="148" rx="4" fill="#7D3B24"/>
-        <rect x="86" y="92" width="168" height="22" rx="6" fill="#A65332"/>
-        <rect x="112" y="186" width="116" height="18" rx="4" fill="#A65332"/>
+        <!-- Cel-shaded timber printing press frame with warm candle & paper stack -->
+        <rect x="94" y="96" width="18" height="148" rx="5" fill="#7D3B24"/>
+        <rect x="104" y="96" width="8" height="148" rx="3" fill="#542415"/>
+        <rect x="228" y="96" width="18" height="148" rx="5" fill="#7D3B24"/>
+        <rect x="238" y="96" width="8" height="148" rx="3" fill="#542415"/>
+        <rect x="84" y="90" width="172" height="24" rx="8" fill="#A65332"/>
+        <line x1="92" y1="95" x2="248" y2="95" stroke="#E39E64" stroke-width="2.5" opacity="0.65"/>
+        <rect x="110" y="186" width="120" height="18" rx="6" fill="#A65332"/>
+        <rect x="122" y="176" width="96" height="12" rx="4" fill="#FFF3D1"/>
         <g class="kz-bob">
-          <rect x="163" y="114" width="14" height="44" rx="4" fill="${c2}"/>
-          <rect x="128" y="154" width="84" height="16" rx="4" fill="${c1}"/>
+          <rect x="162" y="114" width="16" height="44" rx="5" fill="${c2}"/>
+          <line x1="163" y1="124" x2="177" y2="128" stroke="#8C5332" stroke-width="2.4"/>
+          <line x1="163" y1="136" x2="177" y2="140" stroke="#8C5332" stroke-width="2.4"/>
+          <rect x="126" y="152" width="88" height="18" rx="6" fill="${c1}"/>
+          <line x1="132" y1="156" x2="208" y2="156" stroke="#FFFFFF" stroke-width="2" opacity="0.45"/>
         </g>
-        <g transform="translate(88, 72) rotate(-14)">
+        <!-- Illuminated printed sheets floating skyward -->
+        <g transform="translate(86, 72) rotate(-14)">
           <g class="kz-float-up">
-            <rect x="0" y="0" width="38" height="48" rx="4" fill="#FFF8E7"/>
-            <rect x="6" y="10" width="26" height="4" rx="2" fill="${c3}"/>
-            <rect x="6" y="20" width="22" height="3" rx="1.5" fill="#3B4E78"/>
-            <rect x="6" y="28" width="26" height="3" rx="1.5" fill="#3B4E78"/>
+            <rect x="0" y="0" width="40" height="50" rx="6" fill="#FFF8E7"/>
+            <rect x="6" y="10" width="28" height="5" rx="2.5" fill="${c3}"/>
+            <rect x="6" y="21" width="24" height="3.5" rx="1.8" fill="#3B4E78"/>
+            <rect x="6" y="30" width="26" height="3.5" rx="1.8" fill="#3B4E78"/>
+            <circle cx="28" cy="40" r="4" fill="${c2}"/>
           </g>
         </g>
-        <g transform="translate(226, 62) rotate(16)">
+        <g transform="translate(224, 62) rotate(16)">
           <g class="kz-float-up" style="animation-delay:0.9s">
-            <rect x="0" y="0" width="38" height="48" rx="4" fill="#FFF8E7"/>
-            <rect x="6" y="10" width="26" height="4" rx="2" fill="${c1}"/>
-            <rect x="6" y="20" width="24" height="3" rx="1.5" fill="#3B4E78"/>
-            <rect x="6" y="28" width="20" height="3" rx="1.5" fill="#3B4E78"/>
+            <rect x="0" y="0" width="40" height="50" rx="6" fill="#FFF8E7"/>
+            <rect x="6" y="10" width="28" height="5" rx="2.5" fill="${c1}"/>
+            <rect x="6" y="21" width="24" height="3.5" rx="1.8" fill="#3B4E78"/>
+            <rect x="6" y="30" width="20" height="3.5" rx="1.8" fill="#3B4E78"/>
           </g>
         </g>
         ${kzBird(170, 218, 0.86, '#00D4E6', '#3A86FF', '#FFB800', false, 'glasses')}
