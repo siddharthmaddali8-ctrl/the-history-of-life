@@ -1,6 +1,7 @@
 // 18 Bespoke Kurzgesagt Dioramas — Prehistory, Neolithic, Bronze Age & Classical (#003–#047)
 // Eliminates all shared-template clones so every single event has its own one-of-a-kind scene!
 import { kzBird, kzCloud, kzGlow, kzMountainRange, kzSparkles, kzTree, seamlessGround } from './helpers.js';
+import { kzHorse } from './horse.js';
 
 export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
   const id = event.id;
@@ -147,28 +148,7 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${seamlessGround(uid, '#7CFF6B', '#0B6E4F', 'hills', id)}
         <line class="kz-dash" x1="28" y1="138" x2="96" y2="138" stroke="#FFE066" stroke-width="4" stroke-dasharray="12 8"/>
         <line class="kz-dash" x1="38" y1="168" x2="88" y2="168" stroke="#00F5D4" stroke-width="3.5" stroke-dasharray="8 8"/>
-        <!-- Stylized rounded Kurzgesagt Horse -->
-        <g transform="translate(174, 176)">
-          <g class="kz-bob">
-            <!-- Flowing tail & legs -->
-            <path d="M-44 -4 C-66 -12 -74 10 -60 22 C-50 12 -46 4 -40 4 Z" fill="#5C2D1E"/>
-            <line x1="-30" y1="18" x2="-44" y2="54" stroke="#8C4227" stroke-width="8"/>
-            <line x1="-14" y1="18" x2="-18" y2="56" stroke="#A65332" stroke-width="8"/>
-            <line x1="22" y1="18" x2="36" y2="52" stroke="#8C4227" stroke-width="8"/>
-            <line x1="32" y1="14" x2="54" y2="42" stroke="#A65332" stroke-width="8"/>
-            <!-- Rounded body & arched neck -->
-            <rect x="-44" y="-14" width="84" height="38" rx="19" fill="#C97038"/>
-            <path d="M-36 10 C-14 26 24 26 38 10 Z" fill="#9E5124" opacity="0.45"/>
-            <path d="M20 -4 C24 -34 38 -52 52 -46 C58 -36 46 -12 38 4 Z" fill="#C97038"/>
-            <ellipse cx="56" cy="-42" rx="16" ry="9" fill="#D98248" transform="rotate(24 56 -42)"/>
-            <!-- Flowing mane & woven saddle blanket -->
-            <path d="M22 -14 C20 -36 32 -52 44 -52 C38 -36 34 -22 30 -10 Z" fill="#4A2115"/>
-            <rect x="-18" y="-15" width="32" height="22" rx="6" fill="${c3}"/>
-            <line x1="-14" y1="-4" x2="10" y2="-4" stroke="#FFE066" stroke-width="3.5"/>
-            <circle cx="54" cy="-45" r="2.8" fill="#FFFFFF"/>
-            <circle cx="55" cy="-45" r="1.2" fill="#071021"/>
-          </g>
-        </g>
+        ${kzHorse(166, 178, c3)}
         ${kzBird(80, 218, 0.84, '#00D4E6', '#3A86FF', '#FFB800', false, 'none')}
       `;
 
