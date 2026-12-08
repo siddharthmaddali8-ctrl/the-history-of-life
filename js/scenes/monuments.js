@@ -20,27 +20,42 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         ${kzGlow(uid, 170, 148, 88, '#FFB800', 0.25)}
         ${kzSparkles(id, '#FFE066', '#00F5D4')}
         ${kzMountainRange(12, 168, '#2B224C', '#3F3069', '#FFD1A9')}
-        <!-- Sunken circular dry-stone enclosure wall -->
-        <path d="M46 244 Q170 206 294 244 L294 256 L46 256 Z" fill="#6E5A54"/>
-        <!-- Outer smaller T-pillars -->
-        <g fill="#C9A882">
-          <rect x="74" y="168" width="16" height="72" rx="2"/>
+        <!-- Sunken circular dry-stone enclosure wall (tapered seamlessly to baseline) -->
+        <path d="M30 260 C72 220 124 208 170 210 C216 212 268 220 310 260 Z" fill="#6E5A54" opacity="0.88"/>
+        <path d="M58 252 Q170 216 282 252" stroke="#8C756D" stroke-width="2.5" fill="none" opacity="0.55"/>
+        <!-- Outer smaller T-pillars with cel-shaded right sides -->
+        <g>
+          <rect x="74" y="168" width="16" height="72" rx="2" fill="#C9A882"/>
+          <rect x="83" y="168" width="7" height="72" rx="1" fill="#A68663"/>
           <rect x="64" y="156" width="36" height="16" rx="3" fill="#DEC29E"/>
-          <rect x="250" y="168" width="16" height="72" rx="2"/>
+          <rect x="84" y="156" width="16" height="16" rx="2" fill="#BFA17C"/>
+          <rect x="250" y="168" width="16" height="72" rx="2" fill="#C9A882"/>
+          <rect x="259" y="168" width="7" height="72" rx="1" fill="#A68663"/>
           <rect x="240" y="156" width="36" height="16" rx="3" fill="#DEC29E"/>
+          <rect x="260" y="156" width="16" height="16" rx="2" fill="#BFA17C"/>
         </g>
-        <!-- Twin Monumental Central T-Shaped Monoliths (Enclosure D) -->
+        <!-- Twin Monumental Central T-Shaped Monoliths (Enclosure D) with Kurzgesagt directional shading -->
         <g>
           <rect x="128" y="122" width="24" height="122" rx="3" fill="#D9B991"/>
+          <rect x="142" y="122" width="10" height="122" rx="2" fill="#B39168"/>
+          <rect x="128" y="124" width="24" height="6" fill="#7D5E3C" opacity="0.4"/>
           <rect x="112" y="98" width="56" height="28" rx="5" fill="#F0D8B8"/>
+          <rect x="144" y="98" width="24" height="28" rx="4" fill="#D4B58D"/>
+          <line x1="115" y1="101" x2="165" y2="101" stroke="#FFF6E5" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
           <!-- Relief carving band -->
           <rect x="131" y="156" width="18" height="6" rx="2" fill="#8C5332"/>
+          <rect x="133" y="170" width="14" height="3.5" rx="1.5" fill="#A66D48" opacity="0.7"/>
           <circle cx="140" cy="142" r="4" fill="#FF6B2B"/>
         </g>
         <g>
           <rect x="188" y="122" width="24" height="122" rx="3" fill="#D9B991"/>
+          <rect x="202" y="122" width="10" height="122" rx="2" fill="#B39168"/>
+          <rect x="188" y="124" width="24" height="6" fill="#7D5E3C" opacity="0.4"/>
           <rect x="172" y="98" width="56" height="28" rx="5" fill="#F0D8B8"/>
+          <rect x="204" y="98" width="24" height="28" rx="4" fill="#D4B58D"/>
+          <line x1="175" y1="101" x2="225" y2="101" stroke="#FFF6E5" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
           <rect x="191" y="156" width="18" height="6" rx="2" fill="#8C5332"/>
+          <rect x="193" y="170" width="14" height="3.5" rx="1.5" fill="#A66D48" opacity="0.7"/>
           <circle cx="200" cy="142" r="4" fill="#00E07A"/>
         </g>
         ${seamlessGround(uid, '#B5835A', '#5C3D2E', 'desert', id)}
