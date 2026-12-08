@@ -55,11 +55,9 @@ export function kzHorizonScenery(eraId, uid, seed, [c1, c2, c3]) {
   let body = '';
 
   if (eraId === 'fire-dawn') {
-    // Distant volcanic calderas, glowing magma river & sunlit savanna mesas
+    // Softly curved volcanic domes, glowing magma river & rounded savanna mesas
     body = `
-      <path d="M20 226 L68 184 L112 204 L172 174 L230 202 L278 182 L320 226 Z" fill="#2A1238" opacity="0.78"/>
-      <path d="M68 184 L112 204 L68 204 Z" fill="#FF6B2B" opacity="0.22"/>
-      <path d="M172 174 L230 202 L172 202 Z" fill="#FFB800" opacity="0.2"/>
+      <path d="M20 226 C42 204 54 186 69 185 C84 186 98 206 114 205 C136 203 154 176 173 175 C192 176 212 204 231 203 C252 201 264 184 279 184 C294 185 308 206 320 226 Z" fill="#2A1238" opacity="0.78"/>
       <path d="M56 238 Q138 216 196 226 T304 236" stroke="#FF6B2B" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.55"/>
       <path d="M74 238 Q144 220 194 228" stroke="#FFE066" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.7"/>
     `;
@@ -250,22 +248,22 @@ export function kzForegroundFlora(eraId, seed, [c1, c2, c3]) {
     `;
   }
 
-  // Space & 21st Century: Deep cosmic-indigo boulders + glowing neon cyan/magenta crystal fronds!
+  // Space & 21st Century: Deep cosmic-indigo boulders + softly rounded glowing neon crystal pods!
   return `
     <g pointer-events="none">
       <g transform="translate(24, 248)">
         <circle cx="-4" cy="8" r="18" fill="#0D1938"/>
         <circle cx="16" cy="11" r="14" fill="#182C5C"/>
-        <polygon points="-2,6 6,-18 14,6" fill="#00F5D4" opacity="0.9"/>
-        <polygon points="6,-18 14,6 6,6" fill="#00A896" opacity="0.7"/>
-        <polygon points="10,8 19,-10 25,8" fill="#3A86FF" opacity="0.85"/>
+        <path d="M-2 6 C-1 -4 2 -17 6 -18 C10 -17 13 -4 14 6 Z" fill="#00F5D4" opacity="0.9"/>
+        <path d="M6 -18 C10 -17 13 -4 14 6 L6 6 Z" fill="#00A896" opacity="0.7"/>
+        <path d="M10 8 C12 -2 15 -10 18 -11 C21 -10 24 -1 25 8 Z" fill="#3A86FF" opacity="0.85"/>
       </g>
       <g transform="translate(314, 248)">
         <circle cx="4" cy="8" r="18" fill="#0D1938"/>
         <circle cx="-16" cy="11" r="14" fill="#182C5C"/>
-        <polygon points="-14,6 -6,-18 2,6" fill="#F15BB5" opacity="0.9"/>
-        <polygon points="-6,-18 2,6 -6,6" fill="#9B5CFF" opacity="0.7"/>
-        <circle cx="-6" cy="-18" r="2.4" fill="#FFFFFF" opacity="0.85"/>
+        <path d="M-14 6 C-13 -4 -10 -17 -6 -18 C-2 -17 1 -4 2 6 Z" fill="#F15BB5" opacity="0.9"/>
+        <path d="M-6 -18 C-2 -17 1 -4 2 6 L-6 6 Z" fill="#9B5CFF" opacity="0.7"/>
+        <circle cx="-6" cy="-16" r="2.4" fill="#FFFFFF" opacity="0.85"/>
       </g>
     </g>
   `;
