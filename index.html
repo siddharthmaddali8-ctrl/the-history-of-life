@@ -28,8 +28,8 @@
           <span class="stat-dot" style="background:#00F5D4"></span>
           <span>Explored: <strong id="explored-count">0</strong> / <span id="explored-total">108</span></span>
         </div>
-        <button id="eggs-collection-btn" class="btn-eggs" type="button" title="View hidden Easter eggs & hints!">
-          &#129370; Secrets: <strong id="eggs-count">0</strong> / <span id="eggs-total">18</span>
+        <button id="eggs-collection-btn" class="btn-eggs" type="button" title="View all 108 hidden Easter eggs & hints!">
+          &#129370; Secrets: <strong id="eggs-count">0</strong> / <span id="eggs-total">108</span>
         </button>
         <button id="meteor-burst-btn" class="btn-fx" type="button" title="Launch a meteor shower!">
           &#9732;&#65039; Meteor Shower
@@ -192,8 +192,8 @@
         <p id="egg-modal-bonus"></p>
       </div>
       <div class="egg-footer-row">
-        <span class="egg-progress-pill" id="egg-modal-progress">0 / 18 Secrets Found</span>
-        <button id="egg-view-all-btn" class="btn-eggs" type="button">View All 18 Hints &rarr;</button>
+        <span class="egg-progress-pill" id="egg-modal-progress">0 / 108 Secrets Found</span>
+        <button id="egg-view-all-btn" class="btn-eggs" type="button">View All 108 Hints &rarr;</button>
       </div>
     </div>
   </div>
@@ -204,8 +204,9 @@
       <button id="eggs-drawer-close" class="modal-close" type="button" aria-label="Close secret collection">&times;</button>
       <div class="eggs-drawer-header">
         <span class="egg-ribbon-badge">&#129370; HIDDEN TIMELINE SECRETS</span>
-        <h2 id="eggs-drawer-title">18 Hidden Easter Eggs</h2>
-        <p id="eggs-drawer-sub">Keep your eyes peeled for tiny twinkling secrets tucked inside the dioramas! Click any discovered egg to re-read its surprise.</p>
+        <h2 id="eggs-drawer-title">108 Hidden Easter Eggs</h2>
+        <p id="eggs-drawer-sub">Every single diorama hides its own twinkling secret! Click any locked hint to glide straight to that milestone, or click a found secret to replay its surprise.</p>
+        <div id="eggs-era-filters" class="eggs-era-filters"></div>
       </div>
       <div id="eggs-grid" class="eggs-grid"></div>
     </div>
