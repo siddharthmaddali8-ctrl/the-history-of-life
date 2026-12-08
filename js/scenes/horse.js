@@ -74,21 +74,24 @@ export function kzHorse(x, y, accent = '#00D4E6') {
       <path d="M-41 4 C-32 15 -14 18 0 18 L22 18 C34 18 42 11 44 0 C34 10 18 11 0 11 C-18 11 -33 10 -41 4 Z" fill="${COAT_SHADE}"/>
       <!-- Crisp flat sunlit top pill band -->
       <rect x="-32" y="-24" width="54" height="5.5" rx="2.75" fill="${COAT_HI}" opacity="0.72"/>
-      <!-- Subtle circular rump highlight (Kurzgesagt geometric polish) -->
-      <circle cx="-28" cy="-10" r="8" fill="${COAT_HI}" opacity="0.22"/>
+      <!-- Subtle organic rump dapple patches (breaks mathematical symmetry) -->
+      <ellipse cx="-29" cy="-11" rx="8.5" ry="6.8" fill="${COAT_HI}" opacity="0.24" transform="rotate(-12 -29 -11)"/>
+      <circle cx="-18" cy="-4" r="3.4" fill="${COAT_HI}" opacity="0.2"/>
 
-      <!-- Geometric Kurzgesagt saddle blanket & girth -->
+      <!-- Geometric Kurzgesagt saddle blanket & girth (slight natural drape tilt) -->
       <rect x="-2" y="-6" width="6" height="24" rx="3" fill="${MANE}"/>
-      <rect x="-18" y="-28" width="38" height="28" rx="9" fill="${accent}"/>
-      <!-- Crisp right-half shadow on blanket -->
-      <path d="M2 -28 L11 -28 C16 -28 20 -24 20 -19 L20 -9 C20 -4 16 0 11 0 L2 0 Z" fill="#071021" opacity="0.16"/>
-      <!-- Geometric stripe + dot pattern -->
-      <rect x="-18" y="-19" width="38" height="5" fill="#FFE066"/>
-      <rect x="-18" y="-10" width="38" height="3.2" fill="#FF4D79"/>
-      <circle cx="-11" cy="-3.5" r="2.2" fill="#FFE066"/>
-      <circle cx="-3.5" cy="-3.5" r="2.2" fill="#FFFFFF"/>
-      <circle cx="4" cy="-3.5" r="2.2" fill="#FFE066"/>
-      <circle cx="11.5" cy="-3.5" r="2.2" fill="#FFFFFF"/>
+      <g transform="rotate(-1.8 0 -14)">
+        <rect x="-18" y="-28" width="38" height="28" rx="9" fill="${accent}"/>
+        <!-- Crisp right-half shadow on blanket -->
+        <path d="M2 -28 L11 -28 C16 -28 20 -24 20 -19 L20 -9 C20 -4 16 0 11 0 L2 0 Z" fill="#071021" opacity="0.16"/>
+        <!-- Geometric stripe + subtly varied dot pattern -->
+        <rect x="-18" y="-19" width="38" height="5" fill="#FFE066"/>
+        <rect x="-18" y="-10" width="38" height="3.2" fill="#FF4D79"/>
+        <circle cx="-11.4" cy="-3.2" r="2.3" fill="#FFE066"/>
+        <circle cx="-3.1" cy="-3.8" r="2.0" fill="#FFFFFF"/>
+        <circle cx="4.3" cy="-3.3" r="2.2" fill="#FFE066"/>
+        <circle cx="11.8" cy="-3.9" r="2.1" fill="#FFFFFF"/>
+      </g>
 
       <!-- Clean angled column neck -->
       <path d="M20 -22 L38 -64 C41 -71 50 -73 56 -69 C62 -65 63 -56 59 -49 L44 -10 C40 0 24 0 20 -10 Z" fill="${COAT}"/>
@@ -99,15 +102,15 @@ export function kzHorse(x, y, accent = '#00D4E6') {
       <g transform="translate(46, -66)">
         <g class="kz-horse-mane">
           <g transform="translate(-46, 66)">
-            <circle cx="44" cy="-68" r="9" fill="${MANE}"/>
-            <circle cx="38" cy="-58" r="9.5" fill="${MANE}"/>
-            <circle cx="32" cy="-47" r="9.5" fill="${MANE}"/>
-            <circle cx="26" cy="-36" r="9" fill="${MANE}"/>
-            <circle cx="21" cy="-26" r="8" fill="${MANE}"/>
+            <circle cx="44.5" cy="-68.5" r="8.6" fill="${MANE}"/>
+            <circle cx="37.5" cy="-57.5" r="10.2" fill="${MANE}"/>
+            <circle cx="32.4" cy="-46.5" r="9.1" fill="${MANE}"/>
+            <circle cx="25.5" cy="-36.5" r="9.6" fill="${MANE}"/>
+            <circle cx="21.4" cy="-25.5" r="7.4" fill="${MANE}"/>
             <!-- Inner flat plum highlight pills -->
-            <circle cx="42" cy="-64" r="4.5" fill="${MANE_ALT}"/>
-            <circle cx="35" cy="-52" r="4.8" fill="${MANE_ALT}"/>
-            <circle cx="28" cy="-40" r="4.5" fill="${MANE_ALT}"/>
+            <circle cx="41.5" cy="-64" r="4.2" fill="${MANE_ALT}"/>
+            <circle cx="35.6" cy="-51.5" r="5.1" fill="${MANE_ALT}"/>
+            <circle cx="27.5" cy="-39.5" r="4.3" fill="${MANE_ALT}"/>
           </g>
         </g>
       </g>
@@ -116,8 +119,8 @@ export function kzHorse(x, y, accent = '#00D4E6') {
       <g transform="translate(50, -60)">
         <g class="kz-horse-head">
           <g transform="translate(-50, 60)">
-            <!-- Far ear (clean rounded triangle) -->
-            <path d="M46 -72 C44 -83 49 -88 53 -82 L55 -70 Z" fill="${FAR_COAT}"/>
+            <!-- Far ear slightly cocked back for natural asymmetry -->
+            <path d="M45 -72 C41 -83 45 -89 50 -83 L54 -70 Z" fill="${FAR_COAT}"/>
             <!-- Main rounded geometric head capsule tilted gently downward -->
             <g transform="translate(62, -56) rotate(24)">
               <!-- Head body pill -->
