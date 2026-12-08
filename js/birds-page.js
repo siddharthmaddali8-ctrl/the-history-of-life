@@ -89,6 +89,7 @@ function openBirdModal(bird) {
   els.modalMilestone.textContent = bird.milestone;
   els.modalVisit.href = `./index.html?event=${bird.eventId}`;
 
+  els.modal.hidden = false;
   els.modal.classList.add('open');
   els.modal.setAttribute('aria-hidden', 'false');
   birdAI.refreshModal(els.modalStage);
@@ -96,6 +97,7 @@ function openBirdModal(bird) {
 
 function closeBirdModal() {
   els.modal.classList.remove('open');
+  els.modal.hidden = true;
   els.modal.setAttribute('aria-hidden', 'true');
   birdAI.refreshModal(null);
 }
@@ -117,7 +119,7 @@ function renderGrid() {
       const num = `#${String(idx + 1).padStart(2, '0')}`;
       return `
         <article
-          class="bird-card pano-node"
+          class="bird-card"
           tabindex="0"
           role="button"
           data-bird-id="${bird.id}"
@@ -168,7 +170,7 @@ els.modal.addEventListener('click', (e) => {
   if (e.target === els.modal) closeBirdModal();
 });
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && els.modal.classList.contains('open')) closeBirdModal();
+  if (e.key === 'Escape' && !els.modal.hidden) closeBirdModal();
 });
 
 renderSpeciesPills();
