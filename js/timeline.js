@@ -90,6 +90,33 @@ function renderEraLandscapeSVG(era, nextEra, widthPx, segIdx) {
   }
   midPath += ` L ${widthPx} ${H} Z`;
 
+  // Build unbroken foreground ground plane + bridging bushes/rocks/crests so zero gaps exist between dioramas!
+  const stepFore = 68;
+  const forePts = [];
+  const bridgeProps = [];
+  for (let x = 0; x <= widthPx; x += stepFore) {
+    const isEdge = x === 0 || x + stepFore > widthPx;
+    const n = hashNoise(segIdx * 241 + x * 0.07 + 7);
+    const y = isEdge ? 136 : 124 + Math.round(n * 14);
+    forePts.push([Math.min(x, widthPx), y]);
+    if (!isEdge && n > 0.42) {
+      const rx = Math.round(10 + n * 12);
+      const ry = Math.round(5 + n * 5);
+      bridgeProps.push(`<ellipse cx="${x}" cy="${y + 3}" rx="${rx}" ry="${ry}" fill="${pal.mid}" opacity="0.92"/>`);
+      bridgeProps.push(`<ellipse cx="${x - 3}" cy="${y + 1}" rx="${Math.round(rx * 0.65)}" ry="${Math.round(ry * 0.6)}" fill="${pal.glow}" opacity="0.22"/>`);
+    }
+  }
+  if (forePts[forePts.length - 1][0] < widthPx) forePts.push([widthPx, 136]);
+
+  let forePath = `M 0 ${H} L 0 ${forePts[0][1]}`;
+  for (let i = 1; i < forePts.length; i++) {
+    const [x0, y0] = forePts[i - 1];
+    const [x1, y1] = forePts[i];
+    const cx = Math.round((x0 + x1) / 2);
+    forePath += ` Q ${cx} ${Math.min(y0, y1) - 4}, ${x1} ${y1}`;
+  }
+  forePath += ` L ${widthPx} ${H} Z`;
+
   return `
     <svg class="era-landscape-svg" viewBox="0 0 ${widthPx} ${H}" width="${widthPx}" height="${H}" preserveAspectRatio="none" aria-hidden="true">
       <defs>
@@ -103,9 +130,17 @@ function renderEraLandscapeSVG(era, nextEra, widthPx, segIdx) {
           <stop offset="82%" stop-color="${pal.mid}" stop-opacity="0.88"/>
           <stop offset="100%" stop-color="${nextPal.mid}" stop-opacity="0.88"/>
         </linearGradient>
+        <linearGradient id="${uid}-fore" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="${era.color}" stop-opacity="0.34"/>
+          <stop offset="82%" stop-color="${era.color}" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="${nextEra ? nextEra.color : era.color}" stop-opacity="0.34"/>
+        </linearGradient>
       </defs>
       <path d="${farPath}" fill="url(#${uid}-far)"/>
       <path d="${midPath}" fill="url(#${uid}-mid)"/>
+      <path d="${forePath}" fill="url(#${uid}-mid)"/>
+      <path d="${forePath}" fill="url(#${uid}-fore)"/>
+      ${bridgeProps.join('')}
     </svg>
   `;
 }
