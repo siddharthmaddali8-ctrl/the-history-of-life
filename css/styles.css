@@ -51,18 +51,12 @@ body {
    Top Compact Poster HUD & Controls
    ========================================================================== */
 .top-hud {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 60;
-  /* Zero backdrop-filter & zero border so the cosmic sky & stars flow 100% seamlessly with no horizontal blur seam */
-  background: linear-gradient(
-    180deg,
-    rgba(6, 13, 30, 0.42) 0%,
-    rgba(6, 13, 30, 0.14) 58%,
-    rgba(6, 13, 30, 0) 100%
-  );
+  /* Zero backdrop-filter & zero sticky overlap: blends 100% into cosmic sky and scrolls cleanly out of the way */
+  background: transparent;
   border-bottom: none;
-  padding-bottom: 12px;
+  padding-bottom: 10px;
 }
 
 .hud-brand-row {
@@ -310,10 +304,11 @@ body {
 }
 
 .progress-track {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   right: 0;
+  z-index: 80;
   height: 3px;
   background: rgba(255, 255, 255, 0.05);
   width: 100%;
