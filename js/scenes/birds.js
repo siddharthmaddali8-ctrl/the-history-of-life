@@ -388,78 +388,108 @@ function birdEye(cx, cy, r = 2.8) {
   `;
 }
 
+// Softly rounded Kurzgesagt curved beak (zero sharp needle tips) with subtle bottom cel-shading
+function softBeak(x, y, len = 6.5, h = 4.6, fill = '#FFB800', shade = '#D97706') {
+  const hh = +(h / 2).toFixed(2);
+  const tipX = +(x + len).toFixed(2);
+  const midX = +(x + len * 0.58).toFixed(2);
+  return `
+    <path d="M${x} ${y - hh} C${midX} ${y - hh} ${tipX} ${y - hh * 0.45} ${tipX} ${y} C${tipX} ${y + hh * 0.48} ${midX} ${y + hh} ${x} ${y + hh} Z" fill="${fill}"/>
+    <path d="M${x} ${y + 0.1} C${midX} ${y + 0.2} ${tipX} ${y + hh * 0.25} ${tipX} ${y} C${tipX} ${y + hh * 0.48} ${midX} ${y + hh} ${x} ${y + hh} Z" fill="${shade}" opacity="0.45"/>
+  `;
+}
+
+// Softly curved, cel-shaded & rim-highlighted Kurzgesagt wing (matches body shading & texture!)
+function shadedWing(cx, cy, rx, ry, rot, fill, shade, hi = '#FFFFFF', cls = 'kz-wing-flutter') {
+  return `
+    <g transform="translate(${cx}, ${cy}) rotate(${rot})">
+      <g class="${cls}">
+        <ellipse cx="0" cy="0" rx="${rx}" ry="${ry}" fill="${fill}"/>
+        <!-- Cel-shaded lower wing crescent matching the bird's body shading -->
+        <path d="M${(-rx * 0.86).toFixed(1)} ${(ry * 0.24).toFixed(1)} C${(-rx * 0.35).toFixed(1)} ${(ry * 1.15).toFixed(1)} ${(rx * 0.48).toFixed(1)} ${(ry * 1.12).toFixed(1)} ${(rx * 0.88).toFixed(1)} ${(ry * 0.18).toFixed(1)} C${(rx * 0.38).toFixed(1)} ${(ry * 0.72).toFixed(1)} ${(-rx * 0.35).toFixed(1)} ${(ry * 0.72).toFixed(1)} ${(-rx * 0.86).toFixed(1)} ${(ry * 0.24).toFixed(1)} Z" fill="${shade}" opacity="0.58"/>
+        <!-- Soft feather layer curve & sunlit top rim -->
+        <path d="M${(-rx * 0.55).toFixed(1)} ${(-ry * 0.52).toFixed(1)} Q0 ${(-ry * 0.88).toFixed(1)} ${(rx * 0.55).toFixed(1)} ${(-ry * 0.45).toFixed(1)}" stroke="${hi}" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.55"/>
+        <path d="M${(-rx * 0.42).toFixed(1)} ${(ry * 0.12).toFixed(1)} Q0 ${(ry * 0.44).toFixed(1)} ${(rx * 0.44).toFixed(1)} ${(ry * 0.08).toFixed(1)}" stroke="${shade}" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="0.48"/>
+      </g>
+    </g>
+  `;
+}
+
 export function renderBirdSpecies(species, bodyColor, wingColor, beakColor = '#FFB800', prop = 'none') {
   switch (species) {
-    // 1. Sleek Upright Teal Pigeon with Neck Collar Stripe & Cel-Shading
+    // 1. Sleek Upright Teal Pigeon with Rounded Tail, Shaded Wing & Soft Beak
     case 'pigeon':
       return `
         ${feet('#FFB800', 14, 5)}
-        <!-- Tail -->
-        <path d="M-12 6 L-22 10 L-16 14 L-6 12 Z" fill="#006652"/>
+        <!-- Softly rounded tail feather -->
+        <path d="M-10 6 C-18 6 -23 9 -21 13 C-19 16 -12 15 -6 12 Z" fill="#006652"/>
+        <path d="M-11 9 C-16 10 -20 11 -20 13 C-17 15 -11 14 -7 12 Z" fill="#004D3D" opacity="0.5"/>
         <!-- Plump body + upright neck -->
         <path d="M-14 4 C-14 16 10 18 12 4 L12 -14 C12 -21 0 -21 0 -14 L0 -2 C-8 -2 -14 0 -14 4 Z" fill="#00A884"/>
         <!-- Cel-shaded belly shadow + sunlit top rim -->
         <path d="M-13 8 C-10 16 8 17 11 7 C4 13 -7 12 -13 8 Z" fill="#006E58" opacity="0.5"/>
         <path d="M2 -16 C4 -19 9 -19 10 -15" stroke="#72EFDD" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.7"/>
         <!-- Light mint neck collar -->
-        <rect x="0" y="-11" width="12" height="3.2" rx="1.5" fill="#72EFDD"/>
-        <!-- Rounded wing with feather highlight -->
-        <g class="kz-wing-flutter">
-          <path d="M-12 2 C-12 12 4 12 6 2 C2 -2 -8 -2 -12 2 Z" fill="#00E6B8"/>
-          <path d="M-9 5 C-4 9 2 8 4 3" stroke="#008F72" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.5"/>
-        </g>
-        <!-- Eye & shaded beak -->
+        <rect x="0" y="-11" width="12" height="3.2" rx="1.6" fill="#72EFDD"/>
+        <!-- Curved cel-shaded wing -->
+        ${shadedWing(-3, 5, 9, 5.4, -6, '#00E6B8', '#008F72', '#B8FFF2')}
+        <!-- Eye & softly rounded beak -->
         ${birdEye(7.5, -14.5, 2.7)}
-        <polygon points="12,-15.5 18,-13.5 12,-11.5" fill="#FFB800"/>
-        <polygon points="12,-13.5 18,-13.5 12,-11.5" fill="#E07A00" opacity="0.45"/>
+        ${softBeak(11.5, -13.5, 6.2, 4.2, '#FFB800', '#D97706')}
         ${renderProp(prop, 6, -24)}
       `;
 
-    // 2. Round Chubby Turquoise Parrot with Big Curved Beak & Cel-Shading
+    // 2. Round Chubby Turquoise Parrot with Rounded Plume Tail & Cel-Shaded Wing
     case 'parrot':
       return `
         ${feet('#FFB800', 14, 4)}
-        <!-- Split tail -->
-        <path d="M-15 2 L-24 -3 L-20 3 L-24 8 L-15 6 Z" fill="#FFB800"/>
-        <path d="M-15 4 L-23 8 L-15 6 Z" fill="#E07A00" opacity="0.5"/>
+        <!-- Softly rounded twin-pill tail (zero sharp spikes!) -->
+        <g transform="translate(-14, 4)">
+          <rect x="-11" y="-6" width="13" height="6" rx="3" fill="#FFB800" transform="rotate(20)"/>
+          <rect x="-11" y="0" width="13" height="6" rx="3" fill="#FF9F1C" transform="rotate(-18)"/>
+          <rect x="-9" y="2" width="10" height="3" rx="1.5" fill="#E07A00" opacity="0.45" transform="rotate(-18)"/>
+        </g>
         <!-- Spherical body with cel-shading -->
         <circle cx="0" cy="1" r="15" fill="#00E5B8"/>
         <path d="M-11 10 C-4 17 11 16 14 4 C10 11 -3 13 -11 10 Z" fill="#009E7E" opacity="0.55"/>
         <path d="M-8 -9 C-3 -13 5 -13 9 -8" stroke="#A6FFF0" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.65"/>
-        <!-- Curved Parrot Beak -->
-        <path d="M13 -6 C22 -5 23 6 15 9 L13 4 Z" fill="#FFB800"/>
-        <path d="M13 3 C18 4 19 8 15 9 Z" fill="#FF6B2B"/>
-        <!-- Compact yellow wing -->
-        <path class="kz-wing-flutter" d="M-8 1 C-6 10 5 10 7 2 Z" fill="#FFE066"/>
+        <!-- Smoothly Curved Parrot Beak -->
+        <path d="M12 -6 C21 -5.5 22 4.5 16 8.5 C14.5 9.4 13 8.6 12.6 6.8 L12 3 Z" fill="#FFB800"/>
+        <path d="M12.4 2.8 C17 3.5 18.5 7 15.6 8.5 C14.2 9.1 13 8.4 12.6 6.8 Z" fill="#FF6B2B"/>
+        <!-- Cel-shaded yellow wing -->
+        ${shadedWing(-1, 5, 8.2, 5.2, -4, '#FFE066', '#E09F00', '#FFF8D6')}
         <!-- Crisp eye -->
         ${birdEye(6.5, -4, 3.4)}
         ${renderProp(prop, 2, -18)}
       `;
 
-    // 3. Spiky-Crested Round Golden Bird with Bright Blue Wing
+    // 3. Curvy-Crested Round Golden Bird with Cel-Shaded Blue Wing
     case 'spiky':
       return `
         ${feet('#FF8C42', 14, 4.5)}
-        <!-- Spiky turquoise mohawk triangles -->
-        <polygon points="-9,-11 -6,-19 -2,-13 2,-20 6,-13 10,-18 11,-10" fill="#00B4D8"/>
-        <polygon points="-2,-13 2,-20 6,-13" fill="#48CAE4"/>
+        <!-- Softly rounded turquoise tuft feathers (zero sharp triangles!) -->
+        <g>
+          <rect x="-8.5" y="-19" width="5.5" height="10" rx="2.75" fill="#00B4D8" transform="rotate(-18 -6 -13)"/>
+          <rect x="-1.5" y="-21" width="6" height="11" rx="3" fill="#48CAE4"/>
+          <rect x="5" y="-18.5" width="5.5" height="10" rx="2.75" fill="#00B4D8" transform="rotate(18 7.5 -13)"/>
+        </g>
         <!-- Round sunny body with warm shading -->
         <circle cx="0" cy="1" r="14.5" fill="#FFC800"/>
         <path d="M-12 7 C-4 16 10 15 13 4 C8 11 -4 12 -12 7 Z" fill="#E88D00" opacity="0.55"/>
         <path d="M-7 -9 C-2 -13 5 -12 8 -8" stroke="#FFF3B0" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.7"/>
-        <!-- Bold blue teardrop wing -->
-        <path class="kz-wing-flutter" d="M-14 -1 C-14 10 3 10 4 0 C1 -4 -10 -4 -14 -1 Z" fill="#0096C7"/>
-        <!-- Eye & stubby orange beak -->
+        <!-- Cel-shaded blue curved wing -->
+        ${shadedWing(-4.5, 4, 9.2, 5.6, -6, '#0096C7', '#005F8A', '#90E0EF')}
+        <!-- Eye & stubby rounded orange beak -->
         ${birdEye(7, -3, 3.5)}
-        <rect x="13" y="-3.5" width="7" height="5.5" rx="2.7" fill="#FF8C42"/>
+        ${softBeak(12.8, -1, 6.8, 5.2, '#FF8C42', '#D95D18')}
         ${renderProp(prop, 1, -22)}
       `;
 
-    // 4. Dramatic Fanned-Crest Coral Hoopoe
+    // 4. Dramatic Fanned-Crest Coral Hoopoe (curvy tail, cel-shaded wing & rounded beak)
     case 'hoopoe':
       return `
         ${feet('#FFB800', 14, 4.5)}
-        <!-- 3-feather tipped punk crest -->
+        <!-- 3-feather rounded tipped crest -->
         <g>
           <rect x="-3" y="-22" width="5" height="14" rx="2.5" fill="#FF4D6D" transform="rotate(-24 0 -10)"/>
           <circle cx="-6" cy="-19" r="2.2" fill="#800F2F"/>
@@ -468,18 +498,19 @@ export function renderBirdSpecies(species, bodyColor, wingColor, beakColor = '#F
           <rect x="4" y="-21" width="5" height="14" rx="2.5" fill="#FF4D6D" transform="rotate(24 6 -10)"/>
           <circle cx="10" cy="-18" r="2.2" fill="#800F2F"/>
         </g>
-        <!-- Sleek horizontal body & tail with cel-shading -->
-        <path d="M-24 10 L-12 0 C-6 -8 10 -10 13 0 C15 10 4 15 -14 14 Z" fill="#FF4D6D"/>
-        <path d="M-18 11 C-4 15 9 12 12 4 C8 10 -4 11 -18 11 Z" fill="#A4133C" opacity="0.5"/>
-        <!-- Dark crimson folded wing -->
-        <path class="kz-wing-flutter" d="M-14 4 C-12 -4 2 -4 6 4 C2 10 -10 10 -14 4 Z" fill="#C9184A"/>
-        <!-- Eye & sharp beak -->
+        <!-- Softly curved horizontal body & rounded tail (zero pointy corners!) -->
+        <path d="M-19 10 C-22 6 -18 0 -11 -2 C-4 -8 10 -9 13 1 C15 11 4 16 -12 14 C-16 14 -18 12 -19 10 Z" fill="#FF4D6D"/>
+        <path d="M-17 10 C-5 15 9 12 12 4 C8 10 -4 11 -17 10 Z" fill="#A4133C" opacity="0.5"/>
+        <path d="M-7 -4 C-1 -7 6 -7 9 -3" stroke="#FF99AC" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.65"/>
+        <!-- Cel-shaded crimson wing -->
+        ${shadedWing(-3.5, 4, 9.2, 5.2, -4, '#C9184A', '#800F2F', '#FF758F')}
+        <!-- Eye & softly rounded beak -->
         ${birdEye(7.5, -1.5, 3.2)}
-        <polygon points="12.5,-2.5 21,-0.5 12.5,2" fill="#FFB800"/>
+        ${softBeak(12, -0.5, 7.6, 4.4, '#FFB800', '#D97706')}
         ${renderProp(prop, 4, -24)}
       `;
 
-    // 5. Royal Blue Peacock with Emerald Crown & Lime Wing
+    // 5. Royal Blue Peacock with Emerald Crown, Rounded Plume Tail & Cel-Shaded Lime Wing
     case 'peacock':
       return `
         ${feet('#FF9F1C', 15, 4.5)}
@@ -487,141 +518,155 @@ export function renderBirdSpecies(species, bodyColor, wingColor, beakColor = '#F
         <circle cx="-4" cy="-21" r="3.4" fill="#00E07A"/>
         <circle cx="1" cy="-23" r="3.8" fill="#7CFF6B"/>
         <circle cx="6" cy="-21" r="3.4" fill="#00E07A"/>
-        <!-- Sweeping tail -->
-        <path d="M-10 4 L-24 14 L-16 17 L-2 12 Z" fill="#185ADB"/>
-        <!-- Tall upright neck + angled body -->
-        <path d="M-4 -18 C2 -18 5 -14 5 -8 L10 6 C12 14 -2 17 -10 10 L-4 -6 Z" fill="#3A86FF"/>
+        <!-- Softly rounded sweeping tail -->
+        <path d="M-8 5 C-17 6 -24 10 -22 15 C-20 18 -13 17 -4 13 Z" fill="#185ADB"/>
+        <path d="M-9 9 C-16 11 -21 13 -21 15 C-18 17 -12 16 -5 13 Z" fill="#0E388F" opacity="0.5"/>
+        <!-- Tall upright neck + rounded body -->
+        <path d="M-4 -18 C2 -18 6 -14 6 -8 L10 5 C12 14 -2 17 -10 10 C-13 6 -10 -1 -5 -7 Z" fill="#3A86FF"/>
         <path d="M-9 9 C-2 16 9 14 10 6 C4 12 -3 12 -9 9 Z" fill="#1B4DB8" opacity="0.5"/>
-        <!-- Vibrant lime wing -->
-        <path class="kz-wing-flutter" d="M-12 2 C-10 12 4 15 8 7 C4 -1 -6 -3 -12 2 Z" fill="#7CFF6B"/>
-        <!-- Eye & beak -->
+        <!-- Cel-shaded vibrant lime wing -->
+        ${shadedWing(-2, 6, 9, 5.4, 8, '#7CFF6B', '#00A859', '#D9FFD1')}
+        <!-- Eye & softly rounded beak -->
         ${birdEye(2, -13, 2.8)}
-        <polygon points="5,-14 12,-12 5,-10" fill="#FFB800"/>
+        ${softBeak(5.2, -12, 6.4, 4.0, '#FFB800', '#D97706')}
         ${renderProp(prop, 1, -26)}
       `;
 
-    // 6. Tall Scarlet Crane / Striped-Neck Bird
+    // 6. Tall Scarlet Crane / Striped-Neck Bird (curvy back, rounded crest & cel-shaded wing)
     case 'crane':
       return `
         ${feet('#FFB800', 14, 4)}
-        <!-- Upright body & tall slender neck -->
-        <path d="M-18 11 L-12 3 C-8 -2 0 -4 1 -10 L1 -22 C1 -26 9 -26 9 -22 L9 4 C9 14 -6 16 -18 11 Z" fill="#FF3D5A"/>
-        <path d="M-15 11 C-4 15 8 13 9 4 C4 11 -5 12 -15 11 Z" fill="#B5173B" opacity="0.48"/>
+        <!-- Softly rounded back & tall slender neck (zero sharp corners!) -->
+        <path d="M-16 10 C-19 6 -15 0 -9 -2 C-4 -3 0 -5 1 -10 L1 -22 C1 -26 9 -26 9 -22 L9 4 C9 14 -5 16 -14 13 C-16 12 -16 11 -16 10 Z" fill="#FF3D5A"/>
+        <path d="M-14 10 C-4 15 8 13 9 4 C4 11 -5 12 -14 10 Z" fill="#B5173B" opacity="0.48"/>
         <!-- Golden neck stripes -->
-        <rect x="1" y="-14" width="8" height="2.6" fill="#FFB800"/>
-        <rect x="1" y="-9" width="8" height="2.6" fill="#FFB800"/>
-        <!-- Golden wing -->
-        <path class="kz-wing-flutter" d="M-10 4 C-8 12 4 12 6 3 C2 -2 -6 -2 -10 4 Z" fill="#FFB800"/>
-        <!-- Eye & tiny crest + beak -->
-        <polygon points="2,-25 5,-30 8,-25" fill="#FF8C42"/>
+        <rect x="1" y="-14" width="8" height="2.6" rx="1.2" fill="#FFB800"/>
+        <rect x="1" y="-9" width="8" height="2.6" rx="1.2" fill="#FFB800"/>
+        <!-- Cel-shaded golden wing -->
+        ${shadedWing(-2.5, 5, 8.2, 5.0, -5, '#FFB800', '#D97706', '#FFF3B0')}
+        <!-- Softly rounded crest tuft, eye & rounded beak -->
+        <ellipse cx="5" cy="-26.5" rx="3.2" ry="3.6" fill="#FF8C42"/>
         ${birdEye(5.5, -20, 2.6)}
-        <polygon points="9,-21 15,-19.5 9,-18" fill="#FFE066"/>
+        ${softBeak(8.8, -19.5, 6.2, 3.6, '#FFE066', '#E09F00')}
         ${renderProp(prop, 5, -30)}
       `;
 
-    // 7. Super Plump Golden Chick
+    // 7. Super Plump Golden Chick with Rounded Tuft & Cel-Shaded Orange Wing
     case 'chick':
       return `
         ${feet('#FF6B2B', 14, 4.5)}
         <!-- Plump teardrop body -->
         <path d="M-15 4 C-16 16 12 18 14 4 C16 -8 10 -16 3 -16 C-4 -16 -6 -8 -8 -6 C-13 -6 -15 -1 -15 4 Z" fill="#FFC800"/>
         <path d="M-14 8 C-10 16 10 17 13 6 C7 13 -6 13 -14 8 Z" fill="#E88D00" opacity="0.5"/>
-        <!-- Warm orange wing -->
-        <path class="kz-wing-flutter" d="M-12 2 C-10 11 2 11 4 2 C1 -3 -8 -3 -12 2 Z" fill="#FF6B2B"/>
-        <!-- Tiny tuft -->
-        <path d="M1 -16 L-2 -21 L4 -17 Z" fill="#FF6B2B"/>
-        <!-- Eye & beak -->
+        <!-- Cel-shaded warm orange wing -->
+        ${shadedWing(-4, 5, 8.2, 5.2, -6, '#FF6B2B', '#C94414', '#FFB88C')}
+        <!-- Soft rounded head tuft -->
+        <ellipse cx="1.5" cy="-17.5" rx="2.8" ry="3.8" fill="#FF6B2B" transform="rotate(-18 1.5 -17.5)"/>
+        <!-- Eye & softly rounded beak -->
         ${birdEye(6.5, -9, 3)}
-        <polygon points="11,-10 17,-8 11,-6" fill="#FF6B2B"/>
+        ${softBeak(11, -8, 6.0, 4.2, '#FF6B2B', '#C94414')}
         ${renderProp(prop, 4, -22)}
       `;
 
-    // 8. Emerald Fan-Tail Bird with Huge Coral Tail
+    // 8. Emerald Fan-Tail Bird with Rounded Coral Tail & Cel-Shaded Teal Wing
     case 'fantail':
       return `
         ${feet('#FFB800', 14, 4.5)}
-        <!-- Giant Fanned Coral Tail -->
-        <path d="M-8 4 L-24 -8 C-26 -14 -18 -16 -14 -10 L-18 -16 C-14 -20 -8 -16 -8 -10 L-4 -16 C0 -14 -2 -4 -8 4 Z" fill="#FF6B9D"/>
+        <!-- Giant Softly Rounded Fanned Coral Tail -->
+        <g transform="translate(-8, 2)">
+          <rect x="-15" y="-12" width="7" height="16" rx="3.5" fill="#FF6B9D" transform="rotate(-42 -6 0)"/>
+          <rect x="-11" y="-15" width="7" height="17" rx="3.5" fill="#FF4D79" transform="rotate(-22 -4 0)"/>
+          <rect x="-6" y="-15" width="7" height="16" rx="3.5" fill="#FF85A1" transform="rotate(-4 -2 0)"/>
+        </g>
         <!-- Emerald upright body -->
         <path d="M-10 6 C-10 16 10 16 11 4 L11 -12 C11 -18 1 -18 1 -12 L1 0 C-5 0 -10 2 -10 6 Z" fill="#00C875"/>
         <path d="M-9 9 C-5 15 8 15 10 6 C4 12 -4 12 -9 9 Z" fill="#00854E" opacity="0.48"/>
-        <!-- Teal wing -->
-        <path class="kz-wing-flutter" d="M-7 4 C-6 12 6 12 8 4 C5 0 -4 0 -7 4 Z" fill="#00F5D4"/>
-        <!-- Eye & beak -->
+        <!-- Cel-shaded teal wing -->
+        ${shadedWing(0.5, 5.5, 8.2, 5.0, -4, '#00F5D4', '#00A896', '#C4FFFF')}
+        <!-- Eye & softly rounded beak -->
         ${birdEye(7, -11, 2.8)}
-        <polygon points="11,-12 17,-10 11,-8" fill="#FFB800"/>
+        ${softBeak(10.8, -10, 6.0, 4.0, '#FFB800', '#D97706')}
         ${renderProp(prop, 6, -22)}
       `;
 
-    // 9. Sleek Crimson Cardinal with Swept-Back Crest
+    // 9. Curvy Crimson Cardinal with Soft Swept Crest, Rounded Back & Cel-Shaded Wing
     case 'cardinal':
       return `
         ${feet('#FFB800', 14, 4)}
-        <!-- Swept-back sharp crest -->
-        <polygon points="-2,-12 -10,-22 5,-14" fill="#FF4D79"/>
-        <!-- Tilted cardinal body -->
-        <path d="M-18 8 L-6 -10 C2 -16 12 -10 12 0 C12 12 0 16 -12 14 Z" fill="#D90429"/>
-        <path d="M-14 11 C-2 15 10 11 11 2 C7 10 -3 12 -14 11 Z" fill="#8D021B" opacity="0.5"/>
-        <!-- Bright coral raised wing -->
-        <path class="kz-wing-flutter" d="M-14 -2 C-10 -10 0 -8 4 0 C-2 6 -10 6 -14 -2 Z" fill="#FF5D8F"/>
-        <!-- Eye & bold beak -->
+        <!-- Softly rounded swept-back crest feather (zero sharp spike!) -->
+        <rect x="-7" y="-21" width="6.5" height="13" rx="3.25" fill="#FF4D79" transform="rotate(-38 -3 -14)"/>
+        <!-- Curvy rounded cardinal body (zero sharp back corner!) -->
+        <path d="M-15 8 C-18 4 -15 -3 -8 -9 C0 -16 12 -11 12 0 C12 12 0 16 -10 14 C-13 13 -14 11 -15 8 Z" fill="#D90429"/>
+        <path d="M-13 10 C-2 15 10 11 11 2 C7 10 -3 12 -13 10 Z" fill="#8D021B" opacity="0.5"/>
+        <path d="M-4 -9 C1 -12 7 -11 9 -7" stroke="#FF758F" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.6"/>
+        <!-- Cel-shaded bright coral wing -->
+        ${shadedWing(-4.5, -0.5, 8.6, 5.2, -14, '#FF5D8F', '#C9184A', '#FFB3C6')}
+        <!-- Eye & softly rounded bold beak -->
         ${birdEye(6.5, -5, 3.4)}
-        <polygon points="11.5,-6 19,-3 11.5,0.5" fill="#FF8C42"/>
+        ${softBeak(11.2, -3, 7.2, 5.4, '#FF8C42', '#D95D18')}
         ${renderProp(prop, 3, -22)}
       `;
 
-    // 10. Excited Flapping Sunny Bird
+    // 10. Excited Flapping Sunny Bird with Cel-Shaded Mint Wings & Soft Beak
     case 'flapping':
       return `
         ${feet('#FF6B2B', 14, 4)}
-        <!-- Twin raised mint wings flapping -->
-        <path class="kz-wing-flap" d="M-4 -4 L-18 -18 C-12 -22 -2 -18 2 -6 Z" fill="#00E5B8"/>
-        <path class="kz-wing-flap-alt" d="M0 -4 L-8 -20 C-2 -22 6 -16 6 -4 Z" fill="#72EFDD"/>
-        <!-- Cheerful body -->
-        <path d="M-14 0 C-14 14 6 18 14 6 C18 0 14 -8 6 -8 C0 -8 -6 -2 -14 0 Z" fill="#FFC800"/>
+        <!-- Twin raised cel-shaded rounded mint wings -->
+        <g class="kz-wing-flap">
+          <path d="M-2 -4 C-10 -8 -18 -14 -16 -18 C-12 -22 -2 -17 3 -6 Z" fill="#00E5B8"/>
+          <path d="M-4 -6 C-10 -10 -15 -14 -14 -16 C-10 -16 -4 -12 1 -6 Z" fill="#009E7E" opacity="0.45"/>
+        </g>
+        <g class="kz-wing-flap-alt">
+          <path d="M1 -4 C-4 -10 -9 -17 -6 -20 C-1 -22 6 -15 6 -4 Z" fill="#72EFDD"/>
+          <path d="M1 -6 C-2 -11 -5 -16 -4 -18 C-1 -17 3 -12 4 -5 Z" fill="#00B4A0" opacity="0.4"/>
+        </g>
+        <!-- Cheerful rounded body -->
+        <path d="M-14 2 C-15 14 6 18 14 6 C18 0 14 -8 6 -8 C0 -8 -6 -2 -12 -1 C-14 -1 -14 0 -14 2 Z" fill="#FFC800"/>
         <path d="M-12 6 C-6 16 8 16 13 6 C6 12 -5 12 -12 6 Z" fill="#E88D00" opacity="0.48"/>
-        <!-- Tiny tuft, eye & beak -->
-        <polygon points="8,-8 12,-14 13,-6" fill="#FF8C42"/>
+        <!-- Soft rounded tuft, eye & rounded beak -->
+        <ellipse cx="10.5" cy="-10" rx="2.6" ry="3.8" fill="#FF8C42" transform="rotate(18 10.5 -10)"/>
         ${birdEye(9.5, -2, 3)}
-        <polygon points="14,-2 21,1 14,3.5" fill="#FF6B2B"/>
+        ${softBeak(13.8, 0.5, 6.8, 4.8, '#FF6B2B', '#C94414')}
         ${renderProp(prop, 8, -18)}
       `;
 
-    // 11. Noble Navy Bird with Elizabethan Ruff & Feathered Cap
+    // 11. Noble Navy Bird with Elizabethan Ruff, Feathered Cap & Cel-Shaded Wing
     case 'noble':
       return `
         ${feet('#FF6B2B', 15, 4.5)}
         <!-- Deep navy rounded body -->
         <path d="M-14 2 C-14 16 10 17 11 3 L11 -12 C11 -18 0 -18 0 -12 L0 0 C-6 0 -14 0 -14 2 Z" fill="#1B2A4A"/>
         <path d="M-12 8 C-7 15 8 15 10 6 C4 12 -6 12 -12 8 Z" fill="#0D1629" opacity="0.55"/>
+        <!-- Cel-shaded royal-slate wing -->
+        ${shadedWing(-3.5, 6.5, 8.2, 4.8, -6, '#2E4370', '#121E38', '#7A99D6')}
         <!-- White ruffled collar -->
         <rect x="-3" y="-4" width="16" height="6" rx="3" fill="#FFFFFF"/>
-        <!-- Jaunty pink cap & feather -->
+        <!-- Jaunty pink cap & curved feather -->
         <path d="M-1 -15 C0 -23 11 -23 12 -15 Z" fill="#FF4D79"/>
-        <line x1="2" y1="-19" x2="-8" y2="-24" stroke="#FFF3D1" stroke-width="2.6" stroke-linecap="round"/>
-        <!-- Eye & coral beak -->
+        <path d="M2 -19 Q-4 -23 -8 -23" stroke="#FFF3D1" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+        <!-- Eye & softly rounded coral beak -->
         ${birdEye(7, -10, 2.8)}
-        <rect x="11" y="-11" width="6.5" height="4.5" rx="2.2" fill="#FF4D79"/>
+        ${softBeak(10.8, -9, 6.2, 4.2, '#FF4D79', '#C9184A')}
         ${renderProp(prop, 6, -26)}
       `;
 
-    // 12. Hooded Indigo-Crimson Owl / Explorer Bird
+    // 12. Hooded Indigo-Crimson Owl / Explorer Bird (rounded tail, cel-shaded wing & soft beak)
     case 'owl':
     default:
       return `
         ${feet('#FF8C42', 14, 4.5)}
-        <!-- Tail -->
-        <path d="M-12 6 L-22 14 L-12 15 Z" fill="#3A0CA3"/>
+        <!-- Softly rounded tail -->
+        <path d="M-10 6 C-17 7 -22 11 -20 15 C-18 17 -13 16 -9 14 Z" fill="#3A0CA3"/>
         <!-- Upright indigo body -->
         <path d="M-12 4 C-12 16 10 16 11 4 L11 -10 C11 -18 -1 -18 -1 -10 L-1 0 C-7 0 -12 2 -12 4 Z" fill="${bodyColor || '#4361EE'}"/>
         <path d="M-10 9 C-5 15 8 15 10 6 C4 12 -4 12 -10 9 Z" fill="#1B2A7A" opacity="0.48"/>
         <!-- Crimson hood -->
         <path d="M-2 -10 C-2 -19 12 -19 12 -10 C12 -6 -2 -6 -2 -10 Z" fill="#E63946"/>
-        <!-- Coral folded wing -->
-        <path class="kz-wing-flutter" d="M-10 2 C-8 11 4 11 6 2 C3 -3 -6 -3 -10 2 Z" fill="${wingColor || '#FF4D79'}"/>
-        <!-- Eye & beak -->
+        <!-- Cel-shaded folded wing -->
+        ${shadedWing(-2, 5.5, 8.2, 5.2, -6, wingColor || '#FF4D79', '#800F2F', '#FFB3C6')}
+        <!-- Eye & softly rounded beak -->
         ${birdEye(6.5, -11, 2.9)}
-        <polygon points="11,-12 17,-10 11,-8" fill="${beakColor}"/>
+        ${softBeak(10.8, -10, 6.0, 4.0, beakColor || '#FFB800', '#D97706')}
         ${renderProp(prop, 5, -22)}
       `;
   }
