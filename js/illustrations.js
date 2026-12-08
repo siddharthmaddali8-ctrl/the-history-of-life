@@ -2,6 +2,7 @@
 // Checks dedicated event-specific landmark scenes first, then routes to modular era renderers.
 // Zero transform collisions — every animated element sits cleanly inside its positioned diorama.
 
+import { renderMonumentScene } from './scenes/monuments.js';
 import { renderLandmarkScene } from './scenes/landmarks.js';
 import { renderPrehistoryScene } from './scenes/prehistory.js';
 import { renderAncientScene } from './scenes/ancient.js';
@@ -41,7 +42,7 @@ export function renderEventSVG(event, variant = 'panorama') {
   const scene = event.scene || 'science';
   const isHero = variant === 'hero';
 
-  let inner = renderLandmarkScene(event, uid, palette);
+  let inner = renderMonumentScene(event, uid, palette) || renderLandmarkScene(event, uid, palette);
 
   if (!inner) {
     if (PREHISTORY_SCENES.has(scene)) {
