@@ -1,9 +1,9 @@
 import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=6';
-import { renderEventSVG } from './illustrations.js?v=15';
-import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=15';
+import { renderEventSVG } from './illustrations.js?v=17';
+import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=17';
 import { createCosmicEffects } from './effects.js?v=6';
-import { createBirdAI } from './bird-ai.js?v=6';
+import { createBirdAI } from './bird-ai.js?v=17';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
 import { playIntro } from './intro.js?v=6';
 
