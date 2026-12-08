@@ -4,8 +4,10 @@ import { renderEventSVG } from './illustrations.js';
 import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js';
 import { createCosmicEffects } from './effects.js';
 import { createBirdAI } from './bird-ai.js';
+import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
+const EGGS_STORAGE_KEY = 'history_of_life_eggs_v1';
 
 const state = {
   activeEra: 'all',
@@ -13,8 +15,27 @@ const state = {
   searchQuery: '',
   currentEventId: null,
   animationsPaused: false,
-  explored: loadExplored()
+  explored: loadExplored(),
+  foundEggs: loadFoundEggs()
 };
+
+function loadFoundEggs() {
+  try {
+    const raw = localStorage.getItem(EGGS_STORAGE_KEY);
+    if (!raw) return new Set();
+    return new Set(JSON.parse(raw));
+  } catch {
+    return new Set();
+  }
+}
+
+function saveFoundEggs() {
+  try {
+    localStorage.setItem(EGGS_STORAGE_KEY, JSON.stringify([...state.foundEggs]));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 function loadExplored() {
   try {
@@ -78,7 +99,24 @@ const els = {
   modalPrev: document.getElementById('modal-prev'),
   modalPrevTitle: document.getElementById('modal-prev-title'),
   modalNext: document.getElementById('modal-next'),
-  modalNextTitle: document.getElementById('modal-next-title')
+  modalNextTitle: document.getElementById('modal-next-title'),
+  // Easter Egg elements
+  eggsCollectionBtn: document.getElementById('eggs-collection-btn'),
+  eggsCount: document.getElementById('eggs-count'),
+  eggsTotal: document.getElementById('eggs-total'),
+  eggModal: document.getElementById('egg-modal'),
+  eggModalClose: document.getElementById('egg-modal-close'),
+  eggModalBadge: document.getElementById('egg-modal-badge'),
+  eggModalArt: document.getElementById('egg-modal-art'),
+  eggModalSubtitle: document.getElementById('egg-modal-subtitle'),
+  eggModalTitle: document.getElementById('egg-modal-title'),
+  eggModalFact: document.getElementById('egg-modal-fact'),
+  eggModalBonus: document.getElementById('egg-modal-bonus'),
+  eggModalProgress: document.getElementById('egg-modal-progress'),
+  eggViewAllBtn: document.getElementById('egg-view-all-btn'),
+  eggsDrawerModal: document.getElementById('eggs-drawer-modal'),
+  eggsDrawerClose: document.getElementById('eggs-drawer-close'),
+  eggsGrid: document.getElementById('eggs-grid')
 };
 
 const cosmicFx = createCosmicEffects(els.fxCanvas);
@@ -103,6 +141,135 @@ function updateProgressUI() {
   els.exploredTotal.textContent = String(total);
   els.exploredCount.textContent = String(count);
   els.progressBar.style.width = `${Math.round((count / total) * 100)}%`;
+  if (els.eggsCount) els.eggsCount.textContent = String(state.foundEggs.size);
+  if (els.eggsTotal) els.eggsTotal.textContent = String(EASTER_EGGS.length);
+}
+
+function spawnConfettiBurst(clientX, clientY, accent = '#FFB800') {
+  const colors = [accent, '#00F5D4', '#FF4D79', '#FFE066', '#9B5CFF', '#7CFF6B'];
+  const count = 26;
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement('span');
+    piece.className = 'egg-confetti';
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+    const dist = 55 + Math.random() * 110;
+    const tx = Math.round(Math.cos(angle) * dist);
+    const ty = Math.round(Math.sin(angle) * dist - 28);
+    piece.style.left = `${clientX}px`;
+    piece.style.top = `${clientY}px`;
+    piece.style.background = colors[i % colors.length];
+    piece.style.setProperty('--tx', `${tx}px`);
+    piece.style.setProperty('--ty', `${ty}px`);
+    piece.style.setProperty('--rot', `${Math.round(Math.random() * 480 - 240)}deg`);
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 950);
+  }
+}
+
+function syncFoundEggStyles() {
+  document.querySelectorAll('.kz-easter-egg').forEach((el) => {
+    el.classList.toggle('is-found', state.foundEggs.has(el.dataset.eggId));
+  });
+}
+
+function openEggDiscovery(eggId, clickEvent = null) {
+  const egg = EASTER_EGGS.find((item) => item.id === eggId);
+  if (!egg) return;
+
+  const isNew = !state.foundEggs.has(egg.id);
+  if (isNew) {
+    state.foundEggs.add(egg.id);
+    saveFoundEggs();
+    updateProgressUI();
+    syncFoundEggStyles();
+  }
+
+  const allFound = state.foundEggs.size === EASTER_EGGS.length;
+  cosmicFx.spawnBurst(allFound ? 14 : 7);
+
+  if (clickEvent && typeof clickEvent.clientX === 'number') {
+    spawnConfettiBurst(clickEvent.clientX, clickEvent.clientY, egg.color);
+  } else {
+    spawnConfettiBurst(window.innerWidth / 2, window.innerHeight / 2, egg.color);
+  }
+
+  els.eggModalBadge.textContent = allFound
+    ? '🏆 ALL 18 SECRETS UNLOCKED! MASTER TIME-TRAVELER!'
+    : isNew
+      ? '🥚 NEW SECRET EASTER EGG DISCOVERED!'
+      : '🥚 SECRET EASTER EGG (ALREADY COLLECTED)';
+  els.eggModalArt.innerHTML = renderEggBadgeSVG(egg);
+  els.eggModalSubtitle.textContent = egg.subtitle;
+  els.eggModalTitle.textContent = egg.title;
+  els.eggModalFact.textContent = egg.fact;
+  els.eggModalBonus.textContent = egg.bonus;
+  els.eggModalProgress.textContent = `${state.foundEggs.size} / ${EASTER_EGGS.length} Secrets Found`;
+  els.eggModal.style.setProperty('--egg-color', egg.color);
+  els.eggModal.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeEggModal() {
+  els.eggModal.hidden = true;
+  if (els.modal.hidden && els.eggsDrawerModal.hidden) {
+    document.body.style.overflow = '';
+  }
+}
+
+function openEggsDrawer() {
+  els.eggsGrid.innerHTML = EASTER_EGGS.map((egg, idx) => {
+    const found = state.foundEggs.has(egg.id);
+    return `
+      <button
+        type="button"
+        class="egg-slot ${found ? 'is-found' : 'is-locked'}"
+        data-egg-slot="${egg.id}"
+        data-event-id="${egg.eventId}"
+        style="--egg-color:${egg.color}"
+      >
+        <div class="egg-slot-icon">
+          ${found ? renderEggBadgeSVG(egg) : '<span class="egg-locked-q">?</span>'}
+        </div>
+        <div class="egg-slot-info">
+          <div class="egg-slot-meta">#${String(idx + 1).padStart(2, '0')} &bull; ${egg.eraName}</div>
+          <div class="egg-slot-title">${found ? egg.title : 'Hidden Secret'}</div>
+          <div class="egg-slot-hint">${found ? 'Click to view secret lore &rarr;' : `Hint: ${egg.hint}`}</div>
+        </div>
+      </button>
+    `;
+  }).join('');
+
+  els.eggsGrid.querySelectorAll('.egg-slot').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.eggSlot;
+      const evId = Number(btn.dataset.eventId);
+      if (state.foundEggs.has(id)) {
+        closeEggsDrawer();
+        openEggDiscovery(id);
+      } else {
+        // Clicking a locked hint smoothly glides you close to that event so you can hunt for it!
+        closeEggsDrawer();
+        const node = els.timelineRoot.querySelector(`[data-event-id="${evId}"]`);
+        if (node) {
+          const nodeRect = node.getBoundingClientRect();
+          const vpRect = els.viewport.getBoundingClientRect();
+          const target = els.viewport.scrollLeft + (nodeRect.left - vpRect.left) - vpRect.width / 2 + nodeRect.width / 2;
+          els.viewport.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+          cosmicFx.spawnBurst(4);
+        }
+      }
+    });
+  });
+
+  els.eggsDrawerModal.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeEggsDrawer() {
+  els.eggsDrawerModal.hidden = true;
+  if (els.modal.hidden && els.eggModal.hidden) {
+    document.body.style.overflow = '';
+  }
 }
 
 function highlightActiveEraPill(eraId) {
@@ -226,6 +393,7 @@ function renderTimeline() {
   renderPanoramicTimeline(els.timelineRoot, filtered, state.explored, openEventModal);
   renderMinimap(els.minimapScrubber, filtered);
   birdAI.refresh(els.timelineRoot);
+  syncFoundEggStyles();
 
   els.viewport.scrollLeft = 0;
   const firstEra = filtered.length ? getEraForEvent(filtered[0]) : ERAS[0];
@@ -444,6 +612,30 @@ function bindEvents() {
     if (e.target === els.modal) closeEventModal();
   });
 
+  // Easter Egg click delegation (capture phase so clicking an egg does NOT open the normal event modal!)
+  document.addEventListener('click', (e) => {
+    const eggEl = e.target.closest && e.target.closest('.kz-easter-egg');
+    if (!eggEl) return;
+    if (els.viewport.dataset.dragging === 'true') return;
+    e.stopPropagation();
+    e.preventDefault();
+    openEggDiscovery(eggEl.dataset.eggId, e);
+  }, true);
+
+  els.eggsCollectionBtn.addEventListener('click', openEggsDrawer);
+  els.eggModalClose.addEventListener('click', closeEggModal);
+  els.eggModal.addEventListener('click', (e) => {
+    if (e.target === els.eggModal) closeEggModal();
+  });
+  els.eggViewAllBtn.addEventListener('click', () => {
+    closeEggModal();
+    openEggsDrawer();
+  });
+  els.eggsDrawerClose.addEventListener('click', closeEggsDrawer);
+  els.eggsDrawerModal.addEventListener('click', (e) => {
+    if (e.target === els.eggsDrawerModal) closeEggsDrawer();
+  });
+
   els.modalAnimToggle.addEventListener('click', () => {
     state.animationsPaused = !state.animationsPaused;
     els.modalIllustration.classList.toggle('paused', state.animationsPaused);
@@ -451,6 +643,14 @@ function bindEvents() {
   });
 
   document.addEventListener('keydown', (e) => {
+    if (!els.eggModal.hidden) {
+      if (e.key === 'Escape') closeEggModal();
+      return;
+    }
+    if (!els.eggsDrawerModal.hidden) {
+      if (e.key === 'Escape') closeEggsDrawer();
+      return;
+    }
     // Modal keyboard navigation
     if (!els.modal.hidden) {
       if (e.key === 'Escape') {
