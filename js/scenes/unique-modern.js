@@ -275,6 +275,45 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(72, 218, 0.86, '#FF4D79', '#9B5CFF', '#FFB800', false, 'pilot')}
       `;
 
+    // #110 Fall of the Berlin Wall — Brandenburg Gate & Graffiti Wall Cracking into Rainbow Bricks
+    case 110:
+      return `
+        ${kzGlow(uid, 170, 140, 96, '#FF4D79', 0.28)}
+        ${kzSparkles(id, '#FFE066', '#00F5D4')}
+        ${seamlessGround(uid, '#334155', '#0F172A', 'city', id)}
+        <!-- Stylized Flat-Geometric Brandenburg Gate in the Background -->
+        <g transform="translate(170, 142)" opacity="0.9">
+          <rect x="-56" y="-26" width="112" height="14" rx="4" fill="#E9C46A"/>
+          <rect x="-32" y="-38" width="64" height="14" rx="4" fill="#FFB800"/>
+          <circle cx="0" cy="-46" r="7" fill="#00F5D4"/>
+          ${[-46, -24, -4, 16, 38].map((cx) => `<rect x="${cx}" y="-12" width="8" height="58" rx="3" fill="#D4A373"/>`).join('')}
+        </g>
+        <!-- Left & Right Painted Berlin Wall Sections Breaking Open in the Center -->
+        <g transform="translate(170, 214)">
+          <rect x="-116" y="-28" width="84" height="52" rx="6" fill="#64748B"/>
+          <rect x="-116" y="-28" width="84" height="10" rx="5" fill="#94A3B8"/>
+          <circle cx="-94" cy="-4" r="10" fill="#FF4D79"/>
+          <circle cx="-68" cy="4" r="9" fill="#00F5D4"/>
+          <rect x="-86" y="-12" width="24" height="6" rx="3" fill="#FFE066"/>
+
+          <rect x="32" y="-28" width="84" height="52" rx="6" fill="#64748B"/>
+          <rect x="32" y="-28" width="84" height="10" rx="5" fill="#94A3B8"/>
+          <circle cx="62" cy="2" r="10" fill="#9B5CFF"/>
+          <circle cx="92" cy="-6" r="9" fill="#FFB800"/>
+          <rect x="52" y="-12" width="26" height="6" rx="3" fill="#00E07A"/>
+
+          <!-- Floating colorful falling/rising bricks from the freshly opened gap -->
+          <g class="kz-bob">
+            <rect x="-16" y="-26" width="18" height="10" rx="3" fill="#FF4D79" transform="rotate(-14 -7 -21)"/>
+            <rect x="4" y="-12" width="16" height="9" rx="3" fill="#00F5D4" transform="rotate(18 12 -7)"/>
+            <rect x="-12" y="4" width="16" height="9" rx="3" fill="#FFB800" transform="rotate(-8 -4 8)"/>
+          </g>
+        </g>
+        ${kzBird(170, 198, 0.88, '#00F5D4', '#3A86FF', '#FFB800', false, 'laurel')}
+        ${kzBird(92, 174, 0.82, '#FF4D79', '#9B5CFF', '#FFB800', false, 'none')}
+        ${kzBird(248, 174, 0.82, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none')}
+      `;
+
     // #090 Discovery of Penicillin — Glowing Emerald Petri Dish with Antibiotic Halo
     case 90:
       return `
