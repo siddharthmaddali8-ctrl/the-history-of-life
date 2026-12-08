@@ -196,7 +196,7 @@ function openEggDiscovery(eggId, clickEvent = null) {
   }
 
   els.eggModalBadge.textContent = allFound
-    ? '🏆 ALL 108 SECRETS UNLOCKED! GRAND MASTER TIME-TRAVELER!'
+    ? `🏆 ALL ${EASTER_EGGS.length} SECRETS UNLOCKED! GRAND MASTER TIME-TRAVELER!`
     : isNew
       ? '🥚 NEW SECRET EASTER EGG DISCOVERED!'
       : '🥚 SECRET EASTER EGG (ALREADY COLLECTED)';
