@@ -5,6 +5,7 @@
 import { renderEventSVG } from './illustrations.js';
 import { getEraForEvent } from './data/events.js';
 import { ERAS, CIVILIZATION_BARS } from './data/eras.js';
+import { buildEventPinSpec } from './pin-styles.js';
 
 const NODE_WIDTH = 340;
 const NODE_OVERLAP = 62;
@@ -410,25 +411,33 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
       const pinTier = globalIndex % 3; // 0 = high, 1 = mid, 2 = low (staggered like Kurzgesagt poster)
       const tierClass = pinTier === 0 ? 'pin-high' : pinTier === 1 ? 'pin-mid' : 'pin-low';
       const numLabel = `#${String(ev.id).padStart(3, '0')}`;
+      const pin = buildEventPinSpec(ev, seg.era.color);
 
       const node = document.createElement('article');
       node.className = `pano-node ${tierClass}${isExplored ? ' explored' : ''}`;
       node.dataset.eventId = String(ev.id);
       node.dataset.eraId = seg.era.id;
       node.style.setProperty('--node-color', seg.era.color);
+      node.style.setProperty('--pin-c1', pin.c1);
+      node.style.setProperty('--pin-c2', pin.c2);
+      node.style.setProperty('--pin-c3', pin.c3);
+      node.style.setProperty('--pin-tilt', `${pin.tilt}deg`);
+      node.style.setProperty('--pin-radius', pin.radius);
       node.style.zIndex = String(10 + (globalIndex % 2));
       node.setAttribute('tabindex', '0');
       node.setAttribute('role', 'button');
       node.setAttribute('aria-label', `${ev.title}, ${ev.date}. Click to explore in detail.`);
 
       node.innerHTML = `
-        <div class="pano-pin">
+        <div class="pano-pin plaque-${pin.theme}">
           <div class="pano-pin-meta">
+            ${pin.emblemSVG}
             <span class="pano-num">${numLabel}</span>
             <span class="pano-date">${ev.date}</span>
             ${isExplored ? '<span class="pano-check" title="Explored">&#10003;</span>' : ''}
           </div>
           <h3 class="pano-title">${ev.title}</h3>
+          ${pin.locationShort ? `<div class="pano-loc">${pin.locationShort}</div>` : ''}
           <span class="pano-hover-pill">Explore &rarr;</span>
         </div>
         <div class="pano-stem" aria-hidden="true"></div>
