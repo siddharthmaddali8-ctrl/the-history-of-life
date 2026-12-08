@@ -1,7 +1,7 @@
 import { BIRD_CATALOG } from './data/bird-catalog.js?v=8';
-import { BIRD_SPECIES, renderBirdSpecies } from './scenes/birds.js?v=11';
+import { BIRD_SPECIES, renderBirdSpecies } from './scenes/birds.js?v=17';
 import { createCosmicEffects } from './effects.js?v=8';
-import { createBirdAI } from './bird-ai.js?v=8';
+import { createBirdAI } from './bird-ai.js?v=17';
 
 const els = {
   fxCanvas: document.getElementById('cosmic-fx-canvas'),
