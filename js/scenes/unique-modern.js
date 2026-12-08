@@ -1,12 +1,12 @@
-// 18 Bespoke Kurzgesagt Dioramas Ã¢â‚¬â€ Industrial, Atomic, Space Age & 21st Century (#079Ã¢â‚¬â€œ#103)
+// 18 Bespoke Kurzgesagt Dioramas ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Industrial, Atomic, Space Age & 21st Century (#079ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“#103)
 // Eliminates all shared-template clones so every single event has its own one-of-a-kind scene!
-import { kzBird, kzCloud, kzGlow, kzMountainRange, kzSparkles, kzTree, seamlessGround } from './helpers.js?v=11';
+import { kzBird, kzCloud, kzGlow, kzMountainRange, kzSparkles, kzTree, seamlessGround } from './helpers.js?v=17';
 
 export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
   const id = event.id;
 
   switch (id) {
-    // #079 First Computer Algorithm Ã¢â‚¬â€ Ada LovelaceÃ¢â‚¬â„¢s Brass Analytical Engine Gears & Punch Cards
+    // #079 First Computer Algorithm ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Ada LovelaceÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s Brass Analytical Engine Gears & Punch Cards
     case 79:
       return `
         ${kzGlow(uid, 170, 140, 94, '#9B5CFF', 0.3)}
@@ -40,7 +40,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(266, 218, 0.82, '#00F5D4', '#3A86FF', '#FFB800', true, 'none')}
       `;
 
-    // #080 Surgical Anesthesia Ã¢â‚¬â€ Glowing Ether Glass Inhaler Dome & Dreamy Star Cloud
+    // #080 Surgical Anesthesia ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Glowing Ether Glass Inhaler Dome & Dreamy Star Cloud
     case 80:
       return `
         ${kzGlow(uid, 170, 136, 94, '#6BF0FF', 0.32)}
@@ -60,7 +60,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(264, 218, 0.82, '#7CFF6B', '#00A878', '#FFB800', true, 'none')}
       `;
 
-    // #081 DarwinÃ¢â‚¬â„¢s Theory of Evolution Ã¢â‚¬â€ Glowing Branching Tree of Life & Diverse Finches
+    // #081 DarwinÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s Theory of Evolution ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Glowing Branching Tree of Life & Diverse Finches
     case 81:
       return `
         ${kzGlow(uid, 170, 134, 96, '#00E07A', 0.3)}
@@ -82,7 +82,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(252, 218, 0.84, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none', 'hoopoe')}
       `;
 
-    // #082 Germ Theory of Disease Ã¢â‚¬â€ PasteurÃ¢â‚¬â„¢s Iconic Curved Swan-Neck Flask & Trapped Microbes
+    // #082 Germ Theory of Disease ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â PasteurÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s Iconic Curved Swan-Neck Flask & Trapped Microbes
     case 82:
       return `
         ${kzGlow(uid, 170, 148, 92, '#00F5D4', 0.3)}
@@ -98,7 +98,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(76, 218, 0.85, '#00F5D4', '#3A86FF', '#FFB800', false, 'glasses')}
       `;
 
-    // #085 X-Rays, Radio & Cinema Ã¢â‚¬â€ Glowing Cinema Film Reel, Radio Tower & Cyan X-Ray Glow
+    // #085 X-Rays, Radio & Cinema ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Glowing Cinema Film Reel, Radio Tower & Cyan X-Ray Glow
     case 85:
       return `
         ${kzGlow(uid, 170, 134, 96, '#6BF0FF', 0.32)}
@@ -131,7 +131,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(74, 218, 0.85, '#00D4E6', '#3A86FF', '#FFB800', false, 'glasses')}
       `;
 
-    // #088 Haber-Bosch Fertilizer Synthesis Ã¢â‚¬â€ High-Pressure Steel Reactor Tower & NÃ¢â€šâ€š Molecules
+    // #088 Haber-Bosch Fertilizer Synthesis ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â High-Pressure Steel Reactor Tower & NÃƒÂ¢Ã¢â‚¬Å¡Ã¢â‚¬Å¡ Molecules
     case 88:
       return `
         ${kzGlow(uid, 170, 140, 92, '#00F5D4', 0.28)}
@@ -143,7 +143,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         <rect x="126" y="128" width="88" height="14" rx="7" fill="#00D4E6"/>
         <rect x="126" y="182" width="88" height="14" rx="7" fill="#00E07A"/>
         <circle cx="170" cy="158" r="14" fill="#FFE066"/>
-        <!-- Atmospheric NÃ¢â€šâ€š molecules feeding into the tower -->
+        <!-- Atmospheric NÃƒÂ¢Ã¢â‚¬Å¡Ã¢â‚¬Å¡ molecules feeding into the tower -->
         <g class="kz-bob">
           <circle cx="88" cy="116" r="11" fill="#00F5D4"/>
           <circle cx="104" cy="116" r="11" fill="#3A86FF"/>
@@ -154,7 +154,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(260, 218, 0.82, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none')}
       `;
 
-    // #089 World War I & The Modern Era Ã¢â‚¬â€ Flat-Geometric Kurzgesagt WWI Tank & Bird Soldiers
+    // #089 World War I & The Modern Era ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Flat-Geometric Kurzgesagt WWI Tank & Bird Soldiers
     case 89:
       return `
         ${kzGlow(uid, 170, 140, 96, '#FF8C42', 0.28)}
@@ -206,7 +206,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(270, 218, 0.84, '#FF6B2B', '#E63946', '#FFB800', true, 'soldier')}
       `;
 
-    // #109 World War II & Naval Aviation Ã¢â‚¬â€ Flat-Geometric Kurzgesagt Aircraft Carrier & Pilot Birds
+    // #109 World War II & Naval Aviation ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Flat-Geometric Kurzgesagt Aircraft Carrier & Pilot Birds
     case 109:
       return `
         ${kzGlow(uid, 170, 140, 96, '#00D4E6', 0.28)}
@@ -276,7 +276,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(72, 218, 0.86, '#FF4D79', '#9B5CFF', '#FFB800', false, 'pilot')}
       `;
 
-    // #110 Fall of the Berlin Wall Ã¢â‚¬â€ Brandenburg Gate & Graffiti Wall Cracking into Rainbow Bricks
+    // #110 Fall of the Berlin Wall ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Brandenburg Gate & Graffiti Wall Cracking into Rainbow Bricks
     case 110:
       return `
         ${kzGlow(uid, 170, 140, 96, '#FF4D79', 0.28)}
@@ -315,7 +315,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(248, 174, 0.82, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none')}
       `;
 
-    // #090 Discovery of Penicillin Ã¢â‚¬â€ Glowing Emerald Petri Dish with Antibiotic Halo
+    // #090 Discovery of Penicillin ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Glowing Emerald Petri Dish with Antibiotic Halo
     case 90:
       return `
         ${kzGlow(uid, 170, 142, 96, '#7CFF6B', 0.34)}
@@ -340,7 +340,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(268, 218, 0.82, '#00D4E6', '#3A86FF', '#FFB800', true, 'none')}
       `;
 
-    // #091 HubbleÃ¢â‚¬â„¢s Expanding Universe Ã¢â‚¬â€ Swirling Spiral Galaxies Drifting Apart on Cosmic Grid
+    // #091 HubbleÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s Expanding Universe ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Swirling Spiral Galaxies Drifting Apart on Cosmic Grid
     case 91:
       return `
         ${kzGlow(uid, 170, 134, 98, '#9B5CFF', 0.34)}
@@ -361,7 +361,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(80, 218, 0.85, '#9B5CFF', '#3A86FF', '#FFB800', false, 'astronaut')}
       `;
 
-    // #092 Alan Turing & Birth of Computing Ã¢â‚¬â€ Infinite Binary Tape Machine & Read/Write Head
+    // #092 Alan Turing & Birth of Computing ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Infinite Binary Tape Machine & Read/Write Head
     case 92:
       return `
         ${kzGlow(uid, 170, 140, 94, '#00D4E6', 0.3)}
@@ -382,7 +382,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(260, 218, 0.82, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none')}
       `;
 
-    // #094 Invention of the Transistor Ã¢â‚¬â€ Giant Glowing 3-Leg Semiconductor Switch & Electron Flow
+    // #094 Invention of the Transistor ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Giant Glowing 3-Leg Semiconductor Switch & Electron Flow
     case 94:
       return `
         ${kzGlow(uid, 170, 134, 94, '#00F5D4', 0.32)}
@@ -400,7 +400,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(266, 218, 0.82, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none')}
       `;
 
-    // #096 Sputnik Opens the Space Age Ã¢â‚¬â€ Iconic Silver Orbital Sphere with 4 Swept Radio Antennas
+    // #096 Sputnik Opens the Space Age ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Iconic Silver Orbital Sphere with 4 Swept Radio Antennas
     case 96:
       return `
         ${kzGlow(uid, 170, 126, 96, '#6BF0FF', 0.34)}
@@ -424,7 +424,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(80, 214, 0.84, '#00F5D4', '#3A86FF', '#FFB800', false, 'astronaut')}
       `;
 
-    // #097 Invention of the Laser Ã¢â‚¬â€ Ruby Crystal Emitter Firing a Razor-Bright Neon Beam
+    // #097 Invention of the Laser ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Ruby Crystal Emitter Firing a Razor-Bright Neon Beam
     case 97:
       return `
         ${kzGlow(uid, 170, 140, 96, '#FF3D68', 0.34)}
@@ -442,7 +442,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(156, 218, 0.85, '#FF4D79', '#9B5CFF', '#FFB800', false, 'glasses')}
       `;
 
-    // #098 The Green Revolution Ã¢â‚¬â€ Abundant Golden Harvest Silos, Tractor & Lush Sunrise
+    // #098 The Green Revolution ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Abundant Golden Harvest Silos, Tractor & Lush Sunrise
     case 98:
       return `
         ${kzGlow(uid, 252, 74, 66, '#FFB800', 0.34)}
@@ -460,7 +460,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(276, 218, 0.84, '#00E07A', '#00A878', '#FFB800', true, 'none')}
       `;
 
-    // #100 ARPANET & Birth of the Internet Ã¢â‚¬â€ 4 Glowing University Computer Nodes & Packet Streams
+    // #100 ARPANET & Birth of the Internet ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 4 Glowing University Computer Nodes & Packet Streams
     case 100:
       return `
         ${kzGlow(uid, 170, 140, 96, '#00F5D4', 0.3)}
@@ -482,7 +482,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(260, 218, 0.82, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none')}
       `;
 
-    // #101 Personal Computers & Voyager Probes Ã¢â‚¬â€ Iconic Voyager Dish Spacecraft & Golden Record
+    // #101 Personal Computers & Voyager Probes ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Iconic Voyager Dish Spacecraft & Golden Record
     case 101:
       return `
         ${kzGlow(uid, 170, 134, 96, '#FFB800', 0.3)}
@@ -507,7 +507,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(82, 216, 0.84, '#FFB800', '#FF6B2B', '#FF4D79', false, 'astronaut')}
       `;
 
-    // #102 Invention of the World Wide Web Ã¢â‚¬â€ Glowing Browser Window, Hyperlinks & Connected Earth
+    // #102 Invention of the World Wide Web ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Glowing Browser Window, Hyperlinks & Connected Earth
     case 102:
       return `
         ${kzGlow(uid, 170, 140, 96, '#3A86FF', 0.32)}
@@ -529,7 +529,7 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(268, 218, 0.82, '#FF4D79', '#9B5CFF', '#FFB800', true, 'phone')}
       `;
 
-    // #103 Human Genome Sequenced Ã¢â‚¬â€ Vibrant Illuminated A-T-C-G Genetic Barcode Ring
+    // #103 Human Genome Sequenced ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Vibrant Illuminated A-T-C-G Genetic Barcode Ring
     case 103:
       return `
         ${kzGlow(uid, 170, 140, 96, '#00F5D4', 0.32)}
