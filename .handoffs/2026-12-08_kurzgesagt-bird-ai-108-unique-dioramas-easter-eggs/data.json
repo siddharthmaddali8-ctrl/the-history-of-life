@@ -1,0 +1,203 @@
+{
+  "$schema_version": "1.0",
+  "metadata": {
+    "date": "2026-12-08",
+    "timestamp": "2026-12-08T18:55:29+05:30",
+    "keywords": [
+      "kurzgesagt-bird-ai-108-unique-dioramas-easter-eggs",
+      "bumpy-terrain-ribbon-organic-curves",
+      "12-diorama-matched-callout-plaques"
+    ],
+    "project_name": "The History of Life",
+    "workspace_root": "c:/Users/siddh/Downloads/the history of life",
+    "git_branch": "main",
+    "git_commit": "6badd3c"
+  },
+  "critical_values": {
+    "ports": [5505],
+    "urls": [
+      "http://127.0.0.1:5505",
+      "http://localhost:5505",
+      "https://github.com/siddharthmaddali8-ctrl/the-history-of-life"
+    ],
+    "versions": {
+      "app": "3.0.0",
+      "python": "3.14.6"
+    },
+    "targets_and_quotas": {
+      "total_events": 108,
+      "unique_dioramas": 108,
+      "bespoke_diorama_handlers": 91,
+      "sole_owner_template_dioramas": 17,
+      "total_easter_eggs": 108,
+      "unique_easter_egg_icons": 105,
+      "total_eras": 10,
+      "bird_species_count": 12,
+      "plaque_theme_silhouettes": 12,
+      "panorama_svg_width": 340,
+      "panorama_svg_height": 260,
+      "panorama_node_overlap_px": -62
+    },
+    "environment_flags": {
+      "node_installed": false,
+      "python_server_command": "python -m http.server 5505 --bind 127.0.0.1",
+      "occupied_port_avoid": 8080,
+      "diorama_circular_glow_disabled": true
+    }
+  },
+  "entities_and_definitions": {
+    "functions_created": [
+      {
+        "name": "createBirdAI",
+        "file": "js/bird-ai.js",
+        "description": "60fps viewport-culled IntersectionObserver bird physics & behavior engine driving pecks, gravity hops, glances, walks, flutters, glides, and dynamic ground shadows."
+      },
+      {
+        "name": "kzCelestialBackdrop",
+        "file": "js/scenes/textures.js",
+        "description": "Renders varied Kurzgesagt celestial backdrops (pastel sun halos, crescent moons, aurora ribbons, ringed planets) per diorama."
+      },
+      {
+        "name": "kzRichClouds",
+        "file": "js/scenes/textures.js",
+        "description": "Renders stylized Kurzgesagt multi-pill clouds with detached circular cloudlets."
+      },
+      {
+        "name": "kzHorizonScenery",
+        "file": "js/scenes/textures.js",
+        "description": "Renders Plane 2 distant miniature valleys, shimmering rivers, tiny islands, villages, mesas, or skylines per era with soft horizontal edge feathering."
+      },
+      {
+        "name": "kzForegroundFlora",
+        "file": "js/scenes/textures.js",
+        "description": "Renders Plane 4 deep-toned foreground framing bushes, bell-flowers, spotted mushrooms, rocks, or rounded crystal pods."
+      },
+      {
+        "name": "renderEggIconSVG",
+        "file": "js/scenes/egg-icons.js",
+        "description": "Renders 105 bespoke soft-curved Kurzgesagt flat-vector SVG designs covering all 108 hidden Easter eggs with zero generic fallbacks."
+      },
+      {
+        "name": "renderDioramaEasterEgg",
+        "file": "js/easter-eggs.js",
+        "description": "Embeds a clickable hidden Easter egg with generous hit target and subtle twinkle into its matching event diorama."
+      },
+      {
+        "name": "renderUniqueEarlyScene",
+        "file": "js/scenes/unique-early.js",
+        "description": "Renders 18 bespoke dioramas for milestones #003-#047 eliminating all early-era clones."
+      },
+      {
+        "name": "renderUniqueMidScene",
+        "file": "js/scenes/unique-mid.js",
+        "description": "Renders 19 bespoke dioramas for milestones #048-#078 eliminating all mid-era clones."
+      },
+      {
+        "name": "renderUniqueModernScene",
+        "file": "js/scenes/unique-modern.js",
+        "description": "Renders 18 bespoke dioramas for milestones #079-#103 eliminating all modern-era clones."
+      },
+      {
+        "name": "buildEventPinSpec",
+        "file": "js/pin-styles.js",
+        "description": "Computes each event's unique sky callout plaque theme (12 organic silhouettes), 3-color palette aura, tilt, organic corner radius, location badge, and miniature emblem."
+      },
+      {
+        "name": "renderEraLandscapeSVG",
+        "file": "js/timeline.js",
+        "description": "Generates the unbroken continuous full-era horizon wash, far/mid ridges, shimmering valley stream, and foreground bridging props."
+      },
+      {
+        "name": "renderEraRibbonSVG",
+        "file": "js/timeline.js",
+        "description": "Generates the bumpy, organic, asymmetrically curved era-terrain-adapted timeline ribbon with seamless era-to-era color and height joins."
+      }
+    ],
+    "classes": [],
+    "storage_keys": {
+      "STORAGE_KEY": "history_of_life_explored_v1",
+      "EGGS_STORAGE_KEY": "history_of_life_eggs_v1"
+    },
+    "databases": [],
+    "routes_or_endpoints": [
+      "/",
+      "/index.html",
+      "/favicon.svg",
+      "/css/styles.css",
+      "/js/app.js",
+      "/js/bird-ai.js",
+      "/js/easter-eggs.js",
+      "/js/pin-styles.js",
+      "/js/timeline.js",
+      "/js/illustrations.js",
+      "/js/data/eggs-1.js",
+      "/js/data/eggs-2.js",
+      "/js/data/eggs-3.js",
+      "/js/scenes/egg-icons.js",
+      "/js/scenes/textures.js",
+      "/js/scenes/unique-early.js",
+      "/js/scenes/unique-mid.js",
+      "/js/scenes/unique-modern.js"
+    ]
+  },
+  "files_audit": {
+    "created": [
+      "js/bird-ai.js",
+      "js/scenes/textures.js",
+      "js/scenes/egg-icons.js",
+      "js/easter-eggs.js",
+      "js/data/eggs-1.js",
+      "js/data/eggs-2.js",
+      "js/data/eggs-3.js",
+      "js/scenes/unique-early.js",
+      "js/scenes/unique-mid.js",
+      "js/scenes/unique-modern.js",
+      "js/pin-styles.js",
+      "favicon.svg"
+    ],
+    "modified": [
+      "js/timeline.js",
+      "js/illustrations.js",
+      "js/scenes/helpers.js",
+      "js/scenes/birds.js",
+      "js/scenes/prehistory.js",
+      "js/scenes/monuments.js",
+      "js/scenes/landmarks.js",
+      "js/scenes/ancient.js",
+      "js/scenes/medieval.js",
+      "js/scenes/modern.js",
+      "js/app.js",
+      "index.html",
+      "css/styles.css"
+    ],
+    "deleted": []
+  },
+  "state_and_tasks": {
+    "active_task": "Session complete; all user requests implemented, verified, committed individually (file-by-file), and pushed to origin main.",
+    "completed_tasks": [
+      "Built 60fps viewport-culled organic Bird AI (js/bird-ai.js) with pecks, parabolic gravity hops, glances, walks, flutters, glides, AI-gated legs/wings, and dynamic shadows",
+      "Replaced flat timeline bar with bumpy, organic, asymmetrically curved terrain-adapted SVG ribbon and unbroken full-era landscape backdrop with -62px overlap",
+      "Fixed all hard-ended ground slabs and feathered seamlessGround() edges for true diorama-to-diorama continuity",
+      "Upgraded all 108 dioramas with 4-plane Kurzgesagt depth, cel-shading, soft organic curves, celestial backdrops, distant miniature valleys, and foreground flora",
+      "Created 55 bespoke per-event dioramas across unique-early.js, unique-mid.js, and unique-modern.js so all 108 dioramas are 100% unique (0 clones)",
+      "Created 108 unique hidden interactive Easter eggs (1 per diorama) with 105 custom SVG icon designs, confetti bursts, meteor celebrations, era-filtered Hints Drawer, and localStorage persistence",
+      "Created 12 organic diorama-matched sky callout plaque silhouettes with custom emblems and location badges (js/pin-styles.js)",
+      "Created custom Kurzgesagt SVG browser tab/sidebar favicon & header logo (favicon.svg)",
+      "Removed circular glow ovals and kzGlow() halos behind all dioramas per user preference",
+      "Committed all changes individually (file-by-file) and pushed to origin main"
+    ],
+    "pending_tasks": [
+      "Optional future polish: live walkthrough across all 10 eras at http://127.0.0.1:5505 or optional Web Audio sound effects if requested"
+    ],
+    "blocking_issues": []
+  },
+  "immutable_rules": [
+    "NEVER run this site on localhost:8080 because port 8080 is occupied by the user's muthi police app; always use port 5505 bound to 127.0.0.1.",
+    "NEVER place CSS animation classes (kz-bob, kz-sway, kz-tilt, kz-spin-slow, kz-float-up, kz-egg-glint) on the same SVG element as transform=\"translate(...)\"; always nest animated <g> inside an outer positioning <g>.",
+    "Do NOT re-add circular aura glows around dioramas (kzGlow() intentionally returns empty string).",
+    "Keep all edges softly curved with subtle organic discrepancies; avoid sharp/pointy vertices.",
+    "Do not alter the 108 curated historical events' data, dates, or narratives in js/data/events-*.js unless explicitly requested.",
+    "Do not introduce Node.js/npm build dependencies.",
+    "Always commit every created, modified, or deleted file individually (one file per commit) and push to origin main."
+  ]
+}
