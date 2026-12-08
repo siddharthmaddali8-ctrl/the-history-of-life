@@ -1,12 +1,12 @@
-// 19 Bespoke Kurzgesagt Dioramas Ã¢â‚¬â€ Medieval, Renaissance & Early Industrial (#048Ã¢â‚¬â€œ#078)
+// 19 Bespoke Kurzgesagt Dioramas ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Medieval, Renaissance & Early Industrial (#048ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“#078)
 // Eliminates all shared-template clones so every single event has its own one-of-a-kind scene!
-import { kzBird, kzCloud, kzGlow, kzMountainRange, kzSparkles, kzTree, seamlessGround } from './helpers.js?v=11';
+import { kzBird, kzCloud, kzGlow, kzMountainRange, kzSparkles, kzTree, seamlessGround } from './helpers.js?v=17';
 
 export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
   const id = event.id;
 
   switch (id) {
-    // #048 House of Wisdom & Algebra Ã¢â‚¬â€ Turquoise Baghdad Dome, Golden Astrolabe & Glowing Equations
+    // #048 House of Wisdom & Algebra ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Turquoise Baghdad Dome, Golden Astrolabe & Glowing Equations
     case 48:
       return `
         ${kzGlow(uid, 170, 128, 96, '#00F5D4', 0.3)}
@@ -22,13 +22,13 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         <rect x="170" y="164" width="78" height="78" rx="6" fill="#C4914A"/>
         <path d="M148 242 L148 198 C148 180 192 180 192 198 L192 242 Z" fill="#182C54"/>
         <!-- Floating golden algebra symbols -->
-        <text class="kz-float-up" x="84" y="114" fill="#FFE066" font-size="22" font-weight="800" font-family="Fredoka,sans-serif">xÃ‚Â²</text>
+        <text class="kz-float-up" x="84" y="114" fill="#FFE066" font-size="22" font-weight="800" font-family="Fredoka,sans-serif">xÃƒâ€šÃ‚Â²</text>
         <text class="kz-float-up" style="animation-delay:0.8s" x="236" y="110" fill="#00F5D4" font-size="20" font-weight="800" font-family="Fredoka,sans-serif">a+b</text>
         ${kzBird(116, 220, 0.82, '#00F5D4', '#3A86FF', '#FFB800', false, 'glasses')}
         ${kzBird(228, 220, 0.82, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none')}
       `;
 
-    // #050 Vikings Reach North America Ã¢â‚¬â€ Dragon-Prow Longship, Striped Sail & Northern Aurora
+    // #050 Vikings Reach North America ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Dragon-Prow Longship, Striped Sail & Northern Aurora
     case 50:
       return `
         ${kzGlow(uid, 170, 96, 86, '#00F5D4', 0.3)}
@@ -56,7 +56,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         ${kzBird(156, 176, 0.72, '#00D4E6', '#3A86FF', '#FFB800', false, 'helmet')}
       `;
 
-    // #051 Rise of Medieval Universities Ã¢â‚¬â€ Twin Gothic Spires, Rose Window & Glowing Books
+    // #051 Rise of Medieval Universities ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Twin Gothic Spires, Rose Window & Glowing Books
     case 51:
       return `
         ${kzGlow(uid, 170, 128, 92, '#9B5CFF', 0.28)}
@@ -78,7 +78,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         ${kzBird(236, 220, 0.82, '#FFE066', '#FF6B2B', '#FF4D79', true, 'none')}
       `;
 
-    // #053 The Mongol Empire & Pax Mongolica Ã¢â‚¬â€ Ornate White Steppe Ger (Yurt) & Golden Banner
+    // #053 The Mongol Empire & Pax Mongolica ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Ornate White Steppe Ger (Yurt) & Golden Banner
     case 53:
       return `
         ${kzGlow(uid, 170, 142, 92, '#FFB800', 0.28)}
@@ -98,7 +98,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         ${kzBird(74, 218, 0.85, '#FFB800', '#FF6B2B', '#FF4D79', false, 'helmet')}
       `;
 
-    // #054 Signing of the Magna Carta Ã¢â‚¬â€ Royal Pavilion Tent, Crimson Wax Seal & Feather Quill
+    // #054 Signing of the Magna Carta ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Royal Pavilion Tent, Crimson Wax Seal & Feather Quill
     case 54:
       return `
         ${kzGlow(uid, 170, 138, 90, '#FF4D79', 0.28)}
@@ -120,7 +120,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         ${kzBird(260, 218, 0.84, '#00D4E6', '#3A86FF', '#FFB800', true, 'glasses')}
       `;
 
-    // #055 Invention of Eyeglasses Ã¢â‚¬â€ Giant Gleaming Brass Spectacles Magnifying Illuminated Text
+    // #055 Invention of Eyeglasses ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Giant Gleaming Brass Spectacles Magnifying Illuminated Text
     case 55:
       return `
         ${kzGlow(uid, 170, 142, 92, '#00D4E6', 0.3)}
@@ -143,7 +143,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         ${kzBird(266, 218, 0.82, '#9B5CFF', '#FF4D79', '#FFB800', true, 'glasses')}
       `;
 
-    // #058 The Black Death Pandemic Ã¢â‚¬â€ Glowing Apothecary Lantern, Venetian Quarantine Arch & Herbal Flasks
+    // #058 The Black Death Pandemic ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Glowing Apothecary Lantern, Venetian Quarantine Arch & Herbal Flasks
     case 58:
       return `
         ${kzGlow(uid, 170, 134, 90, '#7CFF6B', 0.28)}
@@ -163,7 +163,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         ${kzBird(260, 218, 0.82, '#00F5D4', '#00A878', '#FFB800', true, 'none')}
       `;
 
-    // #059 Zheng HeÃ¢â‚¬â„¢s Treasure Fleets Ã¢â‚¬â€ Colossal 3-Masted Crimson Chinese Junk Ship
+    // #059 Zheng HeÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s Treasure Fleets ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Colossal 3-Masted Crimson Chinese Junk Ship
     case 59:
       return `
         ${kzGlow(uid, 256, 72, 62, '#FFB800', 0.34)}
@@ -186,7 +186,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         ${kzBird(168, 174, 0.72, '#FFB800', '#FF4D79', '#FFE066', false, 'crown')}
       `;
 
-    // #062 The Columbian Exchange Ã¢â‚¬â€ Twin Hemispheres Connected by Glowing Golden Trade Arcs
+    // #062 The Columbian Exchange ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Twin Hemispheres Connected by Glowing Golden Trade Arcs
     case 62:
       return `
         ${kzGlow(uid, 170, 138, 96, '#00D4E6', 0.3)}
@@ -203,7 +203,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         ${kzBird(170, 218, 0.84, '#00F5D4', '#3A86FF', '#FFB800', false, 'none')}
       `;
 
-    // #063 High Renaissance Art & Anatomy Ã¢â‚¬â€ Vitruvian Golden Ratio Circle, Square & Artist Easel
+    // #063 High Renaissance Art & Anatomy ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Vitruvian Golden Ratio Circle, Square & Artist Easel
     case 63:
       return `
         ${kzGlow(uid, 170, 138, 96, '#FFB800', 0.3)}
@@ -226,7 +226,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         ${kzBird(266, 218, 0.82, '#00F5D4', '#3A86FF', '#FFB800', true, 'glasses')}
       `;
 
-    // #066 Circulation of the Blood Ã¢â‚¬â€ Pulsing Stylized Kurzgesagt Heart & Red/Blue Vascular Loops
+    // #066 Circulation of the Blood ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Pulsing Stylized Kurzgesagt Heart & Red/Blue Vascular Loops
     case 66:
       return `
         ${kzGlow(uid, 170, 138, 94, '#FF3D68', 0.32)}
@@ -246,7 +246,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         ${kzBird(266, 218, 0.82, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none')}
       `;
 
-    // #069 First Practical Steam Engine Ã¢â‚¬â€ Rocking-Beam Piston Pump, Boiler & Flywheel
+    // #069 First Practical Steam Engine ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Rocking-Beam Piston Pump, Boiler & Flywheel
     case 69:
       return `
         ${kzGlow(uid, 170, 148, 92, '#FF8C42', 0.28)}
@@ -278,7 +278,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         ${kzBird(62, 218, 0.82, '#00D4E6', '#3A86FF', '#FFB800', false, 'glasses')}
       `;
 
-    // #070 The Industrial Revolution Ã¢â‚¬â€ Twin Brick Factory Chimneys, Glowing Windows & Meshing Gears
+    // #070 The Industrial Revolution ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Twin Brick Factory Chimneys, Glowing Windows & Meshing Gears
     case 70:
       return `
         ${kzGlow(uid, 170, 146, 94, '#FF8C42', 0.3)}
@@ -308,7 +308,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         ${kzBird(278, 220, 0.82, '#00D4E6', '#3A86FF', '#FFB800', true, 'none')}
       `;
 
-    // #071 Age of Democratic Revolutions Ã¢â‚¬â€ Glowing Liberty Torch, Tricolor Banner & Rising Stars
+    // #071 Age of Democratic Revolutions ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Glowing Liberty Torch, Tricolor Banner & Rising Stars
     case 71:
       return `
         ${kzGlow(uid, 170, 96, 84, '#FFE066', 0.36)}
@@ -329,7 +329,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         ${kzBird(256, 218, 0.84, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none')}
       `;
 
-    // #073 Invention of Vaccination Ã¢â‚¬â€ Glowing Immune Shield & Floating Vaccine Vial
+    // #073 Invention of Vaccination ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Glowing Immune Shield & Floating Vaccine Vial
     case 73:
       return `
         ${kzGlow(uid, 170, 140, 94, '#00E07A', 0.32)}
@@ -349,7 +349,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         ${kzBird(260, 218, 0.82, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none')}
       `;
 
-    // #074 VoltaÃ¢â‚¬â„¢s Electric Battery Ã¢â‚¬â€ Stacked Copper & Zinc Voltaic Pile with Crackling Arcs
+    // #074 VoltaÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s Electric Battery ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Stacked Copper & Zinc Voltaic Pile with Crackling Arcs
     case 74:
       return `
         ${kzGlow(uid, 170, 142, 94, '#FFE066', 0.32)}
@@ -369,7 +369,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         ${kzBird(266, 218, 0.82, '#00D4E6', '#3A86FF', '#FFB800', true, 'none')}
       `;
 
-    // #076 Invention of Photography Ã¢â‚¬â€ Vintage Wooden Bellows Tripod Camera & Starburst Flash
+    // #076 Invention of Photography ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Vintage Wooden Bellows Tripod Camera & Starburst Flash
     case 76:
       return `
         ${kzGlow(uid, 170, 134, 92, '#6BF0FF', 0.32)}
@@ -391,7 +391,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         ${kzBird(266, 218, 0.82, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none')}
       `;
 
-    // #077 Electromagnetic Induction Ã¢â‚¬â€ FaradayÃ¢â‚¬â„¢s Copper Coil, Moving Magnet & Field Rings
+    // #077 Electromagnetic Induction ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â FaradayÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s Copper Coil, Moving Magnet & Field Rings
     case 77:
       return `
         ${kzGlow(uid, 170, 140, 94, '#00F5D4', 0.3)}
@@ -416,7 +416,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         ${kzBird(264, 218, 0.82, '#00F5D4', '#3A86FF', '#FFB800', true, 'none')}
       `;
 
-    // #078 The Electric Telegraph Ã¢â‚¬â€ Twin Utility Poles, Crackling Morse Wire & Brass Key
+    // #078 The Electric Telegraph ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Twin Utility Poles, Crackling Morse Wire & Brass Key
     case 78:
       return `
         ${kzGlow(uid, 170, 118, 90, '#00F5D4', 0.28)}
