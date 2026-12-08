@@ -1,9 +1,9 @@
 // 108 Hidden Interactive Kurzgesagt Easter Eggs — One Unique Secret in EVERY Diorama!
 import { EGGS_PART_1 } from './data/eggs-1.js';
 import { EGGS_PART_2 } from './data/eggs-2.js';
-import { EGGS_PART_3 } from './data/eggs-3.js';
-import { renderEggIconSVG } from './scenes/egg-icons.js';
-import { signedJitter } from './scenes/helpers.js';
+import { EGGS_PART_3 } from './data/eggs-3.js?v=6';
+import { renderEggIconSVG } from './scenes/egg-icons.js?v=6';
+import { signedJitter } from './scenes/helpers.js?v=6';
 
 export const EASTER_EGGS = [...EGGS_PART_1, ...EGGS_PART_2, ...EGGS_PART_3];
 export const EGGS_BY_EVENT_ID = new Map(EASTER_EGGS.map((egg) => [egg.eventId, egg]));
