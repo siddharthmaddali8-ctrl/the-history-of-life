@@ -364,13 +364,91 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
   const track = document.createElement('div');
   track.className = 'panorama-track';
 
-  // Leading cosmic intro cap
+  const firstEra = segments[0]?.era || ERAS[0];
+  const lastEra = segments[segments.length - 1]?.era || ERAS[ERAS.length - 1];
+
+  // Seamless tapered landscape + bumpy ribbon lead-in / lead-out so start & end caps never cut off sharply
+  function renderCapLandscapeSVG(era, side, w = 260) {
+    const H = 150;
+    const pal = ERA_TERRAIN_PALETTE[era.id] || ERA_TERRAIN_PALETTE['fire-dawn'];
+    const isStart = side === 'start';
+    const uid = `cap-land-${side}-${era.id}`;
+    return `
+      <svg class="era-landscape-svg" viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="${uid}-fade" x1="${isStart ? '0' : '1'}" y1="0" x2="${isStart ? '1' : '0'}" y2="0">
+            <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
+            <stop offset="22%" stop-color="#FFFFFF" stop-opacity="0.38"/>
+            <stop offset="68%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1"/>
+          </linearGradient>
+          <mask id="${uid}-mask">
+            <rect x="0" y="0" width="${w}" height="${H}" fill="url(#${uid}-fade)"/>
+          </mask>
+          <linearGradient id="${uid}-horizon" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${pal.glow}" stop-opacity="0"/>
+            <stop offset="68%" stop-color="${pal.glow}" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="${pal.glow}" stop-opacity="0.3"/>
+          </linearGradient>
+        </defs>
+        <g mask="url(#${uid}-mask)" transform="${isStart ? '' : `translate(${w}, 0) scale(-1, 1)`}">
+          <rect x="0" y="34" width="${w}" height="${H - 34}" fill="url(#${uid}-horizon)"/>
+          <path d="M 18 ${H} C 78 142, 136 116, 194 114 C 224 112, 244 117, ${w} 118 L ${w} ${H} Z" fill="${pal.far}" opacity="0.78"/>
+          <path d="M 34 ${H} C 96 144, 154 128, 208 124 C 232 122, 248 125, ${w} 126 L ${w} ${H} Z" fill="${pal.mid}" opacity="0.92"/>
+          <path d="M 52 146 Q 134 134, 204 131 Q 236 130, ${w} 132" fill="none" stroke="${pal.glow}" stroke-width="3.6" stroke-linecap="round" opacity="0.34"/>
+          <path d="M 52 146 Q 134 134, 204 131 Q 236 130, ${w} 132" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.35"/>
+          <path d="M 48 ${H} C 110 148, 174 136, ${w} 136 L ${w} ${H} Z" fill="${pal.mid}" opacity="0.92"/>
+          <path d="M 48 ${H} C 110 148, 174 136, ${w} 136 L ${w} ${H} Z" fill="${era.color}" opacity="0.34"/>
+          <circle cx="52" cy="144" r="3.5" fill="${pal.glow}" opacity="0.9"/>
+        </g>
+      </svg>
+    `;
+  }
+
+  function renderCapRibbonSVG(era, side, w = 260) {
+    const H = 68;
+    const pal = ERA_TERRAIN_PALETTE[era.id] || ERA_TERRAIN_PALETTE['fire-dawn'];
+    const isStart = side === 'start';
+    const uid = `cap-rib-${side}-${era.id}`;
+    return `
+      <svg class="era-ribbon-svg" viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="${uid}-fill" x1="${isStart ? '0' : '1'}" y1="0" x2="${isStart ? '1' : '0'}" y2="0">
+            <stop offset="0%" stop-color="${era.color}" stop-opacity="0"/>
+            <stop offset="28%" stop-color="${era.color}" stop-opacity="0.48"/>
+            <stop offset="72%" stop-color="${era.color}" stop-opacity="0.96"/>
+            <stop offset="100%" stop-color="${era.color}" stop-opacity="1"/>
+          </linearGradient>
+          <linearGradient id="${uid}-rim" x1="${isStart ? '0' : '1'}" y1="0" x2="${isStart ? '1' : '0'}" y2="0">
+            <stop offset="0%" stop-color="${pal.glow}" stop-opacity="0"/>
+            <stop offset="35%" stop-color="${pal.glow}" stop-opacity="0.7"/>
+            <stop offset="100%" stop-color="${pal.glow}" stop-opacity="0.95"/>
+          </linearGradient>
+        </defs>
+        <g transform="${isStart ? '' : `translate(${w}, 0) scale(-1, 1)`}">
+          <path d="M 28 41 C 68 35, 118 25, 176 23 C 216 21, 240 22, ${w} 22 L ${w} 60 C 236 60, 204 61, 162 57 C 110 52, 64 46, 28 41 Z" fill="url(#${uid}-fill)"/>
+          <path d="M 32 40 C 74 34, 122 25, 178 23 C 216 21, 240 22, ${w} 22" fill="none" stroke="url(#${uid}-rim)" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="32" cy="41" r="4.2" fill="${pal.glow}" opacity="0.88"/>
+          <circle cx="32" cy="41" r="1.9" fill="#FFFFFF" opacity="0.9"/>
+        </g>
+      </svg>
+    `;
+  }
+
+  // Leading cosmic dawn cap seamlessly flowing into the first era
   const startCap = document.createElement('div');
   startCap.className = 'panorama-cap panorama-cap-start';
+  startCap.style.setProperty('--era-color', firstEra.color);
   startCap.innerHTML = `
-    <div class="cap-badge">BEGINNING OF HUMAN HISTORY</div>
-    <div class="cap-year">~1,500,000 BCE</div>
-    <div class="cap-hint">Scroll or drag &rarr;</div>
+    <div class="cap-stage">
+      <div class="cap-copy">
+        <div class="cap-badge">BEGINNING OF HUMAN HISTORY</div>
+        <div class="cap-year">~1,500,000 BCE</div>
+        <div class="cap-hint">Scroll or drag &rarr;</div>
+      </div>
+      <div class="era-landscape-backdrop">${renderCapLandscapeSVG(firstEra, 'start', 260)}</div>
+    </div>
+    <div class="cap-ribbon">${renderCapRibbonSVG(firstEra, 'start', 260)}</div>
   `;
   track.appendChild(startCap);
 
@@ -410,7 +488,7 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
       const isExplored = exploredSet.has(ev.id);
       const pinTier = globalIndex % 3; // 0 = high, 1 = mid, 2 = low (staggered like Kurzgesagt poster)
       const tierClass = pinTier === 0 ? 'pin-high' : pinTier === 1 ? 'pin-mid' : 'pin-low';
-      const numLabel = `#${String(ev.id).padStart(3, '0')}`;
+      const numLabel = `#${String(events.length >= 100 ? globalIndex + 1 : ev.id).padStart(3, '0')}`;
       const pin = buildEventPinSpec(ev, seg.era.color);
 
       const node = document.createElement('article');
@@ -482,13 +560,20 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
     track.appendChild(segEl);
   });
 
-  // Trailing cosmic present cap
+  // Trailing cosmic present cap seamlessly tapering out of the final era
   const endCap = document.createElement('div');
   endCap.className = 'panorama-cap panorama-cap-end';
+  endCap.style.setProperty('--era-color', lastEra.color);
   endCap.innerHTML = `
-    <div class="cap-badge">TO BE CONTINUED...</div>
-    <div class="cap-year">THE FUTURE</div>
-    <div class="cap-hint">What happens next is up to us &#10024;</div>
+    <div class="cap-stage">
+      <div class="cap-copy">
+        <div class="cap-badge">TO BE CONTINUED...</div>
+        <div class="cap-year">THE FUTURE</div>
+        <div class="cap-hint">What happens next is up to us &#10024;</div>
+      </div>
+      <div class="era-landscape-backdrop">${renderCapLandscapeSVG(lastEra, 'end', 260)}</div>
+    </div>
+    <div class="cap-ribbon">${renderCapRibbonSVG(lastEra, 'end', 260)}</div>
   `;
   track.appendChild(endCap);
 
