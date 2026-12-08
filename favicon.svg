@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="The History of Life Kurzgesagt Logo">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#193469"/>
+      <stop offset="100%" stop-color="#071021"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00F5D4"/>
+      <stop offset="50%" stop-color="#FFB800"/>
+      <stop offset="100%" stop-color="#FF4D79"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF6B2B"/>
+      <stop offset="35%" stop-color="#FFB800"/>
+      <stop offset="68%" stop-color="#00E07A"/>
+      <stop offset="100%" stop-color="#00D4E6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Deep cosmic badge with soft luminous gradient rim -->
+  <circle cx="32" cy="32" r="30" fill="url(#bg)" stroke="url(#ring)" stroke-width="3.2"/>
+
+  <!-- Subtle starry sky & glowing celestial star -->
+  <circle cx="17" cy="18" r="1.6" fill="#6BF0FF" opacity="0.85"/>
+  <circle cx="49" cy="17" r="1.5" fill="#FFE066" opacity="0.9"/>
+  <path d="M45 11 Q45.8 15 50 15.8 Q45.8 16.6 45 20.6 Q44.2 16.6 40 15.8 Q44.2 15 45 11 Z" fill="#FFF3B0"/>
+
+  <!-- Organic curved timeline hill & rainbow ribbon at base -->
+  <path d="M7 44 C18 35 30 37 42 41 C49 43 54 41 58 43 C54 55 44 61 32 61 C20 61 10 54 7 44 Z" fill="#0F4C5C"/>
+  <path d="M9 48 C22 41 38 43 55 47 C51 55 42 60 32 60 C21 60 13 55 9 48 Z" fill="url(#ribbon)"/>
+
+  <!-- Iconic Kurzgesagt-style cel-shaded teal/cyan bird perched on the timeline -->
+  <g transform="translate(31, 31)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Feet -->
+    <line x1="-3.5" y1="9" x2="-3.5" y2="14" stroke="#FFB800" stroke-width="2.2"/>
+    <line x1="3.5" y1="9" x2="3.5" y2="14" stroke="#FFB800" stroke-width="2.2"/>
+    <!-- Tail -->
+    <path d="M-9 2 L-16 5 L-11 8 L-5 6 Z" fill="#007F66"/>
+    <!-- Rounded upright body -->
+    <path d="M-10 1 C-10 11 7 12 9 1 L9 -10 C9 -15 0 -15 0 -10 L0 -2 C-6 -2 -10 -1 -10 1 Z" fill="#00D4E6"/>
+    <!-- Cel-shaded belly shadow -->
+    <path d="M-9 4 C-6 10 6 11 8 4 C3 8 -4 8 -9 4 Z" fill="#008B9E" opacity="0.5"/>
+    <!-- Coral wing -->
+    <path d="M-8 0 C-7 8 4 8 6 0 C3 -3 -5 -3 -8 0 Z" fill="#FF4D79"/>
+    <!-- Crisp eye & golden beak -->
+    <circle cx="5.2" cy="-10" r="2.3" fill="#FFFFFF"/>
+    <circle cx="5.8" cy="-10" r="1" fill="#071021"/>
+    <path d="M9 -11 Q15 -9.5 9 -7.5 Z" fill="#FFB800"/>
+  </g>
+</svg>
