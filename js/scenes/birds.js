@@ -379,12 +379,23 @@ function feet(c = '#FFB800', y = 16, spread = 5) {
   `;
 }
 
-// Expressive Kurzgesagt eye with pupil + bright specular catchlight
+// Expressive Kurzgesagt eye with blinking eyelid wrapper + live darting pupil & specular catchlight
 function birdEye(cx, cy, r = 2.8) {
+  const px = +(r * 0.22).toFixed(2);
+  const pr = +(r * 0.42).toFixed(2);
+  const hx = +(r * 0.08).toFixed(2);
+  const hy = +(-r * 0.28).toFixed(2);
+  const hr = +(r * 0.22).toFixed(2);
   return `
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFFFFF"/>
-    <circle cx="${(cx + r * 0.25).toFixed(1)}" cy="${cy}" r="${(r * 0.42).toFixed(1)}" fill="#071021"/>
-    <circle cx="${(cx + r * 0.1).toFixed(1)}" cy="${(cy - r * 0.28).toFixed(1)}" r="${(r * 0.22).toFixed(1)}" fill="#FFFFFF"/>
+    <g transform="translate(${cx}, ${cy})">
+      <g class="kz-eye-lid">
+        <circle cx="0" cy="0" r="${r}" fill="#FFFFFF"/>
+        <g class="kz-eye-pupil">
+          <circle cx="${px}" cy="0" r="${pr}" fill="#071021"/>
+          <circle cx="${hx}" cy="${hy}" r="${hr}" fill="#FFFFFF"/>
+        </g>
+      </g>
+    </g>
   `;
 }
 
