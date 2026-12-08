@@ -54,9 +54,18 @@ body {
   position: sticky;
   top: 0;
   z-index: 60;
-  background: rgba(7, 16, 33, 0.84);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(107, 240, 255, 0.16);
+  /* Seamlessly dissolves downward into the cosmic starfield — zero hard box cutoff! */
+  background: linear-gradient(
+    180deg,
+    rgba(6, 13, 30, 0.9) 0%,
+    rgba(9, 20, 44, 0.68) 64%,
+    rgba(9, 20, 44, 0.18) 88%,
+    rgba(9, 20, 44, 0) 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: none;
+  padding-bottom: 10px;
 }
 
 .hud-brand-row {
@@ -304,8 +313,12 @@ body {
 }
 
 .progress-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 3px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
   width: 100%;
 }
 
@@ -321,16 +334,20 @@ body {
   position: relative;
   z-index: 10;
   max-width: 1120px;
-  margin: 12px auto 0;
+  margin: 6px auto 0;
   padding: 9px 18px;
   background: rgba(19, 38, 73, 0.85);
   border: 1px solid rgba(0, 245, 212, 0.32);
-  border-radius: 14px;
+  border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   font-size: 0.9rem;
+}
+
+.filter-status[hidden] {
+  display: none !important;
 }
 
 .btn-reset {
