@@ -10,6 +10,7 @@ import { renderMedievalScene } from './scenes/medieval.js';
 import { renderModernScene } from './scenes/modern.js';
 import { seeded } from './scenes/helpers.js';
 import { kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js';
+import { renderDioramaEasterEgg } from './easter-eggs.js';
 
 let uidCounter = 0;
 
@@ -115,9 +116,10 @@ export function renderEventSVG(event, variant = 'panorama') {
       <g filter="url(#${uid}-depth)">
         ${inner}
       </g>
-      <!-- Plane 4: Lush deep-toned Kurzgesagt foreground silhouette framing flora & drifting motes -->
+      <!-- Plane 4: Lush deep-toned Kurzgesagt foreground silhouette framing flora, motes & hidden Easter egg -->
       ${kzForegroundFlora(event.era || 'neolithic', event.id, palette)}
       ${renderAmbientMotes(event.id, c1, c2)}
+      ${renderDioramaEasterEgg(event.id)}
     </svg>
   `;
 }
