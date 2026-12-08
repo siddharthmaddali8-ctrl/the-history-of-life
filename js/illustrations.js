@@ -28,16 +28,14 @@ const MEDIEVAL_SCENES = new Set([
 ]);
 
 function renderHeroBackdrop(uid, c1, c2) {
+  // Transparent sky so the hero diorama blends seamlessly into the full-bleed modal space backdrop (no rectangular box!)
   return `
-    <rect width="340" height="260" fill="url(#${uid}-sky)"/>
     <circle cx="52" cy="36" r="2" fill="#FFFFFF" opacity="0.7"/>
     <circle cx="118" cy="24" r="1.6" fill="#6BF0FF" opacity="0.75"/>
     <circle cx="212" cy="32" r="2.2" fill="#FFE066" opacity="0.75"/>
     <circle cx="294" cy="44" r="1.8" fill="#FFFFFF" opacity="0.65"/>
     <circle cx="38" cy="94" r="1.4" fill="#FF99C8" opacity="0.65"/>
     <circle cx="308" cy="96" r="1.6" fill="#00F5D4" opacity="0.7"/>
-    <ellipse cx="170" cy="252" rx="180" ry="38" fill="${c1}" opacity="0.16"/>
-    <ellipse cx="170" cy="256" rx="120" ry="22" fill="${c2}" opacity="0.14"/>
   `;
 }
 
