@@ -214,6 +214,8 @@ export function renderEggIconSVG(icon, color = '#FFB800') {
       return `<ellipse cx="-1" cy="1" rx="7.2" ry="5.4" fill="#94A3B8"/><circle cx="4.5" cy="-3.5" r="3.6" fill="#CBD5E1"/><polygon points="7.8,-4.2 11.4,-3 7.8,-1.8" fill="#FFB800"/><circle cx="5.2" cy="-4.2" r="1.1" fill="#071021"/><path d="M-4 0 C-2 5 4 5 5 0 Z" fill="#64748B"/><rect x="-1.5" y="4.5" width="5.2" height="2.8" rx="1.4" fill="#E2E8F0" stroke="#00F5D4" stroke-width="0.9"/><circle cx="1.5" cy="0.5" r="2.1" fill="#FFB800"/>`;
     case 'iceberg-carrier':
       return `<path d="M-9 2 L9 2 L6 8.5 C2 10 -3 10 -6.5 8.5 Z" fill="#6BF0FF"/><path d="M-10 2 L-6 -3 L8 -3 L10 2 Z" fill="#E0F7FF"/><rect x="-8.5" y="-4.5" width="17" height="2.8" rx="1.4" fill="#334155"/><rect x="3" y="-8.5" width="3.6" height="4.5" rx="1.2" fill="#475569"/><line x1="-6" y1="-3.1" x2="1.5" y2="-3.1" stroke="#FFE066" stroke-width="1.1" stroke-dasharray="2 1.5"/>`;
+    case 'wall-brick':
+      return `<rect x="-8.5" y="-5.5" width="17" height="11" rx="3" fill="#94A3B8"/><path d="M-6 -2 Q-1 -5 4 -1 Q7 1 6 3" stroke="#FF4D79" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="-4" cy="2.5" r="2.2" fill="#00F5D4"/><circle cx="3.5" cy="-2.2" r="1.8" fill="#FFE066"/>`;
     case 'cyber-duck':
     default:
       return `<circle cx="0" cy="1" r="8" fill="#FFC800"/><circle cx="0" cy="1" r="10.2" fill="none" stroke="#00F5D4" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M7 -0.5 Q12.5 0.5 7 3.5 Z" fill="#FF6B2B"/><circle cx="3.5" cy="-1.5" r="1.6" fill="#00F5D4"/>`;
