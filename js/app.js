@@ -1,11 +1,11 @@
-import { ERAS } from './data/eras.js';
-import { ALL_EVENTS, getEraForEvent } from './data/events.js';
-import { renderEventSVG } from './illustrations.js';
-import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js';
-import { createCosmicEffects } from './effects.js';
-import { createBirdAI } from './bird-ai.js';
-import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js';
-import { playIntro } from './intro.js';
+import { ERAS } from './data/eras.js?v=6';
+import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=6';
+import { renderEventSVG } from './illustrations.js?v=6';
+import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=6';
+import { createCosmicEffects } from './effects.js?v=6';
+import { createBirdAI } from './bird-ai.js?v=6';
+import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
+import { playIntro } from './intro.js?v=6';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
 const EGGS_STORAGE_KEY = 'history_of_life_eggs_v1';
