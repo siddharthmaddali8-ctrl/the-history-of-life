@@ -169,24 +169,35 @@ export function renderModernScene(scene, event, uid, [c1, c2, c3]) {
   switch (scene) {
     case 'steam':
       return `
-        ${kzGlow(uid, 170, 150, 86, c1, 0.24)}
-        <g class="kz-float-up" opacity="0.75">
+        ${kzGlow(uid, 170, 150, 92, c1, 0.28)}
+        <g class="kz-float-up" opacity="0.78">
           <circle cx="222" cy="84" r="18" fill="#EBF4FF"/>
           <circle cx="242" cy="70" r="22" fill="#B8EEFF"/>
           <circle cx="268" cy="58" r="16" fill="#FFFFFF"/>
         </g>
-        ${kzTree(40, 240, 0.85, '#6B3423', '#00E07A', '#009E60', 'pine')}
+        ${kzTree(40, 240, 0.86, '#6B3423', '#00E07A', '#009E60', 'pine')}
         ${seamlessGround(uid, '#5C4D7D', '#26234A', 'city', s)}
+        <!-- Glowing iron railway sleepers -->
+        <line x1="48" y1="242" x2="296" y2="242" stroke="#9BB3DE" stroke-width="3.5" opacity="0.65"/>
         <g transform="translate(170, 180)">
           <g class="kz-bob">
-            <rect x="44" y="-66" width="18" height="44" rx="4" fill="#3B4E78"/>
-            <polygon points="38,-66 68,-66 62,-54 44,-54" fill="${c2}"/>
-            <rect x="-24" y="-32" width="102" height="54" rx="14" fill="${c1}"/>
-            <rect x="4" y="-32" width="14" height="54" fill="${c2}"/>
-            <rect x="40" y="-32" width="14" height="54" fill="${c2}"/>
-            <rect x="-78" y="-56" width="58" height="78" rx="8" fill="${c3}"/>
-            <rect x="-66" y="-44" width="34" height="26" rx="5" fill="#FFF3B0"/>
-            <polygon points="78,22 104,48 78,48" fill="${c2}"/>
+            <rect x="44" y="-66" width="18" height="44" rx="5" fill="#3B4E78"/>
+            <rect x="38" y="-68" width="30" height="12" rx="5" fill="${c2}"/>
+            <!-- Cel-shaded cylindrical steam boiler with specular top highlight & brass bands -->
+            <rect x="-24" y="-32" width="102" height="54" rx="16" fill="${c1}"/>
+            <rect x="-20" y="6" width="96" height="16" rx="8" fill="#071021" opacity="0.22"/>
+            <line x1="-14" y1="-25" x2="68" y2="-25" stroke="#FFFFFF" stroke-width="3" opacity="0.4"/>
+            <rect x="4" y="-32" width="14" height="54" rx="3" fill="${c2}"/>
+            <rect x="40" y="-32" width="14" height="54" rx="3" fill="${c2}"/>
+            <!-- Engineer cab with glowing warm lantern window -->
+            <rect x="-78" y="-56" width="58" height="78" rx="10" fill="${c3}"/>
+            <rect x="-82" y="-62" width="66" height="10" rx="5" fill="#1C3564"/>
+            <rect x="-66" y="-44" width="34" height="26" rx="7" fill="#FFF3B0"/>
+            <rect x="-62" y="-40" width="12" height="10" rx="3" fill="#FFFFFF" opacity="0.65"/>
+            <!-- Softly curved cowcatcher & glowing headlamp -->
+            <path d="M78 20 Q96 28 102 46 Q88 48 78 46 Z" fill="${c2}"/>
+            <circle cx="80" cy="-12" r="7" fill="#FFE066"/>
+            <circle cx="80" cy="-12" r="14" fill="#FFB800" opacity="0.24"/>
             ${[-54, -8, 44].map((wx) => `
               <g transform="translate(${wx}, 42)">
                 <g class="kz-spin-slow">
@@ -204,11 +215,11 @@ export function renderModernScene(scene, event, uid, [c1, c2, c3]) {
 
     case 'electricity':
       return `
-        ${kzGlow(uid, 170, 126, 94, '#FFB800', 0.34)}
+        ${kzGlow(uid, 170, 126, 98, '#FFB800', 0.36)}
         ${kzSparkles(s, '#FFF3B0', '#00F5D4')}
         ${seamlessGround(uid, '#2A467D', '#122142', 'city', s)}
-        <g class="kz-pulse-soft" stroke="${c2}" stroke-width="4" stroke-linecap="round" opacity="0.75">
-          <line x1="170" y1="30" x2="170" y2="54"/>
+        <g class="kz-pulse-soft" stroke="${c2}" stroke-width="4" opacity="0.78">
+          <line x1="170" y1="28" x2="170" y2="52"/>
           <line x1="94" y1="62" x2="112" y2="78"/>
           <line x1="246" y1="62" x2="228" y2="78"/>
           <line x1="68" y1="130" x2="94" y2="130"/>
@@ -217,12 +228,15 @@ export function renderModernScene(scene, event, uid, [c1, c2, c3]) {
         <g transform="translate(170, 134)">
           <g class="kz-bob">
             <circle cx="0" cy="-12" r="56" fill="${c2}"/>
-            <circle cx="0" cy="-12" r="42" fill="#FFF3B0"/>
-            <polygon points="6,-42 -16,-6 2,-6 -8,24 18,-14 0,-14" fill="${c1}"/>
-            <rect x="-24" y="40" width="48" height="24" rx="6" fill="#5D7299"/>
+            <circle cx="0" cy="-12" r="44" fill="#FFF3B0"/>
+            <!-- Glass bulb glossy reflection arc -->
+            <path d="M-38 -26 A42 42 0 0 1 -6 -50" fill="none" stroke="#FFFFFF" stroke-width="5" opacity="0.65"/>
+            <path d="M6 -40 L-15 -6 L2 -6 L-7 22 L17 -14 L0 -14 Z" fill="${c1}"/>
+            <rect x="-24" y="40" width="48" height="24" rx="8" fill="#5D7299"/>
+            <rect x="4" y="40" width="20" height="24" rx="6" fill="#3B4E78" opacity="0.55"/>
             <line x1="-22" y1="48" x2="22" y2="48" stroke="#9BB3DE" stroke-width="3"/>
             <line x1="-22" y1="56" x2="22" y2="56" stroke="#9BB3DE" stroke-width="3"/>
-            <path d="M-14 64 L14 64 L8 76 L-8 76 Z" fill="#3B4E78"/>
+            <path d="M-14 64 L14 64 Q10 76 0 77 Q-10 76 -14 64 Z" fill="#3B4E78"/>
           </g>
         </g>
         ${kzBird(74, 218, 0.85, '#00D4E6', '#3A86FF', '#FFB800', false, 'glasses')}
@@ -231,27 +245,29 @@ export function renderModernScene(scene, event, uid, [c1, c2, c3]) {
 
     case 'flight':
       return `
-        ${kzGlow(uid, 258, 70, 58, '#FFB800', 0.3)}
+        ${kzGlow(uid, 258, 70, 62, '#FFB800', 0.32)}
         <circle cx="258" cy="70" r="24" fill="#FFB800"/>
-        ${kzCloud(86, 86, 1.05, '#FFFFFF', 0.26)}
-        ${kzCloud(244, 134, 0.9, '#6BF0FF', 0.24)}
+        <circle cx="253" cy="65" r="15" fill="#FFF3B0" opacity="0.6"/>
+        ${kzCloud(86, 86, 1.05, '#FFFFFF', 0.28)}
+        ${kzCloud(244, 134, 0.9, '#6BF0FF', 0.26)}
         ${seamlessGround(uid, '#00C875', '#0D5C54', 'hills', s)}
-        <path class="kz-dash" d="M22 152 Q96 146 154 128" stroke="#FFFFFF" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round" fill="none" opacity="0.7"/>
+        <path class="kz-dash" d="M22 152 Q96 146 154 128" stroke="#FFFFFF" stroke-width="5" stroke-dasharray="10 8" fill="none" opacity="0.72"/>
         <g transform="translate(178, 126) rotate(-10)">
           <g class="kz-bob">
             <path d="M-68 6 Q-20 -18 58 -8 Q82 -4 88 8 Q82 20 56 20 L-62 18 Z" fill="${c1}"/>
-            <polygon points="-62,6 -82,-22 -52,-18 -40,6" fill="${c3}"/>
+            <path d="M-62 10 L84 10 Q80 20 56 20 L-62 18 Z" fill="#071021" opacity="0.2"/>
+            <path d="M-62 6 Q-76 -10 -78 -20 Q-62 -22 -48 -14 L-40 6 Z" fill="${c3}"/>
             <rect x="-18" y="-34" width="66" height="12" rx="6" fill="${c2}"/>
             <rect x="-12" y="14" width="60" height="10" rx="5" fill="${c2}"/>
             <line x1="-2" y1="-22" x2="-2" y2="14" stroke="#FFF3B0" stroke-width="3.5"/>
             <line x1="30" y1="-22" x2="30" y2="14" stroke="#FFF3B0" stroke-width="3.5"/>
             <path d="M12 -10 Q32 -24 46 -8 Z" fill="#B8EEFF"/>
-            <ellipse class="kz-pulse-soft" cx="92" cy="8" rx="4" ry="26" fill="#FFFFFF" opacity="0.8"/>
+            <ellipse class="kz-pulse-soft" cx="92" cy="8" rx="4.5" ry="26" fill="#FFFFFF" opacity="0.82"/>
             ${kzBird(18, -16, 0.62, '#00F5D4', '#3A86FF', '#FFB800', false, 'helmet')}
           </g>
         </g>
-        ${kzTree(54, 240, 0.86, '#6B3423', '#00E07A', '#009E60', 'pine')}
-        ${kzTree(288, 240, 0.86, '#6B3423', '#7CFF6B', '#009E60', 'round')}
+        ${kzTree(54, 240, 0.88, '#6B3423', '#00E07A', '#009E60', 'pine')}
+        ${kzTree(288, 240, 0.88, '#6B3423', '#7CFF6B', '#009E60', 'round')}
       `;
 
     case 'atom':
