@@ -1,4 +1,4 @@
-// Rich Layered Kurzgesagt Scenes Ã¢â‚¬â€ Industrial, Atomic, Space Age & 21st Century
+// Rich Layered Kurzgesagt Scenes ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Industrial, Atomic, Space Age & 21st Century
 // Every animated <g> is properly nested inside its transform wrapper so nothing shifts!
 import {
   kzBird,
@@ -7,7 +7,7 @@ import {
   kzSparkles,
   kzTree,
   seamlessGround
-} from './helpers.js?v=11';
+} from './helpers.js?v=17';
 
 export function renderModernScene(scene, event, uid, [c1, c2, c3]) {
   const s = event.id;
