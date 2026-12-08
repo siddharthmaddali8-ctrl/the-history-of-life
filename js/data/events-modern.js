@@ -381,6 +381,26 @@ export const MODERN_EVENTS = [
     }
   },
   {
+    id: 110,
+    date: '1989 CE',
+    title: 'Fall of the Berlin Wall',
+    era: 'space-digital',
+    location: 'Berlin, Germany',
+    scene: 'culture',
+    palette: ['#FF4D79', '#FFB800', '#00F5D4'],
+    brief: 'Crowds climb and dismantle the concrete wall dividing Berlin, symbolizing the peaceful end of the Cold War.',
+    details: {
+      whatHappened: 'For 28 years, a guarded concrete barrier split East and West Berlin—and symbolized the Iron Curtain across Europe. On the night of November 9, 1989, joyful citizens streamed through open checkpoints, hammered pieces off the graffiti-covered wall, and reunited families.',
+      whyItMatters: 'The wall’s peaceful collapse sparked democratic transitions across Central and Eastern Europe, German reunification in 1990, and the end of the four-decade Cold War superpower standoff.',
+      keyFacts: [
+        'Over 155 kilometers of wall, watchtowers, and barriers once encircled West Berlin.',
+        'Cellist Mstislav Rostropovich flew to Berlin and played Bach suites right beside the crumbling concrete.',
+        'Remaining painted sections today form the East Side Gallery—the longest open-air art gallery in the world.'
+      ],
+      kurzgesagtNote: 'Sometimes history’s tallest concrete walls fall not to armies, but to millions of ordinary people deciding they have had enough.'
+    }
+  },
+  {
     id: 103,
     date: '2003 CE',
     title: 'Human Genome Sequenced',
