@@ -55,6 +55,32 @@ function renderProp(prop, x = 0, y = -16) {
       <rect x="${x + 15}" y="${y + 9}" width="4" height="7" rx="1" fill="#6BF0FF"/>
     `;
   }
+  if (prop === 'soldier') {
+    return `
+      <!-- WWI Brodie steel dish helmet -->
+      <path d="M${x - 9},${y + 7} A10 9 0 0 1 ${x + 11},${y + 7} Z" fill="#526B52"/>
+      <ellipse cx="${x + 1}" cy="${y + 7}" rx="13" ry="2.6" fill="#6C8768"/>
+      <path d="M${x - 4},${y + 2} Q${x + 1},${y - 1} ${x + 6},${y + 2}" stroke="#9AB895" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.7"/>
+      <!-- Flat-geometric vintage rifle held at the ready -->
+      <g transform="translate(${x + 8}, ${y + 22}) rotate(-18)">
+        <rect x="-8" y="-2" width="16" height="4.4" rx="2" fill="#8C4227"/>
+        <rect x="6" y="-1.5" width="16" height="2.8" rx="1.4" fill="#2A3B54"/>
+        <rect x="8" y="-2" width="3" height="4" rx="1" fill="#FFB800"/>
+      </g>
+    `;
+  }
+  if (prop === 'pilot') {
+    return `
+      <!-- WWII leather aviator cap + bright cyan/gold goggles + fluttering scarf -->
+      <path d="M${x - 9},${y + 9} A10 10 0 0 1 ${x + 11},${y + 9} L${x + 11},${y + 13} L${x - 9},${y + 13} Z" fill="#6B3A24"/>
+      <rect x="${x - 8}" y="${y + 4}" width="18" height="4.2" rx="2.1" fill="#3B1E12"/>
+      <circle cx="${x + 5}" cy="${y + 6}" r="3.6" fill="#6BF0FF" stroke="#FFB800" stroke-width="1.6"/>
+      <circle cx="${x + 6}" cy="${y + 5}" r="1.1" fill="#FFFFFF" opacity="0.85"/>
+      <!-- Trailing aviator scarf -->
+      <path d="M${x - 7},${y + 17} C${x - 16},${y + 15} ${x - 21},${y + 21} ${x - 27},${y + 18}" stroke="#FF4D79" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+      <path d="M${x - 8},${y + 19} C${x - 15},${y + 20} ${x - 19},${y + 24} ${x - 24},${y + 23}" stroke="#FFE066" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    `;
+  }
   return '';
 }
 
