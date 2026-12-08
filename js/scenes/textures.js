@@ -1,8 +1,65 @@
-// Kurzgesagt Studio-Grade Multi-Plane Detail, Texture & Foreground Flora Engine
-// Brings 4-plane atmospheric depth (stylized pill-clouds, distant miniature valley/rivers,
-// cel-shaded stratified rocks, and lush deep-toned foreground framing flora) to all 108 dioramas!
+// Kurzgesagt Studio-Grade Multi-Plane Detail, Celestial Halos, Texture & Foreground Flora Engine
+// Brings 4-plane atmospheric depth (luminous celestial halos, stylized pill-clouds,
+// rich distant miniature valleys/villages/rivers, cel-shaded stratified rocks,
+// and lush deep-toned foreground framing flora) to all 108 dioramas!
 
 import { seeded } from './helpers.js';
+
+// Plane 1A: Elegant Kurzgesagt Celestial Centerpiece (concentric pastel halos, crescent moons, ringed orbs, aurora arcs)
+export function kzCelestialBackdrop(eraId, uid, seed, [c1, c2, c3]) {
+  const mode = seeded(seed * 41, 4);
+  const cx = mode % 2 === 0 ? 74 + seeded(seed * 7, 36) : 230 + seeded(seed * 11, 42);
+  const cy = 54 + seeded(seed * 13, 24);
+  const gid = `${uid}-cel`;
+
+  if (mode === 0) {
+    // Concentric glowing Kurzgesagt pastel sun with orbiting dust ring
+    return `
+      <defs>
+        <radialGradient id="${gid}" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="${c2}" stop-opacity="0.34"/>
+          <stop offset="60%" stop-color="${c1}" stop-opacity="0.1"/>
+          <stop offset="100%" stop-color="${c1}" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g opacity="0.88" pointer-events="none">
+        <circle cx="${cx}" cy="${cy}" r="52" fill="url(#${gid})"/>
+        <circle cx="${cx}" cy="${cy}" r="30" fill="none" stroke="${c2}" stroke-width="1.2" stroke-dasharray="4 6" opacity="0.35"/>
+        <circle cx="${cx}" cy="${cy}" r="18" fill="${c2}" opacity="0.28"/>
+        <circle cx="${cx}" cy="${cy}" r="11" fill="#FFF8D6" opacity="0.55"/>
+      </g>
+    `;
+  }
+  if (mode === 1) {
+    // Elegant luminous crescent moon + tiny orbiting starlight dots
+    return `
+      <g opacity="0.82" pointer-events="none">
+        <circle cx="${cx}" cy="${cy}" r="28" fill="${c1}" opacity="0.12"/>
+        <path d="M${cx + 4} ${cy - 14} A15 15 0 1 0 ${cx + 4} ${cy + 14} A11.5 11.5 0 1 1 ${cx + 4} ${cy - 14} Z" fill="#FFF3D1" opacity="0.72"/>
+        <circle class="kz-twinkle" cx="${cx + 16}" cy="${cy - 8}" r="2.2" fill="${c2}" opacity="0.8"/>
+        <circle class="kz-twinkle" style="animation-delay:0.8s" cx="${cx - 18}" cy="${cy + 10}" r="1.8" fill="#FFFFFF" opacity="0.7"/>
+      </g>
+    `;
+  }
+  if (mode === 2) {
+    // Dreamy curved Kurzgesagt aurora / atmospheric ribbon sweeping across the upper sky
+    return `
+      <g opacity="0.45" pointer-events="none">
+        <path d="M36 ${cy + 14} C106 ${cy - 22} 214 ${cy + 26} 304 ${cy - 8}" fill="none" stroke="${c1}" stroke-width="14" opacity="0.22"/>
+        <path d="M44 ${cy + 12} C112 ${cy - 18} 212 ${cy + 22} 296 ${cy - 6}" fill="none" stroke="${c2}" stroke-width="4.5" opacity="0.48"/>
+        <path d="M56 ${cy + 10} C120 ${cy - 14} 210 ${cy + 18} 284 ${cy - 4}" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.55"/>
+      </g>
+    `;
+  }
+  // Distant pastel ringed planet + fine constellation arc
+  return `
+    <g opacity="0.75" pointer-events="none">
+      <circle cx="${cx}" cy="${cy}" r="14" fill="${c3}" opacity="0.34"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="28" ry="7.5" fill="none" stroke="${c2}" stroke-width="2" opacity="0.42" transform="rotate(-16 ${cx} ${cy})"/>
+      <circle cx="${cx - 4}" cy="${cy - 4}" r="5" fill="#FFFFFF" opacity="0.2"/>
+    </g>
+  `;
+}
 
 // Stylized Kurzgesagt multi-pill clouds + tiny detached circular cloudlets
 export function kzRichClouds(seed, cTop = '#B8EEFF', cGlow = '#6BF0FF') {
@@ -62,19 +119,25 @@ export function kzHorizonScenery(eraId, uid, seed, [c1, c2, c3]) {
       <path d="M74 238 Q144 220 194 228" stroke="#FFE066" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.7"/>
     `;
   } else if (eraId === 'neolithic' || eraId === 'medieval') {
-    // Lush Kurzgesagt valley with shimmering distant turquoise river, tiny green islands & sunlit terraced hills!
+    // Lush Kurzgesagt valley with shimmering distant turquoise river, tiny green islands, distant huts & sunlit terraced hills!
     const riv = 208 + (s % 10);
     body = `
-      <path d="M16 232 C68 192 126 194 176 206 C226 218 278 190 324 232 Z" fill="#0F3D3E" opacity="0.75"/>
-      <path d="M36 236 C86 204 142 208 190 218 C236 226 276 206 312 236 Z" fill="#176152" opacity="0.72"/>
-      <!-- Shimmering distant river / lake with miniature islands -->
-      <path d="M64 ${riv + 14} Q136 ${riv - 4} 194 ${riv + 8} T292 ${riv + 14}" stroke="#00F5D4" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.45"/>
-      <path d="M84 ${riv + 12} Q140 ${riv} 188 ${riv + 8}" stroke="#B8FFF5" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.65"/>
-      <ellipse cx="146" cy="${riv + 4}" rx="12" ry="3.2" fill="#00E07A" opacity="0.8"/>
-      <ellipse cx="222" cy="${riv + 10}" rx="10" ry="2.8" fill="#7CFF6B" opacity="0.75"/>
-      <!-- Tiny distant orange/coral hillside highlights -->
-      <ellipse cx="94" cy="${riv + 16}" rx="16" ry="4" fill="#FF8C42" opacity="0.55"/>
-      <ellipse cx="256" cy="${riv + 15}" rx="18" ry="4.5" fill="#FFB800" opacity="0.45"/>
+      <path d="M16 232 C68 188 126 190 176 204 C226 218 278 186 324 232 Z" fill="#0D3B40" opacity="0.82"/>
+      <path d="M36 236 C86 200 142 204 190 216 C236 226 276 202 312 236 Z" fill="#176152" opacity="0.8"/>
+      <!-- Terraced warm hillside glows -->
+      <path d="M52 222 C76 210 108 212 130 224 Z" fill="#FF8C42" opacity="0.42"/>
+      <path d="M214 224 C240 208 272 210 294 226 Z" fill="#FFB800" opacity="0.38"/>
+      <!-- Shimmering distant river / lake with miniature islands & tiny groves -->
+      <path d="M58 ${riv + 14} Q136 ${riv - 5} 194 ${riv + 8} T296 ${riv + 14}" stroke="#00F5D4" stroke-width="7.5" fill="none" opacity="0.5"/>
+      <path d="M80 ${riv + 12} Q140 ${riv - 1} 190 ${riv + 8}" stroke="#D8FFF9" stroke-width="2" fill="none" opacity="0.72"/>
+      <ellipse cx="146" cy="${riv + 4}" rx="14" ry="3.8" fill="#00E07A" opacity="0.85"/>
+      <circle cx="144" cy="${riv}" r="4.5" fill="#7CFF6B" opacity="0.85"/>
+      <ellipse cx="224" cy="${riv + 10}" rx="12" ry="3.4" fill="#7CFF6B" opacity="0.8"/>
+      <!-- Miniature distant village silhouettes on the horizon -->
+      <rect x="92" y="${riv + 6}" width="8" height="7" rx="2" fill="#E3A972" opacity="0.75"/>
+      <path d="M90 ${riv + 7} Q96 ${riv + 1} 102 ${riv + 7} Z" fill="#FF4D79" opacity="0.8"/>
+      <rect x="248" y="${riv + 5}" width="9" height="8" rx="2" fill="#E3A972" opacity="0.72"/>
+      <path d="M246 ${riv + 6} Q252 ${riv} 259 ${riv + 6} Z" fill="#00D4E6" opacity="0.8"/>
     `;
   } else if (eraId === 'bronze-age') {
     // Golden desert oasis mesas, shimmering Nile-like river & distant warm sandstone dunes
