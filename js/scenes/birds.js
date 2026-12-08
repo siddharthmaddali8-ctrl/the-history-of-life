@@ -60,10 +60,14 @@ function renderProp(prop, x = 0, y = -16) {
 
 function feet(c = '#FFB800', y = 16, spread = 5) {
   return `
-    <line x1="${-spread}" y1="${y}" x2="${-spread}" y2="${y + 8}" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>
-    <line x1="${-spread - 3}" y1="${y + 8}" x2="${-spread + 4}" y2="${y + 8}" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>
-    <line x1="${spread}" y1="${y}" x2="${spread}" y2="${y + 8}" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>
-    <line x1="${spread - 3}" y1="${y + 8}" x2="${spread + 4}" y2="${y + 8}" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>
+    <g class="kz-leg-l">
+      <line x1="${-spread}" y1="${y}" x2="${-spread}" y2="${y + 8}" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="${-spread - 3}" y1="${y + 8}" x2="${-spread + 4}" y2="${y + 8}" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+    <g class="kz-leg-r">
+      <line x1="${spread}" y1="${y}" x2="${spread}" y2="${y + 8}" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="${spread - 3}" y1="${y + 8}" x2="${spread + 4}" y2="${y + 8}" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
   `;
 }
 
@@ -100,7 +104,7 @@ export function renderBirdSpecies(species, bodyColor, wingColor, beakColor = '#F
         <path d="M13 -6 C22 -5 23 6 15 9 L13 4 Z" fill="#FFB800"/>
         <path d="M13 3 C18 4 19 8 15 9 Z" fill="#FF6B2B"/>
         <!-- Compact yellow wing -->
-        <path d="M-8 1 C-6 10 5 10 7 2 Z" fill="#FFE066"/>
+        <path class="kz-wing-flutter" d="M-8 1 C-6 10 5 10 7 2 Z" fill="#FFE066"/>
         <!-- Crisp white eye -->
         <circle cx="6.5" cy="-4" r="3.4" fill="#FFFFFF"/>
         <circle cx="7.3" cy="-4" r="1.2" fill="#0B1528"/>
@@ -239,8 +243,8 @@ export function renderBirdSpecies(species, bodyColor, wingColor, beakColor = '#F
       return `
         ${feet('#FF6B2B', 14, 4)}
         <!-- Twin raised mint wings flapping -->
-        <path d="M-4 -4 L-18 -18 C-12 -22 -2 -18 2 -6 Z" fill="#00E5B8"/>
-        <path d="M0 -4 L-8 -20 C-2 -22 6 -16 6 -4 Z" fill="#72EFDD"/>
+        <path class="kz-wing-flap" d="M-4 -4 L-18 -18 C-12 -22 -2 -18 2 -6 Z" fill="#00E5B8"/>
+        <path class="kz-wing-flap-alt" d="M0 -4 L-8 -20 C-2 -22 6 -16 6 -4 Z" fill="#72EFDD"/>
         <!-- Cheerful body -->
         <path d="M-14 0 C-14 14 6 18 14 6 C18 0 14 -8 6 -8 C0 -8 -6 -2 -14 0 Z" fill="#FFC800"/>
         <!-- Tiny tuft, eye & beak -->
@@ -279,7 +283,7 @@ export function renderBirdSpecies(species, bodyColor, wingColor, beakColor = '#F
         <!-- Crimson hood -->
         <path d="M-2 -10 C-2 -19 12 -19 12 -10 C12 -6 -2 -6 -2 -10 Z" fill="#E63946"/>
         <!-- Coral folded wing -->
-        <path d="M-10 2 C-8 11 4 11 6 2 C3 -3 -6 -3 -10 2 Z" fill="${wingColor || '#FF4D79'}"/>
+        <path class="kz-wing-flutter" d="M-10 2 C-8 11 4 11 6 2 C3 -3 -6 -3 -10 2 Z" fill="${wingColor || '#FF4D79'}"/>
         <!-- Eye & beak -->
         <circle cx="6.5" cy="-11" r="2.8" fill="#FFFFFF"/>
         <polygon points="11,-12 17,-10 11,-8" fill="${beakColor}"/>
