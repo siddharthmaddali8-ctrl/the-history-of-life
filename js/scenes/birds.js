@@ -57,15 +57,16 @@ function renderProp(prop, x = 0, y = -16) {
   }
   if (prop === 'soldier') {
     return `
-      <!-- WWI Brodie steel dish helmet -->
-      <path d="M${x - 9},${y + 7} A10 9 0 0 1 ${x + 11},${y + 7} Z" fill="#526B52"/>
-      <ellipse cx="${x + 1}" cy="${y + 7}" rx="13" ry="2.6" fill="#6C8768"/>
-      <path d="M${x - 4},${y + 2} Q${x + 1},${y - 1} ${x + 6},${y + 2}" stroke="#9AB895" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.7"/>
-      <!-- Flat-geometric vintage rifle held at the ready -->
-      <g transform="translate(${x + 8}, ${y + 22}) rotate(-18)">
-        <rect x="-8" y="-2" width="16" height="4.4" rx="2" fill="#8C4227"/>
-        <rect x="6" y="-1.5" width="16" height="2.8" rx="1.4" fill="#2A3B54"/>
-        <rect x="8" y="-2" width="3" height="4" rx="1" fill="#FFB800"/>
+      <!-- Bold WWI Brodie steel dish helmet -->
+      <path d="M${x - 10},${y + 7} A11 10 0 0 1 ${x + 12},${y + 7} Z" fill="#4A6B4F"/>
+      <ellipse cx="${x + 1}" cy="${y + 7}" rx="15" ry="3.2" fill="#6C8F6A"/>
+      <path d="M${x - 5},${y + 1} Q${x + 1},${y - 2} ${x + 7},${y + 1}" stroke="#B7E4C7" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.75"/>
+      <!-- Bold flat-geometric WWI rifle held forward with walnut stock, steel barrel & bayonet -->
+      <g transform="translate(${x + 10}, ${y + 20}) rotate(-14)">
+        <rect x="-12" y="-2.5" width="18" height="5.4" rx="2.4" fill="#8C4227"/>
+        <rect x="4" y="-2" width="22" height="3.6" rx="1.6" fill="#1E293B"/>
+        <rect x="7" y="-2.6" width="3.5" height="5" rx="1.2" fill="#FFB800"/>
+        <polygon points="26,-2 33,-0.5 26,1.2" fill="#CBD5E1"/>
       </g>
     `;
   }
