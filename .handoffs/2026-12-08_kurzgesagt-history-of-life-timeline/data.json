@@ -1,0 +1,148 @@
+{
+  "$schema_version": "1.0",
+  "metadata": {
+    "date": "2026-12-08",
+    "timestamp": "2026-12-08T10:13:00+05:30",
+    "keywords": [
+      "kurzgesagt-history-of-life-timeline",
+      "serpentine-svg-animations",
+      "108-historical-events"
+    ],
+    "project_name": "The History of Life",
+    "workspace_root": "c:/Users/siddh/Downloads/the history of life",
+    "git_branch": "main",
+    "git_commit": "896e883"
+  },
+  "critical_values": {
+    "ports": [5505],
+    "urls": [
+      "http://127.0.0.1:5505",
+      "http://localhost:5505",
+      "https://github.com/siddharthmaddali8-ctrl/the-history-of-life"
+    ],
+    "versions": {
+      "app": "1.0.0",
+      "python": "3.14.6"
+    },
+    "targets_and_quotas": {
+      "minimum_events_requested": 100,
+      "total_events_implemented": 108,
+      "total_eras": 10,
+      "desktop_serpentine_columns": 4,
+      "tablet_serpentine_columns": 2,
+      "mobile_serpentine_columns": 1
+    },
+    "environment_flags": {
+      "node_installed": false,
+      "python_server_command": "python -m http.server 5505 --bind 127.0.0.1",
+      "occupied_port_avoid": 8080
+    }
+  },
+  "entities_and_definitions": {
+    "functions_created": [
+      {
+        "name": "renderEventSVG",
+        "file": "js/illustrations.js",
+        "description": "Generates parameterized, animated Kurzgesagt-style flat-vector SVG scenes for card and hero modal variants with collision-free gradient IDs."
+      },
+      {
+        "name": "bird",
+        "file": "js/illustrations.js",
+        "description": "Renders an animated geometric Kurzgesagt-style bird character inside SVG vignettes."
+      },
+      {
+        "name": "stars",
+        "file": "js/illustrations.js",
+        "description": "Generates deterministically seeded twinkling starfield circles for SVG backdrops."
+      },
+      {
+        "name": "renderSerpentineTimeline",
+        "file": "js/timeline.js",
+        "description": "Chunks filtered events into alternating LTR/RTL serpentine rows with cyan river connectors, U-turn bends, and era divider banners."
+      },
+      {
+        "name": "renderCivilizationChart",
+        "file": "js/timeline.js",
+        "description": "Renders the bottom horizontal Gantt-style Overview of Selected Human Cultures & Civilizations chart."
+      },
+      {
+        "name": "getEraForEvent",
+        "file": "js/data/events.js",
+        "description": "Resolves the full era metadata object for a given event."
+      },
+      {
+        "name": "openEventModal",
+        "file": "js/app.js",
+        "description": "Opens the interactive event deep-dive modal, marks the event as explored in localStorage, and wires Previous/Next navigation."
+      },
+      {
+        "name": "getFilteredEvents",
+        "file": "js/app.js",
+        "description": "Filters ALL_EVENTS by active era and real-time search query across title, date, location, brief, and details."
+      }
+    ],
+    "classes": [],
+    "storage_keys": {
+      "STORAGE_KEY": "history_of_life_explored_v1"
+    },
+    "databases": [],
+    "routes_or_endpoints": [
+      "/",
+      "/index.html",
+      "/css/styles.css",
+      "/js/app.js",
+      "/js/timeline.js",
+      "/js/illustrations.js",
+      "/js/data/eras.js",
+      "/js/data/events.js",
+      "/js/data/events-prehistory.js",
+      "/js/data/events-ancient.js",
+      "/js/data/events-medieval.js",
+      "/js/data/events-earlymodern.js",
+      "/js/data/events-modern.js"
+    ]
+  },
+  "files_audit": {
+    "created": [
+      ".gitignore",
+      "README.md",
+      "index.html",
+      "css/styles.css",
+      "js/app.js",
+      "js/timeline.js",
+      "js/illustrations.js",
+      "js/data/eras.js",
+      "js/data/events.js",
+      "js/data/events-prehistory.js",
+      "js/data/events-ancient.js",
+      "js/data/events-medieval.js",
+      "js/data/events-earlymodern.js",
+      "js/data/events-modern.js"
+    ],
+    "modified": [],
+    "deleted": []
+  },
+  "state_and_tasks": {
+    "active_task": "Session handoff complete; website live on port 5505 awaiting user review and feedback.",
+    "completed_tasks": [
+      "Designed and authored 108 historical events from Control of Fire (~1,500,000 BCE) to Present across 5 modular data files and 10 eras",
+      "Built procedural Kurzgesagt-style animated SVG illustration engine with 22+ scene archetypes",
+      "Implemented winding cyan serpentine poster timeline UI with U-turn bends and bottom regional civilization chart",
+      "Implemented interactive Event Deep-Dive modal with animation Play/Pause, keyboard navigation, search, era filtering, and localStorage progress tracking",
+      "Initialized Git repo on main, committed all 14 files individually, and pushed to https://github.com/siddharthmaddali8-ctrl/the-history-of-life",
+      "Relocated local Python HTTP server from conflicting port 8080 to dedicated port 5505 (127.0.0.1:5505) and verified HTTP 200"
+    ],
+    "pending_tasks": [
+      "Collect user visual and feature feedback after viewing http://127.0.0.1:5505",
+      "Update README.md local server port example from 8080 to 5505 if desired"
+    ],
+    "blocking_issues": []
+  },
+  "immutable_rules": [
+    "NEVER run this site on localhost:8080 because port 8080 is occupied by the user's muthi police app; use port 5505 bound to 127.0.0.1.",
+    "Maintain at least 100 historical events (currently 108) spanning from the discovery of fire to the present day.",
+    "Preserve Kurzgesagt flat-vector geometric animated style and serpentine cyan river timeline aesthetic.",
+    "Do not introduce Node.js/npm build dependencies unless Node is installed on the machine.",
+    "Always commit every created, modified, or deleted file individually (file-by-file) and push to origin main."
+  ]
+}
