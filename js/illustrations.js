@@ -2,18 +2,18 @@
 // Checks dedicated event-specific monument & landmark scenes first, then routes to modular era renderers.
 // Wraps all 108 dioramas in a global Kurzgesagt directional depth, rim-light, grounded-shadow & ambient-mote pipeline.
 
-import { renderMonumentScene } from './scenes/monuments.js';
-import { renderLandmarkScene } from './scenes/landmarks.js';
-import { renderUniqueEarlyScene } from './scenes/unique-early.js';
-import { renderUniqueMidScene } from './scenes/unique-mid.js';
-import { renderUniqueModernScene } from './scenes/unique-modern.js';
-import { renderPrehistoryScene } from './scenes/prehistory.js';
-import { renderAncientScene } from './scenes/ancient.js';
-import { renderMedievalScene } from './scenes/medieval.js';
-import { renderModernScene } from './scenes/modern.js';
-import { seeded, signedJitter } from './scenes/helpers.js';
-import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js';
-import { renderDioramaEasterEgg } from './easter-eggs.js';
+import { renderMonumentScene } from './scenes/monuments.js?v=6';
+import { renderLandmarkScene } from './scenes/landmarks.js?v=6';
+import { renderUniqueEarlyScene } from './scenes/unique-early.js?v=6';
+import { renderUniqueMidScene } from './scenes/unique-mid.js?v=6';
+import { renderUniqueModernScene } from './scenes/unique-modern.js?v=6';
+import { renderPrehistoryScene } from './scenes/prehistory.js?v=6';
+import { renderAncientScene } from './scenes/ancient.js?v=6';
+import { renderMedievalScene } from './scenes/medieval.js?v=6';
+import { renderModernScene } from './scenes/modern.js?v=6';
+import { seeded, signedJitter } from './scenes/helpers.js?v=6';
+import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js?v=6';
+import { renderDioramaEasterEgg } from './easter-eggs.js?v=6';
 
 let uidCounter = 0;
 
