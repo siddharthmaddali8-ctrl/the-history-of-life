@@ -1507,8 +1507,10 @@ body {
    Legs patter ONLY while walking; wings beat rapidly ONLY while flying/fluttering.
    ========================================================================== */
 .kz-bird-actor {
-  transform-box: fill-box;
-  transform-origin: center bottom;
+  /* js/bird-ai.js builds the full transform (including its own pivot at the feet),
+     so keep the SVG default origin and let the attribute transform apply as-is. */
+  transform-box: view-box;
+  transform-origin: 0 0;
 }
 
 @keyframes kzLegStepL {
@@ -1567,6 +1569,114 @@ body {
 
 .kz-bird-actor.is-flying .kz-wing-flutter {
   animation: kzWingFlutter 0.26s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Kurzgesagt Cantering Horse (#019) — jointed legs pivot at their local origin
+   ========================================================================== */
+.kz-horse-leg,
+.kz-horse-head,
+.kz-horse-mane,
+.kz-horse-tail {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation-duration: 0.84s;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+
+.kz-horse-front-upper { animation-name: kzHorseFrontUpper; }
+.kz-horse-front-lower { animation-name: kzHorseFrontLower; }
+.kz-horse-hind-upper { animation-name: kzHorseHindUpper; }
+.kz-horse-hind-lower { animation-name: kzHorseHindLower; }
+.kz-horse-head { animation-name: kzHorseHead; }
+.kz-horse-mane { animation-name: kzHorseMane; animation-delay: -0.1s; }
+.kz-horse-tail { animation-name: kzHorseTail; animation-delay: -0.25s; }
+
+.kz-horse-bob {
+  animation: kzHorseBob 0.84s ease-in-out infinite;
+}
+
+.kz-horse-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kzHorseShadow 0.84s ease-in-out infinite;
+}
+
+.kz-horse-dust {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kzHorseDust 0.9s ease-out infinite;
+}
+
+@keyframes kzHorseFrontUpper {
+  0% { transform: rotate(22deg); }
+  30% { transform: rotate(4deg); }
+  58% { transform: rotate(-28deg); }
+  78% { transform: rotate(-8deg); }
+  100% { transform: rotate(22deg); }
+}
+
+@keyframes kzHorseFrontLower {
+  0% { transform: rotate(4deg); }
+  18% { transform: rotate(58deg); }
+  38% { transform: rotate(78deg); }
+  58% { transform: rotate(-4deg); }
+  100% { transform: rotate(4deg); }
+}
+
+@keyframes kzHorseHindUpper {
+  0% { transform: rotate(-24deg); }
+  40% { transform: rotate(16deg); }
+  62% { transform: rotate(26deg); }
+  82% { transform: rotate(-4deg); }
+  100% { transform: rotate(-24deg); }
+}
+
+@keyframes kzHorseHindLower {
+  0% { transform: rotate(6deg); }
+  40% { transform: rotate(-6deg); }
+  64% { transform: rotate(-46deg); }
+  84% { transform: rotate(-30deg); }
+  100% { transform: rotate(6deg); }
+}
+
+@keyframes kzHorseBob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-4px) rotate(-1.6deg); }
+  60% { transform: translateY(1.5px) rotate(1.2deg); }
+}
+
+@keyframes kzHorseHead {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-5deg); }
+  65% { transform: rotate(4deg); }
+}
+
+@keyframes kzHorseMane {
+  0%, 100% { transform: skewX(0deg) rotate(0deg); }
+  50% { transform: skewX(-6deg) rotate(-2deg); }
+}
+
+@keyframes kzHorseTail {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(9deg); }
+}
+
+@keyframes kzHorseShadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.3; }
+  30% { transform: scaleX(0.9); opacity: 0.22; }
+}
+
+@keyframes kzHorseDust {
+  0% { transform: translate(6px, 0) scale(0.3); opacity: 0; }
+  20% { opacity: 0.75; }
+  100% { transform: translate(-14px, -8px) scale(1.5); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kz-horse-leg, .kz-horse-head, .kz-horse-mane, .kz-horse-tail,
+  .kz-horse-bob, .kz-horse-shadow, .kz-horse-dust { animation: none; }
 }
 
 /* ==========================================================================
