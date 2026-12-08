@@ -494,8 +494,8 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
           <circle cx="0" cy="0" r="28" fill="#2176FF"/>
           <path d="M-16 -8 Q-4 -20 10 -6 Q14 8 -6 16 Z" fill="#00E07A"/>
         </g>
-        <!-- Cratered Lunar Surface -->
-        <path d="M0 236 Q84 214 170 226 T340 238 L340 260 L0 260 Z" fill="#9BB3DE"/>
+        <!-- Cratered Lunar Surface (tapered seamlessly to baseline) -->
+        <path d="M0 260 C56 218 118 214 176 226 C236 238 288 220 340 260 Z" fill="#9BB3DE" opacity="0.92"/>
         <ellipse cx="96" cy="242" rx="22" ry="6" fill="#6F86B3"/>
         <ellipse cx="256" cy="244" rx="18" ry="5" fill="#6F86B3"/>
         <!-- Golden Apollo Lunar Lander Module -->
