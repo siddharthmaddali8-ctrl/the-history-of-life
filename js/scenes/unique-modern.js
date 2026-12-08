@@ -216,7 +216,8 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         <!-- Launching vintage Kurzgesagt WWII propeller fighter lifting off the flight deck -->
         <g transform="translate(106, 108) rotate(-18)">
           <g class="kz-bob">
-            <line class="kz-dash" x1="-58" y1="6" x2="-22" y2="6" stroke="#B8EEFF" stroke-width="3" stroke-dasharray="8 6" opacity="0.75"/>
+            <path d="M-64 7 Q-42 5 -22 6" stroke="#E0F7FF" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.5"/>
+            <path d="M-54 11 Q-38 9 -24 9" stroke="#6BF0FF" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.4"/>
             <path d="M-24 0 L18 -4 C24 -4 28 -1 28 2 C28 5 24 8 18 8 L-24 6 Z" fill="#3A86FF"/>
             <path d="M-22 3 L24 3 C22 7 18 8 14 8 L-22 6 Z" fill="#1D4ED8" opacity="0.55"/>
             <path d="M-4 -4 L8 -16 L14 -14 L6 -3 Z" fill="#6BF0FF"/>
