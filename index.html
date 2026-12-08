@@ -3,77 +3,94 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The History of Life — Interactive Kurzgesagt-Style Timeline</title>
-  <meta name="description" content="Explore 108 defining moments of human history from the discovery of fire to the present day in an interactive, animated Kurzgesagt-style serpentine timeline." />
+  <title>The History of Life — Seamless Horizontal Kurzgesagt Timeline</title>
+  <meta name="description" content="Glide horizontally through 108 defining moments of human history from the discovery of fire to the present day in a seamless, animated Kurzgesagt-style panorama." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
-  <!-- Ambient twinkling starfield backdrop -->
-  <div class="starfield" aria-hidden="true"></div>
+  <!-- Live Scroll-Reactive Cosmic Canvas (Parallax Stars, Nebulae, Falling Meteors & Sparks) -->
+  <canvas id="cosmic-fx-canvas" class="cosmic-fx-canvas" aria-hidden="true"></canvas>
 
-  <!-- Poster-Style Hero Header -->
-  <header class="hero-header">
-    <div class="hero-badge">INTERACTIVE HISTORY INFOGRAPHIC</div>
-    <h1 class="hero-title">THE HISTORY OF LIFE</h1>
-    <p class="hero-subtitle">
-      From the Discovery of Fire to Now &bull; <span id="total-events-count">108</span> Animated Milestones
-    </p>
-    <p class="hero-lead">
-      Follow the glowing river of time across 1.5 million years. Click any animated illustration to dive deep into the story behind each breakthrough.
-    </p>
+  <!-- Compact Top Poster Header & Navigation Bar -->
+  <header class="top-hud">
+    <div class="hud-brand-row">
+      <div class="hud-title-group">
+        <span class="hero-badge">KURZGESAGT-STYLE PANORAMA</span>
+        <h1 class="hero-title">THE HISTORY OF LIFE</h1>
+        <span class="hud-subtitle">~1,500,000 BCE &rarr; Present &bull; <strong id="total-events-count">108</strong> Milestones</span>
+      </div>
 
-    <div class="hero-stats">
-      <div class="stat-pill">
-        <span class="stat-dot" style="background:#FF6B2B"></span>
-        <span>~1,500,000 BCE &rarr; Present</span>
+      <div class="hud-actions">
+        <div class="stat-pill">
+          <span class="stat-dot" style="background:#00F5D4"></span>
+          <span>Explored: <strong id="explored-count">0</strong> / <span id="explored-total">108</span></span>
+        </div>
+        <button id="meteor-burst-btn" class="btn-fx" type="button" title="Launch a meteor shower!">
+          &#9732;&#65039; Meteor Shower
+        </button>
+        <button id="random-event-btn" class="btn-surprise" type="button">
+          &#10024; Random
+        </button>
       </div>
-      <div class="stat-pill">
-        <span class="stat-dot" style="background:#00F5D4"></span>
-        <span>Explored: <strong id="explored-count">0</strong> / <span id="explored-total">108</span></span>
-      </div>
-      <button id="random-event-btn" class="btn-surprise" type="button">
-        <span>&#10024;</span> Random Moment
-      </button>
     </div>
-  </header>
 
-  <!-- Sticky Era & Search Control Bar -->
-  <nav class="control-bar" aria-label="Timeline controls">
-    <div class="control-bar-inner">
+    <!-- Search & Era Quick-Glide Pills -->
+    <nav class="control-bar" aria-label="Timeline controls">
       <div class="search-box">
         <span class="search-icon" aria-hidden="true">&#128269;</span>
         <input
           id="search-input"
           type="search"
-          placeholder="Search 108 events (e.g. fire, pyramids, DNA, Apollo, AI)..."
+          placeholder="Search 108 events (fire, pyramids, CRISPR, Apollo, AI)..."
           autocomplete="off"
         />
         <button id="clear-search-btn" class="clear-search" type="button" hidden aria-label="Clear search">&times;</button>
       </div>
-      <div class="era-pills" id="era-pills" role="tablist" aria-label="Filter by historical era"></div>
-    </div>
+      <div class="era-pills" id="era-pills" role="tablist" aria-label="Jump to historical era"></div>
+    </nav>
+
     <div class="progress-track" aria-hidden="true">
       <div class="progress-fill" id="explored-progress-bar"></div>
     </div>
-  </nav>
+  </header>
 
-  <!-- Active Filter Banner (shown when searching or filtering) -->
+  <!-- Active Search Banner -->
   <div class="filter-status" id="filter-status" hidden>
     <span id="filter-status-text"></span>
-    <button id="reset-filters-btn" class="btn-reset" type="button">Show Full Serpentine Timeline</button>
+    <button id="reset-filters-btn" class="btn-reset" type="button">Return to Full Seamless Panorama</button>
   </div>
 
-  <!-- Main Winding Serpentine Timeline -->
-  <main class="timeline-stage" id="timeline-stage">
-    <div id="timeline-root" class="serpentine-timeline"></div>
+  <!-- Main Seamless Side-Scrolling Panoramic Timeline Stage -->
+  <main class="panorama-stage" id="timeline-stage">
+    <button id="scroll-left-btn" class="stage-nav-arrow stage-nav-left" type="button" aria-label="Scroll timeline left">
+      &lsaquo;
+    </button>
+    <button id="scroll-right-btn" class="stage-nav-arrow stage-nav-right" type="button" aria-label="Scroll timeline right">
+      &rsaquo;
+    </button>
+
+    <div id="timeline-viewport" class="panorama-viewport" tabindex="0" aria-label="Horizontal scrolling timeline of human history">
+      <div id="timeline-root" class="panorama-root"></div>
+    </div>
+
     <div id="empty-state" class="empty-state" hidden>
       <div class="empty-icon">&#128301;</div>
       <h3>No historical moments match that search</h3>
       <p>Try searching for an era, civilization, or invention like "fire", "printing", "space", or "vaccine".</p>
       <button id="empty-reset-btn" class="btn-surprise" type="button">Reset Search</button>
+    </div>
+
+    <!-- Interactive Bottom Rainbow Minimap Scrubber -->
+    <div class="minimap-hud" id="minimap-hud">
+      <div class="minimap-info">
+        <span class="minimap-era-dot" id="minimap-era-dot"></span>
+        <strong id="minimap-era-name">Dawn of Fire &amp; Stone</strong>
+        <span class="minimap-hint">Scroll wheel, drag, or scrub the rainbow bar &larr; &rarr;</span>
+      </div>
+      <div class="minimap-scrubber" id="minimap-scrubber" role="slider" aria-label="Timeline position scrubber" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></div>
     </div>
   </main>
 
@@ -93,8 +110,8 @@
 
   <!-- Footer -->
   <footer class="site-footer">
-    <p><strong>THE HISTORY OF LIFE</strong> &bull; An interactive journey across 108 milestones of human curiosity, science, and civilization.</p>
-    <p class="footer-hint">Tip: Click any illustration to explore in detail. Inside an event, use <kbd>&larr;</kbd> <kbd>&rarr;</kbd> keys to travel through time and <kbd>Esc</kbd> to return.</p>
+    <p><strong>THE HISTORY OF LIFE</strong> &bull; An interactive horizontal panorama across 108 milestones of human curiosity, science, and civilization.</p>
+    <p class="footer-hint">Tip: Use your mouse wheel or drag left/right to glide through time with meteors &amp; parallax. Click any scene to open its full story.</p>
   </footer>
 
   <!-- Event Deep-Dive Modal -->
