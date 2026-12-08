@@ -97,14 +97,35 @@ export function kzTree(x, y, scale = 1, trunk = '#6B3423', leaf1 = '#00E07A', le
   `;
 }
 
-export function kzBird(x, y, scale = 0.85, bodyColor = '#00D4E6', wingColor = '#3A86FF', beakColor = '#FFB800', flip = false, prop = 'none', species = null) {
+const FLYING_SPECIES = new Set(['flapping', 'owl']);
+
+export function kzBird(x, y, scale = 0.85, bodyColor = '#00D4E6', wingColor = '#3A86FF', beakColor = '#FFB800', flip = false, prop = 'none', species = null, motion = 'auto') {
   const dir = flip ? -1 : 1;
-  const chosenSpecies = species || BIRD_SPECIES[(birdIndexCounter++) % BIRD_SPECIES.length];
+  const idx = birdIndexCounter++;
+  const chosenSpecies = species || BIRD_SPECIES[idx % BIRD_SPECIES.length];
   const inner = renderBirdSpecies(chosenSpecies, bodyColor, wingColor, beakColor, prop);
+
+  let motionClass = 'kz-bird-walk-a';
+  if (motion !== 'auto') {
+    motionClass = motion;
+  } else if (FLYING_SPECIES.has(chosenSpecies) || y < 145) {
+    const flyModes = ['kz-bird-fly-a', 'kz-bird-fly-b', 'kz-bird-swoop'];
+    motionClass = flyModes[idx % flyModes.length];
+  } else if (y < 192) {
+    // Perched on rooftops / elevated ledges: tighter playful pacing & hopping so they stay on the ledge
+    const perchModes = ['kz-bird-perch-a', 'kz-bird-perch-b'];
+    motionClass = perchModes[idx % perchModes.length];
+  } else {
+    // Ground roaming: lively walking & hopping back and forth across their diorama
+    const walkModes = ['kz-bird-walk-a', 'kz-bird-hop-a', 'kz-bird-walk-b', 'kz-bird-hop-b'];
+    motionClass = walkModes[idx % walkModes.length];
+  }
+
+  const delay = -((idx * 1.43) % 8.4).toFixed(2);
 
   return `
     <g transform="translate(${x}, ${y}) scale(${(scale * dir).toFixed(2)}, ${scale})">
-      <g class="kz-bob">
+      <g class="kz-bird-actor ${motionClass}" style="animation-delay:${delay}s">
         ${inner}
       </g>
     </g>
@@ -113,56 +134,72 @@ export function kzBird(x, y, scale = 0.85, bodyColor = '#00D4E6', wingColor = '#
 
 export function seamlessGround(uid, c1, c2, style = 'hills', seed = 1) {
   const s = seeded(seed, 30);
-  if (style === 'ocean') {
-    return `
-      <path d="M0 242 Q42 224 88 238 T176 234 T264 240 T340 238 L340 260 L0 260 Z" fill="${c2}" opacity="0.65"/>
-      <path d="M0 248 Q56 234 114 246 T228 242 T340 248 L340 260 L0 260 Z" fill="${c1}"/>
-      <path d="M30 246 Q56 240 82 246" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.45"/>
-      <path d="M210 248 Q242 242 274 248" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.4"/>
-    `;
-  }
-  if (style === 'desert') {
-    return `
-      <path d="M0 246 Q70 ${216 + (s % 12)} 150 234 T300 226 L340 246 L340 260 L0 260 Z" fill="${c2}" opacity="0.62"/>
-      <path d="M0 250 Q95 228 190 242 T340 248 L340 260 L0 260 Z" fill="${c1}"/>
-    `;
-  }
-  if (style === 'volcanic') {
-    return `
-      <path d="M0 248 L38 228 L82 238 L140 218 L204 236 L266 222 L310 238 L340 248 L340 260 L0 260 Z" fill="#2A1636"/>
-      <path d="M0 250 Q84 234 170 242 T340 250 L340 260 L0 260 Z" fill="${c2}" opacity="0.85"/>
-      <path d="M60 252 Q140 244 210 254" stroke="${c1}" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.8"/>
-    `;
-  }
-  if (style === 'city') {
-    return `
-      <g opacity="0.55" fill="#182F5E">
-        <rect x="18" y="210" width="22" height="50" rx="2"/>
-        <rect x="46" y="196" width="26" height="64" rx="2"/>
-        <rect x="268" y="200" width="24" height="60" rx="2"/>
-        <rect x="298" y="216" width="20" height="44" rx="2"/>
-      </g>
-      <path d="M0 248 Q88 232 170 240 T340 248 L340 260 L0 260 Z" fill="${c2}" opacity="0.85"/>
-      <rect x="0" y="250" width="340" height="10" fill="${c1}" opacity="0.5"/>
-    `;
-  }
-  if (style === 'cosmic') {
-    return `
-      <path d="M0 248 Q86 222 170 236 T340 248 L340 260 L0 260 Z" fill="#172A54" opacity="0.85"/>
-      <path d="M0 252 Q110 236 220 246 T340 252 L340 260 L0 260 Z" fill="${c2}" opacity="0.65"/>
-      <ellipse cx="170" cy="256" rx="130" ry="9" fill="${c1}" opacity="0.28"/>
-    `;
-  }
-  const h1 = 216 + (s % 14);
-  const h2 = 222 + ((s * 3) % 12);
-  return `
-    <path d="M0 248 Q64 ${h1} 138 234 T276 ${h2} L340 248 L340 260 L0 260 Z" fill="${c2}" opacity="0.58"/>
-    <path d="M0 250 Q92 230 184 242 T340 248 L340 260 L0 260 Z" fill="${c1}" opacity="0.9"/>
-    <circle cx="42" cy="248" r="9" fill="${c2}" opacity="0.75"/>
-    <circle cx="54" cy="251" r="7" fill="${c1}"/>
-    <circle cx="292" cy="249" r="10" fill="${c2}" opacity="0.75"/>
-    <circle cx="304" cy="252" r="7" fill="${c1}"/>
+  const maskId = `${uid}-edge-fade`;
+  const fadeDefs = `
+    <defs>
+      <linearGradient id="${maskId}-grad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#000000"/>
+        <stop offset="15%" stop-color="#FFFFFF"/>
+        <stop offset="85%" stop-color="#FFFFFF"/>
+        <stop offset="100%" stop-color="#000000"/>
+      </linearGradient>
+      <mask id="${maskId}">
+        <rect x="0" y="170" width="340" height="95" fill="url(#${maskId}-grad)"/>
+      </mask>
+    </defs>
   `;
+
+  let shapes = '';
+  if (style === 'ocean') {
+    shapes = `
+      <path d="M0 260 C38 232 76 232 114 242 C156 252 198 228 242 238 C282 248 312 244 340 260 Z" fill="${c2}" opacity="0.65"/>
+      <path d="M0 260 C46 242 92 238 140 248 C188 256 238 238 286 246 C312 250 326 254 340 260 Z" fill="${c1}" opacity="0.92"/>
+      <path d="M52 248 Q78 242 104 248" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.45"/>
+      <path d="M214 248 Q244 242 274 248" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.4"/>
+    `;
+  } else if (style === 'desert') {
+    const peak = 218 + (s % 12);
+    shapes = `
+      <path d="M0 260 C48 ${peak} 112 224 172 236 C232 248 286 ${peak + 4} 340 260 Z" fill="${c2}" opacity="0.62"/>
+      <path d="M0 260 C64 236 132 234 196 244 C252 252 298 242 340 260 Z" fill="${c1}" opacity="0.92"/>
+    `;
+  } else if (style === 'volcanic') {
+    shapes = `
+      <path d="M0 260 L42 236 L86 242 L144 222 L204 238 L264 226 L306 242 L340 260 Z" fill="#2A1636" opacity="0.9"/>
+      <path d="M0 260 C68 238 142 238 212 246 C268 252 308 246 340 260 Z" fill="${c2}" opacity="0.85"/>
+      <path d="M74 252 Q146 244 218 254" stroke="${c1}" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.8"/>
+    `;
+  } else if (style === 'city') {
+    shapes = `
+      <g opacity="0.52" fill="#182F5E">
+        <rect x="34" y="214" width="22" height="46" rx="2"/>
+        <rect x="62" y="200" width="26" height="60" rx="2"/>
+        <rect x="252" y="204" width="24" height="56" rx="2"/>
+        <rect x="282" y="218" width="20" height="42" rx="2"/>
+      </g>
+      <path d="M0 260 C66 238 136 238 198 244 C256 250 300 244 340 260 Z" fill="${c2}" opacity="0.85"/>
+      <path d="M18 260 Q170 244 322 260 Z" fill="${c1}" opacity="0.45"/>
+    `;
+  } else if (style === 'cosmic') {
+    shapes = `
+      <path d="M0 260 C66 226 134 232 192 240 C252 248 296 236 340 260 Z" fill="#172A54" opacity="0.82"/>
+      <path d="M0 260 C82 240 168 240 248 248 C294 252 320 254 340 260 Z" fill="${c2}" opacity="0.65"/>
+      <ellipse cx="170" cy="256" rx="126" ry="8" fill="${c1}" opacity="0.28"/>
+    `;
+  } else {
+    const h1 = 220 + (s % 12);
+    const h2 = 224 + ((s * 3) % 10);
+    shapes = `
+      <path d="M0 260 C54 ${h1} 118 228 176 238 C236 248 286 ${h2} 340 260 Z" fill="${c2}" opacity="0.58"/>
+      <path d="M0 260 C72 234 146 236 210 244 C264 250 304 244 340 260 Z" fill="${c1}" opacity="0.9"/>
+      <circle cx="62" cy="250" r="8" fill="${c2}" opacity="0.7"/>
+      <circle cx="74" cy="253" r="6" fill="${c1}"/>
+      <circle cx="272" cy="250" r="9" fill="${c2}" opacity="0.7"/>
+      <circle cx="284" cy="253" r="6" fill="${c1}"/>
+    `;
+  }
+
+  return `${fadeDefs}<g mask="url(#${maskId})">${shapes}</g>`;
 }
 
 export function kzMountainRange(x, y, cBack = '#1C3564', cFront = '#274885', snow = '#B8EEFF') {
