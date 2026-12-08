@@ -187,19 +187,26 @@ export function renderPrehistoryScene(scene, event, uid, [c1, c2, c3]) {
 
     case 'pottery':
       return `
-        ${kzGlow(uid, 170, 154, 84, c1, 0.25)}
+        ${kzGlow(uid, 170, 154, 92, c1, 0.28)}
         ${kzSparkles(s, c2, c3)}
-        ${kzTree(48, 240, 0.85, '#6B3423', '#00E07A', '#009E60', 'palm')}
+        ${kzTree(48, 240, 0.86, '#6B3423', '#00E07A', '#009E60', 'palm')}
         ${seamlessGround(uid, '#B56E3E', '#5C2D1E', 'desert', s)}
+        <!-- Small companion clay bowl & kiln embers -->
+        <ellipse cx="268" cy="238" rx="18" ry="5" fill="#071021" opacity="0.28"/>
+        <path d="M254 226 L282 226 C280 237 274 240 268 240 C262 240 256 237 254 226 Z" fill="#C97E50"/>
         <g transform="translate(170, 152)">
           <g class="kz-bob">
-            <path d="M-36 -28 C-62 -28 -64 12 -36 18" stroke="${c2}" stroke-width="9" stroke-linecap="round" fill="none"/>
-            <path d="M36 -28 C62 -28 64 12 36 18" stroke="${c2}" stroke-width="9" stroke-linecap="round" fill="none"/>
+            <!-- Ornate cel-shaded amphora with glossy ceramic highlight & deep right shadow -->
+            <path d="M-36 -28 C-62 -28 -64 12 -36 18" stroke="${c2}" stroke-width="9" fill="none"/>
+            <path d="M36 -28 C62 -28 64 12 36 18" stroke="${c2}" stroke-width="9" fill="none"/>
             <path d="M-26 -56 L26 -56 L20 -30 C52 -12 54 44 26 76 L-26 76 C-54 44 -52 -12 -20 -30 Z" fill="${c1}"/>
+            <path d="M4 -56 L26 -56 L20 -30 C52 -12 54 44 26 76 L4 76 C22 44 22 -12 4 -30 Z" fill="#071021" opacity="0.22"/>
+            <path d="M-26 -14 C-34 8 -32 34 -20 56" stroke="#FFFFFF" stroke-width="4" fill="none" opacity="0.28"/>
             <rect x="-32" y="-64" width="64" height="12" rx="6" fill="${c2}"/>
+            <line x1="-26" y1="-61" x2="26" y2="-61" stroke="#FFF8E7" stroke-width="2" opacity="0.6"/>
             <rect x="-32" y="72" width="64" height="12" rx="6" fill="#7D3B24"/>
-            <rect x="-43" y="4" width="86" height="14" fill="${c3}"/>
-            <path d="M-40 11 L-30 4 L-20 11 L-10 4 L0 11 L10 4 L20 11 L30 4 L40 11" stroke="#FFF3B0" stroke-width="3" fill="none"/>
+            <rect x="-43" y="4" width="86" height="14" rx="3" fill="${c3}"/>
+            <path d="M-40 11 Q-35 4 -30 11 Q-25 18 -20 11 Q-15 4 -10 11 Q-5 18 0 11 Q5 4 10 11 Q15 18 20 11 Q25 4 30 11 Q35 18 40 11" stroke="#FFF3B0" stroke-width="2.8" fill="none"/>
             <circle cx="-18" cy="36" r="6" fill="${c2}"/>
             <circle cx="0" cy="36" r="6" fill="${c2}"/>
             <circle cx="18" cy="36" r="6" fill="${c2}"/>
@@ -211,21 +218,27 @@ export function renderPrehistoryScene(scene, event, uid, [c1, c2, c3]) {
 
     case 'wheel':
       return `
-        ${kzGlow(uid, 170, 154, 84, c2, 0.25)}
-        ${kzCloud(256, 62, 0.85, '#FFE066', 0.2)}
+        ${kzGlow(uid, 170, 154, 92, c2, 0.28)}
+        ${kzCloud(256, 62, 0.85, '#FFE066', 0.22)}
         ${kzTree(42, 240, 0.9, '#6B3423', '#00E07A', '#009E60', 'round')}
         ${seamlessGround(uid, '#D4A373', '#7D4E2D', 'desert', s)}
-        <line class="kz-dash" x1="24" y1="130" x2="88" y2="130" stroke="${c3}" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>
-        <line class="kz-dash" x1="40" y1="168" x2="94" y2="168" stroke="${c2}" stroke-width="3.5" stroke-dasharray="8 8" stroke-linecap="round"/>
+        <line class="kz-dash" x1="24" y1="130" x2="88" y2="130" stroke="${c3}" stroke-width="4" stroke-dasharray="10 8"/>
+        <line class="kz-dash" x1="40" y1="168" x2="94" y2="168" stroke="${c2}" stroke-width="3.5" stroke-dasharray="8 8"/>
+        <ellipse cx="170" cy="240" rx="58" ry="8" fill="#071021" opacity="0.32"/>
         <g transform="translate(170, 166)">
           <g class="kz-spin-slow">
-            <circle cx="0" cy="0" r="66" fill="none" stroke="${c1}" stroke-width="14"/>
+            <circle cx="0" cy="0" r="68" fill="none" stroke="#5C2D1E" stroke-width="18"/>
+            <circle cx="0" cy="0" r="66" fill="none" stroke="${c1}" stroke-width="13"/>
             <circle cx="0" cy="0" r="56" fill="none" stroke="${c2}" stroke-width="4"/>
             ${[0, 45, 90, 135].map((ang) => `
-              <line x1="-58" y1="0" x2="58" y2="0" stroke="${c2}" stroke-width="7" stroke-linecap="round" transform="rotate(${ang})"/>
+              <line x1="-58" y1="0" x2="58" y2="0" stroke="${c2}" stroke-width="7" transform="rotate(${ang})"/>
             `).join('')}
-            <circle cx="0" cy="0" r="16" fill="${c3}"/>
-            <circle cx="0" cy="0" r="7" fill="#FFF3B0"/>
+            <!-- Bronze rim rivets -->
+            ${[0, 60, 120, 180, 240, 300].map((ang) => `
+              <circle cx="${Math.round(Math.cos(ang * Math.PI / 180) * 66)}" cy="${Math.round(Math.sin(ang * Math.PI / 180) * 66)}" r="3" fill="#FFF3B0"/>
+            `).join('')}
+            <circle cx="0" cy="0" r="18" fill="${c3}"/>
+            <circle cx="0" cy="0" r="8" fill="#FFF3B0"/>
           </g>
         </g>
         ${kzBird(266, 214, 0.88, '#00D4E6', '#3A86FF', '#FFB800', true, 'none')}
