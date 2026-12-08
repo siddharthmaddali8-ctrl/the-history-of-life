@@ -1,9 +1,91 @@
 // Shared Kurzgesagt Flat-Vector Panoramic Primitives (v2.2)
 // CRITICAL: Every CSS animation class (kz-bob, kz-sway, kz-tilt, kz-spin-slow)
 // is placed on an INNER <g> so it NEVER overrides the outer SVG transform="translate(x, y)"!
-import { BIRD_SPECIES, renderBirdSpecies } from './birds.js?v=6';
+import { BIRD_SPECIES, renderBirdSpecies } from './birds.js?v=7';
 
 let birdIndexCounter = 0;
+let currentBirdEvent = null;
+let localBirdInEvent = 0;
+
+export function setCurrentBirdContext(event) {
+  currentBirdEvent = event || null;
+  localBirdInEvent = 0;
+  if (typeof globalThis !== 'undefined') {
+    globalThis.__kzBirdCtx = { event: currentBirdEvent, slot: 0 };
+  }
+}
+
+const SCENE_PROP_PAIRS = {
+  fire: ['torch', 'spear'],
+  tools: ['axe', 'spear'],
+  'cave-art': ['paintbrush', 'torch'],
+  migration: ['backpack', 'spear'],
+  farming: ['farmer', 'pottery'],
+  pottery: ['pottery', 'paintbrush'],
+  wheel: ['builder', 'wrench'],
+  writing: ['tablet', 'scroll'],
+  temple: ['builder', 'torch'],
+  pyramid: ['pharaoh', 'builder'],
+  city: ['builder', 'scroll'],
+  scroll: ['scroll', 'glasses'],
+  ship: ['captain', 'compass'],
+  'war-empire': ['sword', 'helmet'],
+  culture: ['lyre', 'paintbrush'],
+  compass: ['compass', 'captain'],
+  printing: ['book', 'glasses'],
+  telescope: ['telescope', 'glasses'],
+  microscope: ['flask', 'glasses'],
+  steam: ['wrench', 'builder'],
+  electricity: ['bulb', 'wrench'],
+  flight: ['pilot', 'flag'],
+  medicine: ['doctor', 'flask'],
+  science: ['flask', 'telescope'],
+  atom: ['atom-orb', 'flask'],
+  computer: ['laptop', 'glasses'],
+  dna: ['dna-wand', 'flask'],
+  space: ['astronaut', 'flag'],
+  internet: ['laptop', 'phone'],
+  ai: ['vr', 'laptop'],
+  'earth-climate': ['farmer', 'flask']
+};
+
+function resolveContextualProp(prop, event, slot) {
+  if (prop && prop !== 'none') return prop;
+  if (!event) return 'none';
+  const id = event.id;
+  const title = (event.title || '').toLowerCase();
+
+  // Bespoke high-charisma event overrides
+  if (id === 16 || title.includes('brewing')) return slot % 2 === 0 ? 'mug' : 'farmer';
+  if (id === 19 || title.includes('horse')) return slot % 2 === 0 ? 'cowboy' : 'farmer';
+  if (id === 18 || id === 23 || id === 32 || title.includes('bronze') || title.includes('iron') || title.includes('copper')) {
+    return slot % 2 === 0 ? 'hammer' : 'axe';
+  }
+  if (id === 30 || title.includes('hammurabi') || title.includes('magna carta') || title.includes('democracy') || title.includes('rights')) {
+    return slot % 2 === 0 ? 'scales' : 'scroll';
+  }
+  if (id === 89) return 'soldier';
+  if (id === 109) return 'pilot';
+  if (id === 110 || title.includes('berlin wall')) return slot % 2 === 0 ? 'flag' : 'hammer';
+  if (title.includes('pyramid') || title.includes('egypt') || title.includes('rosetta')) {
+    return slot % 2 === 0 ? 'pharaoh' : 'builder';
+  }
+  if (title.includes('silk road') || title.includes('marco polo') || title.includes('americas')) {
+    return slot % 2 === 0 ? 'backpack' : 'compass';
+  }
+  if (title.includes('olympic') || title.includes('music') || title.includes('renaissance') || title.includes('shang')) {
+    return slot % 2 === 0 ? 'lyre' : 'paintbrush';
+  }
+  if (title.includes('moon') || title.includes('apollo') || title.includes('sputnik') || title.includes('voyager') || title.includes('webb')) {
+    return slot % 2 === 0 ? 'astronaut' : 'flag';
+  }
+  if (title.includes('vaccine') || title.includes('penicillin') || title.includes('germ') || title.includes('anesthesia') || title.includes('mrna')) {
+    return slot % 2 === 0 ? 'doctor' : 'flask';
+  }
+
+  const pair = SCENE_PROP_PAIRS[event.scene] || ['scroll', 'glasses'];
+  return pair[slot % pair.length];
+}
 
 export function seeded(seed, mod = 100) {
   return Math.abs((seed * 2654435761) >>> 0) % mod;
@@ -144,8 +226,12 @@ const FLYING_SPECIES = new Set(['flapping', 'owl']);
 export function kzBird(x, y, scale = 0.85, bodyColor = '#00D4E6', wingColor = '#3A86FF', beakColor = '#FFB800', flip = false, prop = 'none', species = null, motion = 'auto') {
   const dir = flip ? -1 : 1;
   const idx = birdIndexCounter++;
+  const ctx = (typeof globalThis !== 'undefined' && globalThis.__kzBirdCtx) ? globalThis.__kzBirdCtx : null;
+  const activeEvent = ctx ? ctx.event : currentBirdEvent;
+  const slot = ctx ? ctx.slot++ : localBirdInEvent++;
   const chosenSpecies = species || BIRD_SPECIES[idx % BIRD_SPECIES.length];
-  const inner = renderBirdSpecies(chosenSpecies, bodyColor, wingColor, beakColor, prop);
+  const resolvedProp = resolveContextualProp(prop, activeEvent, slot);
+  const inner = renderBirdSpecies(chosenSpecies, bodyColor, wingColor, beakColor, resolvedProp);
 
   let birdMode = 'ground';
   if (motion === 'fly' || FLYING_SPECIES.has(chosenSpecies) || y < 145) {
