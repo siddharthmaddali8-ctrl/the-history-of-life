@@ -8,13 +8,13 @@ import {
   kzSparkles,
   kzTree,
   seamlessGround
-} from './helpers.js?v=7';
+} from './helpers.js?v=11';
 
 export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
   const id = event.id;
 
   switch (id) {
-    // #004 Invention of Clothing â€” Woven Tunic & Bone Needle
+    // #004 Invention of Clothing Ã¢â‚¬â€ Woven Tunic & Bone Needle
     case 4:
       return `
         ${kzGlow(uid, 170, 146, 86, c1, 0.26)}
@@ -40,7 +40,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(74, 218, 0.85, '#00D4E6', '#3A86FF', '#FFB800', false, 'none')}
       `;
 
-    // #008 First Musical Instruments â€” Bone Flute & Floating Music Notes
+    // #008 First Musical Instruments Ã¢â‚¬â€ Bone Flute & Floating Music Notes
     case 8:
       return `
         ${kzGlow(uid, 170, 142, 86, c2, 0.26)}
@@ -74,7 +74,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(260, 218, 0.84, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none')}
       `;
 
-    // #009 Domestication of the Dog â€” Geometric Kurzgesagt Wolf/Dog by Campfire
+    // #009 Domestication of the Dog Ã¢â‚¬â€ Geometric Kurzgesagt Wolf/Dog by Campfire
     case 9:
       return `
         ${kzGlow(uid, 170, 166, 86, '#FF6B2B', 0.25)}
@@ -113,7 +113,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(74, 218, 0.82, '#00D4E6', '#3A86FF', '#FFB800', false, 'none')}
       `;
 
-    // #018 Copper Smelting â€” Molten Crucible & Glowing Anvil
+    // #018 Copper Smelting Ã¢â‚¬â€ Molten Crucible & Glowing Anvil
     case 18:
       return `
         ${kzGlow(uid, 170, 152, 88, '#FF6B2B', 0.3)}
@@ -139,7 +139,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(264, 218, 0.86, '#FF4D79', '#9B5CFF', '#FFB800', true, 'helmet')}
       `;
 
-    // #032 The Iron Age Begins â€” Grounded Kurzgesagt Bloomery Smelting Furnace, Oak-Stump Anvil & Forged Blade
+    // #032 The Iron Age Begins Ã¢â‚¬â€ Grounded Kurzgesagt Bloomery Smelting Furnace, Oak-Stump Anvil & Forged Blade
     case 32:
       return `
         ${kzGlow(uid, 170, 152, 92, '#FF6B2B', 0.3)}
@@ -191,7 +191,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(286, 220, 0.84, '#00D4E6', '#3A86FF', '#FFB800', true, 'none')}
       `;
 
-    // #033 The Phoenician Alphabet â€” Carved Mediterranean Letter Stele & Purple Ship
+    // #033 The Phoenician Alphabet Ã¢â‚¬â€ Carved Mediterranean Letter Stele & Purple Ship
     case 33:
       return `
         ${kzGlow(uid, 170, 146, 84, '#00D4E6', 0.25)}
@@ -206,10 +206,10 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
             <!-- Bold Geometric Alphabet Glyphs (Aleph, Beth, Gimel, A B C) -->
             <text x="-36" y="-22" font-family="Fredoka, sans-serif" font-size="30" font-weight="700" fill="#FF4D79">A</text>
             <text x="-4" y="-22" font-family="Fredoka, sans-serif" font-size="30" font-weight="700" fill="#00B4D8">B</text>
-            <text x="24" y="-22" font-family="Fredoka, sans-serif" font-size="30" font-weight="700" fill="#9B5CFF">Î“</text>
-            <text x="-36" y="20" font-family="Fredoka, sans-serif" font-size="28" font-weight="700" fill="#FFB800">Î”</text>
+            <text x="24" y="-22" font-family="Fredoka, sans-serif" font-size="30" font-weight="700" fill="#9B5CFF">ÃŽâ€œ</text>
+            <text x="-36" y="20" font-family="Fredoka, sans-serif" font-size="28" font-weight="700" fill="#FFB800">ÃŽâ€</text>
             <text x="-4" y="20" font-family="Fredoka, sans-serif" font-size="28" font-weight="700" fill="#00E07A">E</text>
-            <text x="24" y="20" font-family="Fredoka, sans-serif" font-size="28" font-weight="700" fill="#FF6B2B">Î©</text>
+            <text x="24" y="20" font-family="Fredoka, sans-serif" font-size="28" font-weight="700" fill="#FF6B2B">ÃŽÂ©</text>
             <rect x="-38" y="42" width="76" height="8" rx="4" fill="#9B5CFF"/>
             <rect x="-26" y="58" width="52" height="6" rx="3" fill="#00B4D8"/>
           </g>
@@ -218,7 +218,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(264, 214, 0.82, '#00F5D4', '#3A86FF', '#FFB800', true, 'none')}
       `;
 
-    // #034 The First Olympic Games â€” Blazing Golden Olympic Cauldron, 5 Rings & Laurel Wreath
+    // #034 The First Olympic Games Ã¢â‚¬â€ Blazing Golden Olympic Cauldron, 5 Rings & Laurel Wreath
     case 34:
       return `
         ${kzGlow(uid, 170, 128, 86, '#FFB800', 0.28)}
@@ -250,7 +250,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(252, 218, 0.86, '#FF4D79', '#9B5CFF', '#FFB800', true, 'laurel')}
       `;
 
-    // #035 Invention of Coinage â€” Gleaming Stack of Stamped Gold Lydian Coins
+    // #035 Invention of Coinage Ã¢â‚¬â€ Gleaming Stack of Stamped Gold Lydian Coins
     case 35:
       return `
         ${kzGlow(uid, 170, 146, 86, '#FFB800', 0.28)}
@@ -285,7 +285,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(268, 218, 0.85, '#FFB800', '#FF6B2B', '#FF4D79', true, 'crown')}
       `;
 
-    // #036 The Axial Age of Ideas â€” Radiant Philosophy Mind, Classical Pillars & Yin-Yang Harmony
+    // #036 The Axial Age of Ideas Ã¢â‚¬â€ Radiant Philosophy Mind, Classical Pillars & Yin-Yang Harmony
     case 36:
       return `
         ${kzGlow(uid, 170, 128, 88, '#9B5CFF', 0.28)}
@@ -315,7 +315,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(256, 218, 0.84, '#FFB800', '#FF6B2B', '#FF4D79', true, 'glasses')}
       `;
 
-    // #039 Unification of China & Great Wall â€” Winding Great Wall over Mountains
+    // #039 Unification of China & Great Wall Ã¢â‚¬â€ Winding Great Wall over Mountains
     case 39:
       return `
         ${kzGlow(uid, 256, 72, 56, '#FFB800', 0.28)}
@@ -334,7 +334,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(168, 218, 0.85, '#FF4D79', '#FFB800', '#FFE066', false, 'helmet')}
       `;
 
-    // #044 Zero & Place-Value Math â€” Radiant Golden Zero & Floating Numerals
+    // #044 Zero & Place-Value Math Ã¢â‚¬â€ Radiant Golden Zero & Floating Numerals
     case 44:
       return `
         ${kzGlow(uid, 170, 134, 88, '#FFB800', 0.3)}
@@ -355,7 +355,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(74, 218, 0.86, '#00F5D4', '#3A86FF', '#FFB800', false, 'glasses')}
       `;
 
-    // #049 Invention of Gunpowder â€” Vibrant Fireworks Bursting Over Pagoda
+    // #049 Invention of Gunpowder Ã¢â‚¬â€ Vibrant Fireworks Bursting Over Pagoda
     case 49:
       return `
         ${kzGlow(uid, 120, 88, 66, '#FF4D79', 0.3)}
@@ -387,7 +387,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(74, 218, 0.85, '#FFB800', '#FF6B2B', '#FF4D79', false, 'none')}
       `;
 
-    // #056 Mechanical Escapement Clocks â€” Ornate Astronomical Clock & Interlocking Gears
+    // #056 Mechanical Escapement Clocks Ã¢â‚¬â€ Ornate Astronomical Clock & Interlocking Gears
     case 56:
       return `
         ${kzGlow(uid, 170, 134, 86, '#FFB800', 0.26)}
@@ -415,7 +415,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(264, 218, 0.85, '#00D4E6', '#3A86FF', '#FFB800', true, 'glasses')}
       `;
 
-    // #064 Copernicus Moves the Earth â€” Heliocentric Solar System
+    // #064 Copernicus Moves the Earth Ã¢â‚¬â€ Heliocentric Solar System
     case 64:
       return `
         ${kzGlow(uid, 170, 132, 92, '#FFB800', 0.32)}
@@ -440,7 +440,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(74, 218, 0.85, '#00F5D4', '#3A86FF', '#FFB800', false, 'glasses')}
       `;
 
-    // #068 Newton's Laws & Gravity â€” Apple Tree + Rainbow Optical Prism
+    // #068 Newton's Laws & Gravity Ã¢â‚¬â€ Apple Tree + Rainbow Optical Prism
     case 68:
       return `
         ${kzGlow(uid, 170, 134, 84, '#00D4E6', 0.25)}
@@ -464,7 +464,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(164, 218, 0.86, '#00D4E6', '#3A86FF', '#FFB800', false, 'glasses')}
       `;
 
-    // #072 First Human Flight â€” Colorful Montgolfier Hot Air Balloon
+    // #072 First Human Flight Ã¢â‚¬â€ Colorful Montgolfier Hot Air Balloon
     case 72:
       return `
         ${kzGlow(uid, 170, 114, 86, '#FFB800', 0.26)}
@@ -486,7 +486,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(74, 218, 0.84, '#00F5D4', '#3A86FF', '#FFB800', false, 'none')}
       `;
 
-    // #083 Periodic Table of Elements â€” Glowing Floating Element Tiles
+    // #083 Periodic Table of Elements Ã¢â‚¬â€ Glowing Floating Element Tiles
     case 83:
       return `
         ${kzGlow(uid, 170, 134, 86, '#00F5D4', 0.26)}
@@ -511,7 +511,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(274, 218, 0.84, '#00F5D4', '#3A86FF', '#FFB800', true, 'glasses')}
       `;
 
-    // #087 Einstein's Relativity & E = mcÂ² â€” Warped Spacetime Grid + Glowing Formula
+    // #087 Einstein's Relativity & E = mcÃ‚Â² Ã¢â‚¬â€ Warped Spacetime Grid + Glowing Formula
     case 87:
       return `
         ${kzGlow(uid, 170, 134, 88, '#9B5CFF', 0.3)}
@@ -525,17 +525,17 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
           <line x1="90" y1="142" x2="128" y2="212"/>
           <line x1="250" y1="142" x2="212" y2="212"/>
         </g>
-        <!-- Heavy Gravity Sphere & Bold E = mcÂ² -->
+        <!-- Heavy Gravity Sphere & Bold E = mcÃ‚Â² -->
         <g transform="translate(170, 118)">
           <g class="kz-bob">
             <circle cx="0" cy="36" r="24" fill="#FFB800"/>
-            <text x="0" y="-12" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="38" font-weight="700" fill="#FFFFFF">E = mcÂ²</text>
+            <text x="0" y="-12" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="38" font-weight="700" fill="#FFFFFF">E = mcÃ‚Â²</text>
           </g>
         </g>
         ${kzBird(74, 218, 0.85, '#FF4D79', '#9B5CFF', '#FFB800', false, 'glasses')}
       `;
 
-    // #099 Apollo 11 Moon Landing â€” Golden Lunar Module + Flag + Blue Earthrise
+    // #099 Apollo 11 Moon Landing Ã¢â‚¬â€ Golden Lunar Module + Flag + Blue Earthrise
     case 99:
       return `
         ${kzGlow(uid, 260, 68, 56, '#3A86FF', 0.32)}
@@ -564,7 +564,7 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(86, 206, 0.88, '#FFFFFF', '#B8EEFF', '#FFB800', false, 'astronaut')}
       `;
 
-    // #107 mRNA Vaccines & James Webb Space Telescope â€” 18-Hexagon Golden JWST Mirror!
+    // #107 mRNA Vaccines & James Webb Space Telescope Ã¢â‚¬â€ 18-Hexagon Golden JWST Mirror!
     case 107:
       return `
         ${kzGlow(uid, 170, 126, 92, '#FFB800', 0.3)}
