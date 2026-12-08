@@ -814,6 +814,7 @@ function render(b, dt) {
 
 export function createBirdAI(viewportEl, options = {}) {
   const followCursor = Boolean(options.followCursor);
+  const modalFollowCursor = Boolean(options.modalFollowCursor || options.followCursor);
   let agents = [];
   const activeNodes = new Set();
   let observer = null;
@@ -867,7 +868,7 @@ export function createBirdAI(viewportEl, options = {}) {
       const item = agents[i];
       if (!item.node || !observer || activeNodes.has(item.node)) updateBird(item.agent, dt, followCursor);
     }
-    for (let i = 0; i < modalAgents.length; i++) updateBird(modalAgents[i], dt, followCursor);
+    for (let i = 0; i < modalAgents.length; i++) updateBird(modalAgents[i], dt, modalFollowCursor);
 
     rafId = requestAnimationFrame(tick);
   }
