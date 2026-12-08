@@ -1,8 +1,8 @@
-// Kurzgesagt-Style Procedural Animated Panoramic SVG Scene Engine (v2)
-// Routes all 31 scene archetypes + bespoke 21st-century dioramas to modular layered renderers.
-// Supports transparent-sky borderless 'panorama' tiles that interlock seamlessly,
-// plus full cosmic-backdrop 'hero' dioramas for the Event Deep-Dive Modal.
+// Kurzgesagt-Style Procedural Animated Panoramic SVG Scene Engine (v2.1)
+// Checks dedicated event-specific landmark scenes first, then routes to modular era renderers.
+// Zero transform collisions — every animated element sits cleanly inside its positioned diorama.
 
+import { renderLandmarkScene } from './scenes/landmarks.js';
 import { renderPrehistoryScene } from './scenes/prehistory.js';
 import { renderAncientScene } from './scenes/ancient.js';
 import { renderMedievalScene } from './scenes/medieval.js';
@@ -41,15 +41,18 @@ export function renderEventSVG(event, variant = 'panorama') {
   const scene = event.scene || 'science';
   const isHero = variant === 'hero';
 
-  let inner = '';
-  if (PREHISTORY_SCENES.has(scene)) {
-    inner = renderPrehistoryScene(scene, event, uid, palette);
-  } else if (ANCIENT_SCENES.has(scene)) {
-    inner = renderAncientScene(scene, event, uid, palette);
-  } else if (MEDIEVAL_SCENES.has(scene)) {
-    inner = renderMedievalScene(scene, event, uid, palette);
-  } else {
-    inner = renderModernScene(scene, event, uid, palette);
+  let inner = renderLandmarkScene(event, uid, palette);
+
+  if (!inner) {
+    if (PREHISTORY_SCENES.has(scene)) {
+      inner = renderPrehistoryScene(scene, event, uid, palette);
+    } else if (ANCIENT_SCENES.has(scene)) {
+      inner = renderAncientScene(scene, event, uid, palette);
+    } else if (MEDIEVAL_SCENES.has(scene)) {
+      inner = renderMedievalScene(scene, event, uid, palette);
+    } else {
+      inner = renderModernScene(scene, event, uid, palette);
+    }
   }
 
   return `
