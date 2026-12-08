@@ -62,16 +62,16 @@ export function kzTree(x, y, scale = 1, trunk = '#6B3423', leaf1 = '#00E07A', le
   if (type === 'pine') {
     inner = `
       <ellipse cx="0" cy="4" rx="18" ry="4" fill="#050B18" opacity="0.34"/>
-      <rect x="-4" y="-16" width="8" height="20" rx="3" fill="${trunk}"/>
-      <rect x="0" y="-16" width="4" height="20" rx="1.5" fill="#071021" opacity="0.32"/>
-      <!-- Multi-tiered cel-shaded Kurzgesagt pine boughs -->
-      <polygon points="0,-60 -24,-18 24,-18" fill="${leaf2}"/>
-      <polygon points="0,-60 0,-18 24,-18" fill="#071021" opacity="0.28"/>
-      <polygon points="0,-78 -19,-38 19,-38" fill="${leaf1}"/>
-      <polygon points="0,-78 0,-38 19,-38" fill="#071021" opacity="0.24"/>
-      <polygon points="0,-94 -12,-58 12,-58" fill="#7CFF6B"/>
-      <polygon points="0,-94 0,-58 12,-58" fill="#00A878" opacity="0.34"/>
-      <path d="M-14 -40 Q0 -44 12 -40" stroke="#B7FF9E" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.5"/>
+      <rect x="-4" y="-16" width="8" height="20" rx="4" fill="${trunk}"/>
+      <rect x="0" y="-16" width="4" height="20" rx="2" fill="#071021" opacity="0.32"/>
+      <!-- Softly curved, organically asymmetric Kurzgesagt pine boughs (zero sharp points!) -->
+      <path d="M-23 -20 C-21 -34 -9 -56 -1 -60 C8 -56 20 -33 23 -19 C12 -15 -11 -16 -23 -20 Z" fill="${leaf2}"/>
+      <path d="M-1 -60 C8 -56 20 -33 23 -19 C13 -16 4 -16 0 -17 Z" fill="#071021" opacity="0.26"/>
+      <path d="M-18 -40 C-15 -54 -7 -73 0 -77 C8 -73 16 -53 18 -39 C8 -35 -8 -36 -18 -40 Z" fill="${leaf1}"/>
+      <path d="M0 -77 C8 -73 16 -53 18 -39 C10 -36 4 -36 0 -37 Z" fill="#071021" opacity="0.22"/>
+      <path d="M-12 -59 C-9 -72 -4 -90 1 -93 C6 -89 11 -71 12 -58 C5 -55 -5 -56 -12 -59 Z" fill="#7CFF6B"/>
+      <path d="M1 -93 C6 -89 11 -71 12 -58 C7 -56 3 -56 1 -57 Z" fill="#00A878" opacity="0.32"/>
+      <path d="M-13 -41 Q0 -45 11 -40" stroke="#B7FF9E" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.5"/>
     `;
   } else if (type === 'palm') {
     inner = `
@@ -191,7 +191,7 @@ export function seamlessGround(uid, c1, c2, style = 'hills', seed = 1) {
     `;
   } else if (style === 'volcanic') {
     shapes = `
-      <path d="M20 260 L72 242 L136 234 L204 242 L268 236 L320 260 Z" fill="${c2}" opacity="0.55"/>
+      <path d="M20 260 C50 242 84 240 128 234 C168 228 202 244 248 236 C282 232 302 244 320 260 Z" fill="${c2}" opacity="0.55"/>
       <path d="M84 254 Q156 246 232 255" stroke="${c1}" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.65"/>
     `;
   } else if (style === 'city') {
@@ -226,16 +226,14 @@ export function seamlessGround(uid, c1, c2, style = 'hills', seed = 1) {
 export function kzMountainRange(x, y, cBack = '#1C3564', cFront = '#274885', snow = '#B8EEFF') {
   return `
     <g transform="translate(${x}, ${y})">
-      <!-- Back peak: sunlit left face + deep shaded right face -->
-      <polygon points="0,78 52,0 104,78" fill="${cBack}"/>
-      <polygon points="52,0 104,78 52,78" fill="#071021" opacity="0.28"/>
-      <polygon points="52,0 64,18 52,14 40,18" fill="${snow}" opacity="0.88"/>
-      <polygon points="52,0 64,18 52,14" fill="#071021" opacity="0.18"/>
-      <!-- Front peak: sunlit left face + deep shaded right face -->
-      <polygon points="58,78 118,12 178,78" fill="${cFront}"/>
-      <polygon points="118,12 178,78 118,78" fill="#071021" opacity="0.32"/>
-      <polygon points="118,12 132,30 118,24 104,30" fill="${snow}" opacity="0.92"/>
-      <polygon points="118,12 132,30 118,24" fill="#071021" opacity="0.2"/>
+      <!-- Back peak: softly rounded, slightly asymmetric organic ridge -->
+      <path d="M0 78 C16 46 36 8 51 2 C64 4 86 44 104 78 Z" fill="${cBack}"/>
+      <path d="M51 2 C64 4 86 44 104 78 L52 78 C54 48 52 22 51 2 Z" fill="#071021" opacity="0.26"/>
+      <path d="M40 19 C45 9 48 3 51 2 C56 3 60 11 64 19 Q57 14 52 17 Q46 13 40 19 Z" fill="${snow}" opacity="0.88"/>
+      <!-- Front peak: organic rolling summit with rounded snow cap -->
+      <path d="M56 78 C74 52 98 18 117 13 C134 15 158 48 178 78 Z" fill="${cFront}"/>
+      <path d="M117 13 C134 15 158 48 178 78 L118 78 C120 52 119 30 117 13 Z" fill="#071021" opacity="0.3"/>
+      <path d="M104 31 C109 21 113 14 117 13 C122 14 127 22 132 31 Q124 25 118 28 Q111 24 104 31 Z" fill="${snow}" opacity="0.92"/>
     </g>
   `;
 }
