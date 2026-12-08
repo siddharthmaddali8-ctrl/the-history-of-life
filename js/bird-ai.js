@@ -160,23 +160,69 @@ function actWait(dur, opts = {}) {
   };
 }
 
+// Natural sparrow hop-turn: quick crouch → tiny hop with a clean 1-frame facing
+// flip at the apex (never squashing scaleX through 0 like a paper cutout) → soft land.
 function actTurn() {
-  let from = 1;
+  let flipped = false;
+  let landed = false;
+  let targetFacing = 1;
   return {
-    dur: 0.2 / 1,
+    dur: 0.26,
     start(b) {
-      from = b.face;
-      b.facing = -b.facing;
-      b.syV += 2.2; // little lift as it spins
+      flipped = false;
+      landed = false;
+      targetFacing = -b.facing;
+      b.facing = targetFacing;
+      b.crouching = true;
+      b.sxT = 1.11;
+      b.syT = 0.87;
+      b.tiltT = -5;
     },
     update(b, t, dt, p) {
-      const e = smooth(p);
-      b.face = from + (b.facing - from) * e;
-      b.y = -Math.sin(p * Math.PI) * 1.6; // tiny hop-turn
+      if (p < 0.26) {
+        // Anticipation crouch
+        return;
+      }
+      if (p < 0.82) {
+        const hp = (p - 0.26) / 0.56;
+        b.crouching = false;
+        b.airborne = true;
+        b.y = -Math.sin(hp * Math.PI) * 6.5;
+        b.legTuckT = 0.6;
+        b.wingSpreadT = 0.28;
+        b.sxT = 0.93;
+        b.syT = 1.09;
+        b.tiltT = hp < 0.5 ? -7 : 5;
+        if (!flipped && hp >= 0.45) {
+          flipped = true;
+          b.face = targetFacing;
+        }
+      } else {
+        if (!landed) {
+          landed = true;
+          b.face = targetFacing;
+          b.y = 0;
+          b.airborne = false;
+          b.legTuckT = 0;
+          b.wingSpreadT = 0;
+          b.sxT = 1;
+          b.syT = 1;
+          b.tiltT = 0;
+          b.syV -= 5.5;
+          b.sxV += 3.5;
+        }
+      }
     },
     end(b) {
+      b.crouching = false;
+      b.airborne = false;
       b.face = b.facing;
       b.y = 0;
+      b.legTuckT = 0;
+      b.wingSpreadT = 0;
+      b.sxT = 1;
+      b.syT = 1;
+      b.tiltT = 0;
     }
   };
 }
@@ -536,11 +582,14 @@ function updateFlight(b, dt) {
   b.x = clamp(b.x, -b.maxRange - 8, b.maxRange + 8);
   b.y = clamp(b.y, -62, -4);
 
-  // Animated turn when heading reverses (hysteresis avoids flicker)
-  if (Math.abs(b.vx) > 5 && Math.sign(b.vx) !== b.facing) {
+  // Crisp aerial bank turnaround when heading reverses (never flatten scaleX like paper)
+  if (Math.abs(b.vx) > 4.5 && Math.sign(b.vx) !== b.facing) {
     b.facing = Math.sign(b.vx);
+    b.face = b.facing;
+    b.syV += 2.5;
+    b.sxV -= 1.8;
+    b.flapping = true;
   }
-  b.face += (b.facing - b.face) * Math.min(1, dt * 9);
 
   b.tiltT = clamp(b.vy * 0.7, -16, 16) - ax * 0.05 * b.facing;
   b.flapAmpT = b.flapping ? (climbing ? 1 : 0.75) : 0;
