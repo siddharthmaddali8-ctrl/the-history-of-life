@@ -117,18 +117,33 @@ function renderEraLandscapeSVG(era, nextEra, widthPx, segIdx) {
   }
   forePath += ` L ${widthPx} ${H} Z`;
 
+  // Build a continuous shimmering horizon river / lava / ocean / circuit band meandering across the era
+  let streamPath = `M 0 132`;
+  const streamStep = 140;
+  for (let sx = streamStep; sx <= widthPx + streamStep; sx += streamStep) {
+    const endX = Math.min(sx, widthPx);
+    const midX = Math.round((sx - streamStep + endX) / 2);
+    const waveY = 122 + Math.round((hashNoise(segIdx * 131 + sx * 0.02) - 0.5) * 14);
+    streamPath += ` Q ${midX} ${waveY}, ${endX} ${endX === widthPx ? 132 : 128}`;
+  }
+
   return `
     <svg class="era-landscape-svg" viewBox="0 0 ${widthPx} ${H}" width="${widthPx}" height="${H}" preserveAspectRatio="none" aria-hidden="true">
       <defs>
+        <linearGradient id="${uid}-horizon" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${pal.glow}" stop-opacity="0"/>
+          <stop offset="68%" stop-color="${pal.glow}" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="${pal.glow}" stop-opacity="0.3"/>
+        </linearGradient>
         <linearGradient id="${uid}-far" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="${pal.far}" stop-opacity="0.72"/>
-          <stop offset="82%" stop-color="${pal.far}" stop-opacity="0.72"/>
-          <stop offset="100%" stop-color="${nextPal.far}" stop-opacity="0.72"/>
+          <stop offset="0%" stop-color="${pal.far}" stop-opacity="0.78"/>
+          <stop offset="82%" stop-color="${pal.far}" stop-opacity="0.78"/>
+          <stop offset="100%" stop-color="${nextPal.far}" stop-opacity="0.78"/>
         </linearGradient>
         <linearGradient id="${uid}-mid" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="${pal.mid}" stop-opacity="0.88"/>
-          <stop offset="82%" stop-color="${pal.mid}" stop-opacity="0.88"/>
-          <stop offset="100%" stop-color="${nextPal.mid}" stop-opacity="0.88"/>
+          <stop offset="0%" stop-color="${pal.mid}" stop-opacity="0.92"/>
+          <stop offset="82%" stop-color="${pal.mid}" stop-opacity="0.92"/>
+          <stop offset="100%" stop-color="${nextPal.mid}" stop-opacity="0.92"/>
         </linearGradient>
         <linearGradient id="${uid}-fore" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stop-color="${era.color}" stop-opacity="0.34"/>
@@ -136,8 +151,13 @@ function renderEraLandscapeSVG(era, nextEra, widthPx, segIdx) {
           <stop offset="100%" stop-color="${nextEra ? nextEra.color : era.color}" stop-opacity="0.34"/>
         </linearGradient>
       </defs>
+      <!-- Luminous Kurzgesagt horizon atmospheric wash -->
+      <rect x="0" y="34" width="${widthPx}" height="${H - 34}" fill="url(#${uid}-horizon)"/>
       <path d="${farPath}" fill="url(#${uid}-far)"/>
       <path d="${midPath}" fill="url(#${uid}-mid)"/>
+      <!-- Shimmering continuous winding valley stream / lava / circuit line -->
+      <path d="${streamPath}" fill="none" stroke="${pal.glow}" stroke-width="4" stroke-linecap="round" opacity="0.32"/>
+      <path d="${streamPath}" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.35"/>
       <path d="${forePath}" fill="url(#${uid}-mid)"/>
       <path d="${forePath}" fill="url(#${uid}-fore)"/>
       ${bridgeProps.join('')}
