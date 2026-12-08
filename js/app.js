@@ -116,6 +116,7 @@ const els = {
   eggViewAllBtn: document.getElementById('egg-view-all-btn'),
   eggsDrawerModal: document.getElementById('eggs-drawer-modal'),
   eggsDrawerClose: document.getElementById('eggs-drawer-close'),
+  eggsEraFilters: document.getElementById('eggs-era-filters'),
   eggsGrid: document.getElementById('eggs-grid')
 };
 
@@ -194,7 +195,7 @@ function openEggDiscovery(eggId, clickEvent = null) {
   }
 
   els.eggModalBadge.textContent = allFound
-    ? '🏆 ALL 18 SECRETS UNLOCKED! MASTER TIME-TRAVELER!'
+    ? '🏆 ALL 108 SECRETS UNLOCKED! GRAND MASTER TIME-TRAVELER!'
     : isNew
       ? '🥚 NEW SECRET EASTER EGG DISCOVERED!'
       : '🥚 SECRET EASTER EGG (ALREADY COLLECTED)';
@@ -216,8 +217,14 @@ function closeEggModal() {
   }
 }
 
-function openEggsDrawer() {
-  els.eggsGrid.innerHTML = EASTER_EGGS.map((egg, idx) => {
+let activeEggsEraFilter = 'all';
+
+function renderEggsDrawerGrid() {
+  const list = activeEggsEraFilter === 'all'
+    ? EASTER_EGGS
+    : EASTER_EGGS.filter((egg) => egg.eraName === activeEggsEraFilter);
+
+  els.eggsGrid.innerHTML = list.map((egg) => {
     const found = state.foundEggs.has(egg.id);
     return `
       <button
@@ -231,7 +238,7 @@ function openEggsDrawer() {
           ${found ? renderEggBadgeSVG(egg) : '<span class="egg-locked-q">?</span>'}
         </div>
         <div class="egg-slot-info">
-          <div class="egg-slot-meta">#${String(idx + 1).padStart(2, '0')} &bull; ${egg.eraName}</div>
+          <div class="egg-slot-meta">#${String(egg.eventId).padStart(3, '0')} &bull; ${egg.eraName}</div>
           <div class="egg-slot-title">${found ? egg.title : 'Hidden Secret'}</div>
           <div class="egg-slot-hint">${found ? 'Click to view secret lore &rarr;' : `Hint: ${egg.hint}`}</div>
         </div>
@@ -247,7 +254,6 @@ function openEggsDrawer() {
         closeEggsDrawer();
         openEggDiscovery(id);
       } else {
-        // Clicking a locked hint smoothly glides you close to that event so you can hunt for it!
         closeEggsDrawer();
         const node = els.timelineRoot.querySelector(`[data-event-id="${evId}"]`);
         if (node) {
@@ -260,7 +266,29 @@ function openEggsDrawer() {
       }
     });
   });
+}
 
+function openEggsDrawer() {
+  if (els.eggsEraFilters) {
+    const filterButtons = [
+      { id: 'all', label: `All (${EASTER_EGGS.length})` },
+      ...ERAS.map((era) => ({ id: era.name, label: era.shortName }))
+    ];
+    els.eggsEraFilters.innerHTML = filterButtons.map((b) => `
+      <button type="button" class="eggs-filter-pill${activeEggsEraFilter === b.id ? ' active' : ''}" data-egg-era="${b.id}">
+        ${b.label}
+      </button>
+    `).join('');
+    els.eggsEraFilters.querySelectorAll('.eggs-filter-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeEggsEraFilter = btn.dataset.eggEra;
+        els.eggsEraFilters.querySelectorAll('.eggs-filter-pill').forEach((p) => p.classList.toggle('active', p === btn));
+        renderEggsDrawerGrid();
+      });
+    });
+  }
+
+  renderEggsDrawerGrid();
   els.eggsDrawerModal.hidden = false;
   document.body.style.overflow = 'hidden';
 }
