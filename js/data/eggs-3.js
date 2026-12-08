@@ -218,6 +218,13 @@ export const EGGS_PART_3 = [
     bonus: 'CERN gave the World Wide Web away completely royalty-free to humanity in 1993.'
   },
   {
+    id: 'egg-110', eventId: 110, x: 266, y: 224, eraName: 'Space Age & Digital Dawn', icon: 'wall-brick', color: '#FF4D79',
+    hint: 'A tiny graffiti-painted concrete brick sits beside the crumbling Berlin Wall.',
+    title: 'The Accidental Press Conference', subtitle: 'Secret #110 · "Effective Immediately!"',
+    fact: 'The Berlin Wall fell on November 9, 1989 partly because of a live-TV mix-up! East German official Günter Schabowski hadn’t read the full travel memo—when a reporter asked when the border would open, he fumbled and said, "As far as I know... immediately, without delay!"',
+    bonus: 'Within minutes, tens of thousands of joyful Berliners flooded the checkpoints, and bewildered guards simply lifted the gates!'
+  },
+  {
     id: 'egg-103', eventId: 103, x: 258, y: 222, eraName: 'The AI & Cosmic Present', icon: 'dna', color: '#00F5D4',
     hint: 'A tiny glowing A-T-C-G base-pair glints beside the genome.',
     title: 'From $3 Billion to Under $200', subtitle: 'Secret #103 · 3 Billion Letters of You',
