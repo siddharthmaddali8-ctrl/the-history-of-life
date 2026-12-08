@@ -54,8 +54,8 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         ${kzGlow(uid, 256, 74, 58, '#FFB800', 0.3)}
         <circle cx="256" cy="74" r="24" fill="#FFB800"/>
         ${kzCloud(84, 66, 0.85, '#FFE066', 0.18)}
-        <!-- Distant Judean desert hills -->
-        <path d="M0 236 Q90 184 180 212 T340 202 L340 256 L0 256 Z" fill="#5A3E36"/>
+        <!-- Distant Judean desert hills (tapered seamlessly to baseline) -->
+        <path d="M10 260 C56 202 118 192 178 214 C236 234 282 198 332 260 Z" fill="#5A3E36" opacity="0.72"/>
         <!-- Iconic Round Tapered Stone Tower of Jericho (8.5m tall Neolithic watchtower!) -->
         <polygon points="122,244 134,106 206,106 218,244" fill="#B89B7A"/>
         <polygon points="170,106 206,106 218,244 170,244" fill="#9A7E60"/>
