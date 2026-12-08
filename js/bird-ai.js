@@ -87,10 +87,13 @@ function createBirdAgent(el) {
     flapAltWings: Array.from(el.querySelectorAll('.kz-wing-flap-alt')),
     flutterWings: Array.from(el.querySelectorAll('.kz-wing-flutter')),
 
-    // Personality
+    // Personality & subtle individual proportions
     tempo: rand(0.82, 1.22),
     nervous: rand(0.2, 1),
     curious: rand(0.3, 1),
+    bodySx: Number(el.dataset.birdSx) || 1,
+    bodySy: Number(el.dataset.birdSy) || 1,
+    baseTilt: Number(el.dataset.birdTilt) || 0,
 
     // Kinematics
     x: mode === 'fly' ? rand(-24, 24) : rand(-maxRange * 0.3, maxRange * 0.3),
@@ -655,8 +658,8 @@ function render(b, dt) {
   b.el.setAttribute(
     'transform',
     `translate(${b.x.toFixed(2)}, ${(b.y + flapBob + pivot).toFixed(2)}) ` +
-      `scale(${(faceX * b.sx).toFixed(3)}, ${b.sy.toFixed(3)}) ` +
-      `rotate(${b.tilt.toFixed(1)}) skewX(${b.lean.toFixed(1)}) translate(0, ${-pivot})`
+      `scale(${(faceX * b.sx * b.bodySx).toFixed(3)}, ${(b.sy * b.bodySy).toFixed(3)}) ` +
+      `rotate(${(b.tilt + b.baseTilt).toFixed(1)}) skewX(${b.lean.toFixed(1)}) translate(0, ${-pivot})`
   );
 
   // Legs: swing from stride while walking, tuck back while airborne, rest at 0
