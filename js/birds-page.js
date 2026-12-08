@@ -1,7 +1,7 @@
 import { BIRD_CATALOG } from './data/bird-catalog.js?v=8';
 import { BIRD_SPECIES, renderBirdSpecies } from './scenes/birds.js?v=17';
 import { createCosmicEffects } from './effects.js?v=8';
-import { createBirdAI } from './bird-ai.js?v=18';
+import { createBirdAI } from './bird-ai.js?v=19';
 
 const els = {
   fxCanvas: document.getElementById('cosmic-fx-canvas'),
@@ -28,7 +28,7 @@ const state = {
 };
 
 createCosmicEffects(els.fxCanvas);
-const birdAI = createBirdAI(null, { followCursor: true });
+const birdAI = createBirdAI(null, { modalFollowCursor: true });
 
 function renderPortraitSVG(bird, scale = 2.15) {
   const [c1, c2, c3] = bird.colors;
