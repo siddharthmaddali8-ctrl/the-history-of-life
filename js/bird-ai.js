@@ -614,11 +614,69 @@ function updateFlight(b, dt) {
   b.legTuckT = 1;
 }
 
-function updateBird(b, dt) {
+// Dedicated friendly cursor-tracking mode (used ONLY on the Bird Collection page)
+function updateCursorFollow(b, dt) {
+  b.nextPointerCheck -= dt;
+  if (b.nextPointerCheck <= 0) {
+    b.nextPointerCheck = 0.05; // responsive 20Hz cursor rect check
+    const hasPointer = pointer.t > 0 && performance.now() - pointer.t < 8000;
+    if (hasPointer) {
+      const rect = b.el.getBoundingClientRect();
+      if (rect.width) {
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = pointer.x - cx;
+        const dy = pointer.y - cy;
+        const dist = Math.hypot(dx, dy);
+
+        // Gently face the cursor with small deadzone so it doesn't flicker right on center
+        if (Math.abs(dx) > 14) {
+          const wantFacing = dx >= 0 ? 1 : -1;
+          if (wantFacing !== b.facing && (!b.action || b.action.dur === 0)) {
+            b.facing = wantFacing;
+            b.face = wantFacing;
+            b.syV += 3.2; // lively little perk-up hop when turning to look at you
+            b.sxV -= 1.6;
+          }
+        }
+
+        // Eyes track the cursor directly
+        const normX = clamp((dx / Math.max(90, dist)) * b.facing, -0.85, 0.95);
+        const normY = clamp(dy / Math.max(90, dist), -0.78, 0.78);
+        b.pupilTX = normX;
+        b.pupilTY = normY;
+
+        // Subtle curious body lean & tilt toward the cursor
+        b.leanT = clamp((dx / 240) * 10 * b.facing, -9, 9);
+        b.tiltT = clamp((dy / 220) * 12, -11, 11);
+
+        // Gently scoot slightly toward cursor within the card stage
+        b.followTargetX = clamp((dx / 180) * 10, -10, 10);
+      }
+    } else {
+      b.leanT = 0;
+      b.tiltT = 0;
+      b.followTargetX = 0;
+    }
+  }
+
+  // Smoothly glide toward followTargetX + gentle idle breathing
+  const tx = b.followTargetX || 0;
+  const vx = (tx - b.x) * 4.2;
+  b.x += vx * dt;
+  b.walking = Math.abs(vx) > 2.2;
+  if (b.walking) b.stride += Math.abs(vx * dt) / 6.5;
+  b.y = b.walking ? -Math.abs(Math.sin(b.stride * Math.PI)) * 1.1 : 0;
+  b.syT = 1 + Math.sin(b.breath) * 0.018;
+}
+
+function updateBird(b, dt, followCursor = false) {
   b.time += dt;
   b.breath += dt * 2.6 * b.tempo;
 
-  if (b.mode === 'fly') {
+  if (followCursor) {
+    updateCursorFollow(b, dt);
+  } else if (b.mode === 'fly') {
     updateFlight(b, dt);
   } else {
     b.nextPointerCheck -= dt;
@@ -679,11 +737,13 @@ function updateBird(b, dt) {
       }
     }
 
-    b.nextEyeDart -= dt;
-    if (b.nextEyeDart <= 0) {
-      b.nextEyeDart = rand(0.9, 3.2) / b.tempo;
-      b.pupilTX = Math.random() < 0.35 ? 0 : rand(-0.65, 0.75);
-      b.pupilTY = Math.random() < 0.35 ? 0 : rand(-0.6, 0.55);
+    if (!followCursor) {
+      b.nextEyeDart -= dt;
+      if (b.nextEyeDart <= 0) {
+        b.nextEyeDart = rand(0.9, 3.2) / b.tempo;
+        b.pupilTX = Math.random() < 0.35 ? 0 : rand(-0.65, 0.75);
+        b.pupilTY = Math.random() < 0.35 ? 0 : rand(-0.6, 0.55);
+      }
     }
     b.pupilX += (b.pupilTX - b.pupilX) * Math.min(1, dt * 14);
     b.pupilY += (b.pupilTY - b.pupilY) * Math.min(1, dt * 14);
@@ -752,7 +812,8 @@ function render(b, dt) {
   }
 }
 
-export function createBirdAI(viewportEl) {
+export function createBirdAI(viewportEl, options = {}) {
+  const followCursor = Boolean(options.followCursor);
   let agents = [];
   const activeNodes = new Set();
   let observer = null;
@@ -804,9 +865,9 @@ export function createBirdAI(viewportEl) {
 
     for (let i = 0; i < agents.length; i++) {
       const item = agents[i];
-      if (!item.node || !observer || activeNodes.has(item.node)) updateBird(item.agent, dt);
+      if (!item.node || !observer || activeNodes.has(item.node)) updateBird(item.agent, dt, followCursor);
     }
-    for (let i = 0; i < modalAgents.length; i++) updateBird(modalAgents[i], dt);
+    for (let i = 0; i < modalAgents.length; i++) updateBird(modalAgents[i], dt, followCursor);
 
     rafId = requestAnimationFrame(tick);
   }
