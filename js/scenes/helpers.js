@@ -9,19 +9,9 @@ export function seeded(seed, mod = 100) {
   return Math.abs((seed * 2654435761) >>> 0) % mod;
 }
 
-// Soft radial-gradient glow halo (replaces hard-edged flat circles!)
-export function kzGlow(uid, cx, cy, r, color, opacity = 0.28) {
-  const gid = `${uid}-g-${Math.round(cx)}-${Math.round(cy)}-${Math.round(r)}`;
-  return `
-    <defs>
-      <radialGradient id="${gid}" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="${color}" stop-opacity="${opacity}"/>
-        <stop offset="55%" stop-color="${color}" stop-opacity="${(opacity * 0.4).toFixed(2)}"/>
-        <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <circle class="kz-pulse-soft" cx="${cx}" cy="${cy}" r="${r}" fill="url(#${gid})"/>
-  `;
+// Disabled circular diorama aura glow per user preference (keeps clean crisp sky behind dioramas)
+export function kzGlow() {
+  return '';
 }
 
 export function kzSparkles(seed, c1, c2) {
