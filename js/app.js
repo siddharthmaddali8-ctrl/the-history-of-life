@@ -710,6 +710,24 @@ function init() {
   renderTimeline();
   renderCivilizationChart(els.civChart);
   bindEvents();
+
+  // Deep-link support from Bird Collection (?event=<id>): skip intro and glide straight to that diorama!
+  const params = new URLSearchParams(window.location.search);
+  const deepEventId = Number(params.get('event'));
+  if (deepEventId) {
+    document.body.classList.remove('intro-active', 'intro-reveal');
+    const introEl = document.getElementById('intro');
+    if (introEl) introEl.remove();
+    const targetNode = els.timelineRoot.querySelector(`.pano-node[data-event-id="${deepEventId}"]`);
+    if (targetNode) {
+      setTimeout(() => {
+        targetNode.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        cosmicFx.spawnBurst(6);
+      }, 120);
+    }
+    return;
+  }
+
   playIntro({
     onReveal() {
       cosmicFx.spawnBurst(6);
