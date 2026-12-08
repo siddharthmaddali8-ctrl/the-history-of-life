@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bird Collection — The History of Life Field Guide</title>
+  <meta name="description" content="Meet all 32 named Kurzgesagt-style historical birds across 12 species and 10 eras of The History of Life." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css?v=8" />
+  <link rel="stylesheet" href="./css/birds-page.css?v=8" />
+</head>
+<body class="birds-page-body">
+  <canvas id="cosmic-fx-canvas" class="cosmic-fx-canvas" aria-hidden="true"></canvas>
+
+  <header class="top-hud birds-hud">
+    <div class="hud-brand-row">
+      <div class="hud-title-group">
+        <img src="./favicon.svg" alt="The History of Life logo" class="brand-logo" width="38" height="38" />
+        <span class="hero-badge">KURZGESAGT FIELD GUIDE</span>
+        <h1 class="hero-title">BIRD COLLECTION</h1>
+        <span class="hud-subtitle"><strong id="bird-count-visible">32</strong> / 32 Named Historical Birds &bull; 12 Species</span>
+      </div>
+      <div class="hud-actions">
+        <a href="./index.html" class="btn-back-timeline">&larr; Back to Timeline</a>
+      </div>
+    </div>
+
+    <div class="hud-controls-row">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">&#128269;</span>
+        <input
+          id="bird-search-input"
+          type="search"
+          placeholder="Search birds by name, role, species, or era (Pharaoh, Soldier, Pilot, Owl)..."
+          autocomplete="off"
+        />
+      </div>
+      <div class="era-pills" id="bird-species-pills" role="tablist" aria-label="Filter birds by species"></div>
+    </div>
+  </header>
+
+  <main class="birds-main">
+    <section class="birds-hero-banner">
+      <p>
+        Every era of <strong>The History of Life</strong> is inhabited by curious Kurzgesagt birds dressed for the moment—from Stone Age fire-keepers and Egyptian pharaohs to WWI tank soldiers, WWII carrier pilots, and AI cyber-owls. Click any card to inspect its field notes and jump straight to its diorama!
+      </p>
+    </section>
+
+    <section class="birds-grid" id="birds-grid" aria-live="polite"></section>
+  </main>
+
+  <!-- Bird Detail Field-Guide Modal -->
+  <div class="modal-backdrop" id="bird-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="bird-modal-name">
+    <div class="modal-card bird-modal-card">
+      <button class="modal-close" id="bird-modal-close" type="button" aria-label="Close bird card">&times;</button>
+      <div class="bird-modal-stage" id="bird-modal-stage"></div>
+      <div class="bird-modal-body">
+        <div class="bird-modal-badges" id="bird-modal-badges"></div>
+        <h2 id="bird-modal-name">Bird Name</h2>
+        <p class="bird-modal-role" id="bird-modal-role"></p>
+        <p class="bird-modal-desc" id="bird-modal-desc"></p>
+        <div class="bird-modal-fact">
+          <span class="bird-fact-label">&#10024; Field Note</span>
+          <p id="bird-modal-fact"></p>
+        </div>
+        <div class="bird-modal-meta">
+          <div><span>Personality</span><strong id="bird-modal-personality"></strong></div>
+          <div><span>Favorite Milestone</span><strong id="bird-modal-milestone"></strong></div>
+        </div>
+        <div class="bird-modal-actions">
+          <a id="bird-modal-visit" href="./index.html" class="btn-visit-diorama">Visit in Timeline &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/birds-page.js?v=8"></script>
+</body>
+</html>
