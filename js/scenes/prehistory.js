@@ -74,9 +74,11 @@ export function renderPrehistoryScene(scene, event, uid, [c1, c2, c3]) {
       return `
         ${kzGlow(uid, 170, 148, 88, c2, 0.28)}
         ${kzSparkles(s, c2, c3)}
-        <path d="M26 250 Q28 74 170 64 Q312 74 314 250 Z" fill="#321833"/>
-        <path d="M46 250 Q50 92 170 84 Q290 92 294 250 Z" fill="#4D2342"/>
-        <path d="M68 250 Q74 114 170 106 Q266 114 272 250 Z" fill="#6E3249"/>
+        <path d="M16 260 C24 84 64 64 170 62 C276 64 316 84 324 260 Z" fill="#2A132C"/>
+        <path d="M38 260 C46 98 82 82 170 80 C258 82 294 98 302 260 Z" fill="#46203F"/>
+        <path d="M62 260 C70 116 98 104 170 102 C242 104 270 116 278 260 Z" fill="#6B3048"/>
+        <!-- Warm torchlit cave interior highlight -->
+        <path d="M62 260 C70 116 98 104 170 102 L170 260 Z" fill="#FF8C42" opacity="0.1"/>
         ${seamlessGround(uid, '#54243D', '#2A132C', 'volcanic', s)}
         <g transform="translate(106, 128) scale(1.35)">
           <path d="M12 42 Q10 14 38 12 Q60 10 74 22 Q88 20 96 32 Q90 44 78 46 L78 64 L68 64 L66 48 L36 50 L32 64 L22 64 L24 48 Z" fill="${c1}"/>
@@ -116,30 +118,41 @@ export function renderPrehistoryScene(scene, event, uid, [c1, c2, c3]) {
 
     case 'farming':
       return `
-        ${kzGlow(uid, 254, 72, 62, '#FFB800', 0.34)}
+        ${kzGlow(uid, 254, 72, 66, '#FFB800', 0.34)}
         <circle cx="254" cy="72" r="28" fill="#FFB800"/>
-        <circle cx="254" cy="72" r="20" fill="#FFF3B0" opacity="0.65"/>
-        ${kzCloud(94, 62, 0.9, '#FFFFFF', 0.18)}
-        ${kzTree(44, 236, 0.95, '#6B3423', '#00E07A', '#00A878', 'round')}
-        ${kzTree(298, 238, 0.9, '#6B3423', '#7CFF6B', '#00B86B', 'round')}
+        <circle cx="248" cy="67" r="19" fill="#FFF3B0" opacity="0.65"/>
+        ${kzCloud(94, 62, 0.9, '#FFFFFF', 0.2)}
+        ${kzTree(44, 238, 0.95, '#6B3423', '#00E07A', '#00A878', 'round')}
+        ${kzTree(298, 240, 0.9, '#6B3423', '#7CFF6B', '#00B86B', 'round')}
         ${seamlessGround(uid, '#00C875', '#0B6E4F', 'hills', s)}
-        <path d="M56 244 Q170 218 286 244 L286 258 L56 258 Z" fill="#6E3B26"/>
-        <path d="M74 248 Q170 230 268 248" stroke="#9E5632" stroke-width="4" fill="none"/>
+        <!-- Tapered cultivated soil mound with furrowed strata (zero hard edges!) -->
+        <path d="M32 260 C72 228 124 222 170 225 C216 228 268 230 308 260 Z" fill="#5E331E" opacity="0.92"/>
+        <path d="M58 252 C110 232 230 232 282 252" stroke="#8C4E30" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.75"/>
+        <path d="M84 256 C132 242 208 242 256 256" stroke="#3D1F12" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.5"/>
         ${[96, 124, 152, 180, 208, 236].map((wx, idx) => `
           <g transform="translate(${wx}, 238)">
             <g class="kz-sway" style="animation-delay:${(idx * 0.25).toFixed(2)}s">
-              <path d="M0 0 Q-3 -42 2 -80" stroke="#7CFF6B" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-              <ellipse cx="-6" cy="-58" rx="6" ry="12" fill="${c2}" transform="rotate(-24 -6 -58)"/>
-              <ellipse cx="7" cy="-64" rx="6" ry="12" fill="${c2}" transform="rotate(24 7 -64)"/>
+              <path d="M0 0 Q-3 -42 2 -80" stroke="#00B86B" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <path d="M-1 0 Q-4 -42 1 -80" stroke="#7CFF6B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+              <ellipse cx="-6" cy="-58" rx="6" ry="12" fill="#E09100" transform="rotate(-24 -6 -58)"/>
+              <ellipse cx="-7" cy="-60" rx="4" ry="9" fill="${c2}" transform="rotate(-24 -7 -60)"/>
+              <ellipse cx="7" cy="-64" rx="6" ry="12" fill="#E09100" transform="rotate(24 7 -64)"/>
+              <ellipse cx="6" cy="-66" rx="4" ry="9" fill="${c2}" transform="rotate(24 6 -66)"/>
               <ellipse cx="-5" cy="-76" rx="5.5" ry="11" fill="#FFE066" transform="rotate(-18 -5 -76)"/>
               <ellipse cx="6" cy="-82" rx="5.5" ry="11" fill="#FFE066" transform="rotate(18 6 -82)"/>
               <ellipse cx="1" cy="-94" rx="5" ry="10" fill="#FFF3B0"/>
             </g>
           </g>
         `).join('')}
-        <path d="M242 238 L242 204 L286 204 L286 238 Z" fill="#D4A373"/>
-        <polygon points="232,206 264,174 296,206" fill="${c3}"/>
-        <rect x="257" y="218" width="14" height="20" rx="7" fill="#4A2511"/>
+        <!-- Shaded Neolithic Mudbrick Hut with Eaves Shadow & Glowing Window -->
+        <ellipse cx="264" cy="242" rx="28" ry="5" fill="#071021" opacity="0.32"/>
+        <rect x="242" y="204" width="44" height="36" rx="2" fill="#D4A373"/>
+        <rect x="266" y="204" width="20" height="36" rx="1" fill="#B07D52"/>
+        <rect x="242" y="204" width="44" height="5" fill="#6E4427" opacity="0.45"/>
+        <polygon points="232,206 264,172 296,206" fill="${c3}"/>
+        <polygon points="264,172 296,206 264,206" fill="#071021" opacity="0.22"/>
+        <rect x="256" y="218" width="14" height="22" rx="7" fill="#3B1D10"/>
+        <rect x="272" y="216" width="8" height="8" rx="2" fill="#FFE066" opacity="0.9"/>
         ${kzBird(74, 218, 0.85, c1, '#009E60', '#FFB800', false, 'none')}
       `;
 
