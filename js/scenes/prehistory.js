@@ -1,4 +1,4 @@
-// Rich Layered Kurzgesagt Scenes â€” Prehistory, Fire Dawn & Neolithic
+// Rich Layered Kurzgesagt Scenes Ã¢â‚¬â€ Prehistory, Fire Dawn & Neolithic
 // Every animated <g> is properly nested inside its transform wrapper so nothing shifts!
 import {
   kzBird,
@@ -9,7 +9,7 @@ import {
   kzTree,
   seamlessGround,
   seeded
-} from './helpers.js?v=7';
+} from './helpers.js?v=11';
 
 export function renderPrehistoryScene(scene, event, uid, [c1, c2, c3]) {
   const s = event.id;
