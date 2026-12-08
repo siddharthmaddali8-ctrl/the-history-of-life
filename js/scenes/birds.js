@@ -82,6 +82,287 @@ function renderProp(prop, x = 0, y = -16) {
       <path d="M${x - 8},${y + 19} C${x - 15},${y + 20} ${x - 19},${y + 24} ${x - 24},${y + 23}" stroke="#FFE066" stroke-width="2.2" stroke-linecap="round" fill="none"/>
     `;
   }
+  if (prop === 'spear') {
+    return `
+      <rect x="${x - 8}" y="${y + 4}" width="17" height="3.2" rx="1.6" fill="#FF6B2B"/>
+      <g transform="translate(${x + 14}, ${y + 18}) rotate(14)">
+        <rect x="-1.6" y="-14" width="3.2" height="28" rx="1.6" fill="#8C4227"/>
+        <path d="M0 -22 L4.5 -12 L-4.5 -12 Z" fill="#CBD5E1"/>
+      </g>
+    `;
+  }
+  if (prop === 'axe') {
+    return `
+      <g transform="translate(${x + 14}, ${y + 18}) rotate(18)">
+        <rect x="-1.8" y="-10" width="3.6" height="22" rx="1.8" fill="#8C4227"/>
+        <path d="M-2 -10 L8 -13 C10 -8 10 -4 8 -1 L-2 -3 Z" fill="#94A3B8"/>
+      </g>
+    `;
+  }
+  if (prop === 'paintbrush') {
+    return `
+      <!-- Cute artist beret -->
+      <ellipse cx="${x + 1}" cy="${y + 4}" rx="10.5" ry="4.5" fill="#FF4D79" transform="rotate(-12 ${x + 1} ${y + 4})"/>
+      <circle cx="${x}" cy="${y - 0.5}" r="2" fill="#FF4D79"/>
+      <!-- Paintbrush with glowing paint tip -->
+      <g transform="translate(${x + 15}, ${y + 18}) rotate(22)">
+        <rect x="-1.5" y="-10" width="3" height="20" rx="1.5" fill="#D48C5E"/>
+        <rect x="-2" y="-12" width="4" height="3.5" rx="1" fill="#CBD5E1"/>
+        <path d="M-2.2 -12 C-2.5 -18 2.5 -18 2.2 -12 Z" fill="#00F5D4"/>
+      </g>
+    `;
+  }
+  if (prop === 'farmer') {
+    return `
+      <!-- Woven straw sun-hat -->
+      <path d="M${x - 8},${y + 6} A8.5 7 0 0 1 ${x + 10},${y + 6} Z" fill="#FFB800"/>
+      <ellipse cx="${x + 1}" cy="${y + 6.5}" rx="14" ry="2.6" fill="#FFE066"/>
+      <rect x="${x - 7}" y="${y + 3.5}" width="16" height="2.4" rx="1.2" fill="#FF4D79"/>
+      <!-- Golden wheat stalk -->
+      <g transform="translate(${x + 14}, ${y + 18}) rotate(14)">
+        <line x1="0" y1="10" x2="0" y2="-10" stroke="#7CFF6B" stroke-width="2.2" stroke-linecap="round"/>
+        <ellipse cx="-2.8" cy="-4" rx="2.2" ry="4" fill="#FFB800" transform="rotate(-22 -2.8 -4)"/>
+        <ellipse cx="2.8" cy="-7" rx="2.2" ry="4" fill="#FFE066" transform="rotate(22 2.8 -7)"/>
+      </g>
+    `;
+  }
+  if (prop === 'pottery') {
+    return `
+      <g transform="translate(${x + 15}, ${y + 20})">
+        <ellipse cx="0" cy="2" rx="6.5" ry="7.5" fill="#C9643B"/>
+        <rect x="-3.5" y="-7.5" width="7" height="3.5" rx="1.5" fill="#E88B5A"/>
+        <line x1="-5.5" y1="2" x2="5.5" y2="2" stroke="#FFE066" stroke-width="2"/>
+      </g>
+    `;
+  }
+  if (prop === 'hammer') {
+    return `
+      <!-- Blacksmith goggles + forging hammer -->
+      <rect x="${x - 7}" y="${y + 4}" width="16" height="3.5" rx="1.7" fill="#334155"/>
+      <circle cx="${x + 5}" cy="${y + 5.8}" r="3" fill="#FFB800" stroke="#1E293B" stroke-width="1.2"/>
+      <g transform="translate(${x + 15}, ${y + 17}) rotate(20)">
+        <rect x="-1.6" y="-8" width="3.2" height="19" rx="1.6" fill="#8C4227"/>
+        <rect x="-6" y="-12" width="12" height="6.5" rx="2.5" fill="#475569"/>
+      </g>
+    `;
+  }
+  if (prop === 'builder') {
+    return `
+      <!-- Mason headband + wooden mallet -->
+      <rect x="${x - 8}" y="${y + 4}" width="17" height="3.2" rx="1.6" fill="#00D4E6"/>
+      <g transform="translate(${x + 15}, ${y + 17}) rotate(18)">
+        <rect x="-1.5" y="-7" width="3" height="18" rx="1.5" fill="#A65E38"/>
+        <rect x="-5.5" y="-11" width="11" height="6" rx="2.2" fill="#E9C46A"/>
+      </g>
+    `;
+  }
+  if (prop === 'pharaoh') {
+    return `
+      <!-- Striped Egyptian Nemes headdress + gold uraeus -->
+      <path d="M${x - 10},${y + 14} C${x - 11},${y + 1} ${x - 4},${y - 3} ${x + 2},${y - 3} C${x + 9},${y - 3} ${x + 12},${y + 3} ${x + 11},${y + 12} L${x + 7},${y + 12} L${x + 7},${y + 5} L${x - 4},${y + 5} L${x - 5},${y + 14} Z" fill="#1D4ED8"/>
+      <line x1="${x - 8}" y1="${y + 2}" x2="${x + 10}" y2="${y + 2}" stroke="#FFB800" stroke-width="2"/>
+      <line x1="${x - 9}" y1="${y + 7}" x2="${x - 4}" y2="${y + 7}" stroke="#FFB800" stroke-width="2"/>
+      <circle cx="${x + 4}" cy="${y - 2}" r="2.2" fill="#FFE066"/>
+    `;
+  }
+  if (prop === 'scroll') {
+    return `
+      <g transform="translate(${x + 15}, ${y + 18}) rotate(-12)">
+        <rect x="-5" y="-8" width="10" height="16" rx="2" fill="#FFF3D1"/>
+        <rect x="-6.5" y="-9.5" width="13" height="3" rx="1.5" fill="#D48C5E"/>
+        <rect x="-6.5" y="6.5" width="13" height="3" rx="1.5" fill="#D48C5E"/>
+        <line x1="-2.5" y1="-3" x2="2.5" y2="-3" stroke="#8C4227" stroke-width="1.3"/>
+        <line x1="-2.5" y1="1" x2="2.5" y2="1" stroke="#8C4227" stroke-width="1.3"/>
+      </g>
+    `;
+  }
+  if (prop === 'tablet') {
+    return `
+      <g transform="translate(${x + 15}, ${y + 18}) rotate(8)">
+        <rect x="-5.5" y="-7.5" width="11" height="15" rx="3" fill="#C98A5B"/>
+        <line x1="-3" y1="-3" x2="3" y2="-3" stroke="#5C2D1E" stroke-width="1.4"/>
+        <line x1="-3" y1="0.5" x2="3" y2="0.5" stroke="#5C2D1E" stroke-width="1.4"/>
+        <line x1="-3" y1="4" x2="2" y2="4" stroke="#5C2D1E" stroke-width="1.4"/>
+      </g>
+    `;
+  }
+  if (prop === 'scales') {
+    return `
+      <g transform="translate(${x + 15}, ${y + 17})">
+        <line x1="0" y1="10" x2="0" y2="-7" stroke="#FFB800" stroke-width="2"/>
+        <line x1="-7" y1="-6" x2="7" y2="-6" stroke="#FFB800" stroke-width="2"/>
+        <path d="M-9.5 -1 Q-7 2.5 -4.5 -1 Z" fill="#FFE066"/>
+        <path d="M4.5 -1 Q7 2.5 9.5 -1 Z" fill="#FFE066"/>
+      </g>
+    `;
+  }
+  if (prop === 'captain') {
+    return `
+      <!-- Naval tricorn / captain hat + brass spyglass -->
+      <path d="M${x - 11},${y + 6} C${x - 8},${y - 3} ${x + 9},${y - 3} ${x + 12},${y + 6} Z" fill="#1E293B"/>
+      <path d="M${x - 11},${y + 6} Q${x + 1},${y + 2} ${x + 12},${y + 6}" stroke="#FFB800" stroke-width="2" fill="none"/>
+      <circle cx="${x + 1}" cy="${y + 1.5}" r="2" fill="#FFE066"/>
+      <g transform="translate(${x + 14}, ${y + 15}) rotate(-18)">
+        <rect x="-5" y="-2.2" width="14" height="4.4" rx="2" fill="#FFB800"/>
+        <rect x="6" y="-2.8" width="4.5" height="5.6" rx="1.5" fill="#6BF0FF"/>
+      </g>
+    `;
+  }
+  if (prop === 'compass') {
+    return `
+      <g transform="translate(${x + 15}, ${y + 18})">
+        <circle cx="0" cy="0" r="6.5" fill="#1E293B" stroke="#FFB800" stroke-width="2"/>
+        <polygon points="0,-4.5 2,0 0,4.5 -2,0" fill="#FF4D79"/>
+        <circle cx="0" cy="0" r="1.4" fill="#FFFFFF"/>
+      </g>
+    `;
+  }
+  if (prop === 'sword') {
+    return `
+      <path d="M${x - 9},${y + 7} A10 9 0 0 1 ${x + 11},${y + 7} Z" fill="#64748B"/>
+      <g transform="translate(${x + 15}, ${y + 17}) rotate(18)">
+        <rect x="-1.5" y="-14" width="3" height="20" rx="1.5" fill="#E2E8F0"/>
+        <rect x="-5" y="4" width="10" height="2.6" rx="1.3" fill="#FFB800"/>
+        <rect x="-1.5" y="6" width="3" height="5" rx="1.2" fill="#8C4227"/>
+      </g>
+    `;
+  }
+  if (prop === 'lyre') {
+    return `
+      <g transform="translate(${x + 15}, ${y + 18})">
+        <path d="M-5 -6 C-7 3 -4 7 0 7 C4 7 7 3 5 -6" fill="none" stroke="#FFB800" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="-5" y1="-5" x2="5" y2="-5" stroke="#FFE066" stroke-width="2"/>
+        <line x1="-2" y1="-5" x2="-2" y2="6" stroke="#FFF3B0" stroke-width="1"/>
+        <line x1="2" y1="-5" x2="2" y2="6" stroke="#FFF3B0" stroke-width="1"/>
+      </g>
+    `;
+  }
+  if (prop === 'book') {
+    return `
+      <!-- Scholar cap + open book -->
+      <polygon points="${x - 10},${y + 3} ${x + 1},${y - 2} ${x + 12},${y + 3} ${x + 1},${y + 7}" fill="#1E293B"/>
+      <line x1="${x + 10}" y1="${y + 3}" x2="${x + 11}" y2="${y + 9}" stroke="#FFB800" stroke-width="1.6"/>
+      <g transform="translate(${x + 15}, ${y + 19})">
+        <path d="M-7 -4 Q-3.5 -6 0 -4 Q3.5 -6 7 -4 L7 5 Q3.5 3 0 5 Q-3.5 3 -7 5 Z" fill="#FFF8E7" stroke="#3A86FF" stroke-width="1.5"/>
+        <line x1="0" y1="-4" x2="0" y2="5" stroke="#3A86FF" stroke-width="1.2"/>
+      </g>
+    `;
+  }
+  if (prop === 'telescope') {
+    return `
+      <g transform="translate(${x + 15}, ${y + 14}) rotate(-28)">
+        <rect x="-6" y="-2.5" width="16" height="5" rx="2.5" fill="#FFB800"/>
+        <rect x="7" y="-3.2" width="5" height="6.4" rx="2" fill="#00F5D4"/>
+      </g>
+    `;
+  }
+  if (prop === 'flask') {
+    return `
+      <g transform="translate(${x + 15}, ${y + 18})">
+        <path d="M-2.5 -8 L2.5 -8 L2.5 -3 L7 6 C7.5 7.5 6.5 8.5 5 8.5 L-5 8.5 C-6.5 8.5 -7.5 7.5 -7 6 L-2.5 -3 Z" fill="rgba(184,238,255,0.35)" stroke="#B8EEFF" stroke-width="1.5"/>
+        <path d="M-5.2 2 L5.2 2 L6.5 6.5 C6.8 7.5 6 8 4.8 8 L-4.8 8 C-6 8 -6.8 7.5 -6.5 6.5 Z" fill="#00F5D4"/>
+        <circle cx="-1" cy="-11" r="1.8" fill="#7CFF6B"/>
+      </g>
+    `;
+  }
+  if (prop === 'doctor') {
+    return `
+      <!-- Doctor head-mirror + medical cross badge -->
+      <rect x="${x - 8}" y="${y + 4}" width="17" height="3" rx="1.5" fill="#E2E8F0"/>
+      <circle cx="${x + 5}" cy="${y + 5.5}" r="3.8" fill="#B8EEFF" stroke="#FFFFFF" stroke-width="1.4"/>
+      <g transform="translate(${x + 15}, ${y + 19})">
+        <rect x="-5.5" y="-5.5" width="11" height="11" rx="3" fill="#FFFFFF"/>
+        <rect x="-1.4" y="-3.6" width="2.8" height="7.2" rx="1" fill="#FF3D5A"/>
+        <rect x="-3.6" y="-1.4" width="7.2" height="2.8" rx="1" fill="#FF3D5A"/>
+      </g>
+    `;
+  }
+  if (prop === 'wrench') {
+    return `
+      <!-- Engineer cap + brass wrench -->
+      <path d="M${x - 9},${y + 7} A10 8 0 0 1 ${x + 10},${y + 7} L${x + 14},${y + 7} L${x - 9},${y + 7} Z" fill="#334155"/>
+      <g transform="translate(${x + 15}, ${y + 18}) rotate(24)">
+        <rect x="-2" y="-7" width="4" height="18" rx="2" fill="#CBD5E1"/>
+        <circle cx="0" cy="-9" r="4.5" fill="#CBD5E1"/>
+        <rect x="-1.8" y="-13" width="3.6" height="4.5" fill="#0B1730"/>
+      </g>
+    `;
+  }
+  if (prop === 'bulb') {
+    return `
+      <g transform="translate(${x + 15}, ${y + 16})">
+        <circle cx="0" cy="-2" r="5.5" fill="#FFE066"/>
+        <circle cx="-1.5" cy="-3.5" r="2" fill="#FFFFFF" opacity="0.8"/>
+        <rect x="-2.8" y="3.5" width="5.6" height="3.5" rx="1.4" fill="#64748B"/>
+      </g>
+    `;
+  }
+  if (prop === 'laptop') {
+    return `
+      <g transform="translate(${x + 16}, ${y + 20})">
+        <rect x="-6.5" y="-7" width="13" height="9" rx="2" fill="#1E293B" stroke="#00F5D4" stroke-width="1.3"/>
+        <rect x="-4.5" y="-5" width="9" height="5" rx="1" fill="#00D4E6"/>
+        <rect x="-8" y="2" width="16" height="2.6" rx="1.3" fill="#94A3B8"/>
+      </g>
+    `;
+  }
+  if (prop === 'vr') {
+    return `
+      <!-- Neon cyber VR visor -->
+      <rect x="${x - 3}" y="${y + 6.5}" width="14" height="6" rx="3" fill="#0F172A" stroke="#00F5D4" stroke-width="1.5"/>
+      <rect x="${x}" y="${y + 8.2}" width="9" height="2.6" rx="1.3" fill="#F15BB5"/>
+    `;
+  }
+  if (prop === 'dna-wand') {
+    return `
+      <g transform="translate(${x + 15}, ${y + 18})">
+        <path d="M-3 -8 C4 -4 -4 4 3 8" stroke="#00F5D4" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M3 -8 C-4 -4 4 4 -3 8" stroke="#FF4D79" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      </g>
+    `;
+  }
+  if (prop === 'flag') {
+    return `
+      <g transform="translate(${x + 14}, ${y + 16})">
+        <line x1="0" y1="12" x2="0" y2="-11" stroke="#E2E8F0" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M0 -11 L13 -7.5 L0 -3 Z" fill="#FF4D79"/>
+      </g>
+    `;
+  }
+  if (prop === 'backpack') {
+    return `
+      <!-- Explorer backpack + walking staff -->
+      <rect x="${x - 16}" y="${y + 16}" width="8" height="12" rx="3.5" fill="#FF6B2B"/>
+      <rect x="${x - 16}" y="${y + 19}" width="8" height="2.5" fill="#FFE066"/>
+      <line x1="${x + 14}" y1="${y + 28}" x2="${x + 17}" y2="${y + 8}" stroke="#8C4227" stroke-width="2.6" stroke-linecap="round"/>
+    `;
+  }
+  if (prop === 'mug') {
+    return `
+      <g transform="translate(${x + 15}, ${y + 19})">
+        <rect x="-4.5" y="-4" width="9" height="10" rx="2.5" fill="#FFB800"/>
+        <circle cx="-2" cy="-5" r="3" fill="#FFF8E7"/>
+        <circle cx="2" cy="-5.5" r="3.2" fill="#FFFFFF"/>
+      </g>
+    `;
+  }
+  if (prop === 'cowboy') {
+    return `
+      <!-- Steppe rider hat -->
+      <path d="M${x - 8},${y + 6} C${x - 7},${y - 2} ${x + 9},${y - 2} ${x + 10},${y + 6} Z" fill="#8C4227"/>
+      <ellipse cx="${x + 1}" cy="${y + 6.5}" rx="14" ry="2.6" fill="#A65332"/>
+      <rect x="${x - 7}" y="${y + 3.5}" width="16" height="2.2" rx="1" fill="#00D4E6"/>
+    `;
+  }
+  if (prop === 'atom-orb') {
+    return `
+      <g transform="translate(${x + 15}, ${y + 18})">
+        <ellipse cx="0" cy="0" rx="7" ry="3.2" fill="none" stroke="#00F5D4" stroke-width="1.4" transform="rotate(35)"/>
+        <ellipse cx="0" cy="0" rx="7" ry="3.2" fill="none" stroke="#FF4D79" stroke-width="1.4" transform="rotate(-35)"/>
+        <circle cx="0" cy="0" r="2.2" fill="#FFE066"/>
+      </g>
+    `;
+  }
   return '';
 }
 
