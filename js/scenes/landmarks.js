@@ -113,9 +113,8 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${kzBird(74, 218, 0.82, '#00D4E6', '#3A86FF', '#FFB800', false, 'none')}
       `;
 
-    // #018 Copper Smelting & #032 Iron Age — Molten Crucible & Glowing Anvil
+    // #018 Copper Smelting — Molten Crucible & Glowing Anvil
     case 18:
-    case 32:
       return `
         ${kzGlow(uid, 170, 152, 88, '#FF6B2B', 0.3)}
         ${kzSparkles(id, '#FFB800', '#FF4D79')}
@@ -138,6 +137,58 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         <circle class="kz-float-up" style="animation-delay:0.5s" cx="192" cy="176" r="3.5" fill="#FF6B2B"/>
         <circle class="kz-float-up" style="animation-delay:1s" cx="152" cy="174" r="3" fill="#FFB800"/>
         ${kzBird(264, 218, 0.86, '#FF4D79', '#9B5CFF', '#FFB800', true, 'helmet')}
+      `;
+
+    // #032 The Iron Age Begins — Grounded Kurzgesagt Bloomery Smelting Furnace, Oak-Stump Anvil & Forged Blade
+    case 32:
+      return `
+        ${kzGlow(uid, 170, 152, 92, '#FF6B2B', 0.3)}
+        ${kzSparkles(id, '#FFE066', '#FF6B2B')}
+        ${seamlessGround(uid, '#7D4230', '#2B1626', 'volcanic', id)}
+        <!-- Rising chimney smoke & glowing embers from the bloomery furnace -->
+        <circle class="kz-float-up" cx="118" cy="84" r="9" fill="#94A3B8" opacity="0.45"/>
+        <circle class="kz-float-up" style="animation-delay:0.6s" cx="128" cy="64" r="12" fill="#CBD5E1" opacity="0.32"/>
+        <circle class="kz-float-up" style="animation-delay:0.3s" cx="114" cy="96" r="3.5" fill="#FFE066"/>
+        <circle class="kz-float-up" style="animation-delay:0.9s" cx="126" cy="90" r="3" fill="#FF6B2B"/>
+        <!-- Domed Terracotta & Stone Iron Bloomery Furnace -->
+        <g transform="translate(118, 176)">
+          <!-- Chimney crown -->
+          <rect x="-18" y="-76" width="36" height="12" rx="5" fill="#475569"/>
+          <path d="M-46 68 C-48 10 -34 -46 -14 -68 L14 -68 C34 -46 48 10 46 68 Z" fill="#8C4A3B"/>
+          <path d="M0 -68 L14 -68 C34 -46 48 10 46 68 L0 68 Z" fill="#632E24" opacity="0.62"/>
+          <!-- Geometric stone courses -->
+          <rect x="-32" y="-12" width="16" height="7" rx="3" fill="#A65E4E" opacity="0.7"/>
+          <rect x="8" y="4" width="18" height="7" rx="3" fill="#4A2118" opacity="0.6"/>
+          <rect x="-36" y="22" width="14" height="7" rx="3" fill="#A65E4E" opacity="0.65"/>
+          <!-- Glowing White-Hot Arched Hearth Opening -->
+          <path d="M-18 68 L-18 32 C-18 16 18 16 18 32 L18 68 Z" fill="#FF4D29"/>
+          <path d="M-12 68 L-12 38 C-12 26 12 26 12 38 L12 68 Z" fill="#FFB800"/>
+          <path class="kz-pulse-soft" d="M-6 68 L-6 46 C-6 38 6 38 6 46 L6 68 Z" fill="#FFF8D6"/>
+        </g>
+        <!-- Sturdy Oak Stump + Heavy Iron Blacksmith Anvil + Glowing Forged Iron Sword -->
+        <g transform="translate(226, 208)">
+          <!-- Oak stump -->
+          <rect x="-22" y="4" width="44" height="34" rx="6" fill="#6B3A24"/>
+          <rect x="0" y="4" width="22" height="34" rx="5" fill="#4A2516" opacity="0.65"/>
+          <!-- Iron Anvil -->
+          <path d="M-36 -12 L28 -12 L44 -20 L20 2 L24 10 L-24 10 L-18 0 Z" fill="#334155"/>
+          <path d="M-34 -12 L28 -12 L24 -7 L-30 -7 Z" fill="#64748B"/>
+          <!-- Glowing Red-Hot Forged Iron Blade on the Anvil -->
+          <path d="M-24 -18 L24 -18 L34 -15 L24 -12 L-24 -12 Z" fill="#FF6B2B"/>
+          <path d="M-20 -16.5 L22 -16.5 L28 -15 L22 -13.5 L-20 -13.5 Z" fill="#FFE066"/>
+          <rect x="-32" y="-17.5" width="9" height="5" rx="2" fill="#1E293B"/>
+          <!-- Animated Forging Hammer & Sparks -->
+          <g transform="translate(2, -40)">
+            <g class="kz-tilt">
+              <rect x="-4" y="-6" width="8" height="32" rx="3" fill="#8C4227" transform="rotate(-24)"/>
+              <rect x="-14" y="-12" width="24" height="12" rx="4" fill="#475569" transform="rotate(-24)"/>
+            </g>
+          </g>
+          <circle class="kz-float-up" cx="-4" cy="-24" r="3.6" fill="#FFF3B0"/>
+          <circle class="kz-float-up" style="animation-delay:0.45s" cx="14" cy="-28" r="3" fill="#FF6B2B"/>
+        </g>
+        ${kzBird(56, 220, 0.85, '#FFB800', '#FF6B2B', '#FF4D79', false, 'helmet')}
+        ${kzBird(286, 220, 0.84, '#00D4E6', '#3A86FF', '#FFB800', true, 'none')}
       `;
 
     // #033 The Phoenician Alphabet — Carved Mediterranean Letter Stele & Purple Ship
