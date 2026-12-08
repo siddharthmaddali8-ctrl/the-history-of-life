@@ -5,6 +5,7 @@ import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from 
 import { createCosmicEffects } from './effects.js';
 import { createBirdAI } from './bird-ai.js';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js';
+import { playIntro } from './intro.js';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
 const EGGS_STORAGE_KEY = 'history_of_life_eggs_v1';
@@ -709,6 +710,12 @@ function init() {
   renderTimeline();
   renderCivilizationChart(els.civChart);
   bindEvents();
+  playIntro({
+    onReveal() {
+      cosmicFx.spawnBurst(6);
+      updateMinimapAndVisibleEra();
+    }
+  });
 }
 
 init();
