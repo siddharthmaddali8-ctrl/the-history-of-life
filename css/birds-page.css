@@ -6,6 +6,67 @@
   min-height: 100vh;
 }
 
+/* Search bar & species filter pills on the Bird Collection HUD */
+.birds-hud .hud-controls-row {
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 4px 24px 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.birds-hud .search-wrap {
+  position: relative;
+  flex: 0 1 320px;
+  min-width: 220px;
+}
+
+.birds-hud .search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.9rem;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.birds-hud .search-wrap input {
+  width: 100%;
+  padding: 9px 14px 9px 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(107, 240, 255, 0.28);
+  background: rgba(13, 27, 54, 0.85);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.birds-hud .search-wrap input::placeholder {
+  color: var(--text-muted);
+}
+
+.birds-hud .search-wrap input:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 3px rgba(0, 245, 212, 0.18);
+}
+
+.birds-hud .era-pill {
+  --pill-color: #00F5D4;
+}
+
+.birds-hud .era-pill.active {
+  background: linear-gradient(135deg, #00F5D4, #3A86FF);
+  color: #071021;
+  border-color: transparent;
+  font-weight: 700;
+  box-shadow: 0 0 18px rgba(0, 245, 212, 0.45);
+}
+
 .btn-back-timeline {
   display: inline-flex;
   align-items: center;
