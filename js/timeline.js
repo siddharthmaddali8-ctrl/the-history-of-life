@@ -35,22 +35,23 @@ function renderEraLandscapeSVG(era, nextEra, widthPx, segIdx) {
   const uid = `el-${era.id}-${segIdx}`;
   const H = 150;
 
-  // Build unbroken distant horizon curve (starts & ends at y=118 so era boundaries connect smoothly)
-  const stepFar = 110;
+  // Build unbroken distant horizon curve with soft, organic, slightly imperfect curves (never sharp/pointy!)
+  const stepFar = 104;
   const farPts = [];
   for (let x = 0; x <= widthPx; x += stepFar) {
     const isEdge = x === 0 || x + stepFar > widthPx;
     const n = hashNoise(segIdx * 97 + x * 0.03);
+    const nWob = hashNoise(segIdx * 193 + x * 0.09 + 5) - 0.5;
     let y = 118;
     if (!isEdge) {
       if (pal.style === 'volcanic' || pal.style === 'cyber') {
-        y = 58 + Math.round(n * 42);
+        y = 64 + Math.round(n * 38 + nWob * 8);
       } else if (pal.style === 'dunes' || pal.style === 'meadow') {
-        y = 74 + Math.round(n * 30);
+        y = 74 + Math.round(n * 30 + nWob * 7);
       } else if (pal.style === 'lunar') {
-        y = 82 + Math.round(n * 24);
+        y = 82 + Math.round(n * 24 + nWob * 6);
       } else {
-        y = 68 + Math.round(n * 36);
+        y = 68 + Math.round(n * 34 + nWob * 8);
       }
     }
     farPts.push([Math.min(x, widthPx), y]);
@@ -61,12 +62,12 @@ function renderEraLandscapeSVG(era, nextEra, widthPx, segIdx) {
   for (let i = 1; i < farPts.length; i++) {
     const [x0, y0] = farPts[i - 1];
     const [x1, y1] = farPts[i];
-    if (pal.style === 'volcanic' || pal.style === 'cyber') {
-      farPath += ` L ${x1} ${y1}`;
-    } else {
-      const mx = Math.round((x0 + x1) / 2);
-      farPath += ` Q ${x0 + Math.round((x1 - x0) * 0.45)} ${y0}, ${mx} ${Math.round((y0 + y1) / 2)} T ${x1} ${y1}`;
-    }
+    // Asymmetric organic Bezier control points so curves have natural minor discrepancies
+    const skew = 0.36 + hashNoise(segIdx * 71 + i * 19) * 0.28;
+    const dip = Math.round((hashNoise(segIdx * 43 + i * 23) - 0.5) * 14);
+    const c1x = Math.round(x0 + (x1 - x0) * skew);
+    const c2x = Math.round(x0 + (x1 - x0) * (1 - skew * 0.65));
+    farPath += ` C ${c1x} ${y0 + dip}, ${c2x} ${y1 - Math.round(dip * 0.6)}, ${x1} ${y1}`;
   }
   farPath += ` L ${widthPx} ${H} Z`;
 
@@ -187,99 +188,104 @@ function renderEraRibbonSVG(era, nextEra, widthPx, segIdx) {
   let highlightPath = `M 0 ${BASE_TOP}`;
 
   while (x < widthPx) {
-    const nx = Math.min(x + step, widthPx);
+    const jitter = Math.round((hashNoise(segIdx * 41 + i * 31) - 0.5) * 14);
+    const nx = Math.min(x + Math.max(36, step + jitter), widthPx);
     const span = nx - x;
     const isLast = nx >= widthPx;
     const n1 = hashNoise(segIdx * 53 + i * 17 + 3);
     const n2 = hashNoise(segIdx * 89 + i * 29 + 11);
-    const endY = isLast ? BASE_TOP : BASE_TOP + Math.round((n2 - 0.5) * 10);
+    const n3 = hashNoise(segIdx * 67 + i * 37 + 7);
+    const endY = isLast ? BASE_TOP : BASE_TOP + Math.round((n2 - 0.5) * 11);
+    // Asymmetric organic control points so no two curves look mathematically identical
+    const asym1 = 0.24 + n3 * 0.24;
+    const asym2 = 0.56 + (1 - n1) * 0.24;
 
     if (pal.style === 'volcanic') {
-      // Jagged basalt volcanic ridges + glowing lava crack dots
-      const peakX = Math.round(x + span * (0.35 + n1 * 0.3));
-      const peakY = Math.round(6 + n1 * 13);
-      const seg = ` L ${peakX} ${peakY} L ${nx} ${endY}`;
+      // Softly rounded, organically bumpy basalt hills + glowing lava veins (no sharp spikes!)
+      const peakX = Math.round(x + span * (0.36 + n1 * 0.28));
+      const peakY = Math.round(8 + n1 * 12);
+      const seg = ` C ${Math.round(x + span * asym1)} ${peakY - 2}, ${Math.round(x + span * asym2)} ${peakY + Math.round((n3 - 0.5) * 6)}, ${nx} ${endY}`;
       topPath += seg;
       highlightPath += seg;
       if (!isLast && i % 2 === 0) {
         details.push(`<path d="M ${x + 12} ${40 + (i % 3) * 4} Q ${peakX} ${35 + (i % 2) * 5} ${nx - 8} ${44}" stroke="#FFE066" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.45"/>`);
       }
     } else if (pal.style === 'meadow') {
-      // Lush rolling Neolithic hills + cute grass tufts & pebbles
-      const c1x = Math.round(x + span * 0.32);
-      const c2x = Math.round(x + span * 0.68);
-      const bumpY = Math.round(6 + n1 * 14);
-      const seg = ` C ${c1x} ${bumpY}, ${c2x} ${bumpY + 2}, ${nx} ${endY}`;
+      // Lush rolling Neolithic hills with subtle organic discrepancies + grass tufts & pebbles
+      const c1x = Math.round(x + span * asym1);
+      const c2x = Math.round(x + span * asym2);
+      const bumpY = Math.round(7 + n1 * 13);
+      const wobble = Math.round((n3 - 0.5) * 7);
+      const seg = ` C ${c1x} ${bumpY + wobble}, ${c2x} ${bumpY - Math.round(wobble * 0.6) + 3}, ${nx} ${endY}`;
       topPath += seg;
       highlightPath += seg;
       if (!isLast && i % 2 === 0) {
         const gx = Math.round(x + span * 0.5);
-        details.push(`<path d="M ${gx - 5} ${bumpY + 7} Q ${gx - 7} ${bumpY - 2} ${gx - 1} ${bumpY + 3} M ${gx + 1} ${bumpY + 6} Q ${gx + 4} ${bumpY - 3} ${gx + 7} ${bumpY + 4}" stroke="#B7FF9E" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.65"/>`);
+        details.push(`<path d="M ${gx - 5} ${bumpY + 8} Q ${gx - 7} ${bumpY} ${gx - 1} ${bumpY + 4} M ${gx + 1} ${bumpY + 7} Q ${gx + 4} ${bumpY - 1} ${gx + 7} ${bumpY + 5}" stroke="#B7FF9E" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.65"/>`);
       }
       if (!isLast && i % 3 === 1) {
         details.push(`<ellipse cx="${Math.round(x + span * 0.5)}" cy="${44 + (i % 3) * 3}" rx="6" ry="2.6" fill="#071021" opacity="0.18"/>`);
       }
     } else if (pal.style === 'dunes') {
-      // Sweeping golden sand dunes with crisp crest ridges
-      const crestX = Math.round(x + span * 0.62);
-      const crestY = Math.round(7 + n1 * 12);
-      const seg = ` Q ${Math.round(x + span * 0.28)} ${crestY - 3}, ${crestX} ${crestY} Q ${Math.round(x + span * 0.84)} ${crestY + 7}, ${nx} ${endY}`;
+      // Sweeping golden sand dunes with softly curved crests & organic asymmetry
+      const crestX = Math.round(x + span * (0.52 + n3 * 0.18));
+      const crestY = Math.round(8 + n1 * 11);
+      const seg = ` C ${Math.round(x + span * asym1)} ${crestY - 2}, ${crestX} ${crestY + 2}, ${nx} ${endY}`;
       topPath += seg;
       highlightPath += seg;
       if (!isLast) {
         details.push(`<path d="M ${x + 8} ${39 + (i % 2) * 5} Q ${crestX} ${33 + (i % 3) * 3} ${nx - 6} ${42}" stroke="#FFF3B0" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.38"/>`);
       }
     } else if (pal.style === 'waves' || pal.style === 'ocean') {
-      // Curling coastal / oceanic swells with white foam crests
-      const peakX = Math.round(x + span * 0.5);
-      const peakY = Math.round(7 + n1 * 12);
-      const seg = ` Q ${Math.round(x + span * 0.25)} ${peakY + 10}, ${peakX} ${peakY} Q ${Math.round(x + span * 0.78)} ${peakY - 2}, ${nx} ${endY}`;
+      // Softly rolling coastal / oceanic swells with organic wave variation
+      const peakX = Math.round(x + span * (0.44 + n3 * 0.18));
+      const peakY = Math.round(8 + n1 * 11);
+      const seg = ` C ${Math.round(x + span * asym1)} ${peakY + 7}, ${peakX} ${peakY - 2}, ${nx} ${endY}`;
       topPath += seg;
       highlightPath += seg;
       if (!isLast && i % 2 === 0) {
         details.push(`<path d="M ${peakX - 10} ${peakY + 12} Q ${peakX} ${peakY + 7} ${peakX + 12} ${peakY + 12}" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.4"/>`);
       }
     } else if (pal.style === 'industrial') {
-      // Stepped embankment bumps + iron rivet dots
-      const midX1 = Math.round(x + span * 0.25);
-      const midX2 = Math.round(x + span * 0.72);
-      const bumpY = Math.round(11 + n1 * 10);
-      const seg = ` L ${midX1} ${bumpY} Q ${Math.round(x + span * 0.5)} ${bumpY - 4}, ${midX2} ${bumpY} L ${nx} ${endY}`;
+      // Softly rounded embankment hills + iron rivet dots (no sharp corners!)
+      const bumpY = Math.round(10 + n1 * 10);
+      const seg = ` C ${Math.round(x + span * asym1)} ${bumpY}, ${Math.round(x + span * asym2)} ${bumpY + Math.round((n3 - 0.5) * 6)}, ${nx} ${endY}`;
       topPath += seg;
       highlightPath += seg;
       if (!isLast) {
         details.push(`<circle cx="${Math.round(x + span * 0.5)}" cy="42" r="2.4" fill="#071021" opacity="0.28"/>`);
       }
     } else if (pal.style === 'lunar') {
-      // Cratered moon surface: raised rims dipping into smooth lunar craters!
-      const rim1 = Math.round(x + span * 0.22);
-      const midC = Math.round(x + span * 0.5);
-      const rim2 = Math.round(x + span * 0.78);
-      const rimY = Math.round(9 + n1 * 7);
-      const dipY = rimY + 9;
-      const seg = ` Q ${rim1} ${rimY - 3}, ${rim1 + 6} ${rimY} Q ${midC} ${dipY}, ${rim2 - 6} ${rimY} Q ${rim2} ${rimY - 3}, ${nx} ${endY}`;
+      // Softly cratered moon surface: rounded rims dipping into smooth organic craters
+      const rim1 = Math.round(x + span * (0.2 + n3 * 0.08));
+      const midC = Math.round(x + span * (0.48 + (n2 - 0.5) * 0.1));
+      const rim2 = Math.round(x + span * (0.76 + (n1 - 0.5) * 0.08));
+      const rimY = Math.round(10 + n1 * 6);
+      const dipY = rimY + 8 + Math.round(n3 * 4);
+      const seg = ` Q ${rim1} ${rimY - 2}, ${rim1 + 6} ${rimY + 1} Q ${midC} ${dipY}, ${rim2 - 6} ${rimY + 1} Q ${rim2} ${rimY - 2}, ${nx} ${endY}`;
       topPath += seg;
       highlightPath += seg;
       if (!isLast && i % 2 === 0) {
         details.push(`<ellipse cx="${midC}" cy="${43 + (i % 2) * 4}" rx="10" ry="3.2" fill="#071021" opacity="0.22"/>`);
       }
     } else if (pal.style === 'cyber') {
-      // Faceted crystalline / digital terrain peaks + glowing circuit nodes
-      const p1 = Math.round(x + span * 0.35);
-      const p2 = Math.round(x + span * 0.68);
-      const peakY = Math.round(7 + n1 * 12);
-      const seg = ` L ${p1} ${peakY} L ${p2} ${peakY + 4} L ${nx} ${endY}`;
+      // Softly curved futuristic wave-hills + rounded glowing circuit traces (no sharp points!)
+      const p1 = Math.round(x + span * asym1);
+      const p2 = Math.round(x + span * asym2);
+      const peakY = Math.round(8 + n1 * 11);
+      const seg = ` C ${p1} ${peakY - 2}, ${p2} ${peakY + 4 + Math.round((n3 - 0.5) * 5)}, ${nx} ${endY}`;
       topPath += seg;
       highlightPath += seg;
       if (!isLast && i % 2 === 0) {
-        details.push(`<path d="M ${x + 6} 44 L ${p1} 38 L ${p2} 44" stroke="#FFFFFF" stroke-width="1.6" fill="none" opacity="0.45"/><circle cx="${p1}" cy="38" r="2.4" fill="#FFFFFF" opacity="0.72"/>`);
+        details.push(`<path d="M ${x + 6} 44 Q ${p1} 37 ${p2} 44" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.45"/><circle cx="${p1}" cy="39" r="2.4" fill="#FFFFFF" opacity="0.72"/>`);
       }
     } else {
-      // Organic highland / aero rolling bumps
-      const c1x = Math.round(x + span * 0.35);
-      const c2x = Math.round(x + span * 0.68);
-      const bumpY = Math.round(7 + n1 * 13);
-      const seg = ` C ${c1x} ${bumpY}, ${c2x} ${bumpY + 4}, ${nx} ${endY}`;
+      // Organic highland / aero rolling bumps with minor hand-drawn discrepancies
+      const c1x = Math.round(x + span * asym1);
+      const c2x = Math.round(x + span * asym2);
+      const bumpY = Math.round(8 + n1 * 12);
+      const wob = Math.round((n3 - 0.5) * 6);
+      const seg = ` C ${c1x} ${bumpY + wob}, ${c2x} ${bumpY - wob + 3}, ${nx} ${endY}`;
       topPath += seg;
       highlightPath += seg;
       if (!isLast && i % 2 === 1) {
