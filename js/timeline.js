@@ -2,10 +2,10 @@
 // Zero boxes, zero hard edges — overlapping feathered dioramas flowing atop a
 // continuous full-era landscape backdrop and a bumpy, terrain-adapted era ribbon.
 
-import { renderEventSVG } from './illustrations.js';
-import { getEraForEvent } from './data/events.js';
-import { ERAS, CIVILIZATION_BARS } from './data/eras.js';
-import { buildEventPinSpec } from './pin-styles.js';
+import { renderEventSVG } from './illustrations.js?v=6';
+import { getEraForEvent } from './data/events.js?v=6';
+import { ERAS, CIVILIZATION_BARS } from './data/eras.js?v=6';
+import { buildEventPinSpec } from './pin-styles.js?v=6';
 
 const NODE_WIDTH = 340;
 const NODE_OVERLAP = 62;
