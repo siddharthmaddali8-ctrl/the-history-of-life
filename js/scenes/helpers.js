@@ -1,6 +1,9 @@
-// Shared Kurzgesagt Flat-Vector Panoramic Primitives (v2.1)
+// Shared Kurzgesagt Flat-Vector Panoramic Primitives (v2.2)
 // CRITICAL: Every CSS animation class (kz-bob, kz-sway, kz-tilt, kz-spin-slow)
 // is placed on an INNER <g> so it NEVER overrides the outer SVG transform="translate(x, y)"!
+import { BIRD_SPECIES, renderBirdSpecies } from './birds.js';
+
+let birdIndexCounter = 0;
 
 export function seeded(seed, mod = 100) {
   return Math.abs((seed * 2654435761) >>> 0) % mod;
@@ -94,56 +97,15 @@ export function kzTree(x, y, scale = 1, trunk = '#6B3423', leaf1 = '#00E07A', le
   `;
 }
 
-export function kzBird(x, y, scale = 0.8, bodyColor = '#00D4E6', wingColor = '#3A86FF', beakColor = '#FFB800', flip = false, prop = 'none') {
+export function kzBird(x, y, scale = 0.85, bodyColor = '#00D4E6', wingColor = '#3A86FF', beakColor = '#FFB800', flip = false, prop = 'none', species = null) {
   const dir = flip ? -1 : 1;
-  let propSvg = '';
-
-  if (prop === 'crown') {
-    propSvg = `<polygon points="-6,-10 -4,-20 0,-14 4,-20 6,-10" fill="#FFB800"/>`;
-  } else if (prop === 'astronaut') {
-    propSvg = `
-      <circle cx="2" cy="-2" r="14.5" fill="rgba(184,238,255,0.22)" stroke="#B8EEFF" stroke-width="2.2"/>
-      <path d="M-4,-11 Q2,-15 8,-10" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.7"/>
-    `;
-  } else if (prop === 'laurel') {
-    propSvg = `<path d="M-7,-8 Q2,-15 10,-7" stroke="#00E07A" stroke-width="3" stroke-linecap="round" fill="none"/>`;
-  } else if (prop === 'glasses') {
-    propSvg = `
-      <circle cx="6" cy="-1" r="5.5" fill="none" stroke="#FFE066" stroke-width="1.8"/>
-      <line x1="-2" y1="-1" x2="0.5" y2="-1" stroke="#FFE066" stroke-width="1.6"/>
-    `;
-  } else if (prop === 'torch') {
-    propSvg = `
-      <rect x="14" y="-8" width="4" height="18" rx="2" fill="#7D3B24" transform="rotate(14 16 0)"/>
-      <path class="kz-flame" d="M18,-22 C24,-14 23,-8 18,-7 C13,-8 12,-14 18,-22 Z" fill="#FFB800"/>
-    `;
-  } else if (prop === 'helmet') {
-    propSvg = `
-      <path d="M-11,-3 A13 13 0 0 1 13,-3 Z" fill="#FF4D79"/>
-      <path d="M-2,-16 Q4,-23 10,-15" stroke="#FFB800" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-    `;
-  } else if (prop === 'phone') {
-    propSvg = `
-      <rect x="13" y="-6" width="8" height="13" rx="2" fill="#182C54" stroke="#00F5D4" stroke-width="1.3"/>
-      <rect x="15" y="-3" width="4" height="7" rx="1" fill="#6BF0FF"/>
-    `;
-  }
+  const chosenSpecies = species || BIRD_SPECIES[(birdIndexCounter++) % BIRD_SPECIES.length];
+  const inner = renderBirdSpecies(chosenSpecies, bodyColor, wingColor, beakColor, prop);
 
   return `
     <g transform="translate(${x}, ${y}) scale(${(scale * dir).toFixed(2)}, ${scale})">
       <g class="kz-bob">
-        <line x1="-4" y1="14" x2="-6" y2="24" stroke="${beakColor}" stroke-width="2.8" stroke-linecap="round"/>
-        <line x1="4" y1="14" x2="6" y2="24" stroke="${beakColor}" stroke-width="2.8" stroke-linecap="round"/>
-        <path d="M-13 2 L-25 -7 L-20 4 L-26 9 L-13 8 Z" fill="${wingColor}"/>
-        <ellipse cx="0" cy="4" rx="14.5" ry="13.5" fill="${bodyColor}"/>
-        <ellipse cx="3" cy="8" rx="8" ry="6.5" fill="#FFFFFF" opacity="0.16"/>
-        <path d="M-3 -10 Q1 -20 7 -11 Q11 -17 11 -8 Z" fill="${wingColor}"/>
-        <path d="M-10 2 Q-1 15 9 6 Q4 -2 -10 2 Z" fill="${wingColor}"/>
-        <circle cx="6.2" cy="-1.2" r="4.5" fill="#FFFFFF"/>
-        <circle cx="7.6" cy="-1.2" r="2.1" fill="#0B1528"/>
-        <circle cx="8.4" cy="-2.2" r="0.8" fill="#FFFFFF"/>
-        <polygon points="12.5,-2.5 23,1 12.5,5.2" fill="${beakColor}"/>
-        ${propSvg}
+        ${inner}
       </g>
     </g>
   `;
