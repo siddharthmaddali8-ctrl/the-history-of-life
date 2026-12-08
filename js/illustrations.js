@@ -98,23 +98,12 @@ export function renderEventSVG(event, variant = 'panorama') {
           <stop offset="65%" stop-color="#142A54"/>
           <stop offset="100%" stop-color="#1B366B"/>
         </linearGradient>
-        <radialGradient id="${uid}-atmo" cx="50%" cy="68%" r="52%">
-          <stop offset="0%" stop-color="${c1}" stop-opacity="0.18"/>
-          <stop offset="55%" stop-color="${c2}" stop-opacity="0.06"/>
-          <stop offset="100%" stop-color="${c1}" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="${uid}-sunbeam" x1="0" y1="0" x2="0.6" y2="1">
-          <stop offset="0%" stop-color="#FFF3D1" stop-opacity="0.1"/>
-          <stop offset="100%" stop-color="#FFF3D1" stop-opacity="0"/>
-        </linearGradient>
         <filter id="${uid}-depth" x="-12%" y="-12%" width="124%" height="128%">
           <feDropShadow dx="1.5" dy="3.5" stdDeviation="2.2" flood-color="#050B18" flood-opacity="0.34"/>
         </filter>
       </defs>
       ${isHero ? renderHeroBackdrop(uid, c1, c2) : ''}
-      <!-- Plane 1: Luminous celestial halo, soft atmospheric backlight & stylized Kurzgesagt pill-clouds -->
-      <ellipse cx="170" cy="186" rx="146" ry="90" fill="url(#${uid}-atmo)"/>
-      <ellipse cx="170" cy="148" rx="112" ry="96" fill="url(#${uid}-sunbeam)"/>
+      <!-- Plane 1: Celestial accents & stylized Kurzgesagt pill-clouds -->
       ${kzCelestialBackdrop(event.era || 'neolithic', uid, event.id, palette)}
       ${kzRichClouds(event.id, '#D8F3FF', c1)}
       <!-- Plane 2: Distant miniature Kurzgesagt landscape valley / rivers / islands / mesas -->
