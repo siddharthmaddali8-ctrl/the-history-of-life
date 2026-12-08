@@ -4,6 +4,9 @@
 
 import { renderMonumentScene } from './scenes/monuments.js';
 import { renderLandmarkScene } from './scenes/landmarks.js';
+import { renderUniqueEarlyScene } from './scenes/unique-early.js';
+import { renderUniqueMidScene } from './scenes/unique-mid.js';
+import { renderUniqueModernScene } from './scenes/unique-modern.js';
 import { renderPrehistoryScene } from './scenes/prehistory.js';
 import { renderAncientScene } from './scenes/ancient.js';
 import { renderMedievalScene } from './scenes/medieval.js';
@@ -62,7 +65,12 @@ export function renderEventSVG(event, variant = 'panorama') {
   const scene = event.scene || 'science';
   const isHero = variant === 'hero';
 
-  let inner = renderMonumentScene(event, uid, palette) || renderLandmarkScene(event, uid, palette);
+  let inner =
+    renderMonumentScene(event, uid, palette) ||
+    renderLandmarkScene(event, uid, palette) ||
+    renderUniqueEarlyScene(event, uid, palette) ||
+    renderUniqueMidScene(event, uid, palette) ||
+    renderUniqueModernScene(event, uid, palette);
 
   if (!inner) {
     if (PREHISTORY_SCENES.has(scene)) {
