@@ -1619,26 +1619,26 @@ body {
 
 @keyframes kzHorseFrontLower {
   0% { transform: rotate(4deg); }
-  18% { transform: rotate(58deg); }
-  38% { transform: rotate(78deg); }
-  58% { transform: rotate(-4deg); }
+  20% { transform: rotate(36deg); }
+  40% { transform: rotate(48deg); }
+  60% { transform: rotate(-4deg); }
   100% { transform: rotate(4deg); }
 }
 
 @keyframes kzHorseHindUpper {
-  0% { transform: rotate(-24deg); }
-  40% { transform: rotate(16deg); }
-  62% { transform: rotate(26deg); }
+  0% { transform: rotate(-20deg); }
+  40% { transform: rotate(14deg); }
+  62% { transform: rotate(22deg); }
   82% { transform: rotate(-4deg); }
-  100% { transform: rotate(-24deg); }
+  100% { transform: rotate(-20deg); }
 }
 
 @keyframes kzHorseHindLower {
-  0% { transform: rotate(6deg); }
+  0% { transform: rotate(4deg); }
   40% { transform: rotate(-6deg); }
-  64% { transform: rotate(-46deg); }
-  84% { transform: rotate(-30deg); }
-  100% { transform: rotate(6deg); }
+  64% { transform: rotate(-32deg); }
+  84% { transform: rotate(-18deg); }
+  100% { transform: rotate(4deg); }
 }
 
 @keyframes kzHorseBob {
