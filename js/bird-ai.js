@@ -1,7 +1,24 @@
-// Organic Kurzgesagt Bird AI Engine (v1.0)
-// Drives realistic, non-monotonous bird behavior: curious glances, ground pecking,
-// gravity-arc hops with squash & stretch, brisk walks with pattering feet,
-// playful flutter-jumps, and gliding/flapping aerial swoops — viewport-culled for 60fps.
+// Organic Kurzgesagt Bird AI Engine (v2.0)
+//
+// Why v2: v1 snapped between states (instant scaleX flips, y/tilt reset to 0 at the end
+// of every state), slid birds backwards while facing the other way ("moonwalking"),
+// and drove legs/wings with fixed CSS loops that had nothing to do with actual movement.
+//
+// v2 fixes this with:
+//   • An action queue per bird (anticipation → action → follow-through) instead of
+//     hard state switches, so behaviours chain naturally (crouch → hop → land → settle).
+//   • Springs for tilt, lean, squash & stretch: nothing ever jumps to a value.
+//   • Animated turn-arounds (body narrows through profile) and birds ALWAYS turn to
+//     face where they're about to move. No more moonwalking.
+//   • Legs driven by distance travelled (no foot-skating), tucked while airborne.
+//   • Wings driven by effort: folded on the ground, flicked on take-off, beating while
+//     climbing, held out while gliding.
+//   • Per-bird personality (tempo, nervousness, curiosity) and irregular rhythms.
+//   • Birds react to the mouse pointer: they glance at it, and flutter away if it gets close.
+//   • Viewport-culled with IntersectionObserver; only on-screen birds are simulated.
+
+const FOOT_Y = 22; // local y of the feet: the pivot for ground behaviours
+const TAU = Math.PI * 2;
 
 function rand(min, max) {
   return min + Math.random() * (max - min);
@@ -9,6 +26,11 @@ function rand(min, max) {
 
 function clamp(v, lo, hi) {
   return Math.max(lo, Math.min(hi, v));
+}
+
+function smooth(t) {
+  const c = clamp(t, 0, 1);
+  return c * c * (3 - 2 * c);
 }
 
 function pickWeighted(options) {
@@ -22,6 +44,28 @@ function pickWeighted(options) {
   return options[0][0];
 }
 
+// Damped spring step (semi-implicit Euler). Returns nothing; mutates obj[key] & obj[key+'V'].
+function springTo(obj, key, target, stiffness, damping, dt) {
+  const vKey = key + 'V';
+  const a = (target - obj[key]) * stiffness - obj[vKey] * damping;
+  obj[vKey] += a * dt;
+  obj[key] += obj[vKey] * dt;
+}
+
+const prefersReducedMotion = typeof window !== 'undefined'
+  && window.matchMedia
+  && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Shared pointer position (client coords) so birds can notice the visitor.
+const pointer = { x: -9999, y: -9999, t: 0 };
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointermove', (e) => {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.t = performance.now();
+  }, { passive: true });
+}
+
 function createBirdAgent(el) {
   const mode = el.dataset.birdMode || 'ground';
   const initDir = Number(el.dataset.birdDir) === -1 ? -1 : 1;
@@ -29,220 +73,570 @@ function createBirdAgent(el) {
     ? el.previousElementSibling
     : null;
 
-  const maxRange = mode === 'fly' ? 56 : mode === 'perch' ? 18 : 42;
-  const agent = {
+  // Stop the legacy CSS loops from fighting the JS rig.
+  el.classList.remove('is-walking', 'is-flying');
+
+  const maxRange = mode === 'fly' ? 58 : mode === 'perch' ? 16 : 40;
+  const b = {
     el,
     shadow,
     mode,
     maxRange,
-    x: mode === 'fly' ? rand(-24, 24) : rand(-maxRange * 0.35, maxRange * 0.35),
-    y: mode === 'fly' ? rand(-36, -12) : 0,
+    legs: [el.querySelector('.kz-leg-l'), el.querySelector('.kz-leg-r')],
+    flapWings: Array.from(el.querySelectorAll('.kz-wing-flap')),
+    flapAltWings: Array.from(el.querySelectorAll('.kz-wing-flap-alt')),
+    flutterWings: Array.from(el.querySelectorAll('.kz-wing-flutter')),
+
+    // Personality
+    tempo: rand(0.82, 1.22),
+    nervous: rand(0.2, 1),
+    curious: rand(0.3, 1),
+
+    // Kinematics
+    x: mode === 'fly' ? rand(-24, 24) : rand(-maxRange * 0.3, maxRange * 0.3),
+    y: mode === 'fly' ? rand(-40, -14) : 0,
     vx: 0,
     vy: 0,
-    dir: initDir,
-    tilt: 0,
-    sx: 1,
-    sy: 1,
-    state: mode === 'fly' ? 'soar' : 'idle',
-    stateTime: 0,
-    stateDur: rand(0.4, 2.2),
-    startX: 0,
-    targetX: 0,
-    targetY: mode === 'fly' ? rand(-44, -12) : 0,
-    hopCount: 1,
-    hopHeight: 11,
-    peckCount: 2,
-    flapCycle: rand(0, 6.28),
-    gliding: false,
-    breathPhase: rand(0, 6.28),
+    airborne: mode === 'fly',
+
+    // Facing & turning
+    facing: initDir,
+    face: initDir, // rendered horizontal scale sign, tweened through 0 when turning
+
+    // Springs (value, velocity, target)
+    tilt: 0, tiltV: 0, tiltT: 0,
+    lean: 0, leanV: 0, leanT: 0,
+    sx: 1, sxV: 0, sxT: 1,
+    sy: 1, syV: 0, syT: 1,
+
+    // Limbs
     walking: false,
-    flying: mode === 'fly'
+    legSwing: 0, legSwingV: 0,
+    stride: 0, // distance-driven walk phase
+    legTuck: 0, legTuckV: 0, legTuckT: 0,
+    flapPhase: rand(0, TAU),
+    flapAmp: 0, flapAmpV: 0, flapAmpT: 0,
+    wingSpread: 0, wingSpreadV: 0, wingSpreadT: 0,
+    flapRate: 8,
+
+    breath: rand(0, TAU),
+    queue: [],
+    action: null,
+    nextPointerCheck: rand(0, 0.3),
+    lastStartle: -10,
+    time: 0,
+
+    // Flight
+    targetX: rand(-maxRange, maxRange),
+    targetY: rand(-46, -12),
+    retargetIn: rand(1.5, 3.5),
+    flapping: true
   };
-
-  if (mode === 'fly') {
-    agent.targetX = rand(-maxRange, maxRange);
-    agent.targetY = rand(-46, -10);
-    el.classList.add('is-flying');
-  }
-
-  return agent;
+  return b;
 }
 
-function chooseNextState(b) {
-  b.stateTime = 0;
-  b.startX = b.x;
+/* --------------------------------------------------------------------------
+   Actions: { dur, start?(b), update(b, t, dt, p), end?(b) }  (p = 0..1 progress)
+   -------------------------------------------------------------------------- */
 
-  if (b.mode === 'fly') {
-    b.state = 'soar';
-    b.stateDur = rand(1.6, 3.8);
-    b.targetX = rand(-b.maxRange, b.maxRange);
-    b.targetY = rand(-48, -8);
-    b.gliding = Math.random() < 0.35;
+function actWait(dur, opts = {}) {
+  return {
+    dur,
+    update(b, t) {
+      // Irregular micro-life while idle: tiny head tilts, look-ups.
+      if (opts.fidget && Math.random() < 0.012 * b.tempo) {
+        b.tiltT = rand(-5, 4);
+        b.leanT = rand(-4, 4);
+      }
+      if (opts.fidget && Math.random() < 0.01) {
+        b.tiltT = 0;
+        b.leanT = 0;
+      }
+    },
+    end(b) {
+      b.tiltT = 0;
+      b.leanT = 0;
+    }
+  };
+}
+
+function actTurn() {
+  let from = 1;
+  return {
+    dur: 0.2 / 1,
+    start(b) {
+      from = b.face;
+      b.facing = -b.facing;
+      b.syV += 2.2; // little lift as it spins
+    },
+    update(b, t, dt, p) {
+      const e = smooth(p);
+      b.face = from + (b.facing - from) * e;
+      b.y = -Math.sin(p * Math.PI) * 1.6; // tiny hop-turn
+    },
+    end(b) {
+      b.face = b.facing;
+      b.y = 0;
+    }
+  };
+}
+
+function actGlance(dir, dur) {
+  return {
+    dur,
+    start(b) {
+      b.leanT = dir * rand(7, 12);
+      b.tiltT = rand(-7, -2);
+    },
+    update() {},
+    end(b) {
+      b.leanT = 0;
+      b.tiltT = 0;
+    }
+  };
+}
+
+function actPeck() {
+  const down = rand(0.08, 0.12);
+  const hold = rand(0.03, 0.09);
+  const up = rand(0.1, 0.16);
+  const depth = rand(24, 34);
+  return {
+    dur: down + hold + up,
+    update(b, t) {
+      if (t < down) {
+        b.tiltT = depth;
+        b.leanT = 6;
+      } else if (t < down + hold) {
+        b.tiltT = depth;
+      } else {
+        b.tiltT = 2;
+        b.leanT = 0;
+      }
+    },
+    end(b) {
+      b.tiltT = 0;
+      b.leanT = 0;
+    }
+  };
+}
+
+function actSwallow() {
+  return {
+    dur: rand(0.25, 0.4),
+    start(b) {
+      b.tiltT = -10;
+      b.syV += 3;
+    },
+    update() {},
+    end(b) {
+      b.tiltT = 0;
+    }
+  };
+}
+
+function actFluff() {
+  return {
+    dur: 0.42,
+    start(b) {
+      b.sxV += 6;
+      b.syV -= 4;
+      b.wingSpreadT = 0.5;
+    },
+    update(b, t) {
+      // Rapid feather shake that dies out
+      b.lean = Math.sin(t * 60) * 3 * (1 - t / 0.42);
+    },
+    end(b) {
+      b.wingSpreadT = 0;
+      b.lean = 0;
+    }
+  };
+}
+
+function actCrouch(dur = 0.1) {
+  return {
+    dur,
+    start(b) {
+      b.crouching = true;
+      b.sxT = 1.14;
+      b.syT = 0.82;
+      b.tiltT = 8;
+    },
+    update() {},
+    end(b) {
+      b.crouching = false;
+      b.sxT = 1;
+      b.syT = 1;
+    }
+  };
+}
+
+// Ballistic hop: horizontal glide + gravity arc, legs tucked, wings flicked.
+function actHop(dx, height, dur) {
+  let x0 = 0;
+  return {
+    dur,
+    start(b) {
+      x0 = b.x;
+      b.airborne = true;
+      b.syV += 7; // launch stretch
+      b.sxV -= 4;
+      b.legTuckT = 1;
+      b.wingSpreadT = 0.35;
+      b.tiltT = -8;
+    },
+    update(b, t, dt, p) {
+      b.x = x0 + dx * p;
+      b.y = -4 * height * p * (1 - p);
+      b.tiltT = -10 + p * 18; // nose up on the way up, down on the way down
+    },
+    end(b) {
+      b.x = x0 + dx;
+      b.y = 0;
+      b.airborne = false;
+      b.legTuckT = 0;
+      b.wingSpreadT = 0;
+      b.tiltT = 0;
+      b.syV -= 9; // landing squash
+      b.sxV += 6;
+    }
+  };
+}
+
+// Distance-driven walk: pulsed speed per step, pigeon head-bob, no foot skating.
+function actWalk(dx, speed) {
+  let x0 = 0;
+  let travelled = 0;
+  const total = Math.abs(dx);
+  const dir = Math.sign(dx) || 1;
+  return {
+    dur: total / speed + 0.5,
+    start(b) {
+      x0 = b.x;
+      travelled = 0;
+      b.walking = true;
+    },
+    update(b, t, dt) {
+      if (travelled >= total) return true;
+      const stepPhase = b.stride * Math.PI;
+      const pulse = 0.45 + 0.55 * Math.abs(Math.sin(stepPhase));
+      const ramp = Math.min(1, t / 0.15) * Math.min(1, (total - travelled) / 6 + 0.3);
+      const step = Math.min(total - travelled, speed * pulse * ramp * dt);
+      travelled += step;
+      b.x = x0 + dir * travelled;
+      b.stride += step / 7; // one leg swing per 7 units travelled
+      b.y = -Math.abs(Math.sin(stepPhase)) * 1.4;
+      // Head thrusts forward then holds while the body catches up
+      b.leanT = Math.sin(stepPhase * 2) > 0 ? -7 : 3;
+      b.tiltT = 3;
+      return travelled >= total;
+    },
+    end(b) {
+      b.y = 0;
+      b.leanT = 0;
+      b.tiltT = 0;
+      b.walking = false;
+    }
+  };
+}
+
+// Flutter: wings beating, a higher arc than a hop, glide down, soft landing.
+function actFlutter(dx, height, dur) {
+  let x0 = 0;
+  return {
+    dur,
+    start(b) {
+      x0 = b.x;
+      b.airborne = true;
+      b.syV += 8;
+      b.legTuckT = 1;
+      b.flapAmpT = 1;
+      b.flapRate = rand(9, 12);
+    },
+    update(b, t, dt, p) {
+      const e = p < 0.5 ? smooth(p * 2) * 0.5 : 0.5 + smooth((p - 0.5) * 2) * 0.5;
+      b.x = x0 + dx * e;
+      b.y = -height * Math.sin(Math.PI * Math.pow(p, 0.8));
+      b.tiltT = p < 0.45 ? -12 : 6;
+      b.flapAmpT = p < 0.55 ? 1 : 0.35; // glide in to land
+      b.wingSpreadT = p < 0.55 ? 0 : 0.7;
+    },
+    end(b) {
+      b.x = x0 + dx;
+      b.y = 0;
+      b.airborne = false;
+      b.legTuckT = 0;
+      b.flapAmpT = 0;
+      b.wingSpreadT = 0;
+      b.tiltT = 0;
+      b.syV -= 8;
+      b.sxV += 5;
+    }
+  };
+}
+
+/* --------------------------------------------------------------------------
+   Behaviour planner: queues a short sequence of actions.
+   -------------------------------------------------------------------------- */
+
+function faceThen(b, dir, actions) {
+  if (dir !== 0 && Math.sign(dir) !== b.facing) b.queue.push(actTurn());
+  b.queue.push(...actions);
+}
+
+function chooseTarget(b, minStep, maxStep) {
+  const r = b.maxRange;
+  let dir;
+  if (b.x > r * 0.5) dir = -1;
+  else if (b.x < -r * 0.5) dir = 1;
+  else dir = Math.random() < 0.62 ? b.facing : -b.facing; // mostly keep heading forward
+  const step = rand(minStep, maxStep);
+  const target = clamp(b.x + dir * step, -r, r);
+  return target - b.x;
+}
+
+function planGround(b) {
+  const tempo = b.tempo;
+  if (prefersReducedMotion) {
+    b.queue.push(actWait(rand(2, 4), { fidget: false }));
     return;
   }
 
-  const weights = b.mode === 'perch'
-    ? [
-        ['idle', 30],
-        ['look', 25],
-        ['peck', 20],
-        ['hop', 18],
-        ['flutter', 7]
-      ]
-    : [
-        ['idle', 24],
-        ['look', 18],
-        ['peck', 18],
-        ['hop', 18],
-        ['walk', 15],
-        ['flutter', 7]
-      ];
+  const options = b.mode === 'perch'
+    ? [['idle', 30], ['glance', 26], ['peck', 16], ['hop', 14], ['turn', 8], ['fluff', 6]]
+    : [['idle', 18], ['glance', 18], ['peck', 20], ['hop', 16], ['walk', 18], ['turn', 6], ['fluff', 5], ['flutter', 5]];
+  const choice = pickWeighted(options);
 
-  const next = pickWeighted(weights);
-  b.state = next;
-
-  if (next === 'idle') {
-    b.stateDur = rand(1.0, 3.4);
-  } else if (next === 'look') {
-    b.stateDur = rand(0.55, 1.45);
-    b.dir = -b.dir;
-    b.sx = 0.94;
-    b.sy = 1.07;
-  } else if (next === 'peck') {
-    b.peckCount = Math.floor(rand(2, 5));
-    b.stateDur = b.peckCount * rand(0.32, 0.44);
-  } else if (next === 'hop') {
-    const step = rand(12, Math.min(34, b.maxRange * 1.1));
-    const preferDir = b.x > b.maxRange * 0.55 ? -1 : b.x < -b.maxRange * 0.55 ? 1 : (Math.random() < 0.5 ? 1 : -1);
-    b.targetX = clamp(b.x + preferDir * step, -b.maxRange, b.maxRange);
-    b.dir = b.targetX >= b.x ? 1 : -1;
-    b.hopCount = Math.abs(b.targetX - b.x) > 22 ? 2 : 1;
-    b.hopHeight = rand(9, 15);
-    b.stateDur = b.hopCount * rand(0.42, 0.56);
-  } else if (next === 'walk') {
-    const step = rand(16, b.maxRange * 1.3);
-    const preferDir = b.x > b.maxRange * 0.5 ? -1 : b.x < -b.maxRange * 0.5 ? 1 : (Math.random() < 0.5 ? 1 : -1);
-    b.targetX = clamp(b.x + preferDir * step, -b.maxRange, b.maxRange);
-    b.dir = b.targetX >= b.x ? 1 : -1;
-    b.stateDur = clamp(Math.abs(b.targetX - b.x) / rand(22, 34), 0.65, 2.1);
-  } else if (next === 'flutter') {
-    const step = rand(8, b.maxRange * 0.85);
-    const preferDir = b.x > 0 ? -1 : 1;
-    b.targetX = clamp(b.x + preferDir * step, -b.maxRange, b.maxRange);
-    b.dir = b.targetX >= b.x ? 1 : -1;
-    b.hopHeight = rand(20, 34);
-    b.stateDur = rand(0.85, 1.3);
+  switch (choice) {
+    case 'idle':
+      b.queue.push(actWait(rand(0.8, 2.6) / tempo, { fidget: true }));
+      break;
+    case 'glance': {
+      const n = Math.random() < 0.4 ? 2 : 1;
+      for (let i = 0; i < n; i++) {
+        b.queue.push(actGlance(i % 2 === 0 ? 1 : -1, rand(0.35, 0.8) / tempo));
+        b.queue.push(actWait(rand(0.08, 0.3), {}));
+      }
+      if (Math.random() < 0.3) b.queue.push(actTurn());
+      break;
+    }
+    case 'peck': {
+      const n = Math.floor(rand(1, 5));
+      for (let i = 0; i < n; i++) {
+        b.queue.push(actPeck());
+        b.queue.push(actWait(rand(0.04, 0.35) / tempo, {}));
+      }
+      if (Math.random() < 0.45) b.queue.push(actSwallow());
+      b.queue.push(actWait(rand(0.2, 0.7), { fidget: true }));
+      break;
+    }
+    case 'hop': {
+      const dx = chooseTarget(b, 10, Math.min(30, b.maxRange));
+      const hops = Math.abs(dx) > 18 ? Math.floor(rand(2, 4)) : 1;
+      const seq = [];
+      for (let i = 0; i < hops; i++) {
+        seq.push(actCrouch(rand(0.06, 0.1)));
+        seq.push(actHop(dx / hops, rand(6, 11), rand(0.22, 0.3) / Math.sqrt(tempo)));
+        seq.push(actWait(rand(0.04, 0.16), {}));
+      }
+      faceThen(b, dx, seq);
+      b.queue.push(actWait(rand(0.3, 0.8), { fidget: true }));
+      break;
+    }
+    case 'walk': {
+      const dx = chooseTarget(b, 14, b.maxRange * 1.2);
+      faceThen(b, dx, [actWalk(dx, rand(20, 30) * tempo)]);
+      if (Math.random() < 0.5) b.queue.push(actPeck(), actWait(rand(0.1, 0.3), {}));
+      break;
+    }
+    case 'turn':
+      b.queue.push(actTurn(), actWait(rand(0.4, 1.2), { fidget: true }));
+      break;
+    case 'fluff':
+      b.queue.push(actFluff(), actWait(rand(0.3, 0.8), { fidget: true }));
+      break;
+    case 'flutter': {
+      const dx = chooseTarget(b, 12, b.maxRange * 0.9);
+      faceThen(b, dx, [actCrouch(0.12), actFlutter(dx, rand(18, 30), rand(0.7, 1.05))]);
+      b.queue.push(actWait(rand(0.3, 0.9), { fidget: true }));
+      break;
+    }
+    default:
+      b.queue.push(actWait(1, {}));
   }
 }
 
+// Pointer awareness: glance at a nearby cursor, flutter away if it gets too close.
+function checkPointer(b) {
+  if (prefersReducedMotion || b.mode === 'fly') return;
+  if (performance.now() - pointer.t > 2500) return;
+  const rect = b.el.getBoundingClientRect();
+  if (!rect.width) return;
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const dx = pointer.x - cx;
+  const dy = pointer.y - cy;
+  const dist = Math.hypot(dx, dy);
+  const scale = rect.width / 40; // screen px per bird unit, roughly
+  const fear = 42 + b.nervous * 30;
+
+  if (dist < fear * Math.max(scale, 0.6) && !b.airborne && b.time - b.lastStartle > 2.2) {
+    b.lastStartle = b.time;
+    const away = dx > 0 ? -1 : 1;
+    const room = away > 0 ? b.maxRange - b.x : b.maxRange + b.x;
+    const jump = away * clamp(room, 10, 34);
+    b.queue.length = 0;
+    if (b.action && b.action.end) b.action.end(b);
+    b.action = null;
+    faceThen(b, jump, [actCrouch(0.05), actFlutter(jump, rand(22, 34), rand(0.6, 0.8))]);
+    b.queue.push(actGlance(-away * b.facing, 0.6), actWait(rand(0.6, 1.2), { fidget: true }));
+  } else if (dist < 220 && b.curious > 0.5 && !b.airborne && b.action && b.action.dur && Math.random() < 0.08) {
+    // Curious glance toward the visitor
+    const towards = Math.sign(dx) * b.facing;
+    b.leanT = towards * 9;
+    b.tiltT = dy < 0 ? -8 : 4;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Flight model: steering towards wandering targets, flap when climbing or slow,
+   glide otherwise, bank into turns, animated turn-arounds.
+   -------------------------------------------------------------------------- */
+
+function updateFlight(b, dt) {
+  b.retargetIn -= dt;
+  const dxT = b.targetX - b.x;
+  const dyT = b.targetY - b.y;
+  if (b.retargetIn <= 0 || Math.hypot(dxT, dyT) < 6) {
+    b.targetX = rand(-b.maxRange, b.maxRange);
+    b.targetY = rand(-50, -10);
+    b.retargetIn = rand(1.8, 4.2) / b.tempo;
+  }
+
+  const cruise = 26 * b.tempo;
+  const desiredVx = clamp((b.targetX - b.x) * 0.9, -cruise, cruise);
+  const desiredVy = clamp((b.targetY - b.y) * 0.9, -18, 14);
+  const ax = (desiredVx - b.vx) * 1.4;
+  b.vx += ax * dt;
+
+  const climbing = desiredVy < -3;
+  const slow = Math.abs(b.vx) < 9;
+  b.flapping = climbing || slow || (b.flapping && Math.random() > 0.01);
+  if (!climbing && !slow && Math.random() < 0.006) b.flapping = false;
+
+  if (b.flapping) {
+    b.vy += (desiredVy - b.vy) * 1.8 * dt;
+  } else {
+    b.vy += (Math.max(desiredVy, 3) - b.vy) * 0.9 * dt; // gentle sink while gliding
+  }
+
+  b.x += b.vx * dt;
+  b.y += b.vy * dt;
+  b.x = clamp(b.x, -b.maxRange - 8, b.maxRange + 8);
+  b.y = clamp(b.y, -62, -4);
+
+  // Animated turn when heading reverses (hysteresis avoids flicker)
+  if (Math.abs(b.vx) > 5 && Math.sign(b.vx) !== b.facing) {
+    b.facing = Math.sign(b.vx);
+  }
+  b.face += (b.facing - b.face) * Math.min(1, dt * 9);
+
+  b.tiltT = clamp(b.vy * 0.7, -16, 16) - ax * 0.05 * b.facing;
+  b.flapAmpT = b.flapping ? (climbing ? 1 : 0.75) : 0;
+  b.wingSpreadT = b.flapping ? 0 : 0.8;
+  b.flapRate = climbing ? 10 : 8;
+  b.legTuckT = 1;
+}
+
 function updateBird(b, dt) {
-  b.stateTime += dt;
-  b.breathPhase += dt * 3.1;
-
-  // Smoothly relax squash & stretch back to (1, 1)
-  b.sx += (1 - b.sx) * Math.min(1, dt * 10);
-  b.sy += (1 - b.sy) * Math.min(1, dt * 10);
-
-  let wantWalk = false;
-  let wantFly = false;
+  b.time += dt;
+  b.breath += dt * 2.6 * b.tempo;
 
   if (b.mode === 'fly') {
-    const dx = b.targetX - b.x;
-    const dy = b.targetY - b.y;
-    const dist = Math.hypot(dx, dy);
-
-    if (dist < 6 || b.stateTime >= b.stateDur) {
-      chooseNextState(b);
-    }
-
-    const desiredVx = clamp(dx * 1.45, -42, 42);
-    const desiredVy = clamp(dy * 1.45, -28, 28);
-    b.vx += (desiredVx - b.vx) * Math.min(1, dt * 3.2);
-    b.vy += (desiredVy - b.vy) * Math.min(1, dt * 3.2);
-
-    b.x += b.vx * dt;
-    b.y += b.vy * dt + Math.sin(b.breathPhase * 1.6) * 0.18;
-
-    if (Math.abs(b.vx) > 2.5) {
-      b.dir = b.vx >= 0 ? 1 : -1;
-    }
-    b.tilt = clamp((b.vy / 28) * 14 * b.dir, -16, 16);
-
-    b.flapCycle += dt;
-    wantFly = !b.gliding || b.vy < -2 || (Math.sin(b.flapCycle * 2.2) > -0.2);
+    updateFlight(b, dt);
   } else {
-    const t = clamp(b.stateTime / Math.max(b.stateDur, 0.01), 0, 1);
-
-    if (b.state === 'idle') {
-      b.y = 0;
-      b.tilt = Math.sin(b.breathPhase * 0.7) * 1.6;
-      b.sy = 1 + Math.sin(b.breathPhase) * 0.025;
-      b.sx = 1 - Math.sin(b.breathPhase) * 0.018;
-    } else if (b.state === 'look') {
-      b.y = 0;
-      b.tilt = Math.sin(t * Math.PI) * -5;
-    } else if (b.state === 'peck') {
-      const cycle = (t * b.peckCount) % 1;
-      // Sharp dip down, quick snap back up
-      const dip = cycle < 0.45 ? Math.sin((cycle / 0.45) * Math.PI) : 0;
-      b.y = dip * 3.2;
-      b.tilt = dip * 26;
-    } else if (b.state === 'hop') {
-      const hopPhase = (t * b.hopCount) % 1;
-      const easeX = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      b.x = b.startX + (b.targetX - b.startX) * easeX;
-      // True parabolic gravity arc
-      const arc = 4 * hopPhase * (1 - hopPhase);
-      b.y = -arc * b.hopHeight;
-      b.tilt = (0.5 - hopPhase) * 14;
-      if (hopPhase > 0.9 || hopPhase < 0.08) {
-        b.sx = 1.07;
-        b.sy = 0.92;
-      }
-    } else if (b.state === 'walk') {
-      wantWalk = true;
-      b.x = b.startX + (b.targetX - b.startX) * t;
-      b.y = -Math.abs(Math.sin(t * Math.PI * Math.max(3, Math.round(b.stateDur * 4.5)))) * 2.4;
-      b.tilt = 3.5 + Math.sin(b.stateTime * 15) * 2.5;
-    } else if (b.state === 'flutter') {
-      wantFly = true;
-      b.x = b.startX + (b.targetX - b.startX) * t;
-      const arc = Math.sin(t * Math.PI);
-      b.y = -arc * b.hopHeight;
-      b.tilt = (0.5 - t) * 18;
+    b.nextPointerCheck -= dt;
+    if (b.nextPointerCheck <= 0) {
+      b.nextPointerCheck = 0.18;
+      checkPointer(b);
     }
 
-    if (b.stateTime >= b.stateDur) {
-      b.y = 0;
-      b.tilt = 0;
-      chooseNextState(b);
+    if (!b.action) {
+      if (!b.queue.length) planGround(b);
+      b.action = b.queue.shift();
+      b.action.t = 0;
+      if (b.action.start) b.action.start(b);
+    }
+    const a = b.action;
+    a.t += dt;
+    const p = clamp(a.t / Math.max(a.dur, 0.001), 0, 1);
+    const finished = a.update(b, a.t, dt, p) === true;
+    if (finished || a.t >= a.dur) {
+      if (a.end) a.end(b);
+      b.action = null;
+    }
+
+    // Idle breathing when grounded and not crouching
+    if (!b.airborne && !b.crouching) {
+      b.syT = 1 + Math.sin(b.breath) * 0.018;
     }
   }
 
-  if (wantWalk !== b.walking) {
-    b.walking = wantWalk;
-    b.el.classList.toggle('is-walking', wantWalk);
-  }
-  if (wantFly !== b.flying) {
-    b.flying = wantFly;
-    b.el.classList.toggle('is-flying', wantFly);
-  }
+  // Springs: tilt & lean slightly underdamped, squash bouncy
+  springTo(b, 'tilt', b.tiltT, 140, 15, dt);
+  springTo(b, 'lean', b.leanT, 160, 16, dt);
+  springTo(b, 'sx', b.sxT, 220, 11, dt);
+  springTo(b, 'sy', b.syT, 220, 11, dt);
+  springTo(b, 'legTuck', b.legTuckT, 260, 22, dt);
+  springTo(b, 'flapAmp', b.flapAmpT, 120, 18, dt);
+  springTo(b, 'wingSpread', b.wingSpreadT, 140, 16, dt);
 
-  // Apply organic SVG transform strictly to the inner actor <g>
-  const tx = b.x.toFixed(2);
-  const ty = b.y.toFixed(2);
-  const sx = (b.dir * b.sx).toFixed(3);
-  const sy = b.sy.toFixed(3);
-  const rot = b.tilt.toFixed(1);
-  b.el.setAttribute('transform', `translate(${tx}, ${ty}) scale(${sx}, ${sy}) rotate(${rot})`);
+  render(b, dt);
+}
 
-  // Sync ground contact shadow dynamically with horizontal position & altitude!
+function render(b, dt) {
+  // Body
+  const flying = b.mode === 'fly';
+  const pivot = flying ? 0 : FOOT_Y;
+  b.flapPhase += dt * TAU * b.flapRate * (0.3 + b.flapAmp * 0.7);
+  const flapBob = flying ? Math.sin(b.flapPhase) * 0.6 * b.flapAmp : 0;
+  const faceX = Math.abs(b.face) < 0.08 ? 0.08 * Math.sign(b.face || 1) : b.face;
+
+  b.el.setAttribute(
+    'transform',
+    `translate(${b.x.toFixed(2)}, ${(b.y + flapBob + pivot).toFixed(2)}) ` +
+      `scale(${(faceX * b.sx).toFixed(3)}, ${b.sy.toFixed(3)}) ` +
+      `rotate(${b.tilt.toFixed(1)}) skewX(${b.lean.toFixed(1)}) translate(0, ${-pivot})`
+  );
+
+  // Legs: swing from stride while walking, tuck back while airborne, rest at 0
+  springTo(b, 'legSwing', b.walking ? Math.sin(b.stride * Math.PI) * 24 : 0, 400, 30, dt);
+  const swing = b.legSwing;
+  const tuck = b.legTuck * -38;
+  if (b.legs[0]) b.legs[0].style.transform = `rotate(${(swing + tuck).toFixed(1)}deg)`;
+  if (b.legs[1]) b.legs[1].style.transform = `rotate(${(-swing + tuck * 0.85).toFixed(1)}deg)`;
+
+  // Wings
+  const beat = Math.sin(b.flapPhase);
+  const amp = b.flapAmp;
+  const spread = b.wingSpread;
+  const flapA = -6 - spread * 10 + beat * 26 * amp;
+  const flapS = 1 - Math.max(0, beat) * 0.28 * amp;
+  for (const w of b.flapWings) w.style.transform = `rotate(${flapA.toFixed(1)}deg) scaleY(${flapS.toFixed(3)})`;
+  const beatAlt = Math.sin(b.flapPhase - 0.9);
+  const flapAltA = -6 - spread * 10 + beatAlt * 26 * amp;
+  for (const w of b.flapAltWings) w.style.transform = `rotate(${flapAltA.toFixed(1)}deg)`;
+  const flutterA = -spread * 18 + beat * 18 * amp;
+  for (const w of b.flutterWings) w.style.transform = `rotate(${flutterA.toFixed(1)}deg)`;
+
+  // Contact shadow follows the bird and shrinks/fades with altitude
   if (b.shadow) {
     const alt = Math.max(0, -b.y);
-    const shrink = clamp(1 - alt / 68, 0.38, 1);
-    b.shadow.setAttribute('cx', tx);
-    b.shadow.setAttribute('rx', (13 * shrink).toFixed(1));
-    b.shadow.setAttribute('opacity', ((b.mode === 'fly' ? 0.16 : 0.32) * shrink).toFixed(2));
+    const shrink = clamp(1 - alt / 70, 0.36, 1);
+    b.shadow.setAttribute('cx', b.x.toFixed(2));
+    b.shadow.setAttribute('rx', (13 * shrink * (0.9 + 0.1 * b.sx)).toFixed(1));
+    b.shadow.setAttribute('opacity', ((flying ? 0.16 : 0.32) * shrink).toFixed(2));
   }
 }
 
@@ -261,20 +655,12 @@ export function createBirdAI(viewportEl) {
       observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            if (entry.isIntersecting) {
-              activeNodes.add(entry.target);
-            } else {
-              activeNodes.delete(entry.target);
-            }
+            if (entry.isIntersecting) activeNodes.add(entry.target);
+            else activeNodes.delete(entry.target);
           }
         },
-        {
-          root: viewportEl || null,
-          rootMargin: '0px 320px 0px 320px',
-          threshold: 0
-        }
+        { root: viewportEl || null, rootMargin: '0px 320px 0px 320px', threshold: 0 }
       );
-
       rootContainer.querySelectorAll('.pano-node').forEach((node) => observer.observe(node));
     }
   }
@@ -284,16 +670,11 @@ export function createBirdAI(viewportEl) {
     setupObserver(rootContainer);
     const list = [];
     rootContainer.querySelectorAll('.kz-bird-actor').forEach((el) => {
-      const node = el.closest('.pano-node');
-      list.push({
-        agent: createBirdAgent(el),
-        node
-      });
+      list.push({ agent: createBirdAgent(el), node: el.closest('.pano-node') });
     });
     agents = list;
   }
 
-  // Optional modal birds (always active while modal is open)
   let modalAgents = [];
   function refreshModal(modalContainer) {
     if (!modalContainer) {
@@ -301,9 +682,7 @@ export function createBirdAI(viewportEl) {
       return;
     }
     const list = [];
-    modalContainer.querySelectorAll('.kz-bird-actor').forEach((el) => {
-      list.push(createBirdAgent(el));
-    });
+    modalContainer.querySelectorAll('.kz-bird-actor').forEach((el) => list.push(createBirdAgent(el)));
     modalAgents = list;
   }
 
@@ -313,14 +692,9 @@ export function createBirdAI(viewportEl) {
 
     for (let i = 0; i < agents.length; i++) {
       const item = agents[i];
-      if (!item.node || !observer || activeNodes.has(item.node)) {
-        updateBird(item.agent, dt);
-      }
+      if (!item.node || !observer || activeNodes.has(item.node)) updateBird(item.agent, dt);
     }
-
-    for (let i = 0; i < modalAgents.length; i++) {
-      updateBird(modalAgents[i], dt);
-    }
+    for (let i = 0; i < modalAgents.length; i++) updateBird(modalAgents[i], dt);
 
     rafId = requestAnimationFrame(tick);
   }
