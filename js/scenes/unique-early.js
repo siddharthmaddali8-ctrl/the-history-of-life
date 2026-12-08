@@ -252,52 +252,117 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzBird(248, 220, 0.82, '#00D4E6', '#3A86FF', '#FFB800', true, 'helmet')}
       `;
 
-    // #030 Code of Hammurabi — Tall Rounded Black Basalt Law Stele & Glowing Golden Scales
+    // #030 Code of Hammurabi — Kurzgesagt Babylonian Law Plaza, Ishtar Glazed Pillars & Scales of Justice
     case 30:
       return `
         ${kzGlow(uid, 170, 140, 94, '#FFB800', 0.3)}
         ${kzSparkles(id, '#FFE066', '#00F5D4')}
-        ${seamlessGround(uid, '#B5835A', '#3B2820', 'desert', id)}
-        <!-- Iconic Finger-Shaped Black Basalt Stele of Hammurabi -->
-        <path d="M132 246 L138 94 C140 62 200 62 202 94 L208 246 Z" fill="#1F2937"/>
-        <path d="M170 68 C186 68 200 78 202 94 L208 246 L170 246 Z" fill="#111827"/>
-        <!-- Relief carving halo at top of stele -->
-        <circle cx="170" cy="108" r="20" fill="#FFB800" opacity="0.25"/>
-        <circle cx="163" cy="106" r="6" fill="#FFE066"/>
-        <circle cx="178" cy="108" r="6" fill="#00D4E6"/>
-        <!-- 282 Engraved law bands -->
-        ${[140, 154, 168, 182, 196, 210].map((ly) => `
-          <line x1="146" y1="${ly}" x2="194" y2="${ly}" stroke="#FFE066" stroke-width="2.6" opacity="0.72"/>
+        ${seamlessGround(uid, '#D4A373', '#5C3A28', 'desert', id)}
+        <!-- Flanking Cobalt-Blue Ishtar Glazed-Brick Pillars -->
+        <g transform="translate(88, 176)">
+          <rect x="-14" y="-32" width="28" height="96" rx="4" fill="#1D4ED8"/>
+          <rect x="2" y="-32" width="12" height="96" rx="3" fill="#1E3A8A" opacity="0.65"/>
+          <rect x="-18" y="-40" width="36" height="10" rx="4" fill="#00D4E6"/>
+          <rect x="-14" y="-12" width="28" height="5" fill="#FFB800"/>
+          <rect x="-14" y="24" width="28" height="5" fill="#FFB800"/>
+          <circle cx="0" cy="6" r="5" fill="#FFE066"/>
+        </g>
+        <g transform="translate(252, 176)">
+          <rect x="-14" y="-32" width="28" height="96" rx="4" fill="#1D4ED8"/>
+          <rect x="2" y="-32" width="12" height="96" rx="3" fill="#1E3A8A" opacity="0.65"/>
+          <rect x="-18" y="-40" width="36" height="10" rx="4" fill="#00D4E6"/>
+          <rect x="-14" y="-12" width="28" height="5" fill="#FFB800"/>
+          <rect x="-14" y="24" width="28" height="5" fill="#FFB800"/>
+          <circle cx="0" cy="6" r="5" fill="#FFE066"/>
+        </g>
+        <!-- Stepped Sandstone Plaza Plinth -->
+        <rect x="112" y="228" width="116" height="16" rx="5" fill="#E9C46A"/>
+        <rect x="124" y="216" width="92" height="14" rx="4" fill="#F4A261"/>
+        <!-- Sculpted Basalt Stele of Hammurabi with Golden Sun-God Crest -->
+        <path d="M138 220 L143 102 C145 72 195 72 197 102 L202 220 Z" fill="#1E293B"/>
+        <path d="M170 77 C184 77 195 86 197 102 L202 220 L170 220 Z" fill="#0F172A" opacity="0.72"/>
+        <!-- Golden Shamash Solar Crest & Ring of Justice -->
+        <circle cx="170" cy="110" r="19" fill="#FFB800"/>
+        <circle cx="170" cy="110" r="12" fill="#FFF3B0"/>
+        <circle cx="170" cy="110" r="5.5" fill="#1D4ED8"/>
+        <!-- Glowing Carved Cuneiform Columns -->
+        ${[140, 152, 164, 176, 188, 200].map((ly, idx) => `
+          <line x1="${idx % 2 === 0 ? 150 : 154}" y1="${ly}" x2="${idx % 2 === 0 ? 190 : 186}" y2="${ly}" stroke="#FFE066" stroke-width="2.4" stroke-dasharray="10 4 6 4" opacity="0.82"/>
         `).join('')}
-        ${kzBird(84, 218, 0.86, '#FFB800', '#FF6B2B', '#FF4D79', false, 'crown')}
-        ${kzBird(256, 218, 0.84, '#00D4E6', '#3A86FF', '#FFB800', true, 'glasses')}
+        <!-- Floating Golden Scales of Justice above the Stele -->
+        <g transform="translate(170, 56)">
+          <g class="kz-bob">
+            <line x1="-26" y1="0" x2="26" y2="0" stroke="#FFB800" stroke-width="3.5"/>
+            <circle cx="0" cy="0" r="4.5" fill="#00F5D4"/>
+            <path d="M-34 14 Q-26 22 -18 14 Z" fill="#FFE066"/>
+            <path d="M18 14 Q26 22 34 14 Z" fill="#FFE066"/>
+            <line x1="-26" y1="0" x2="-26" y2="14" stroke="#FFE066" stroke-width="1.8"/>
+            <line x1="26" y1="0" x2="26" y2="14" stroke="#FFE066" stroke-width="1.8"/>
+          </g>
+        </g>
+        ${kzBird(62, 220, 0.84, '#FFB800', '#FF6B2B', '#FF4D79', false, 'crown')}
+        ${kzBird(276, 220, 0.82, '#00D4E6', '#3A86FF', '#FFB800', true, 'glasses')}
       `;
 
-    // #031 Shang Dynasty & Oracle Bones — Bronze Ding Tripod Cauldron & Glowing Oracle Shell
+    // #031 Shang Dynasty & Oracle Bones — Multi-Tiered Kurzgesagt Chinese Imperial Palace
     case 31:
       return `
-        ${kzGlow(uid, 170, 146, 92, '#00E07A', 0.28)}
-        ${kzSparkles(id, '#FFE066', '#00F5D4')}
-        ${seamlessGround(uid, '#8C5E3C', '#3B2820', 'hills', id)}
-        <!-- Iconic Bronze Shang Ritual Ding Cauldron -->
-        <g transform="translate(170, 174)">
-          <line x1="-34" y1="26" x2="-42" y2="66" stroke="#2D6A4F" stroke-width="11"/>
-          <line x1="34" y1="26" x2="42" y2="66" stroke="#1B4332" stroke-width="11"/>
-          <line x1="0" y1="28" x2="0" y2="68" stroke="#2D6A4F" stroke-width="10"/>
-          <rect x="-46" y="-44" width="12" height="24" rx="6" fill="#40916C"/>
-          <rect x="34" y="-44" width="12" height="24" rx="6" fill="#40916C"/>
-          <path d="M-54 -22 L54 -22 C54 24 34 38 0 38 C-34 38 -54 24 -54 -22 Z" fill="#40916C"/>
-          <path d="M0 -22 L54 -22 C54 24 34 38 0 38 Z" fill="#2D6A4F" opacity="0.5"/>
-          <rect x="-58" y="-28" width="116" height="12" rx="6" fill="#52B788"/>
-          <!-- Taotie bronze motif eyes -->
-          <circle cx="-18" cy="4" r="6" fill="#FFE066"/>
-          <circle cx="18" cy="4" r="6" fill="#FFE066"/>
-          <path d="M-28 18 Q0 28 28 18" stroke="#FFE066" stroke-width="3" fill="none"/>
+        ${kzGlow(uid, 170, 146, 92, '#FFB800', 0.28)}
+        ${kzSparkles(id, '#FFE066', '#FF4D79')}
+        ${seamlessGround(uid, '#7A9E7E', '#1E3A3A', 'hills', id)}
+        <!-- Stepped White-Jade Palace Terrace & Imperial Crimson Staircase -->
+        <rect x="64" y="224" width="212" height="22" rx="6" fill="#E2E8F0"/>
+        <rect x="76" y="210" width="188" height="16" rx="5" fill="#F8FAFC"/>
+        <rect x="170" y="210" width="94" height="36" rx="5" fill="#CBD5E1" opacity="0.55"/>
+        <!-- Central grand staircase -->
+        <path d="M150 246 L156 210 L184 210 L190 246 Z" fill="#FFB800"/>
+        <line x1="154" y1="220" x2="186" y2="220" stroke="#B5172E" stroke-width="2.5"/>
+        <line x1="152" y1="230" x2="188" y2="230" stroke="#B5172E" stroke-width="2.5"/>
+        <line x1="150" y1="240" x2="190" y2="240" stroke="#B5172E" stroke-width="2.5"/>
+        <!-- Lower Palace Hall (Crimson Wall, Lacquered Pillars & Golden Doorway) -->
+        <rect x="94" y="158" width="152" height="54" rx="4" fill="#9B1B30"/>
+        <rect x="170" y="158" width="76" height="54" rx="4" fill="#731222" opacity="0.55"/>
+        ${[104, 126, 214, 236].map((px) => `
+          <rect x="${px - 4}" y="158" width="8" height="54" rx="3" fill="#E63946"/>
+          <rect x="${px - 5}" y="158" width="10" height="5" rx="2" fill="#FFB800"/>
+        `).join('')}
+        <!-- Grand Palace Arch Doorway -->
+        <path d="M154 212 L154 176 C154 166 186 166 186 176 L186 212 Z" fill="#1E1B4B"/>
+        <path d="M158 212 L158 179 C158 172 182 172 182 179 L182 212 Z" fill="#FFB800" opacity="0.28"/>
+        <!-- Lower Sweeping Upturned Chinese Palace Roof (Imperial Gold & Jade Eaves) -->
+        <path d="M62 162 C92 156 106 144 114 134 L226 134 C234 144 248 156 278 162 C264 168 242 166 226 164 L114 164 C98 166 76 168 62 162 Z" fill="#FFB800"/>
+        <path d="M170 134 L226 134 C234 144 248 156 278 162 C264 168 242 166 226 164 L170 164 Z" fill="#D97706" opacity="0.55"/>
+        <path d="M68 162 Q170 156 272 162" stroke="#00A896" stroke-width="4.5" fill="none"/>
+        <!-- Upper Pagoda Pavilion Tier -->
+        <rect x="122" y="102" width="96" height="34" rx="4" fill="#B5172E"/>
+        <rect x="170" y="102" width="48" height="34" rx="4" fill="#7F1020" opacity="0.55"/>
+        <rect x="148" y="108" width="44" height="18" rx="4" fill="#FFE066"/>
+        <rect x="154" y="112" width="32" height="10" rx="2.5" fill="#E63946"/>
+        <!-- Upper Sweeping Upturned Palace Roof + Golden Finial Spire -->
+        <path d="M92 106 C118 100 134 86 144 74 L196 74 C206 86 222 100 248 106 C234 112 216 110 198 108 L142 108 C124 110 106 112 92 106 Z" fill="#FFB800"/>
+        <path d="M170 74 L196 74 C206 86 222 100 248 106 C234 112 216 110 198 108 L170 108 Z" fill="#D97706" opacity="0.55"/>
+        <path d="M98 106 Q170 100 242 106" stroke="#00F5D4" stroke-width="4" fill="none"/>
+        <rect x="166" y="54" width="8" height="22" rx="4" fill="#FFE066"/>
+        <circle cx="170" cy="52" r="6" fill="#FF4D79"/>
+        <!-- Swaying Glowing Red & Gold Chinese Lanterns -->
+        <g transform="translate(88, 165)">
+          <g class="kz-sway">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#FFE066" stroke-width="2"/>
+            <ellipse cx="0" cy="14" rx="7" ry="8" fill="#FF3D5A"/>
+            <rect x="-4" y="6" width="8" height="2.5" rx="1" fill="#FFE066"/>
+            <rect x="-4" y="21" width="8" height="2.5" rx="1" fill="#FFE066"/>
+          </g>
         </g>
-        <!-- Floating glowing oracle glyphs -->
-        <path class="kz-float-up" d="M156 104 L170 86 L184 104 M170 86 L170 116" stroke="#FFE066" stroke-width="3.5" fill="none"/>
-        ${kzBird(76, 218, 0.85, '#00E07A', '#00A878', '#FFB800', false, 'none')}
-        ${kzBird(264, 218, 0.82, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none')}
+        <g transform="translate(252, 165)">
+          <g class="kz-sway" style="animation-delay:0.5s">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#FFE066" stroke-width="2"/>
+            <ellipse cx="0" cy="14" rx="7" ry="8" fill="#FF3D5A"/>
+            <rect x="-4" y="6" width="8" height="2.5" rx="1" fill="#FFE066"/>
+            <rect x="-4" y="21" width="8" height="2.5" rx="1" fill="#FFE066"/>
+          </g>
+        </g>
+        ${kzBird(62, 220, 0.85, '#00E07A', '#00A878', '#FFB800', false, 'none')}
+        ${kzBird(276, 220, 0.82, '#FFB800', '#FF6B2B', '#FF4D79', true, 'crown')}
       `;
 
     // #037 Athenian Democracy — Terracotta Ballot Urn, Pebbles & Marble Pnyx Assembly Podium
