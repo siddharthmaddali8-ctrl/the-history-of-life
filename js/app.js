@@ -1,12 +1,14 @@
 import { ERAS } from './data/eras.js';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js';
 import { renderEventSVG } from './illustrations.js';
-import { renderSerpentineTimeline, renderCivilizationChart } from './timeline.js';
+import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js';
+import { createCosmicEffects } from './effects.js';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
 
 const state = {
   activeEra: 'all',
+  currentVisibleEra: 'fire-dawn',
   searchQuery: '',
   currentEventId: null,
   animationsPaused: false,
@@ -33,6 +35,7 @@ function saveExplored() {
 
 // DOM Elements
 const els = {
+  fxCanvas: document.getElementById('cosmic-fx-canvas'),
   totalCount: document.getElementById('total-events-count'),
   exploredCount: document.getElementById('explored-count'),
   exploredTotal: document.getElementById('explored-total'),
@@ -45,8 +48,16 @@ const els = {
   resetFiltersBtn: document.getElementById('reset-filters-btn'),
   emptyResetBtn: document.getElementById('empty-reset-btn'),
   randomBtn: document.getElementById('random-event-btn'),
+  meteorBurstBtn: document.getElementById('meteor-burst-btn'),
+  viewport: document.getElementById('timeline-viewport'),
   timelineRoot: document.getElementById('timeline-root'),
   emptyState: document.getElementById('empty-state'),
+  scrollLeftBtn: document.getElementById('scroll-left-btn'),
+  scrollRightBtn: document.getElementById('scroll-right-btn'),
+  minimapHud: document.getElementById('minimap-hud'),
+  minimapScrubber: document.getElementById('minimap-scrubber'),
+  minimapEraDot: document.getElementById('minimap-era-dot'),
+  minimapEraName: document.getElementById('minimap-era-name'),
   civChart: document.getElementById('civ-chart'),
   // Modal elements
   modal: document.getElementById('event-modal'),
@@ -69,20 +80,18 @@ const els = {
   modalNextTitle: document.getElementById('modal-next-title')
 };
 
+const cosmicFx = createCosmicEffects(els.fxCanvas);
+
 function getFilteredEvents() {
   const q = state.searchQuery.trim().toLowerCase();
-  return ALL_EVENTS.filter((ev) => {
-    const matchesEra = state.activeEra === 'all' || ev.era === state.activeEra;
-    if (!matchesEra) return false;
-    if (!q) return true;
-    return (
-      ev.title.toLowerCase().includes(q) ||
-      ev.date.toLowerCase().includes(q) ||
-      ev.location.toLowerCase().includes(q) ||
-      ev.brief.toLowerCase().includes(q) ||
-      ev.details.whatHappened.toLowerCase().includes(q)
-    );
-  });
+  if (!q) return ALL_EVENTS;
+  return ALL_EVENTS.filter((ev) => (
+    ev.title.toLowerCase().includes(q) ||
+    ev.date.toLowerCase().includes(q) ||
+    ev.location.toLowerCase().includes(q) ||
+    ev.brief.toLowerCase().includes(q) ||
+    ev.details.whatHappened.toLowerCase().includes(q)
+  ));
 }
 
 function updateProgressUI() {
@@ -94,9 +103,17 @@ function updateProgressUI() {
   els.progressBar.style.width = `${Math.round((count / total) * 100)}%`;
 }
 
+function highlightActiveEraPill(eraId) {
+  els.eraPills.querySelectorAll('.era-pill').forEach((btn) => {
+    const isActive = btn.dataset.era === eraId;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-selected', String(isActive));
+  });
+}
+
 function renderEraPills() {
   const pills = [
-    { id: 'all', label: `All Eras (${ALL_EVENTS.length})`, color: '#00D4E6' },
+    { id: 'all', label: `Start (${ALL_EVENTS.length})`, color: '#00D4E6' },
     ...ERAS.map((era) => ({
       id: era.id,
       label: era.shortName,
@@ -120,29 +137,100 @@ function renderEraPills() {
 
   els.eraPills.querySelectorAll('.era-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.activeEra = btn.dataset.era;
-      renderEraPills();
-      renderTimeline();
+      const targetEra = btn.dataset.era;
+      // Clear search if user clicks an era jump pill
+      if (state.searchQuery) {
+        state.searchQuery = '';
+        els.searchInput.value = '';
+        els.clearSearchBtn.hidden = true;
+        renderTimeline();
+      }
+      state.activeEra = targetEra;
+      highlightActiveEraPill(targetEra);
+      jumpToEra(targetEra);
     });
   });
 }
 
+function jumpToEra(eraId) {
+  if (eraId === 'all') {
+    els.viewport.scrollTo({ left: 0, behavior: 'smooth' });
+    cosmicFx.spawnBurst(4);
+    return;
+  }
+  const seg = els.timelineRoot.querySelector(`.era-segment[data-era-id="${eraId}"]`);
+  if (seg) {
+    const targetLeft = Math.max(0, seg.offsetLeft - 48);
+    els.viewport.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    cosmicFx.setEra(eraId);
+    cosmicFx.spawnBurst(5);
+  }
+}
+
+function updateMinimapAndVisibleEra() {
+  const vp = els.viewport;
+  const maxScroll = Math.max(vp.scrollWidth - vp.clientWidth, 1);
+  const ratio = Math.min(Math.max(vp.scrollLeft / maxScroll, 0), 1);
+
+  const thumb = document.getElementById('minimap-thumb');
+  if (thumb) {
+    const visibleFraction = Math.min(Math.max(vp.clientWidth / Math.max(vp.scrollWidth, 1), 0.04), 1);
+    const thumbWidthPct = visibleFraction * 100;
+    const thumbLeftPct = ratio * (100 - thumbWidthPct);
+    thumb.style.width = `${thumbWidthPct.toFixed(2)}%`;
+    thumb.style.left = `${thumbLeftPct.toFixed(2)}%`;
+  }
+  els.minimapScrubber.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+
+  // Detect which era segment is currently centered in the viewport
+  const centerX = vp.scrollLeft + vp.clientWidth * 0.42;
+  const segments = els.timelineRoot.querySelectorAll('.era-segment');
+  let foundEraId = state.currentVisibleEra;
+
+  for (const seg of segments) {
+    const start = seg.offsetLeft;
+    const end = start + seg.offsetWidth;
+    if (centerX >= start && centerX <= end) {
+      foundEraId = seg.dataset.eraId;
+      break;
+    }
+  }
+
+  if (foundEraId && foundEraId !== state.currentVisibleEra) {
+    state.currentVisibleEra = foundEraId;
+    const era = ERAS.find((e) => e.id === foundEraId);
+    if (era) {
+      els.minimapEraName.textContent = `${era.name} (${era.range})`;
+      els.minimapEraDot.style.background = era.color;
+      cosmicFx.setEra(era.id);
+      highlightActiveEraPill(era.id);
+    }
+  }
+}
+
 function renderTimeline() {
   const filtered = getFilteredEvents();
-  const isFiltered = state.activeEra !== 'all' || state.searchQuery.trim() !== '';
+  const isSearching = state.searchQuery.trim() !== '';
 
-  els.filterStatus.hidden = !isFiltered;
-  if (isFiltered) {
-    const eraLabel =
-      state.activeEra === 'all'
-        ? 'All Eras'
-        : ERAS.find((e) => e.id === state.activeEra)?.name || '';
-    const queryNote = state.searchQuery.trim() ? ` matching "${state.searchQuery.trim()}"` : '';
-    els.filterStatusText.textContent = `Showing ${filtered.length} of ${ALL_EVENTS.length} moments in ${eraLabel}${queryNote}`;
+  els.filterStatus.hidden = !isSearching;
+  if (isSearching) {
+    els.filterStatusText.textContent = `Showing ${filtered.length} of ${ALL_EVENTS.length} milestones matching "${state.searchQuery.trim()}"`;
   }
 
   els.emptyState.hidden = filtered.length > 0;
-  renderSerpentineTimeline(els.timelineRoot, filtered, state.explored, openEventModal);
+  els.viewport.hidden = filtered.length === 0;
+  els.minimapHud.hidden = filtered.length === 0;
+
+  renderPanoramicTimeline(els.timelineRoot, filtered, state.explored, openEventModal);
+  renderMinimap(els.minimapScrubber, filtered);
+
+  els.viewport.scrollLeft = 0;
+  const firstEra = filtered.length ? getEraForEvent(filtered[0]) : ERAS[0];
+  state.currentVisibleEra = firstEra.id;
+  els.minimapEraName.textContent = `${firstEra.name} (${firstEra.range})`;
+  els.minimapEraDot.style.background = firstEra.color;
+  cosmicFx.setEra(firstEra.id);
+  requestAnimationFrame(updateMinimapAndVisibleEra);
 }
 
 function openEventModal(eventId) {
@@ -158,17 +246,16 @@ function openEventModal(eventId) {
     state.explored.add(ev.id);
     saveExplored();
     updateProgressUI();
-    // Update the card's explored visual without full re-render flicker
-    const card = els.timelineRoot.querySelector(`[data-event-id="${ev.id}"]`);
-    if (card && !card.classList.contains('explored')) {
-      card.classList.add('explored');
-      const visual = card.querySelector('.event-visual');
-      if (visual && !visual.querySelector('.event-explored-check')) {
+    const node = els.timelineRoot.querySelector(`[data-event-id="${ev.id}"]`);
+    if (node && !node.classList.contains('explored')) {
+      node.classList.add('explored');
+      const meta = node.querySelector('.pano-pin-meta');
+      if (meta && !meta.querySelector('.pano-check')) {
         const badge = document.createElement('span');
-        badge.className = 'event-explored-check';
+        badge.className = 'pano-check';
         badge.title = 'Explored';
         badge.innerHTML = '&#10003;';
-        visual.appendChild(badge);
+        meta.appendChild(badge);
       }
     }
   }
@@ -188,7 +275,6 @@ function openEventModal(eventId) {
   els.modalFacts.innerHTML = ev.details.keyFacts.map((f) => `<li>${f}</li>`).join('');
   els.modalNutshell.textContent = ev.details.kurzgesagtNote;
 
-  // Previous / Next event buttons
   const prevEv = idx > 0 ? ALL_EVENTS[idx - 1] : null;
   const nextEv = idx < ALL_EVENTS.length - 1 ? ALL_EVENTS[idx + 1] : null;
 
@@ -220,7 +306,99 @@ function resetFilters() {
   renderTimeline();
 }
 
+function bindHorizontalInteractions() {
+  const vp = els.viewport;
+  let lastScrollLeft = 0;
+
+  // 1. Scroll listener -> drives parallax stars, falling meteors & minimap
+  vp.addEventListener('scroll', () => {
+    const current = vp.scrollLeft;
+    const delta = current - lastScrollLeft;
+    lastScrollLeft = current;
+    cosmicFx.onScroll(current, delta);
+    updateMinimapAndVisibleEra();
+  }, { passive: true });
+
+  // 2. Smooth Mouse Wheel -> Horizontal Glide!
+  vp.addEventListener('wheel', (e) => {
+    if (!els.modal.hidden) return;
+    // Allow natural horizontal trackpad scroll, or convert vertical wheel to horizontal
+    const dominantDelta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if (dominantDelta !== 0) {
+      e.preventDefault();
+      vp.scrollLeft += dominantDelta * 1.35;
+    }
+  }, { passive: false });
+
+  // 3. Click-and-Drag Panning
+  let isDown = false;
+  let startX = 0;
+  let startScrollLeft = 0;
+  let moved = false;
+
+  vp.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    isDown = true;
+    moved = false;
+    startX = e.pageX;
+    startScrollLeft = vp.scrollLeft;
+    vp.classList.add('is-grabbing');
+    els.timelineRoot.dataset.dragging = 'false';
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isDown) return;
+    const dx = e.pageX - startX;
+    if (Math.abs(dx) > 6) {
+      moved = true;
+      els.timelineRoot.dataset.dragging = 'true';
+    }
+    vp.scrollLeft = startScrollLeft - dx * 1.15;
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!isDown) return;
+    isDown = false;
+    vp.classList.remove('is-grabbing');
+    if (moved) {
+      setTimeout(() => {
+        els.timelineRoot.dataset.dragging = 'false';
+      }, 40);
+    }
+  });
+
+  // 4. Left / Right floating arrow buttons
+  els.scrollLeftBtn.addEventListener('click', () => {
+    vp.scrollBy({ left: -Math.round(vp.clientWidth * 0.72), behavior: 'smooth' });
+  });
+  els.scrollRightBtn.addEventListener('click', () => {
+    vp.scrollBy({ left: Math.round(vp.clientWidth * 0.72), behavior: 'smooth' });
+  });
+
+  // 5. Interactive Rainbow Minimap Scrubber (click + drag)
+  let scrubbing = false;
+  const scrubToClientX = (clientX) => {
+    const rect = els.minimapScrubber.getBoundingClientRect();
+    const ratio = Math.min(Math.max((clientX - rect.left) / rect.width, 0), 1);
+    const maxScroll = Math.max(vp.scrollWidth - vp.clientWidth, 0);
+    vp.scrollLeft = ratio * maxScroll;
+  };
+
+  els.minimapScrubber.addEventListener('mousedown', (e) => {
+    scrubbing = true;
+    scrubToClientX(e.clientX);
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (scrubbing) scrubToClientX(e.clientX);
+  });
+  window.addEventListener('mouseup', () => {
+    scrubbing = false;
+  });
+}
+
 function bindEvents() {
+  bindHorizontalInteractions();
+
   els.searchInput.addEventListener('input', (e) => {
     state.searchQuery = e.target.value;
     els.clearSearchBtn.hidden = !state.searchQuery;
@@ -238,8 +416,21 @@ function bindEvents() {
   els.resetFiltersBtn.addEventListener('click', resetFilters);
   els.emptyResetBtn.addEventListener('click', resetFilters);
 
+  els.meteorBurstBtn.addEventListener('click', () => {
+    cosmicFx.spawnBurst(8);
+  });
+
   els.randomBtn.addEventListener('click', () => {
     const randomEvent = ALL_EVENTS[Math.floor(Math.random() * ALL_EVENTS.length)];
+    // Also glide horizontally to that event in the background!
+    const node = els.timelineRoot.querySelector(`[data-event-id="${randomEvent.id}"]`);
+    if (node) {
+      const nodeRect = node.getBoundingClientRect();
+      const vpRect = els.viewport.getBoundingClientRect();
+      const target = els.viewport.scrollLeft + (nodeRect.left - vpRect.left) - vpRect.width / 2 + nodeRect.width / 2;
+      els.viewport.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+    }
+    cosmicFx.spawnBurst(5);
     openEventModal(randomEvent.id);
   });
 
@@ -255,22 +446,28 @@ function bindEvents() {
   });
 
   document.addEventListener('keydown', (e) => {
-    if (els.modal.hidden) return;
-    if (e.key === 'Escape') {
-      closeEventModal();
-    } else if (e.key === 'ArrowLeft' && !els.modalPrev.disabled) {
-      els.modalPrev.click();
-    } else if (e.key === 'ArrowRight' && !els.modalNext.disabled) {
-      els.modalNext.click();
+    // Modal keyboard navigation
+    if (!els.modal.hidden) {
+      if (e.key === 'Escape') {
+        closeEventModal();
+      } else if (e.key === 'ArrowLeft' && !els.modalPrev.disabled) {
+        els.modalPrev.click();
+      } else if (e.key === 'ArrowRight' && !els.modalNext.disabled) {
+        els.modalNext.click();
+      }
+      return;
+    }
+
+    // Horizontal panorama keyboard scrolling (when not typing in search)
+    if (document.activeElement === els.searchInput) return;
+    if (e.key === 'ArrowRight') {
+      els.viewport.scrollBy({ left: 380, behavior: 'smooth' });
+    } else if (e.key === 'ArrowLeft') {
+      els.viewport.scrollBy({ left: -380, behavior: 'smooth' });
     }
   });
 
-  // Re-chunk serpentine layout cleanly on viewport resize across breakpoints
-  let resizeTimer;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(renderTimeline, 160);
-  });
+  window.addEventListener('resize', updateMinimapAndVisibleEra);
 }
 
 function init() {
