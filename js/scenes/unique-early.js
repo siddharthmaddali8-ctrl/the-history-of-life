@@ -146,8 +146,11 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
         ${kzCloud(94, 62, 0.9, '#FFE066', 0.22)}
         ${kzMountainRange(16, 168, '#1C3564', '#2A4E8C', '#FFF3D1')}
         ${seamlessGround(uid, '#7CFF6B', '#0B6E4F', 'hills', id)}
-        <line class="kz-dash" x1="28" y1="138" x2="96" y2="138" stroke="#FFE066" stroke-width="4" stroke-dasharray="12 8"/>
-        <line class="kz-dash" x1="38" y1="168" x2="88" y2="168" stroke="#00F5D4" stroke-width="3.5" stroke-dasharray="8 8"/>
+        <!-- Soft curved Kurzgesagt steppe breeze swirls (zero clunky dashed lines) -->
+        <g opacity="0.42" fill="none" stroke-linecap="round">
+          <path d="M26 144 C48 134 68 138 88 132 C98 129 102 121 95 117 C89 114 84 120 88 125" stroke="#FFF3D1" stroke-width="2.4"/>
+          <path d="M36 168 C58 164 74 170 92 162" stroke="#6BF0FF" stroke-width="2"/>
+        </g>
         ${kzHorse(166, 178, c3)}
         ${kzBird(80, 218, 0.84, '#00D4E6', '#3A86FF', '#FFB800', false, 'none')}
       `;
