@@ -9,6 +9,12 @@ export function seeded(seed, mod = 100) {
   return Math.abs((seed * 2654435761) >>> 0) % mod;
 }
 
+// Deterministic signed float in [-amp, +amp] for subtle hand-crafted organic imperfections
+export function signedJitter(seed, amp = 1) {
+  const n = seeded(seed * 7919 + 104729, 1000) / 500 - 1; // [-1, 1)
+  return +(n * amp).toFixed(3);
+}
+
 // Disabled circular diorama aura glow per user preference (keeps clean crisp sky behind dioramas)
 export function kzGlow() {
   return '';
@@ -32,8 +38,13 @@ export function kzSparkles(seed, c1, c2) {
 }
 
 export function kzCloud(x, y, scale = 1, color = '#6BF0FF', opacity = 0.22) {
+  const s = Math.round(x * 13 + y * 29);
+  const flip = seeded(s, 2) === 0 ? 1 : -1;
+  const sx = +(scale * (1 + signedJitter(s + 3, 0.08)) * flip).toFixed(3);
+  const sy = +(scale * (1 + signedJitter(s + 7, 0.07))).toFixed(3);
+  const rot = signedJitter(s + 11, 3.2);
   return `
-    <g transform="translate(${x}, ${y}) scale(${scale})" opacity="${opacity}">
+    <g transform="translate(${x}, ${y}) rotate(${rot}) scale(${sx}, ${sy})" opacity="${opacity}">
       <g class="kz-sway">
         <rect x="-34" y="-8" width="68" height="18" rx="9" fill="${color}"/>
         <circle cx="-16" cy="-10" r="13" fill="${color}"/>
@@ -116,8 +127,13 @@ export function kzTree(x, y, scale = 1, trunk = '#6B3423', leaf1 = '#00E07A', le
       <circle cx="10" cy="-42" r="2.1" fill="#FF6B9D" opacity="0.85"/>
     `;
   }
+  const s = Math.round(x * 17 + y * 31);
+  const flip = seeded(s, 2) === 0 ? 1 : -1;
+  const sx = +(scale * (1 + signedJitter(s + 5, 0.07)) * flip).toFixed(3);
+  const sy = +(scale * (1 + signedJitter(s + 11, 0.07))).toFixed(3);
+  const lean = signedJitter(s + 19, 3.6);
   return `
-    <g transform="translate(${x}, ${y}) scale(${scale})">
+    <g transform="translate(${x}, ${y}) rotate(${lean}) scale(${sx}, ${sy})">
       <g class="kz-sway">${inner}</g>
     </g>
   `;
@@ -138,10 +154,17 @@ export function kzBird(x, y, scale = 0.85, bodyColor = '#00D4E6', wingColor = '#
     birdMode = 'perch';
   }
 
+  // Subtle individual bird proportions & posture so no two birds are identical clones
+  const bScale = +(scale * (1 + signedJitter(idx + 3, 0.065))).toFixed(3);
+  const bodySx = +(1 + signedJitter(idx + 17, 0.055)).toFixed(3);
+  const bodySy = +(1 + signedJitter(idx + 29, 0.05)).toFixed(3);
+  const baseTilt = signedJitter(idx + 41, 2.2);
+  const oy = +(y + signedJitter(idx + 53, 1.8)).toFixed(1);
+
   return `
-    <g transform="translate(${x}, ${y}) scale(${scale})">
+    <g transform="translate(${x}, ${oy}) scale(${bScale})">
       <ellipse class="kz-bird-shadow" cx="0" cy="24" rx="13" ry="3.2" fill="#050B18" opacity="${birdMode === 'fly' ? '0.14' : '0.32'}"/>
-      <g class="kz-bird-actor" data-bird-mode="${birdMode}" data-bird-dir="${dir}" data-bird-seed="${idx}" transform="scale(${dir}, 1)">
+      <g class="kz-bird-actor" data-bird-mode="${birdMode}" data-bird-dir="${dir}" data-bird-seed="${idx}" data-bird-sx="${bodySx}" data-bird-sy="${bodySy}" data-bird-tilt="${baseTilt}" transform="scale(${dir}, 1)">
         ${inner}
       </g>
     </g>
@@ -214,8 +237,12 @@ export function seamlessGround(uid, c1, c2, style = 'hills', seed = 1) {
 }
 
 export function kzMountainRange(x, y, cBack = '#1C3564', cFront = '#274885', snow = '#B8EEFF') {
+  const s = Math.round(x * 19 + y * 37);
+  const sx = +(1 + signedJitter(s + 3, 0.08)).toFixed(3);
+  const sy = +(1 + signedJitter(s + 7, 0.07)).toFixed(3);
+  const sk = signedJitter(s + 13, 3.2);
   return `
-    <g transform="translate(${x}, ${y})">
+    <g transform="translate(${x}, ${y}) skewX(${sk}) scale(${sx}, ${sy})">
       <!-- Back peak: softly rounded, slightly asymmetric organic ridge -->
       <path d="M0 78 C16 46 36 8 51 2 C64 4 86 44 104 78 Z" fill="${cBack}"/>
       <path d="M51 2 C64 4 86 44 104 78 L52 78 C54 48 52 22 51 2 Z" fill="#071021" opacity="0.26"/>
