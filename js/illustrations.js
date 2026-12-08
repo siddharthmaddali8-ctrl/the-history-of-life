@@ -9,7 +9,7 @@ import { renderAncientScene } from './scenes/ancient.js';
 import { renderMedievalScene } from './scenes/medieval.js';
 import { renderModernScene } from './scenes/modern.js';
 import { seeded } from './scenes/helpers.js';
-import { kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js';
+import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js';
 import { renderDioramaEasterEgg } from './easter-eggs.js';
 
 let uidCounter = 0;
@@ -104,9 +104,10 @@ export function renderEventSVG(event, variant = 'panorama') {
         </filter>
       </defs>
       ${isHero ? renderHeroBackdrop(uid, c1, c2) : ''}
-      <!-- Plane 1: Atmospheric backlight, warm sunbeam & stylized Kurzgesagt pill-clouds -->
+      <!-- Plane 1: Luminous celestial halo, atmospheric backlight, warm sunbeam & stylized Kurzgesagt pill-clouds -->
       <ellipse cx="170" cy="186" rx="146" ry="90" fill="url(#${uid}-atmo)"/>
       <polygon points="96,10 210,10 288,256 46,256" fill="url(#${uid}-sunbeam)"/>
+      ${kzCelestialBackdrop(event.era || 'neolithic', uid, event.id, palette)}
       ${kzRichClouds(event.id, '#D8F3FF', c1)}
       <!-- Plane 2: Distant miniature Kurzgesagt landscape valley / rivers / islands / mesas -->
       ${kzHorizonScenery(event.era || 'neolithic', uid, event.id, palette)}
