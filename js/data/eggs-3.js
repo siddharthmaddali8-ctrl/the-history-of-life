@@ -113,11 +113,11 @@ export const EGGS_PART_3 = [
     bonus: 'Nearly half of the nitrogen atoms inside your own body right now likely came through a Haber-Bosch factory.'
   },
   {
-    id: 'egg-089', eventId: 89, x: 258, y: 224, eraName: 'Flight, Atoms & Global Upheaval', icon: 'dove', color: '#FFFFFF',
-    hint: 'A tiny white origami peace dove glides quietly above the horizon.',
-    title: 'The Christmas Truce of 1914', subtitle: 'Secret #089 · Football in No Man’s Land',
-    fact: 'During the first December of WWI, opposing soldiers spontaneously climbed out of their trenches, sang carols together, exchanged chocolate, and played makeshift soccer matches!',
-    bonus: 'It remains one of the most moving moments of spontaneous human empathy in modern history.'
+    id: 'egg-089', eventId: 89, x: 256, y: 126, eraName: 'Flight, Atoms & Global Upheaval', icon: 'war-pigeon', color: '#00F5D4',
+    hint: 'A tiny medal-wearing carrier pigeon with a silver leg capsule flies above the WWI tank.',
+    title: 'Cher Ami — The Hero War Pigeon', subtitle: 'Secret #089 · The Bird Who Saved 194 Soldiers',
+    fact: 'In October 1918, a homing pigeon named Cher Ami flew 25 miles in 25 minutes through heavy fire to deliver an SOS for the trapped "Lost Battalion"—even after being shot through the chest, blinded in one eye, and losing a leg!',
+    bonus: 'Her silver leg-capsule message halted friendly artillery and saved 194 soldiers. France awarded her the Croix de Guerre medal, and she is still honored at the Smithsonian!'
   },
   {
     id: 'egg-090', eventId: 90, x: 78, y: 222, eraName: 'Flight, Atoms & Global Upheaval', icon: 'petri', color: '#7CFF6B',
@@ -139,6 +139,13 @@ export const EGGS_PART_3 = [
     title: 'The Imaginary Tape Machine', subtitle: 'Secret #092 · Turing’s Blueprint',
     fact: 'Alan Turing invented the mathematical blueprint of all modern computers in 1936 using a pure thought experiment: a machine reading and writing symbols on an infinite strip of paper tape!',
     bonus: 'Every smartphone, game console, and AI supercomputer today is still mathematically equivalent to a Universal Turing Machine.'
+  },
+  {
+    id: 'egg-109', eventId: 109, x: 266, y: 228, eraName: 'Flight, Atoms & Global Upheaval', icon: 'iceberg-carrier', color: '#6BF0FF',
+    hint: 'A tiny floating iceberg with a runway on top bobs near the WWII aircraft carrier.',
+    title: 'Project Habakkuk — The Iceberg Carrier', subtitle: 'Secret #109 · Bulletproof Ice & Sawdust',
+    fact: 'During WWII, Britain seriously engineered a 2-million-ton aircraft carrier made of "Pykrete"—86% frozen water mixed with 14% wood pulp, making it as tough as concrete and nearly impossible to sink!',
+    bonus: 'A 60-foot refrigerated prototype was actually built on a Canadian lake, and at the 1943 Quebec Conference, Lord Mountbatten fired a pistol at a block of it—the bullet ricocheted and nearly grazed a U.S. Admiral!'
   },
   {
     id: 'egg-093', eventId: 93, x: 260, y: 128, eraName: 'Flight, Atoms & Global Upheaval', icon: 'atom', color: '#FF4D79',
