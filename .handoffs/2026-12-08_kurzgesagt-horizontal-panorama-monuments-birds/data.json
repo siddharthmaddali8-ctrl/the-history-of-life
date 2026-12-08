@@ -1,0 +1,165 @@
+{
+  "$schema_version": "1.0",
+  "metadata": {
+    "date": "2026-12-08",
+    "timestamp": "2026-12-08T10:59:40+05:30",
+    "keywords": [
+      "kurzgesagt-horizontal-panorama-monuments-birds",
+      "scroll-reactive-meteors",
+      "12-bird-species-authentic-monuments"
+    ],
+    "project_name": "The History of Life",
+    "workspace_root": "c:/Users/siddh/Downloads/the history of life",
+    "git_branch": "main",
+    "git_commit": "00ac5d0"
+  },
+  "critical_values": {
+    "ports": [5505],
+    "urls": [
+      "http://127.0.0.1:5505",
+      "http://localhost:5505",
+      "https://github.com/siddharthmaddali8-ctrl/the-history-of-life"
+    ],
+    "versions": {
+      "app": "2.2.0",
+      "python": "3.14.6"
+    },
+    "targets_and_quotas": {
+      "total_events": 108,
+      "total_eras": 10,
+      "bird_species_count": 12,
+      "dedicated_monuments_count": 12,
+      "dedicated_landmarks_count": 19,
+      "panorama_svg_width": 340,
+      "panorama_svg_height": 260,
+      "panorama_node_overlap_px": -46
+    },
+    "environment_flags": {
+      "node_installed": false,
+      "python_server_command": "python -m http.server 5505 --bind 127.0.0.1",
+      "occupied_port_avoid": 8080
+    }
+  },
+  "entities_and_definitions": {
+    "functions_created": [
+      {
+        "name": "createCosmicEffects",
+        "file": "js/effects.js",
+        "description": "60fps Canvas2D engine rendering 3-layer parallax stars, distant ringed planets, era-shifting nebulae, ambient particles, and scroll-velocity-triggered falling meteors."
+      },
+      {
+        "name": "renderBirdSpecies",
+        "file": "js/scenes/birds.js",
+        "description": "Renders 12 distinct Kurzgesagt bird species silhouettes (pigeon, parrot, spiky, hoopoe, peacock, crane, chick, fantail, cardinal, flapping, noble, owl) with optional era props."
+      },
+      {
+        "name": "renderMonumentScene",
+        "file": "js/scenes/monuments.js",
+        "description": "Renders 12 authentic world monument dioramas including Jericho, Catalhoyuk, Gobekli Tepe, Uruk, Stonehenge, Mohenjo-daro, Giza+Sphinx, Colosseum, Chichen Itza, Angkor Wat, Timbuktu, and Machu Picchu."
+      },
+      {
+        "name": "renderLandmarkScene",
+        "file": "js/scenes/landmarks.js",
+        "description": "Renders 19 event-specific historical landmark dioramas including Olympics, Coinage, Axial Age, Phoenician Alphabet, Great Wall, Zero, Gunpowder, Clocks, Copernicus, Newton, Balloon, Periodic Table, Einstein, Apollo 11, and JWST."
+      },
+      {
+        "name": "kzGlow",
+        "file": "js/scenes/helpers.js",
+        "description": "Generates soft SVG radialGradient ambient glow halos without hard flat circle edges."
+      },
+      {
+        "name": "kzBird",
+        "file": "js/scenes/helpers.js",
+        "description": "Positions and animates varied Kurzgesagt bird species inside nested transform wrappers."
+      },
+      {
+        "name": "seamlessGround",
+        "file": "js/scenes/helpers.js",
+        "description": "Generates interlocking terrain silhouettes (hills, ocean, desert, volcanic, city, cosmic) ending cleanly at y=260 for borderless panorama continuity."
+      },
+      {
+        "name": "renderPanoramicTimeline",
+        "file": "js/timeline.js",
+        "description": "Renders the seamless horizontal overlapping diorama track atop a thick multi-colored era ribbon with staggered floating sky callout pins."
+      },
+      {
+        "name": "renderMinimap",
+        "file": "js/timeline.js",
+        "description": "Renders the proportional bottom rainbow era minimap scrubber."
+      },
+      {
+        "name": "renderEventSVG",
+        "file": "js/illustrations.js",
+        "description": "Routes each event through monuments -> landmarks -> era/theme scene renderers for borderless panorama or framed hero modal variants."
+      }
+    ],
+    "classes": [],
+    "storage_keys": {
+      "STORAGE_KEY": "history_of_life_explored_v1"
+    },
+    "databases": [],
+    "routes_or_endpoints": [
+      "/",
+      "/index.html",
+      "/css/styles.css",
+      "/js/app.js",
+      "/js/timeline.js",
+      "/js/effects.js",
+      "/js/illustrations.js",
+      "/js/scenes/helpers.js",
+      "/js/scenes/birds.js",
+      "/js/scenes/monuments.js",
+      "/js/scenes/landmarks.js",
+      "/js/scenes/prehistory.js",
+      "/js/scenes/ancient.js",
+      "/js/scenes/medieval.js",
+      "/js/scenes/modern.js"
+    ]
+  },
+  "files_audit": {
+    "created": [
+      "js/effects.js",
+      "js/scenes/helpers.js",
+      "js/scenes/birds.js",
+      "js/scenes/monuments.js",
+      "js/scenes/landmarks.js",
+      "js/scenes/prehistory.js",
+      "js/scenes/ancient.js",
+      "js/scenes/medieval.js",
+      "js/scenes/modern.js"
+    ],
+    "modified": [
+      "js/illustrations.js",
+      "js/timeline.js",
+      "js/app.js",
+      "css/styles.css",
+      "index.html",
+      "README.md"
+    ],
+    "deleted": []
+  },
+  "state_and_tasks": {
+    "active_task": "Session handoff complete; seamless horizontal panorama with meteors, authentic monuments, and 12 Kurzgesagt bird species is pushed to origin main.",
+    "completed_tasks": [
+      "Replaced boxed vertical grid with seamless overlapping horizontal panoramic mural and thick multi-colored era ribbon",
+      "Built 60fps scroll-reactive cosmic effects canvas with falling meteors, parallax stars, ringed planets, and era nebulae",
+      "Wired vertical-wheel-to-horizontal scroll, click-and-drag panning, keyboard navigation, era quick-glide, and bottom rainbow minimap scrubber",
+      "Fixed CSS animation vs SVG transform collision bug across all scene modules and replaced hard glow circles with soft radialGradient halos",
+      "Created 12 distinct Kurzgesagt bird species in js/scenes/birds.js modeled after user reference sheet",
+      "Created 12 authentic world monument dioramas in js/scenes/monuments.js and 19 event-specific landmark scenes in js/scenes/landmarks.js",
+      "Committed all 24 file changes individually (file-by-file) and pushed to origin main"
+    ],
+    "pending_tasks": [
+      "Gather user visual feedback on authentic monuments and 12 bird species at http://127.0.0.1:5505",
+      "Add additional dedicated per-event dioramas for any remaining events using shared theme templates if requested"
+    ],
+    "blocking_issues": []
+  },
+  "immutable_rules": [
+    "NEVER run this site on localhost:8080 because port 8080 is occupied by the user's muthi police app; always use port 5505 bound to 127.0.0.1.",
+    "NEVER place CSS animation classes (kz-bob, kz-sway, kz-tilt, kz-spin-slow, kz-float-up) on the same SVG element as transform=\"translate(...)\"; always nest animated <g> inside an outer positioning <g>.",
+    "Do not alter the 108 curated historical events' data, dates, or narratives unless explicitly requested.",
+    "Do not introduce Node.js/npm build dependencies.",
+    "Always commit every created, modified, or deleted file individually (one file per commit) to maximize commits and push to origin main."
+  ]
+}
