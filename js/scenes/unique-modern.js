@@ -1,6 +1,6 @@
 // 18 Bespoke Kurzgesagt Dioramas — Industrial, Atomic, Space Age & 21st Century (#079–#103)
 // Eliminates all shared-template clones so every single event has its own one-of-a-kind scene!
-import { kzBird, kzCloud, kzGlow, kzSparkles, kzTree, seamlessGround } from './helpers.js';
+import { kzBird, kzCloud, kzGlow, kzMountainRange, kzSparkles, kzTree, seamlessGround } from './helpers.js';
 
 export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
   const id = event.id;
@@ -154,23 +154,125 @@ export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
         ${kzBird(260, 218, 0.82, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none')}
       `;
 
-    // #089 World War I & The Modern Era — Crimson Poppies Blooming Over a Soft Dawn Horizon
+    // #089 World War I & The Modern Era — Flat-Geometric Kurzgesagt WWI Tank & Bird Soldiers
     case 89:
       return `
-        ${kzGlow(uid, 170, 134, 96, '#FF4D79', 0.3)}
-        <circle cx="170" cy="140" r="42" fill="#FFB800" opacity="0.28"/>
-        ${seamlessGround(uid, '#3B4E78', '#1C2541', 'hills', id)}
-        <!-- Symbolic Memorial Poppy Field & Peace Dove Horizon -->
-        ${[102, 146, 194, 238].map((px, i) => `
-          <g transform="translate(${px}, 238)">
-            <g class="kz-sway" style="animation-delay:${(i * 0.35).toFixed(2)}s">
-              <path d="M0 0 Q-4 -36 2 -68" stroke="#00A878" stroke-width="5" fill="none"/>
-              <circle cx="2" cy="-72" r="16" fill="#FF3D5A"/>
-              <circle cx="2" cy="-72" r="7" fill="#182C54"/>
-            </g>
+        ${kzGlow(uid, 170, 140, 96, '#FF8C42', 0.28)}
+        ${kzCloud(82, 62, 0.85, '#FFD6A5', 0.2)}
+        ${kzMountainRange(12, 168, '#263248', '#354663', '#CBD5E1')}
+        ${seamlessGround(uid, '#5C6B57', '#2B352A', 'hills', id)}
+        <!-- Flat-geometric Kurzgesagt Mark I rhomboid WWI Tank -->
+        <g transform="translate(174, 196) rotate(-2.2)">
+          <!-- Ground contact shadow -->
+          <ellipse cx="0" cy="40" rx="72" ry="7" fill="#050B18" opacity="0.36"/>
+          <!-- Rising exhaust smoke puffs -->
+          <circle class="kz-float-up" cx="-42" cy="-34" r="6" fill="#CBD5E1" opacity="0.55"/>
+          <circle class="kz-float-up" style="animation-delay:0.6s" cx="-54" cy="-48" r="8.5" fill="#94A3B8" opacity="0.4"/>
+          <rect x="-44" y="-28" width="6" height="14" rx="3" fill="#2A3447"/>
+          <g class="kz-bob">
+            <!-- Rear cannon/sponson & brass-banded barrel pointing right -->
+            <rect x="28" y="-12" width="44" height="8" rx="4" fill="#2A3447"/>
+            <rect x="40" y="-13" width="6" height="10" rx="2" fill="#FFB800"/>
+            <circle cx="72" cy="-8" r="4.5" fill="#1C2538"/>
+            <!-- Upper commander cupola -->
+            <rect x="-20" y="-34" width="38" height="18" rx="7" fill="#4A6B4F"/>
+            <rect x="4" y="-34" width="14" height="18" rx="5" fill="#2F4A36" opacity="0.55"/>
+            <rect x="-12" y="-28" width="14" height="4.5" rx="2.2" fill="#FFE066" opacity="0.85"/>
+            <!-- Iconic rhomboid armored hull -->
+            <path d="M-56 12 L-42 -18 C-40 -22 -36 -24 -30 -24 L36 -22 C44 -22 50 -16 56 -4 L62 12 C64 20 58 28 48 28 L-44 28 C-54 28 -59 20 -56 12 Z" fill="#527356"/>
+            <!-- Cel-shaded lower armor & sunlit top rim -->
+            <path d="M-52 14 L58 14 C56 23 50 28 44 28 L-44 28 C-50 28 -54 22 -52 14 Z" fill="#2F4A36" opacity="0.62"/>
+            <path d="M-32 -22 L34 -20" stroke="#9AB895" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+            <!-- WWI geometric nose identification stripes -->
+            <path d="M36 -21 L44 -20 L54 6 L46 6 Z" fill="#FFFFFF" opacity="0.88"/>
+            <path d="M44 -20 L50 -18 L58 6 L54 6 Z" fill="#E63946" opacity="0.9"/>
+            <!-- Side sponson gun housing -->
+            <rect x="-14" y="-10" width="32" height="22" rx="7" fill="#3B5940"/>
+            <circle cx="2" cy="1" r="6" fill="#2A3447"/>
+            <circle cx="2" cy="1" r="2.5" fill="#94A3B8"/>
+            <!-- Wrap-around armored caterpillar track loop -->
+            <rect x="-64" y="14" width="128" height="24" rx="12" fill="#1C2538"/>
+            <rect x="-58" y="18" width="116" height="16" rx="8" fill="#2E3C56"/>
+            <path class="kz-dash" d="M-52 26 L52 26" stroke="#94A3B8" stroke-width="3.5" stroke-dasharray="6 8"/>
+            <!-- Clean circular Kurzgesagt track rollers -->
+            ${[-44, -22, 0, 22, 44].map((rx) => `
+              <circle cx="${rx}" cy="26" r="6.5" fill="#475569"/>
+              <circle cx="${rx}" cy="26" r="2.6" fill="#CBD5E1"/>
+            `).join('')}
           </g>
-        `).join('')}
-        ${kzBird(170, 114, 0.86, '#FFFFFF', '#B8EEFF', '#FFB800', false, 'laurel', 'flapping')}
+        </g>
+        <!-- Kurzgesagt Bird Soldiers with Brodie helmets & rifles -->
+        ${kzBird(74, 218, 0.86, '#00D4E6', '#3A86FF', '#FFB800', false, 'soldier')}
+        ${kzBird(270, 218, 0.84, '#FF6B2B', '#E63946', '#FFB800', true, 'soldier')}
+      `;
+
+    // #109 World War II & Naval Aviation — Flat-Geometric Kurzgesagt Aircraft Carrier & Pilot Birds
+    case 109:
+      return `
+        ${kzGlow(uid, 170, 140, 96, '#00D4E6', 0.28)}
+        ${kzCloud(84, 58, 0.9, '#B8EEFF', 0.22)}
+        ${kzCloud(264, 72, 0.75, '#FFE066', 0.16)}
+        ${seamlessGround(uid, '#0096C7', '#023E8A', 'ocean', id)}
+        <!-- Launching vintage Kurzgesagt WWII propeller fighter lifting off the flight deck -->
+        <g transform="translate(106, 108) rotate(-18)">
+          <g class="kz-bob">
+            <line class="kz-dash" x1="-58" y1="6" x2="-22" y2="6" stroke="#B8EEFF" stroke-width="3" stroke-dasharray="8 6" opacity="0.75"/>
+            <path d="M-24 0 L18 -4 C24 -4 28 -1 28 2 C28 5 24 8 18 8 L-24 6 Z" fill="#3A86FF"/>
+            <path d="M-22 3 L24 3 C22 7 18 8 14 8 L-22 6 Z" fill="#1D4ED8" opacity="0.55"/>
+            <path d="M-4 -4 L8 -16 L14 -14 L6 -3 Z" fill="#6BF0FF"/>
+            <path d="M-24 0 L-30 -10 L-22 -10 L-18 0 Z" fill="#FF4D79"/>
+            <ellipse cx="4" cy="-5" rx="6" ry="3.2" fill="#FFE066"/>
+            <circle cx="28" cy="2" r="3" fill="#FF4D79"/>
+            <line x1="30" y1="-8" x2="30" y2="12" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.8"/>
+          </g>
+        </g>
+        <!-- Flat-Geometric Kurzgesagt WWII Aircraft Carrier -->
+        <g transform="translate(174, 198) rotate(1.2)">
+          <!-- Ocean wake & bow spray -->
+          <ellipse cx="0" cy="40" rx="108" ry="8" fill="#023E8A" opacity="0.42"/>
+          <path d="M-116 34 Q-96 26 -78 34" stroke="#B8EEFF" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+          <g class="kz-bob">
+            <!-- Island superstructure on starboard side -->
+            <rect x="28" y="-44" width="32" height="44" rx="6" fill="#475569"/>
+            <rect x="44" y="-44" width="16" height="44" rx="5" fill="#334155" opacity="0.65"/>
+            <!-- Bridge windows & smokestack stripe -->
+            <rect x="33" y="-36" width="16" height="6" rx="3" fill="#6BF0FF"/>
+            <rect x="36" y="-56" width="10" height="14" rx="3" fill="#334155"/>
+            <rect x="36" y="-52" width="10" height="4" fill="#FFB800"/>
+            <!-- Spinning flat-vector radar mast -->
+            <line x1="48" y1="-44" x2="48" y2="-66" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(48, -66)">
+              <g class="kz-spin-slow">
+                <rect x="-11" y="-3" width="22" height="6" rx="3" fill="#00F5D4"/>
+                <circle cx="0" cy="0" r="3" fill="#FFFFFF"/>
+              </g>
+            </g>
+            <!-- Parked mini carrier fighter on deck -->
+            <g transform="translate(-44, -8)">
+              <rect x="-14" y="-4" width="26" height="7" rx="3.5" fill="#FFB800"/>
+              <rect x="-4" y="-9" width="8" height="6" rx="2.5" fill="#6BF0FF"/>
+              <path d="M-14 -3 L-18 -9 L-12 -9 L-10 -3 Z" fill="#FF4D79"/>
+            </g>
+            <!-- Wide flat flight deck with crisp runway markings -->
+            <rect x="-106" y="-4" width="212" height="12" rx="6" fill="#334155"/>
+            <rect x="-102" y="-4" width="204" height="4.5" rx="2.2" fill="#64748B"/>
+            <path d="M-92 1 L76 1" stroke="#FFFFFF" stroke-width="2.2" stroke-dasharray="10 8" opacity="0.85"/>
+            <line x1="-96" y1="-1" x2="-96" y2="5" stroke="#FFE066" stroke-width="3"/>
+            <!-- Sculpted naval hull + crimson waterline -->
+            <path d="M-96 8 L96 8 L82 36 C79 40 73 42 66 42 L-66 42 C-76 42 -86 36 -92 24 Z" fill="#2B4263"/>
+            <path d="M12 8 L96 8 L82 36 C79 40 73 42 66 42 L12 42 Z" fill="#1A2B45" opacity="0.55"/>
+            <!-- Crimson anti-fouling waterline band -->
+            <path d="M-84 31 L85 31 L82 36 C79 40 73 42 66 42 L-66 42 C-74 42 -80 38 -84 31 Z" fill="#E63946"/>
+            <!-- Crisp geometric hull number & portholes -->
+            <circle cx="-54" cy="20" r="3" fill="#6BF0FF" opacity="0.8"/>
+            <circle cx="-38" cy="20" r="3" fill="#6BF0FF" opacity="0.8"/>
+            <circle cx="-22" cy="20" r="3" fill="#6BF0FF" opacity="0.8"/>
+            <circle cx="-6" cy="20" r="3" fill="#6BF0FF" opacity="0.8"/>
+          </g>
+        </g>
+        <!-- Kurzgesagt Pilot Birds (aviator goggles & fluttering scarves!) -->
+        ${kzBird(248, 126, 0.84, '#00D4E6', '#3A86FF', '#FFB800', true, 'pilot', 'flapping')}
+        ${kzBird(72, 218, 0.86, '#FF4D79', '#9B5CFF', '#FFB800', false, 'pilot')}
       `;
 
     // #090 Discovery of Penicillin — Glowing Emerald Petri Dish with Antibiotic Halo
