@@ -1,21 +1,30 @@
-// Shared Kurzgesagt Flat-Vector Panoramic Primitives
-// Designed for 340x260 borderless scenes that interlock seamlessly along y=260.
+// Shared Kurzgesagt Flat-Vector Panoramic Primitives (v2.1)
+// CRITICAL: Every CSS animation class (kz-bob, kz-sway, kz-tilt, kz-spin-slow)
+// is placed on an INNER <g> so it NEVER overrides the outer SVG transform="translate(x, y)"!
 
 export function seeded(seed, mod = 100) {
   return Math.abs((seed * 2654435761) >>> 0) % mod;
 }
 
-export function kzGlow(cx, cy, r, color, opacity = 0.24) {
+// Soft radial-gradient glow halo (replaces hard-edged flat circles!)
+export function kzGlow(uid, cx, cy, r, color, opacity = 0.28) {
+  const gid = `${uid}-g-${Math.round(cx)}-${Math.round(cy)}-${Math.round(r)}`;
   return `
-    <circle class="kz-pulse" cx="${cx}" cy="${cy}" r="${r}" fill="${color}" opacity="${opacity}"/>
-    <circle class="kz-pulse" style="animation-delay:0.8s" cx="${cx}" cy="${cy}" r="${(r * 0.62).toFixed(1)}" fill="${color}" opacity="${(opacity * 1.15).toFixed(2)}"/>
+    <defs>
+      <radialGradient id="${gid}" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="${color}" stop-opacity="${opacity}"/>
+        <stop offset="55%" stop-color="${color}" stop-opacity="${(opacity * 0.4).toFixed(2)}"/>
+        <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <circle class="kz-pulse-soft" cx="${cx}" cy="${cy}" r="${r}" fill="url(#${gid})"/>
   `;
 }
 
 export function kzSparkles(seed, c1, c2) {
   const pts = [
-    [46, 56, 3.2], [96, 36, 2.4], [174, 28, 3.4], [244, 42, 2.6],
-    [296, 64, 3.0], [128, 72, 2.0], [218, 66, 2.2]
+    [46, 56, 3.0], [96, 36, 2.2], [174, 28, 3.2], [244, 42, 2.4],
+    [296, 64, 2.8], [128, 72, 1.9], [218, 66, 2.1]
   ];
   return pts.map(([x, y, r], i) => {
     const ox = x + ((seeded(seed + i * 7, 24)) - 12);
@@ -23,67 +32,64 @@ export function kzSparkles(seed, c1, c2) {
     const col = i % 2 === 0 ? c1 : c2;
     const delay = ((i * 0.37) % 2.4).toFixed(2);
     if (i % 3 === 0) {
-      // 4-point Kurzgesagt star sparkle
       return `<path class="kz-twinkle" style="animation-delay:${delay}s" d="M${ox} ${oy - r * 1.8} Q${ox} ${oy} ${ox + r * 1.8} ${oy} Q${ox} ${oy} ${ox} ${oy + r * 1.8} Q${ox} ${oy} ${ox - r * 1.8} ${oy} Q${ox} ${oy} ${ox} ${oy - r * 1.8} Z" fill="${col}" opacity="0.9"/>`;
     }
-    return `<circle class="kz-twinkle" style="animation-delay:${delay}s" cx="${ox}" cy="${oy}" r="${r}" fill="${col}" opacity="0.82"/>`;
+    return `<circle class="kz-twinkle" style="animation-delay:${delay}s" cx="${ox}" cy="${oy}" r="${r}" fill="${col}" opacity="0.8"/>`;
   }).join('');
 }
 
-export function kzCloud(x, y, scale = 1, color = '#6BF0FF', opacity = 0.22) {
+export function kzCloud(x, y, scale = 1, color = '#6BF0FF', opacity = 0.2) {
   return `
-    <g class="kz-sway" transform="translate(${x}, ${y}) scale(${scale})" opacity="${opacity}">
-      <rect x="-34" y="-8" width="68" height="18" rx="9" fill="${color}"/>
-      <circle cx="-16" cy="-10" r="13" fill="${color}"/>
-      <circle cx="4" cy="-15" r="17" fill="${color}"/>
-      <circle cx="22" cy="-7" r="11" fill="${color}"/>
+    <g transform="translate(${x}, ${y}) scale(${scale})" opacity="${opacity}">
+      <g class="kz-sway">
+        <rect x="-34" y="-8" width="68" height="18" rx="9" fill="${color}"/>
+        <circle cx="-16" cy="-10" r="13" fill="${color}"/>
+        <circle cx="4" cy="-15" r="17" fill="${color}"/>
+        <circle cx="22" cy="-7" r="11" fill="${color}"/>
+      </g>
     </g>
   `;
 }
 
 export function kzTree(x, y, scale = 1, trunk = '#6B3423', leaf1 = '#00E07A', leaf2 = '#00A878', type = 'round') {
+  let inner = '';
   if (type === 'pine') {
-    return `
-      <g class="kz-sway" transform="translate(${x}, ${y}) scale(${scale})">
-        <rect x="-3.5" y="-14" width="7" height="18" rx="3" fill="${trunk}"/>
-        <polygon points="0,-62 -22,-22 22,-22" fill="${leaf2}"/>
-        <polygon points="0,-62 0,-22 22,-22" fill="${leaf1}" opacity="0.65"/>
-        <polygon points="0,-78 -16,-42 16,-42" fill="${leaf1}"/>
-        <polygon points="0,-90 -10,-62 10,-62" fill="#7CFF6B" opacity="0.85"/>
-      </g>
+    inner = `
+      <rect x="-3.5" y="-14" width="7" height="18" rx="3" fill="${trunk}"/>
+      <polygon points="0,-62 -22,-22 22,-22" fill="${leaf2}"/>
+      <polygon points="0,-62 0,-22 22,-22" fill="${leaf1}" opacity="0.65"/>
+      <polygon points="0,-78 -16,-42 16,-42" fill="${leaf1}"/>
+      <polygon points="0,-90 -10,-62 10,-62" fill="#7CFF6B" opacity="0.85"/>
     `;
-  }
-  if (type === 'palm') {
-    return `
-      <g class="kz-sway" transform="translate(${x}, ${y}) scale(${scale})">
-        <path d="M-3 4 Q-8 -24 2 -52 L8 -50 Q0 -22 4 4 Z" fill="${trunk}"/>
-        <path d="M4 -50 Q-18 -64 -34 -46 Q-14 -50 4 -46 Z" fill="${leaf2}"/>
-        <path d="M4 -50 Q-14 -76 2 -74 Q4 -60 6 -48 Z" fill="${leaf1}"/>
-        <path d="M6 -50 Q26 -68 38 -48 Q20 -50 6 -46 Z" fill="${leaf1}"/>
-        <path d="M6 -48 Q22 -50 28 -30 Q14 -38 4 -44 Z" fill="${leaf2}"/>
-      </g>
+  } else if (type === 'palm') {
+    inner = `
+      <path d="M-3 4 Q-8 -24 2 -52 L8 -50 Q0 -22 4 4 Z" fill="${trunk}"/>
+      <path d="M4 -50 Q-18 -64 -34 -46 Q-14 -50 4 -46 Z" fill="${leaf2}"/>
+      <path d="M4 -50 Q-14 -76 2 -74 Q4 -60 6 -48 Z" fill="${leaf1}"/>
+      <path d="M6 -50 Q26 -68 38 -48 Q20 -50 6 -46 Z" fill="${leaf1}"/>
+      <path d="M6 -48 Q22 -50 28 -30 Q14 -38 4 -44 Z" fill="${leaf2}"/>
     `;
-  }
-  if (type === 'cyber') {
-    return `
-      <g class="kz-sway" transform="translate(${x}, ${y}) scale(${scale})">
-        <rect x="-3" y="-34" width="6" height="36" rx="3" fill="${trunk}"/>
-        <circle cx="0" cy="-46" r="18" fill="${leaf2}" opacity="0.85"/>
-        <circle cx="-11" cy="-38" r="12" fill="${leaf1}" opacity="0.9"/>
-        <circle cx="12" cy="-40" r="11" fill="${leaf1}"/>
-        <circle class="kz-twinkle" cx="-6" cy="-46" r="3" fill="#FFF"/>
-        <circle class="kz-twinkle" style="animation-delay:0.6s" cx="7" cy="-38" r="2.5" fill="#FFF"/>
-      </g>
+  } else if (type === 'cyber') {
+    inner = `
+      <rect x="-3" y="-34" width="6" height="36" rx="3" fill="${trunk}"/>
+      <circle cx="0" cy="-46" r="18" fill="${leaf2}" opacity="0.85"/>
+      <circle cx="-11" cy="-38" r="12" fill="${leaf1}" opacity="0.9"/>
+      <circle cx="12" cy="-40" r="11" fill="${leaf1}"/>
+      <circle class="kz-twinkle" cx="-6" cy="-46" r="3" fill="#FFF"/>
+      <circle class="kz-twinkle" style="animation-delay:0.6s" cx="7" cy="-38" r="2.5" fill="#FFF"/>
     `;
-  }
-  // lush round Kurzgesagt canopy tree
-  return `
-    <g class="kz-sway" transform="translate(${x}, ${y}) scale(${scale})">
+  } else {
+    inner = `
       <rect x="-4" y="-26" width="8" height="30" rx="4" fill="${trunk}"/>
       <circle cx="-14" cy="-34" r="15" fill="${leaf2}"/>
       <circle cx="14" cy="-32" r="14" fill="${leaf2}"/>
       <circle cx="0" cy="-46" r="20" fill="${leaf1}"/>
       <circle cx="-6" cy="-50" r="9" fill="#B7FF9E" opacity="0.35"/>
+    `;
+  }
+  return `
+    <g transform="translate(${x}, ${y}) scale(${scale})">
+      <g class="kz-sway">${inner}</g>
     </g>
   `;
 }
@@ -124,33 +130,25 @@ export function kzBird(x, y, scale = 0.8, bodyColor = '#00D4E6', wingColor = '#3
   }
 
   return `
-    <g class="kz-bob" transform="translate(${x}, ${y}) scale(${(scale * dir).toFixed(2)}, ${scale})">
-      <!-- Legs -->
-      <line x1="-4" y1="14" x2="-6" y2="24" stroke="${beakColor}" stroke-width="2.8" stroke-linecap="round"/>
-      <line x1="4" y1="14" x2="6" y2="24" stroke="${beakColor}" stroke-width="2.8" stroke-linecap="round"/>
-      <!-- Tail feathers -->
-      <path d="M-13 2 L-25 -7 L-20 4 L-26 9 L-13 8 Z" fill="${wingColor}"/>
-      <!-- Round body -->
-      <ellipse cx="0" cy="4" rx="14.5" ry="13.5" fill="${bodyColor}"/>
-      <!-- Belly highlight -->
-      <ellipse cx="3" cy="8" rx="8" ry="6.5" fill="#FFFFFF" opacity="0.16"/>
-      <!-- Head crest -->
-      <path d="M-3 -10 Q1 -20 7 -11 Q11 -17 11 -8 Z" fill="${wingColor}"/>
-      <!-- Wing -->
-      <path d="M-10 2 Q-1 15 9 6 Q4 -2 -10 2 Z" fill="${wingColor}"/>
-      <!-- Glossy eye -->
-      <circle cx="6.2" cy="-1.2" r="4.5" fill="#FFFFFF"/>
-      <circle cx="7.6" cy="-1.2" r="2.1" fill="#0B1528"/>
-      <circle cx="8.4" cy="-2.2" r="0.8" fill="#FFFFFF"/>
-      <!-- Beak -->
-      <polygon points="12.5,-2.5 23,1 12.5,5.2" fill="${beakColor}"/>
-      ${propSvg}
+    <g transform="translate(${x}, ${y}) scale(${(scale * dir).toFixed(2)}, ${scale})">
+      <g class="kz-bob">
+        <line x1="-4" y1="14" x2="-6" y2="24" stroke="${beakColor}" stroke-width="2.8" stroke-linecap="round"/>
+        <line x1="4" y1="14" x2="6" y2="24" stroke="${beakColor}" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M-13 2 L-25 -7 L-20 4 L-26 9 L-13 8 Z" fill="${wingColor}"/>
+        <ellipse cx="0" cy="4" rx="14.5" ry="13.5" fill="${bodyColor}"/>
+        <ellipse cx="3" cy="8" rx="8" ry="6.5" fill="#FFFFFF" opacity="0.16"/>
+        <path d="M-3 -10 Q1 -20 7 -11 Q11 -17 11 -8 Z" fill="${wingColor}"/>
+        <path d="M-10 2 Q-1 15 9 6 Q4 -2 -10 2 Z" fill="${wingColor}"/>
+        <circle cx="6.2" cy="-1.2" r="4.5" fill="#FFFFFF"/>
+        <circle cx="7.6" cy="-1.2" r="2.1" fill="#0B1528"/>
+        <circle cx="8.4" cy="-2.2" r="0.8" fill="#FFFFFF"/>
+        <polygon points="12.5,-2.5 23,1 12.5,5.2" fill="${beakColor}"/>
+        ${propSvg}
+      </g>
     </g>
   `;
 }
 
-// Seamless interlocking terrain base that always ends cleanly at (0, 260) and (340, 260)
-// so adjacent scenes blend continuously into one unbroken mural!
 export function seamlessGround(uid, c1, c2, style = 'hills', seed = 1) {
   const s = seeded(seed, 30);
   if (style === 'ocean') {
@@ -190,10 +188,9 @@ export function seamlessGround(uid, c1, c2, style = 'hills', seed = 1) {
     return `
       <path d="M0 248 Q86 222 170 236 T340 248 L340 260 L0 260 Z" fill="#172A54" opacity="0.85"/>
       <path d="M0 252 Q110 236 220 246 T340 252 L340 260 L0 260 Z" fill="${c2}" opacity="0.65"/>
-      <ellipse cx="170" cy="256" rx="130" ry="9" fill="${c1}" opacity="0.32"/>
+      <ellipse cx="170" cy="256" rx="130" ry="9" fill="${c1}" opacity="0.28"/>
     `;
   }
-  // Lush Kurzgesagt overlapping hills + grass tufts
   const h1 = 216 + (s % 14);
   const h2 = 222 + ((s * 3) % 12);
   return `
