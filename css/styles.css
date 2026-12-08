@@ -1654,9 +1654,41 @@ body {
 }
 
 .eggs-drawer-header p {
-  margin: 0;
+  margin: 0 0 12px;
   font-size: 0.88rem;
   color: var(--text-soft);
+}
+
+.eggs-era-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.eggs-filter-pill {
+  background: rgba(19, 38, 73, 0.78);
+  border: 1px solid rgba(196, 155, 255, 0.28);
+  color: var(--text-soft);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.eggs-filter-pill:hover {
+  border-color: #C49BFF;
+  color: #FFFFFF;
+}
+
+.eggs-filter-pill.active {
+  background: #C49BFF;
+  border-color: transparent;
+  color: #071021;
+  font-weight: 700;
 }
 
 .eggs-grid {
