@@ -11,7 +11,7 @@ import { renderPrehistoryScene } from './scenes/prehistory.js';
 import { renderAncientScene } from './scenes/ancient.js';
 import { renderMedievalScene } from './scenes/medieval.js';
 import { renderModernScene } from './scenes/modern.js';
-import { seeded } from './scenes/helpers.js';
+import { seeded, signedJitter } from './scenes/helpers.js';
 import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js';
 import { renderDioramaEasterEgg } from './easter-eggs.js';
 
@@ -84,6 +84,16 @@ export function renderEventSVG(event, variant = 'panorama') {
     }
   }
 
+  // Subtle deterministic hand-placed organic imperfections per diorama so nothing feels 100% mathematically mirrored
+  const dDx = signedJitter(event.id * 11 + 3, 4.2);
+  const dDy = signedJitter(event.id * 13 + 7, 1.4);
+  const dRot = signedJitter(event.id * 17 + 5, 1.35);
+  const dSx = +(1 + signedJitter(event.id * 19 + 9, 0.024)).toFixed(3);
+  const dSy = +(1 + signedJitter(event.id * 23 + 11, 0.022)).toFixed(3);
+  const shCx = +(170 + signedJitter(event.id * 29, 7.5)).toFixed(1);
+  const shRx = +(112 + signedJitter(event.id * 31, 9)).toFixed(1);
+  const shRot = signedJitter(event.id * 37, 1.4);
+
   return `
     <svg
       class="kz-svg ${isHero ? 'kz-svg-hero' : 'kz-svg-panorama'}"
@@ -109,10 +119,12 @@ export function renderEventSVG(event, variant = 'panorama') {
       <!-- Plane 2: Distant miniature Kurzgesagt landscape valley / rivers / islands / mesas -->
       ${kzHorizonScenery(event.era || 'neolithic', uid, event.id, palette)}
       <!-- Grounded ambient-occlusion contact shadow -->
-      <ellipse cx="170" cy="252" rx="112" ry="9" fill="#040A18" opacity="0.3"/>
-      <!-- Plane 3: Main cel-shaded hero diorama with crisp Kurzgesagt layered depth shadow -->
+      <ellipse cx="${shCx}" cy="252" rx="${shRx}" ry="9" fill="#040A18" opacity="0.3" transform="rotate(${shRot} ${shCx} 252)"/>
+      <!-- Plane 3: Main cel-shaded hero diorama with crisp Kurzgesagt layered depth shadow & subtle organic hand-crafted tilt -->
       <g filter="url(#${uid}-depth)">
-        ${inner}
+        <g transform="translate(${170 + dDx}, ${232 + dDy}) rotate(${dRot}) scale(${dSx}, ${dSy}) translate(-170, -232)">
+          ${inner}
+        </g>
       </g>
       <!-- Plane 4: Lush deep-toned Kurzgesagt foreground silhouette framing flora, motes & hidden Easter egg -->
       ${kzForegroundFlora(event.era || 'neolithic', event.id, palette)}
