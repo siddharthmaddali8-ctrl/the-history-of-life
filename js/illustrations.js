@@ -9,6 +9,7 @@ import { renderAncientScene } from './scenes/ancient.js';
 import { renderMedievalScene } from './scenes/medieval.js';
 import { renderModernScene } from './scenes/modern.js';
 import { seeded } from './scenes/helpers.js';
+import { kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js';
 
 let uidCounter = 0;
 
@@ -102,16 +103,20 @@ export function renderEventSVG(event, variant = 'panorama') {
         </filter>
       </defs>
       ${isHero ? renderHeroBackdrop(uid, c1, c2) : ''}
-      <!-- Soft atmospheric backlight & diagonal warm sunlight wash -->
-      <ellipse cx="170" cy="186" rx="138" ry="86" fill="url(#${uid}-atmo)"/>
+      <!-- Plane 1: Atmospheric backlight, warm sunbeam & stylized Kurzgesagt pill-clouds -->
+      <ellipse cx="170" cy="186" rx="146" ry="90" fill="url(#${uid}-atmo)"/>
       <polygon points="96,10 210,10 288,256 46,256" fill="url(#${uid}-sunbeam)"/>
+      ${kzRichClouds(event.id, '#D8F3FF', c1)}
+      <!-- Plane 2: Distant miniature Kurzgesagt landscape valley / rivers / islands / mesas -->
+      ${kzHorizonScenery(event.era || 'neolithic', uid, event.id, palette)}
       <!-- Grounded ambient-occlusion contact shadow -->
-      <ellipse cx="170" cy="252" rx="108" ry="8.5" fill="#040A18" opacity="0.28"/>
-      <!-- Main diorama with crisp Kurzgesagt layered depth shadow -->
+      <ellipse cx="170" cy="252" rx="112" ry="9" fill="#040A18" opacity="0.3"/>
+      <!-- Plane 3: Main cel-shaded hero diorama with crisp Kurzgesagt layered depth shadow -->
       <g filter="url(#${uid}-depth)">
         ${inner}
       </g>
-      <!-- Subtle floating atmospheric motes -->
+      <!-- Plane 4: Lush deep-toned Kurzgesagt foreground silhouette framing flora & drifting motes -->
+      ${kzForegroundFlora(event.era || 'neolithic', event.id, palette)}
       ${renderAmbientMotes(event.id, c1, c2)}
     </svg>
   `;
