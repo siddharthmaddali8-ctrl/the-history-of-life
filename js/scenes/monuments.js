@@ -111,18 +111,35 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
           <circle cx="218" cy="100" r="9"/>
           <circle cx="228" cy="84" r="12"/>
         </g>
-        <!-- Back Tier Mudbrick Rooftop Houses (honeycomb stepped cluster!) -->
+        <!-- Back Tier Mudbrick Rooftop Houses (honeycomb stepped cluster with cel-shading!) -->
         <rect x="74" y="130" width="76" height="114" rx="3" fill="#B56E45"/>
-        <rect x="70" y="124" width="84" height="9" rx="2" fill="#D9986A"/>
+        <rect x="122" y="130" width="28" height="114" rx="2" fill="#8C4F2F"/>
+        <rect x="70" y="124" width="84" height="9" rx="2" fill="#E3A476"/>
+        <line x1="73" y1="126" x2="151" y2="126" stroke="#FFE0B5" stroke-width="1.6" opacity="0.75"/>
         <rect x="184" y="118" width="82" height="126" rx="3" fill="#C47B4E"/>
-        <rect x="180" y="112" width="90" height="9" rx="2" fill="#E8AC7E"/>
-        <!-- Front Overlapping Honeycomb Adobe Houses (no streets!) -->
+        <rect x="234" y="118" width="32" height="126" rx="2" fill="#995935"/>
+        <rect x="180" y="112" width="90" height="9" rx="2" fill="#F0BA8E"/>
+        <line x1="183" y1="114" x2="267" y2="114" stroke="#FFE8C2" stroke-width="1.6" opacity="0.75"/>
+        <!-- Front Overlapping Honeycomb Adobe Houses (no streets! with eaves shadows & brick textures) -->
         <rect x="44" y="176" width="88" height="72" rx="3" fill="#D48C5E"/>
-        <rect x="40" y="170" width="96" height="9" rx="2" fill="#F0BC92"/>
+        <rect x="104" y="176" width="28" height="72" rx="2" fill="#AD6A42"/>
+        <rect x="44" y="178" width="88" height="5" fill="#6B381E" opacity="0.35"/>
+        <rect x="40" y="170" width="96" height="9" rx="2" fill="#F2C299"/>
         <rect x="128" y="156" width="96" height="92" rx="3" fill="#C97E50"/>
-        <rect x="124" y="150" width="104" height="9" rx="2" fill="#EBB082"/>
+        <rect x="194" y="156" width="30" height="92" rx="2" fill="#9E5B36"/>
+        <rect x="128" y="158" width="96" height="5" fill="#6B381E" opacity="0.35"/>
+        <rect x="124" y="150" width="104" height="9" rx="2" fill="#F0B88A"/>
         <rect x="220" y="178" width="78" height="70" rx="3" fill="#B56A40"/>
-        <rect x="216" y="172" width="86" height="9" rx="2" fill="#DEA074"/>
+        <rect x="272" y="178" width="26" height="70" rx="2" fill="#8C4B2A"/>
+        <rect x="220" y="180" width="78" height="5" fill="#5C2D18" opacity="0.35"/>
+        <rect x="216" y="172" width="86" height="9" rx="2" fill="#E3A578"/>
+        <!-- Subtle mudbrick horizontal texture courses -->
+        <g stroke="#7A3E22" stroke-width="1.6" stroke-linecap="round" opacity="0.35">
+          <line x1="56" y1="198" x2="88" y2="198"/>
+          <line x1="72" y1="214" x2="102" y2="214"/>
+          <line x1="142" y1="184" x2="184" y2="184"/>
+          <line x1="234" y1="204" x2="264" y2="204"/>
+        </g>
         <!-- Dark Rooftop Entry Hatches -->
         <rect x="156" y="152" width="24" height="8" rx="2" fill="#2A1814"/>
         <rect x="206" y="114" width="24" height="8" rx="2" fill="#2A1814"/>
@@ -157,10 +174,16 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         ${kzSparkles(id, '#FFE066', '#6BF0FF')}
         ${kzTree(42, 240, 0.88, '#6B3423', '#00E07A', '#009E60', 'palm')}
         ${kzTree(298, 240, 0.88, '#6B3423', '#00E07A', '#009E60', 'palm')}
-        <!-- Massive Stepped Mudbrick Ziggurat of Uruk -->
+        <!-- Massive Stepped Mudbrick Ziggurat of Uruk with split-lit cel-shading & vertical buttress niches -->
         <polygon points="56,246 72,196 268,196 284,246" fill="#B56E3E"/>
+        <polygon points="170,196 268,196 284,246 170,246" fill="#8C4E28"/>
         <polygon points="84,196 98,154 242,154 256,196" fill="#CC844E"/>
+        <polygon points="170,154 242,154 256,196 170,196" fill="#A16032"/>
         <polygon points="112,154 124,120 216,120 228,154" fill="#E39E64"/>
+        <polygon points="170,120 216,120 228,154 170,154" fill="#B8743E"/>
+        <line x1="74" y1="197" x2="266" y2="197" stroke="#FFE0B5" stroke-width="2" opacity="0.5"/>
+        <line x1="100" y1="155" x2="240" y2="155" stroke="#FFE0B5" stroke-width="2" opacity="0.55"/>
+        <line x1="126" y1="121" x2="214" y2="121" stroke="#FFF3D1" stroke-width="2" opacity="0.65"/>
         <!-- White Temple of Anu on the summit -->
         <rect x="136" y="84" width="68" height="36" rx="3" fill="#FFF8E7"/>
         <rect x="130" y="78" width="80" height="8" rx="2" fill="#00D4E6"/>
