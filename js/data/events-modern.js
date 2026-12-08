@@ -161,6 +161,26 @@ export const MODERN_EVENTS = [
     }
   },
   {
+    id: 109,
+    date: '1939–1945 CE',
+    title: 'World War II & Naval Aviation',
+    era: 'atomic-flight',
+    location: 'Global — Europe, Pacific & Atlantic',
+    scene: 'war-empire',
+    palette: ['#3A86FF', '#FF6B2B', '#00D4E6'],
+    brief: 'The largest global conflict in history transforms aviation, radar, aircraft carriers, and modern geopolitics.',
+    details: {
+      whatHappened: 'Spanning Europe, Africa, Asia, and the Pacific, World War II saw aircraft carriers replace battleships as the queens of the ocean, while radar, jet engines, long-range flight, and early electronic codebreaking reshaped both warfare and science.',
+      whyItMatters: 'The war’s immense human cost drove global decolonization, the birth of modern international law, commercial aviation networks, and the technological foundations of radar, rocketry, and computing.',
+      keyFacts: [
+        'At the Battle of Midway (1942), opposing fleets fought entirely with carrier-launched aircraft without ships ever sighting each other.',
+        'Wartime radar research directly led to microwave ovens, weather radar, and modern air-traffic control.',
+        'Over 100 million people across more than 30 countries were mobilized in the conflict.'
+      ],
+      kurzgesagtNote: 'Floating runways crossing the oceans proved that the sky—not just the sea or land—had become the decisive frontier of the 20th century.'
+    }
+  },
+  {
     id: 93,
     date: '1945 CE',
     title: 'Nuclear Age & The United Nations',
