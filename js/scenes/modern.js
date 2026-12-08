@@ -251,7 +251,8 @@ export function renderModernScene(scene, event, uid, [c1, c2, c3]) {
         ${kzCloud(86, 86, 1.05, '#FFFFFF', 0.28)}
         ${kzCloud(244, 134, 0.9, '#6BF0FF', 0.26)}
         ${seamlessGround(uid, '#00C875', '#0D5C54', 'hills', s)}
-        <path class="kz-dash" d="M22 152 Q96 146 154 128" stroke="#FFFFFF" stroke-width="5" stroke-dasharray="10 8" fill="none" opacity="0.72"/>
+        <path d="M22 152 Q96 146 154 128" stroke="#E0F7FF" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.45"/>
+        <path d="M38 160 Q104 154 152 136" stroke="#6BF0FF" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.35"/>
         <g transform="translate(178, 126) rotate(-10)">
           <g class="kz-bob">
             <path d="M-68 6 Q-20 -18 58 -8 Q82 -4 88 8 Q82 20 56 20 L-62 18 Z" fill="${c1}"/>
@@ -360,10 +361,14 @@ export function renderModernScene(scene, event, uid, [c1, c2, c3]) {
         ${seamlessGround(uid, '#2A467D', '#101E3D', 'city', s)}
         <g transform="translate(170, 138)">
           <g class="kz-bob">
-            <path class="kz-dash" d="M-86 -16 L-56 -16" stroke="${c1}" stroke-width="4" stroke-dasharray="6 5"/>
-            <path class="kz-dash" d="M-86 12 L-56 12" stroke="${c2}" stroke-width="4" stroke-dasharray="6 5"/>
-            <path class="kz-dash" d="M56 -16 L86 -16" stroke="${c1}" stroke-width="4" stroke-dasharray="6 5"/>
-            <path class="kz-dash" d="M56 12 L86 12" stroke="${c3}" stroke-width="4" stroke-dasharray="6 5"/>
+            <path d="M-86 -16 L-56 -16" stroke="${c1}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+            <circle cx="-86" cy="-16" r="3.5" fill="${c1}"/>
+            <path d="M-86 12 L-56 12" stroke="${c2}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+            <circle cx="-86" cy="12" r="3.5" fill="${c2}"/>
+            <path d="M56 -16 L86 -16" stroke="${c1}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+            <circle cx="86" cy="-16" r="3.5" fill="${c1}"/>
+            <path d="M56 12 L86 12" stroke="${c3}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+            <circle cx="86" cy="12" r="3.5" fill="${c3}"/>
             <rect x="-64" y="-58" width="128" height="94" rx="14" fill="#2A467D" stroke="${c1}" stroke-width="4"/>
             <rect x="-52" y="-46" width="104" height="70" rx="8" fill="#0A162E"/>
             <rect x="-40" y="-32" width="46" height="7" rx="3.5" fill="#00F5D4"/>
