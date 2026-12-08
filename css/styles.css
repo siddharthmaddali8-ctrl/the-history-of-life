@@ -605,21 +605,120 @@ body {
   z-index: 45 !important;
 }
 
-/* Staggered Floating Sky Callout Pins (Just like Kurzgesagt Timeline of Earth) */
+/* Staggered Floating Sky Callout Plaques — 12 Unique Organic Diorama-Matched Designs! */
 .pano-pin {
   position: absolute;
   left: 50%;
-  transform: translateX(-50%);
-  width: 244px;
-  padding: 9px 13px;
-  border-radius: 14px;
-  background: rgba(11, 24, 48, 0.76);
-  backdrop-filter: blur(8px);
-  border: 1px solid color-mix(in srgb, var(--node-color) 46%, rgba(255, 255, 255, 0.12));
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+  transform: translateX(-50%) rotate(var(--pin-tilt, 0deg));
+  width: 248px;
+  padding: 10px 15px 9px;
+  border-radius: var(--pin-radius, 22px 18px 24px 16px);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--pin-c1, var(--node-color)) 18%, rgba(12, 26, 52, 0.88)) 0%,
+    rgba(9, 20, 42, 0.88) 62%,
+    color-mix(in srgb, var(--pin-c3, var(--node-color)) 14%, rgba(8, 17, 36, 0.9)) 100%
+  );
+  backdrop-filter: blur(10px);
+  border: 1.5px solid color-mix(in srgb, var(--pin-c1, var(--node-color)) 58%, rgba(255, 255, 255, 0.16));
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.36),
+    inset 0 2px 0 color-mix(in srgb, var(--pin-c2, #FFFFFF) 35%, transparent);
   text-align: center;
-  transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
   z-index: 8;
+}
+
+.pano-pin-emblem {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--pin-c1, var(--node-color)) 60%, transparent));
+}
+
+.pano-loc {
+  margin-top: 3px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--pin-c2, #B8EEFF) 78%, #FFFFFF);
+  opacity: 0.82;
+}
+
+/* 12 Distinct Diorama-Adapted Organic Plaque Silhouettes */
+.plaque-stone {
+  border-radius: 30px 20px 28px 18px;
+  border-width: 2px;
+  border-style: solid;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), inset 0 -4px 0 rgba(0, 0, 0, 0.28), inset 0 3px 0 color-mix(in srgb, var(--pin-c2) 40%, transparent);
+}
+
+.plaque-clay {
+  border-radius: 20px 26px 18px 26px;
+  border-width: 2px;
+  border-color: color-mix(in srgb, var(--pin-c1) 65%, #E3A972);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), inset 0 0 0 3px color-mix(in srgb, var(--pin-c2) 16%, transparent);
+}
+
+.plaque-leaf {
+  border-radius: 32px 12px 32px 12px;
+  border-width: 2px;
+  border-color: color-mix(in srgb, var(--pin-c1) 70%, #7CFF6B);
+}
+
+.plaque-gold {
+  border-radius: 999px;
+  padding: 10px 20px 9px;
+  border: 2px solid color-mix(in srgb, var(--pin-c1) 75%, #FFE066);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--pin-c1) 26%, rgba(0, 0, 0, 0.45)), inset 0 2px 0 rgba(255, 243, 176, 0.45);
+}
+
+.plaque-marble {
+  border-radius: 30px 30px 14px 14px;
+  border-top: 4px solid color-mix(in srgb, var(--pin-c2) 78%, #FFFFFF);
+  border-bottom: 3px solid color-mix(in srgb, var(--pin-c1) 55%, #FFFFFF);
+}
+
+.plaque-scroll {
+  border-radius: 26px 14px 26px 14px;
+  border-left: 5px solid var(--pin-c1);
+  border-right: 5px solid var(--pin-c2);
+}
+
+.plaque-wave {
+  border-radius: 18px 32px 20px 32px;
+  border-top: 3px solid var(--pin-c1);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--pin-c1) 28%, rgba(0, 0, 0, 0.4));
+}
+
+.plaque-arch {
+  border-radius: 38px 38px 16px 16px;
+  border-width: 2px;
+  border-color: color-mix(in srgb, var(--pin-c1) 65%, #C49BFF);
+}
+
+.plaque-brass {
+  border-radius: 16px 24px 16px 24px;
+  border: 2px dashed color-mix(in srgb, var(--pin-c2) 72%, #FFB800);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.44), inset 0 0 16px color-mix(in srgb, var(--pin-c1) 20%, transparent);
+}
+
+.plaque-cosmos {
+  border-radius: 34px 18px 34px 18px;
+  border: 2px solid color-mix(in srgb, var(--pin-c1) 68%, #6BF0FF);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--pin-c1) 30%, transparent), 0 10px 26px rgba(0, 0, 0, 0.42);
+}
+
+.plaque-bio {
+  border-radius: 28px;
+  border: 2px solid color-mix(in srgb, var(--pin-c1) 70%, #00F5D4);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--pin-c1) 28%, transparent), inset 0 0 14px color-mix(in srgb, var(--pin-c2) 18%, transparent);
+}
+
+.plaque-cyber {
+  border-radius: 24px 10px 24px 10px;
+  border: 2px solid var(--pin-c1);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--pin-c1) 35%, transparent), inset 0 0 16px color-mix(in srgb, var(--pin-c3) 22%, transparent);
 }
 
 .pano-node.pin-high .pano-pin {
@@ -636,10 +735,14 @@ body {
 
 .pano-node:hover .pano-pin,
 .pano-node:focus-visible .pano-pin {
-  transform: translateX(-50%) translateY(-5px) scale(1.04);
-  background: rgba(15, 33, 66, 0.96);
-  border-color: var(--node-color);
-  box-shadow: 0 12px 30px color-mix(in srgb, var(--node-color) 35%, rgba(0, 0, 0, 0.5));
+  transform: translateX(-50%) translateY(-6px) rotate(0deg) scale(1.05);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--pin-c1, var(--node-color)) 28%, rgba(15, 33, 66, 0.96)) 0%,
+    rgba(12, 26, 52, 0.96) 100%
+  );
+  border-color: var(--pin-c1, var(--node-color));
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--pin-c1, var(--node-color)) 45%, rgba(0, 0, 0, 0.55));
 }
 
 .pano-pin-meta {
@@ -711,14 +814,15 @@ body {
   max-height: 24px;
 }
 
-/* Delicate Glowing Stem Connecting Pin to Diorama */
+/* Delicate Glowing Stem Connecting Pin to Diorama (event-palette matched!) */
 .pano-stem {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  width: 2px;
-  background: linear-gradient(180deg, var(--node-color), transparent);
-  opacity: 0.62;
+  width: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--pin-c1, var(--node-color)), var(--pin-c2, var(--node-color)), transparent);
+  opacity: 0.68;
   pointer-events: none;
   z-index: 3;
 }
