@@ -1731,6 +1731,29 @@ body {
   box-shadow: 0 6px 20px rgba(155, 92, 255, 0.34);
 }
 
+.btn-birds {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 212, 230, 0.16);
+  border: 1px solid rgba(0, 245, 212, 0.45);
+  color: #B8FFF4;
+  border-radius: 999px;
+  padding: 7px 15px;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn-birds:hover {
+  transform: translateY(-2px);
+  background: rgba(0, 212, 230, 0.3);
+  box-shadow: 0 6px 20px rgba(0, 212, 230, 0.34);
+}
+
 .kz-easter-egg {
   cursor: pointer;
   outline: none;
