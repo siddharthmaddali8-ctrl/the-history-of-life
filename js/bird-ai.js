@@ -86,6 +86,17 @@ function createBirdAgent(el) {
     flapWings: Array.from(el.querySelectorAll('.kz-wing-flap')),
     flapAltWings: Array.from(el.querySelectorAll('.kz-wing-flap-alt')),
     flutterWings: Array.from(el.querySelectorAll('.kz-wing-flutter')),
+    eyeLid: el.querySelector('.kz-eye-lid'),
+    eyePupil: el.querySelector('.kz-eye-pupil'),
+
+    // Eye life: organic blinking (with occasional double-blinks) & curious pupil glances
+    nextBlink: rand(0.8, 4.6),
+    blinkT: 0,
+    blinkDur: 0.13,
+    doubleBlink: false,
+    pupilX: 0, pupilY: 0,
+    pupilTX: 0, pupilTY: 0,
+    nextEyeDart: rand(0.7, 2.8),
 
     // Personality & subtle individual proportions
     tempo: rand(0.82, 1.22),
@@ -541,10 +552,12 @@ function checkPointer(b) {
     faceThen(b, jump, [actCrouch(0.05), actFlutter(jump, rand(22, 34), rand(0.6, 0.8))]);
     b.queue.push(actGlance(-away * b.facing, 0.6), actWait(rand(0.6, 1.2), { fidget: true }));
   } else if (dist < 220 && b.curious > 0.5 && !b.airborne && b.action && b.action.dur && Math.random() < 0.08) {
-    // Curious glance toward the visitor
+    // Curious glance toward the visitor (body + eyes!)
     const towards = Math.sign(dx) * b.facing;
     b.leanT = towards * 9;
     b.tiltT = dy < 0 ? -8 : 4;
+    b.pupilTX = clamp((dx / 120) * b.facing, -0.75, 0.85);
+    b.pupilTY = clamp(dy / 140, -0.7, 0.7);
   }
 }
 
@@ -644,6 +657,38 @@ function updateBird(b, dt) {
   springTo(b, 'flapAmp', b.flapAmpT, 120, 18, dt);
   springTo(b, 'wingSpread', b.wingSpreadT, 140, 16, dt);
 
+  // Eye life: periodic organic blinking (with occasional quick double-blink) + curious pupil darts
+  if (!prefersReducedMotion) {
+    if (b.blinkT > 0) {
+      b.blinkT -= dt;
+      if (b.blinkT <= 0) {
+        b.blinkT = 0;
+        if (b.doubleBlink) {
+          b.doubleBlink = false;
+          b.nextBlink = rand(0.11, 0.18); // crisp second blink!
+        } else {
+          b.nextBlink = rand(1.8, 5.4) / b.tempo;
+        }
+      }
+    } else {
+      b.nextBlink -= dt;
+      if (b.nextBlink <= 0) {
+        b.blinkDur = rand(0.11, 0.15);
+        b.blinkT = b.blinkDur;
+        b.doubleBlink = Math.random() < 0.22;
+      }
+    }
+
+    b.nextEyeDart -= dt;
+    if (b.nextEyeDart <= 0) {
+      b.nextEyeDart = rand(0.9, 3.2) / b.tempo;
+      b.pupilTX = Math.random() < 0.35 ? 0 : rand(-0.65, 0.75);
+      b.pupilTY = Math.random() < 0.35 ? 0 : rand(-0.6, 0.55);
+    }
+    b.pupilX += (b.pupilTX - b.pupilX) * Math.min(1, dt * 14);
+    b.pupilY += (b.pupilTY - b.pupilY) * Math.min(1, dt * 14);
+  }
+
   render(b, dt);
 }
 
@@ -681,6 +726,21 @@ function render(b, dt) {
   for (const w of b.flapAltWings) w.style.transform = `rotate(${flapAltA.toFixed(1)}deg)`;
   const flutterA = -spread * 18 + beat * 18 * amp;
   for (const w of b.flutterWings) w.style.transform = `rotate(${flutterA.toFixed(1)}deg)`;
+
+  // Animated blinking eyelid & live darting pupil
+  if (b.eyeLid) {
+    if (b.blinkT > 0) {
+      const bp = 1 - b.blinkT / Math.max(b.blinkDur, 0.01); // 0 -> 1
+      const close = Math.sin(bp * Math.PI); // 0 -> 1 -> 0
+      const syEye = Math.max(0.06, 1 - close * 0.94);
+      b.eyeLid.setAttribute('transform', `scale(1, ${syEye.toFixed(3)})`);
+    } else if (b.eyeLid.hasAttribute('transform')) {
+      b.eyeLid.removeAttribute('transform');
+    }
+  }
+  if (b.eyePupil) {
+    b.eyePupil.setAttribute('transform', `translate(${b.pupilX.toFixed(2)}, ${b.pupilY.toFixed(2)})`);
+  }
 
   // Contact shadow follows the bird and shrinks/fades with altitude
   if (b.shadow) {
