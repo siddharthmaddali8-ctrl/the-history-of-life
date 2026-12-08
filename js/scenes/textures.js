@@ -3,7 +3,7 @@
 // rich distant miniature valleys/villages/rivers, cel-shaded stratified rocks,
 // and lush deep-toned foreground framing flora) to all 108 dioramas!
 
-import { seeded, signedJitter } from './helpers.js?v=11';
+import { seeded, signedJitter } from './helpers.js?v=17';
 
 // Plane 1A: Elegant Kurzgesagt Celestial Centerpiece (concentric pastel halos, crescent moons, ringed orbs, aurora arcs)
 export function kzCelestialBackdrop(eraId, uid, seed, [c1, c2, c3]) {
@@ -208,7 +208,7 @@ export function kzHorizonScenery(eraId, uid, seed, [c1, c2, c3]) {
 
 // Plane 4: Lush Deep-Toned Kurzgesagt Foreground Silhouette Framing Flora & Props
 // Wraps the bottom-left and bottom-right corners of every diorama in deep royal-purple,
-// dark-emerald, and glowing accent flora/rocks/crystals Ã¢â‚¬â€ knitting adjacent dioramas seamlessly!
+// dark-emerald, and glowing accent flora/rocks/crystals ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â knitting adjacent dioramas seamlessly!
 export function kzForegroundFlora(eraId, seed, [c1, c2, c3]) {
   const v = seeded(seed * 31, 3);
   // Independent left/right organic placement, lean & scale so framing flora are never mirrored twins
