@@ -61,49 +61,69 @@ export function kzTree(x, y, scale = 1, trunk = '#6B3423', leaf1 = '#00E07A', le
   let inner = '';
   if (type === 'pine') {
     inner = `
-      <ellipse cx="0" cy="4" rx="16" ry="3.8" fill="#071021" opacity="0.3"/>
-      <rect x="-3.5" y="-14" width="7" height="18" rx="3" fill="${trunk}"/>
-      <rect x="0" y="-14" width="3.5" height="18" rx="1.5" fill="#071021" opacity="0.28"/>
-      <polygon points="0,-62 -22,-22 22,-22" fill="${leaf2}"/>
-      <polygon points="0,-62 0,-22 22,-22" fill="#071021" opacity="0.24"/>
-      <polygon points="0,-78 -16,-42 16,-42" fill="${leaf1}"/>
-      <polygon points="0,-78 0,-42 16,-42" fill="#071021" opacity="0.2"/>
-      <polygon points="0,-90 -10,-62 10,-62" fill="#7CFF6B" opacity="0.9"/>
-      <polygon points="0,-90 0,-62 10,-62" fill="#00A878" opacity="0.28"/>
+      <ellipse cx="0" cy="4" rx="18" ry="4" fill="#050B18" opacity="0.34"/>
+      <rect x="-4" y="-16" width="8" height="20" rx="3" fill="${trunk}"/>
+      <rect x="0" y="-16" width="4" height="20" rx="1.5" fill="#071021" opacity="0.32"/>
+      <!-- Multi-tiered cel-shaded Kurzgesagt pine boughs -->
+      <polygon points="0,-60 -24,-18 24,-18" fill="${leaf2}"/>
+      <polygon points="0,-60 0,-18 24,-18" fill="#071021" opacity="0.28"/>
+      <polygon points="0,-78 -19,-38 19,-38" fill="${leaf1}"/>
+      <polygon points="0,-78 0,-38 19,-38" fill="#071021" opacity="0.24"/>
+      <polygon points="0,-94 -12,-58 12,-58" fill="#7CFF6B"/>
+      <polygon points="0,-94 0,-58 12,-58" fill="#00A878" opacity="0.34"/>
+      <path d="M-14 -40 Q0 -44 12 -40" stroke="#B7FF9E" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.5"/>
     `;
   } else if (type === 'palm') {
     inner = `
-      <ellipse cx="2" cy="4" rx="14" ry="3.5" fill="#071021" opacity="0.28"/>
-      <path d="M-3 4 Q-8 -24 2 -52 L8 -50 Q0 -22 4 4 Z" fill="${trunk}"/>
-      <path d="M2 4 Q-2 -22 5 -50 L8 -50 Q0 -22 4 4 Z" fill="#071021" opacity="0.28"/>
-      <path d="M4 -50 Q-18 -64 -34 -46 Q-14 -50 4 -46 Z" fill="${leaf2}"/>
-      <path d="M4 -50 Q-14 -76 2 -74 Q4 -60 6 -48 Z" fill="${leaf1}"/>
-      <path d="M6 -50 Q26 -68 38 -48 Q20 -50 6 -46 Z" fill="${leaf1}"/>
-      <path d="M6 -48 Q22 -50 28 -30 Q14 -38 4 -44 Z" fill="${leaf2}"/>
-      <circle cx="4" cy="-47" r="3" fill="#5C2D1E"/>
+      <ellipse cx="2" cy="4" rx="16" ry="3.8" fill="#050B18" opacity="0.32"/>
+      <path d="M-3.5 4 Q-9 -24 2 -54 L8.5 -52 Q0 -22 4.5 4 Z" fill="${trunk}"/>
+      <path d="M2 4 Q-2 -22 5.5 -52 L8.5 -52 Q0 -22 4.5 4 Z" fill="#071021" opacity="0.3"/>
+      <!-- Bark notch rings -->
+      <line x1="-2" y1="-12" x2="3" y2="-11" stroke="#3B180E" stroke-width="1.6" opacity="0.55"/>
+      <line x1="-2" y1="-24" x2="4" y2="-23" stroke="#3B180E" stroke-width="1.6" opacity="0.55"/>
+      <line x1="0" y1="-36" x2="5" y2="-35" stroke="#3B180E" stroke-width="1.6" opacity="0.55"/>
+      <!-- Layered lush palm fronds with sunlit rims -->
+      <path d="M4 -51 Q-20 -66 -36 -45 Q-15 -50 4 -47 Z" fill="${leaf2}"/>
+      <path d="M4 -51 Q-16 -78 3 -76 Q5 -61 6 -49 Z" fill="${leaf1}"/>
+      <path d="M6 -51 Q28 -70 40 -48 Q20 -51 6 -47 Z" fill="${leaf1}"/>
+      <path d="M6 -49 Q24 -51 30 -29 Q14 -38 4 -45 Z" fill="${leaf2}"/>
+      <path d="M-12 -58 Q0 -70 16 -60" stroke="#B7FF9E" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.55"/>
+      <circle cx="2" cy="-46" r="3.2" fill="#5C2D1E"/>
+      <circle cx="7" cy="-45" r="2.8" fill="#8C4227"/>
     `;
   } else if (type === 'cyber') {
     inner = `
-      <ellipse cx="0" cy="4" rx="14" ry="3.5" fill="#071021" opacity="0.32"/>
-      <rect x="-3" y="-34" width="6" height="36" rx="3" fill="${trunk}"/>
-      <circle cx="0" cy="-46" r="18" fill="${leaf2}" opacity="0.88"/>
-      <circle cx="-11" cy="-38" r="12" fill="${leaf1}" opacity="0.92"/>
-      <circle cx="12" cy="-40" r="11" fill="${leaf1}"/>
-      <path d="M-12 -52 A16 16 0 0 1 10 -56" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.45"/>
-      <circle class="kz-twinkle" cx="-6" cy="-46" r="3" fill="#FFF"/>
-      <circle class="kz-twinkle" style="animation-delay:0.6s" cx="7" cy="-38" r="2.5" fill="#FFF"/>
+      <ellipse cx="0" cy="4" rx="16" ry="3.8" fill="#050B18" opacity="0.34"/>
+      <rect x="-3.5" y="-36" width="7" height="38" rx="3" fill="${trunk}"/>
+      <circle cx="-13" cy="-36" r="13" fill="#0B3B49"/>
+      <circle cx="13" cy="-38" r="12" fill="#0B3B49"/>
+      <circle cx="0" cy="-48" r="19" fill="${leaf2}" opacity="0.92"/>
+      <circle cx="-11" cy="-39" r="12" fill="${leaf1}" opacity="0.94"/>
+      <circle cx="12" cy="-41" r="11" fill="${leaf1}"/>
+      <path d="M-12 -54 A16 16 0 0 1 11 -58" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.55"/>
+      <circle class="kz-twinkle" cx="-6" cy="-48" r="3" fill="#FFF"/>
+      <circle class="kz-twinkle" style="animation-delay:0.6s" cx="7" cy="-39" r="2.5" fill="#FFE066"/>
     `;
   } else {
     inner = `
-      <ellipse cx="0" cy="4" rx="16" ry="4" fill="#071021" opacity="0.3"/>
-      <rect x="-4" y="-26" width="8" height="30" rx="4" fill="${trunk}"/>
-      <rect x="0" y="-26" width="4" height="30" rx="2" fill="#071021" opacity="0.28"/>
-      <circle cx="-14" cy="-34" r="15" fill="${leaf2}"/>
-      <circle cx="14" cy="-32" r="14" fill="${leaf2}"/>
-      <circle cx="0" cy="-46" r="20" fill="${leaf1}"/>
-      <!-- Shaded underside & sunlit rim highlight -->
-      <path d="M-16 -38 C-8 -26 10 -26 18 -36 C12 -22 -10 -22 -16 -38 Z" fill="#071021" opacity="0.2"/>
-      <circle cx="-7" cy="-52" r="8.5" fill="#B7FF9E" opacity="0.42"/>
+      <ellipse cx="0" cy="4" rx="19" ry="4.2" fill="#050B18" opacity="0.34"/>
+      <!-- Rooted trunk with cel-shaded right side & side branch -->
+      <path d="M-6 4 Q-4 -10 -4 -30 L4 -30 Q4 -10 7 4 Z" fill="${trunk}"/>
+      <path d="M0 -30 L4 -30 Q4 -10 7 4 L1 4 Z" fill="#071021" opacity="0.32"/>
+      <path d="M-2 -18 L-12 -28" stroke="${trunk}" stroke-width="3.2" stroke-linecap="round"/>
+      <!-- Deep shadow back-canopy clusters -->
+      <circle cx="-16" cy="-32" r="15" fill="#084C41"/>
+      <circle cx="16" cy="-31" r="14" fill="#084C41"/>
+      <!-- Midtone foliage clusters -->
+      <circle cx="-13" cy="-37" r="14" fill="${leaf2}"/>
+      <circle cx="13" cy="-35" r="13" fill="${leaf2}"/>
+      <!-- Sunlit upper crown -->
+      <circle cx="0" cy="-48" r="20" fill="${leaf1}"/>
+      <path d="M-16 -40 C-8 -28 10 -28 18 -38 C12 -23 -10 -23 -16 -40 Z" fill="#071021" opacity="0.22"/>
+      <circle cx="-7" cy="-54" r="9" fill="#B7FF9E" opacity="0.46"/>
+      <!-- Tiny glowing Kurzgesagt fruit/blossom accents -->
+      <circle cx="-12" cy="-38" r="2.3" fill="#FFE066" opacity="0.85"/>
+      <circle cx="10" cy="-42" r="2.1" fill="#FF6B9D" opacity="0.85"/>
     `;
   }
   return `
