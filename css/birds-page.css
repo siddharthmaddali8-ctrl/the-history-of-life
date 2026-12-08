@@ -239,17 +239,18 @@
 
 /* ---------- Bird Detail Modal ---------- */
 .bird-modal-card {
-  max-width: 620px;
+  max-width: 640px;
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .bird-modal-stage {
-  height: 220px;
+  height: 230px;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 50% 60%, rgba(0, 212, 230, 0.24), #091530 78%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  border-bottom: none;
+  overflow: visible;
 }
 
 .bird-modal-stage .bird-portrait-svg {
