@@ -1,121 +1,170 @@
+// Seamless Horizontal Kurzgesagt Panoramic Timeline Renderer
+// Zero boxes, zero grids — overlapping borderless animated dioramas flowing continuously
+// atop a thick multi-colored era ribbon, with floating sky callouts and a live minimap.
+
 import { renderEventSVG } from './illustrations.js';
 import { getEraForEvent } from './data/events.js';
-import { CIVILIZATION_BARS } from './data/eras.js';
+import { ERAS, CIVILIZATION_BARS } from './data/eras.js';
 
-function getColumnsPerRow() {
-  if (window.innerWidth <= 720) return 1;
-  if (window.innerWidth <= 1120) return 2;
-  return 4;
-}
-
-export function renderSerpentineTimeline(container, events, exploredSet, onSelectEvent) {
+export function renderPanoramicTimeline(container, events, exploredSet, onSelectEvent) {
   container.innerHTML = '';
+  if (!events.length) return;
 
-  if (!events.length) {
-    return;
-  }
+  // Group consecutive events by Era so each Era gets a seamless colored ribbon segment
+  const segments = [];
+  events.forEach((ev) => {
+    const era = getEraForEvent(ev);
+    const prev = segments[segments.length - 1];
+    if (prev && prev.era.id === era.id) {
+      prev.events.push(ev);
+    } else {
+      segments.push({ era, events: [ev] });
+    }
+  });
 
-  const cols = getColumnsPerRow();
-  const fragment = document.createDocumentFragment();
+  const track = document.createElement('div');
+  track.className = 'panorama-track';
 
-  // Chunk events into serpentine rows
-  const rows = [];
-  for (let i = 0; i < events.length; i += cols) {
-    rows.push(events.slice(i, i + cols));
-  }
+  // Leading cosmic intro cap
+  const startCap = document.createElement('div');
+  startCap.className = 'panorama-cap panorama-cap-start';
+  startCap.innerHTML = `
+    <div class="cap-badge">BEGINNING OF HUMAN HISTORY</div>
+    <div class="cap-year">~1,500,000 BCE</div>
+    <div class="cap-hint">Scroll or drag &rarr;</div>
+  `;
+  track.appendChild(startCap);
 
-  let lastEraId = null;
+  let globalIndex = 0;
 
-  rows.forEach((rowEvents, rowIndex) => {
-    const isRtl = cols > 1 && rowIndex % 2 === 1;
-    const isLastRow = rowIndex === rows.length - 1;
+  segments.forEach((seg, segIdx) => {
+    const nextSeg = segments[segIdx + 1];
+    const nextColor = nextSeg ? nextSeg.era.color : seg.era.accent || seg.era.color;
 
-    // Insert an Era Divider header above the row whenever a new Era starts in this row
-    const firstEventEra = getEraForEvent(rowEvents[0]);
-    if (firstEventEra.id !== lastEraId) {
-      lastEraId = firstEventEra.id;
-      const divider = document.createElement('div');
-      divider.className = 'era-divider';
-      divider.style.setProperty('--era-color', firstEventEra.color);
-      divider.style.setProperty('--era-bg', firstEventEra.bgTint);
-      divider.innerHTML = `
-        <div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <h2 class="era-divider-title">${firstEventEra.name}</h2>
-            <span class="era-divider-range">${firstEventEra.range}</span>
-          </div>
-          <p class="era-divider-desc">${firstEventEra.description}</p>
-        </div>
-      `;
-      fragment.appendChild(divider);
+    const segEl = document.createElement('section');
+    segEl.className = 'era-segment';
+    segEl.dataset.eraId = seg.era.id;
+    segEl.style.setProperty('--era-color', seg.era.color);
+    segEl.style.setProperty('--era-accent', seg.era.accent || seg.era.color);
+    segEl.style.setProperty('--era-next-color', nextColor);
+
+    // Era boundary aurora beam (subtle vertical glow marking era transitions)
+    if (segIdx > 0) {
+      const aurora = document.createElement('div');
+      aurora.className = 'era-aurora-divider';
+      aurora.setAttribute('aria-hidden', 'true');
+      segEl.appendChild(aurora);
     }
 
-    const rowEl = document.createElement('div');
-    rowEl.className = `serpentine-row ${isRtl ? 'row-rtl' : 'row-ltr'}`;
+    // Continuous overlapping illustrated scenes row
+    const scenesRow = document.createElement('div');
+    scenesRow.className = 'era-scenes';
 
-    if (!isLastRow && cols > 1) {
-      rowEl.classList.add(isRtl ? 'has-bend-left' : 'has-bend-right');
-    }
-
-    // Subtle direction arrow pill right on the glowing cyan river
-    if (cols > 1) {
-      const flowPill = document.createElement('span');
-      flowPill.className = 'row-flow-indicator';
-      flowPill.textContent = isRtl ? '← TIME FLOWS' : 'TIME FLOWS →';
-      rowEl.appendChild(flowPill);
-    }
-
-    rowEvents.forEach((ev) => {
-      const era = getEraForEvent(ev);
+    seg.events.forEach((ev) => {
       const isExplored = exploredSet.has(ev.id);
-
-      const card = document.createElement('article');
-      card.className = `event-node${isExplored ? ' explored' : ''}`;
-      card.style.setProperty('--node-color', era.color);
-      card.setAttribute('tabindex', '0');
-      card.setAttribute('role', 'button');
-      card.setAttribute('aria-label', `${ev.title}, ${ev.date}. Click to explore in detail.`);
-      card.dataset.eventId = String(ev.id);
-
+      const pinTier = globalIndex % 3; // 0 = high, 1 = mid, 2 = low (staggered like Kurzgesagt poster)
+      const tierClass = pinTier === 0 ? 'pin-high' : pinTier === 1 ? 'pin-mid' : 'pin-low';
       const numLabel = `#${String(ev.id).padStart(3, '0')}`;
 
-      card.innerHTML = `
-        <div class="event-visual">
-          ${renderEventSVG(ev, 'card')}
-          <span class="event-num">${numLabel}</span>
-          ${isExplored ? '<span class="event-explored-check" title="Explored">&#10003;</span>' : ''}
-          <span class="event-hover-cta">Explore &rarr;</span>
-        </div>
-        <div class="event-content">
-          <div class="event-date-row">
-            <span class="event-date">${ev.date}</span>
-            <span class="event-era-tag">${era.shortName}</span>
+      const node = document.createElement('article');
+      node.className = `pano-node ${tierClass}${isExplored ? ' explored' : ''}`;
+      node.dataset.eventId = String(ev.id);
+      node.dataset.eraId = seg.era.id;
+      node.style.setProperty('--node-color', seg.era.color);
+      node.style.zIndex = String(10 + (globalIndex % 2));
+      node.setAttribute('tabindex', '0');
+      node.setAttribute('role', 'button');
+      node.setAttribute('aria-label', `${ev.title}, ${ev.date}. Click to explore in detail.`);
+
+      node.innerHTML = `
+        <div class="pano-pin">
+          <div class="pano-pin-meta">
+            <span class="pano-num">${numLabel}</span>
+            <span class="pano-date">${ev.date}</span>
+            ${isExplored ? '<span class="pano-check" title="Explored">&#10003;</span>' : ''}
           </div>
-          <h3 class="event-title">${ev.title}</h3>
-          <p class="event-brief">${ev.brief}</p>
+          <h3 class="pano-title">${ev.title}</h3>
+          <span class="pano-hover-pill">Explore &rarr;</span>
         </div>
-        <span class="event-river-dot" aria-hidden="true"></span>
+        <div class="pano-stem" aria-hidden="true"></div>
+        <div class="pano-art">
+          ${renderEventSVG(ev, 'panorama')}
+        </div>
+        <div class="pano-ribbon-dot" aria-hidden="true"></div>
+        <p class="pano-caption">${ev.brief}</p>
       `;
 
       const openHandler = () => onSelectEvent(ev.id);
-      card.addEventListener('click', openHandler);
-      card.addEventListener('keydown', (e) => {
+      node.addEventListener('click', (e) => {
+        // Ignore click if user was actively dragging to pan
+        if (container.dataset.dragging === 'true') return;
+        e.stopPropagation();
+        openHandler();
+      });
+      node.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           openHandler();
         }
       });
 
-      rowEl.appendChild(card);
+      scenesRow.appendChild(node);
+      globalIndex++;
     });
 
-    fragment.appendChild(rowEl);
+    // Continuous thick Kurzgesagt Era Ribbon directly beneath the scenes
+    const ribbon = document.createElement('div');
+    ribbon.className = 'era-ribbon-bar';
+    ribbon.innerHTML = `
+      <div class="era-ribbon-label">
+        <span class="era-ribbon-name">${seg.era.name}</span>
+        <span class="era-ribbon-range">${seg.era.range}</span>
+      </div>
+    `;
+
+    segEl.appendChild(scenesRow);
+    segEl.appendChild(ribbon);
+    track.appendChild(segEl);
   });
 
-  container.appendChild(fragment);
+  // Trailing cosmic present cap
+  const endCap = document.createElement('div');
+  endCap.className = 'panorama-cap panorama-cap-end';
+  endCap.innerHTML = `
+    <div class="cap-badge">TO BE CONTINUED...</div>
+    <div class="cap-year">THE FUTURE</div>
+    <div class="cap-hint">What happens next is up to us &#10024;</div>
+  `;
+  track.appendChild(endCap);
+
+  container.appendChild(track);
+}
+
+export function renderMinimap(container, events) {
+  if (!container) return;
+  const total = Math.max(events.length, 1);
+
+  // Build proportional rainbow segments for each era present
+  const counts = new Map();
+  events.forEach((ev) => {
+    counts.set(ev.era, (counts.get(ev.era) || 0) + 1);
+  });
+
+  const segmentsHtml = ERAS.filter((era) => counts.has(era.id))
+    .map((era) => {
+      const pct = ((counts.get(era.id) / total) * 100).toFixed(2);
+      return `<div class="minimap-seg" style="width:${pct}%;background:${era.color}" title="${era.name} (${era.range})" data-era="${era.id}"></div>`;
+    })
+    .join('');
+
+  container.innerHTML = `
+    <div class="minimap-track-bg">${segmentsHtml}</div>
+    <div class="minimap-thumb" id="minimap-thumb"></div>
+  `;
 }
 
 export function renderCivilizationChart(container) {
+  if (!container) return;
   container.innerHTML = CIVILIZATION_BARS.map((row) => `
     <div class="civ-row">
       <div class="civ-region">${row.region}</div>
