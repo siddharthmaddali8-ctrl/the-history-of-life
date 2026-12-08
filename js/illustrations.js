@@ -2,16 +2,16 @@
 // Checks dedicated event-specific monument & landmark scenes first, then routes to modular era renderers.
 // Wraps all 108 dioramas in a global Kurzgesagt directional depth, rim-light, grounded-shadow & ambient-mote pipeline.
 
-import { renderMonumentScene } from './scenes/monuments.js?v=6';
-import { renderLandmarkScene } from './scenes/landmarks.js?v=6';
-import { renderUniqueEarlyScene } from './scenes/unique-early.js?v=6';
-import { renderUniqueMidScene } from './scenes/unique-mid.js?v=6';
-import { renderUniqueModernScene } from './scenes/unique-modern.js?v=6';
-import { renderPrehistoryScene } from './scenes/prehistory.js?v=6';
-import { renderAncientScene } from './scenes/ancient.js?v=6';
-import { renderMedievalScene } from './scenes/medieval.js?v=6';
-import { renderModernScene } from './scenes/modern.js?v=6';
-import { seeded, signedJitter } from './scenes/helpers.js?v=6';
+import { renderMonumentScene } from './scenes/monuments.js?v=7';
+import { renderLandmarkScene } from './scenes/landmarks.js?v=7';
+import { renderUniqueEarlyScene } from './scenes/unique-early.js?v=7';
+import { renderUniqueMidScene } from './scenes/unique-mid.js?v=7';
+import { renderUniqueModernScene } from './scenes/unique-modern.js?v=7';
+import { renderPrehistoryScene } from './scenes/prehistory.js?v=7';
+import { renderAncientScene } from './scenes/ancient.js?v=7';
+import { renderMedievalScene } from './scenes/medieval.js?v=7';
+import { renderModernScene } from './scenes/modern.js?v=7';
+import { seeded, signedJitter, setCurrentBirdContext } from './scenes/helpers.js?v=7';
 import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js?v=6';
 import { renderDioramaEasterEgg } from './easter-eggs.js?v=6';
 
@@ -65,6 +65,7 @@ export function renderEventSVG(event, variant = 'panorama') {
   const scene = event.scene || 'science';
   const isHero = variant === 'hero';
 
+  setCurrentBirdContext(event);
   let inner =
     renderMonumentScene(event, uid, palette) ||
     renderLandmarkScene(event, uid, palette) ||
