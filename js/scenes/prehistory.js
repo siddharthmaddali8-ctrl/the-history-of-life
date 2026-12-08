@@ -222,8 +222,11 @@ export function renderPrehistoryScene(scene, event, uid, [c1, c2, c3]) {
         ${kzCloud(256, 62, 0.85, '#FFE066', 0.22)}
         ${kzTree(42, 240, 0.9, '#6B3423', '#00E07A', '#009E60', 'round')}
         ${seamlessGround(uid, '#D4A373', '#7D4E2D', 'desert', s)}
-        <line class="kz-dash" x1="24" y1="130" x2="88" y2="130" stroke="${c3}" stroke-width="4" stroke-dasharray="10 8"/>
-        <line class="kz-dash" x1="40" y1="168" x2="94" y2="168" stroke="${c2}" stroke-width="3.5" stroke-dasharray="8 8"/>
+        <!-- Soft curved airflow wisps behind the rolling wheel -->
+        <g opacity="0.38" fill="none" stroke-linecap="round">
+          <path d="M26 134 C46 124 64 130 84 124 C92 121 95 115 89 112" stroke="#FFF3D1" stroke-width="2.2"/>
+          <path d="M38 166 C56 160 72 166 90 158" stroke="${c2}" stroke-width="2"/>
+        </g>
         <ellipse cx="170" cy="240" rx="58" ry="8" fill="#071021" opacity="0.32"/>
         <g transform="translate(170, 166)">
           <g class="kz-spin-slow">
