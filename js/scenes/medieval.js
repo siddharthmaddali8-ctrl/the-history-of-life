@@ -1,4 +1,4 @@
-// Rich Layered Kurzgesagt Scenes — Medieval, Navigation, Printing & Scientific Spark
+// Rich Layered Kurzgesagt Scenes â€” Medieval, Navigation, Printing & Scientific Spark
 // Every animated <g> is properly nested inside its transform wrapper so nothing shifts!
 import {
   kzBird,
@@ -7,7 +7,7 @@ import {
   kzSparkles,
   kzTree,
   seamlessGround
-} from './helpers.js';
+} from './helpers.js?v=7';
 
 export function renderMedievalScene(scene, event, uid, [c1, c2, c3]) {
   const s = event.id;
