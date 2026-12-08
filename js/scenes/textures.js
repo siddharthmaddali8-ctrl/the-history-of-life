@@ -1,0 +1,272 @@
+// Kurzgesagt Studio-Grade Multi-Plane Detail, Texture & Foreground Flora Engine
+// Brings 4-plane atmospheric depth (stylized pill-clouds, distant miniature valley/rivers,
+// cel-shaded stratified rocks, and lush deep-toned foreground framing flora) to all 108 dioramas!
+
+import { seeded } from './helpers.js';
+
+// Stylized Kurzgesagt multi-pill clouds + tiny detached circular cloudlets
+export function kzRichClouds(seed, cTop = '#B8EEFF', cGlow = '#6BF0FF') {
+  const shift = seeded(seed * 17, 28) - 14;
+  return `
+    <g opacity="0.28">
+      <g transform="translate(${74 + shift}, 54)">
+        <g class="kz-sway">
+          <rect x="-36" y="-6" width="72" height="14" rx="7" fill="${cTop}"/>
+          <circle cx="-18" cy="-8" r="10" fill="${cTop}"/>
+          <circle cx="2" cy="-12" r="13" fill="${cTop}"/>
+          <circle cx="20" cy="-6" r="8" fill="${cTop}"/>
+          <rect x="-32" y="2" width="64" height="6" rx="3" fill="${cGlow}" opacity="0.4"/>
+          <circle cx="-46" cy="-4" r="4" fill="${cTop}"/>
+          <circle cx="44" cy="-9" r="3.2" fill="${cTop}"/>
+          <circle cx="52" cy="-2" r="2.2" fill="${cTop}"/>
+        </g>
+      </g>
+      <g transform="translate(${254 - shift}, 44) scale(0.82)">
+        <g class="kz-sway" style="animation-delay:1.4s">
+          <rect x="-32" y="-5" width="64" height="12" rx="6" fill="${cTop}"/>
+          <circle cx="-12" cy="-8" r="10" fill="${cTop}"/>
+          <circle cx="8" cy="-10" r="12" fill="${cTop}"/>
+          <circle cx="-42" cy="-2" r="3.5" fill="${cTop}"/>
+          <circle cx="40" cy="-6" r="3" fill="${cTop}"/>
+        </g>
+      </g>
+    </g>
+  `;
+}
+
+// Multi-band cel-shaded Kurzgesagt geological boulder / mesa with horizontal strata & rim light
+export function kzStriatedRock(x, y, w, h, cTop, cMid, cDark, cRim = '#FFE066') {
+  return `
+    <g transform="translate(${x}, ${y})">
+      <path d="M0 ${h} C${w * 0.08} ${h * 0.28} ${w * 0.24} 0 ${w * 0.52} ${h * 0.04} C${w * 0.8} ${h * 0.08} ${w * 0.94} ${h * 0.42} ${w} ${h} Z" fill="${cDark}"/>
+      <path d="M${w * 0.06} ${h} C${w * 0.14} ${h * 0.32} ${w * 0.28} ${h * 0.06} ${w * 0.54} ${h * 0.1} C${w * 0.72} ${h * 0.12} ${w * 0.82} ${h * 0.44} ${w * 0.86} ${h} Z" fill="${cMid}"/>
+      <path d="M${w * 0.12} ${h * 0.56} Q${w * 0.44} ${h * 0.42} ${w * 0.76} ${h * 0.58}" stroke="${cTop}" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.72"/>
+      <path d="M${w * 0.18} ${h * 0.76} Q${w * 0.46} ${h * 0.66} ${w * 0.72} ${h * 0.78}" stroke="${cDark}" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.55"/>
+      <path d="M${w * 0.2} ${h * 0.16} Q${w * 0.44} ${h * 0.04} ${w * 0.66} ${h * 0.14}" stroke="${cRim}" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.65"/>
+    </g>
+  `;
+}
+
+// Plane 2: Distant Miniature Kurzgesagt Valley / Lake / Mesa / Skyline Horizon
+// Softly feathered on left & right so it dissolves seamlessly into neighboring dioramas!
+export function kzHorizonScenery(eraId, uid, seed, [c1, c2, c3]) {
+  const s = seeded(seed * 23, 40);
+  const maskId = `${uid}-hor-mask`;
+  let body = '';
+
+  if (eraId === 'fire-dawn') {
+    // Distant volcanic calderas, glowing magma river & sunlit savanna mesas
+    body = `
+      <path d="M20 226 L68 184 L112 204 L172 174 L230 202 L278 182 L320 226 Z" fill="#2A1238" opacity="0.78"/>
+      <path d="M68 184 L112 204 L68 204 Z" fill="#FF6B2B" opacity="0.22"/>
+      <path d="M172 174 L230 202 L172 202 Z" fill="#FFB800" opacity="0.2"/>
+      <path d="M56 238 Q138 216 196 226 T304 236" stroke="#FF6B2B" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.55"/>
+      <path d="M74 238 Q144 220 194 228" stroke="#FFE066" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.7"/>
+    `;
+  } else if (eraId === 'neolithic' || eraId === 'medieval') {
+    // Lush Kurzgesagt valley with shimmering distant turquoise river, tiny green islands & sunlit terraced hills!
+    const riv = 208 + (s % 10);
+    body = `
+      <path d="M16 232 C68 192 126 194 176 206 C226 218 278 190 324 232 Z" fill="#0F3D3E" opacity="0.75"/>
+      <path d="M36 236 C86 204 142 208 190 218 C236 226 276 206 312 236 Z" fill="#176152" opacity="0.72"/>
+      <!-- Shimmering distant river / lake with miniature islands -->
+      <path d="M64 ${riv + 14} Q136 ${riv - 4} 194 ${riv + 8} T292 ${riv + 14}" stroke="#00F5D4" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.45"/>
+      <path d="M84 ${riv + 12} Q140 ${riv} 188 ${riv + 8}" stroke="#B8FFF5" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.65"/>
+      <ellipse cx="146" cy="${riv + 4}" rx="12" ry="3.2" fill="#00E07A" opacity="0.8"/>
+      <ellipse cx="222" cy="${riv + 10}" rx="10" ry="2.8" fill="#7CFF6B" opacity="0.75"/>
+      <!-- Tiny distant orange/coral hillside highlights -->
+      <ellipse cx="94" cy="${riv + 16}" rx="16" ry="4" fill="#FF8C42" opacity="0.55"/>
+      <ellipse cx="256" cy="${riv + 15}" rx="18" ry="4.5" fill="#FFB800" opacity="0.45"/>
+    `;
+  } else if (eraId === 'bronze-age') {
+    // Golden desert oasis mesas, shimmering Nile-like river & distant warm sandstone dunes
+    body = `
+      <path d="M18 232 L58 196 L112 196 L138 220 L196 202 L248 202 L286 222 L322 232 Z" fill="#4A2724" opacity="0.75"/>
+      <path d="M58 196 L112 196 L104 206 L52 206 Z" fill="#FFB800" opacity="0.32"/>
+      <path d="M196 202 L248 202 L242 211 L190 211 Z" fill="#FF8C42" opacity="0.3"/>
+      <path d="M54 234 Q146 218 216 228 T298 234" stroke="#00D4E6" stroke-width="5.5" stroke-linecap="round" fill="none" opacity="0.52"/>
+      <path d="M80 232 Q148 221 206 228" stroke="#B8EEFF" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.7"/>
+    `;
+  } else if (eraId === 'classical' || eraId === 'renaissance') {
+    // Shimmering turquoise Mediterranean / oceanic horizon with distant islands & sunlit wave streaks
+    body = `
+      <path d="M22 224 Q170 212 318 224 L318 248 L22 248 Z" fill="#0E4A6B" opacity="0.6"/>
+      <line x1="68" y1="224" x2="128" y2="224" stroke="#6BF0FF" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+      <line x1="194" y1="228" x2="262" y2="228" stroke="#6BF0FF" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+      <path d="M74 222 Q96 202 122 222 Z" fill="#235947" opacity="0.82"/>
+      <path d="M226 222 Q256 196 286 222 Z" fill="#2A4D69" opacity="0.82"/>
+      <path d="M236 222 Q256 204 268 222 Z" fill="#FFB800" opacity="0.25"/>
+    `;
+  } else if (eraId === 'industrial' || eraId === 'atomic-flight') {
+    // Distant silhouetted skyline, warm horizon glow & stylized bridge/factory arches
+    body = `
+      <g fill="#1F1838" opacity="0.72">
+        <rect x="44" y="196" width="16" height="44" rx="2"/>
+        <rect x="66" y="182" width="22" height="58" rx="2"/>
+        <rect x="94" y="204" width="18" height="36" rx="2"/>
+        <rect x="228" y="198" width="20" height="42" rx="2"/>
+        <rect x="254" y="180" width="24" height="60" rx="2"/>
+        <rect x="284" y="202" width="16" height="38" rx="2"/>
+      </g>
+      <g fill="#FFE066" opacity="0.55">
+        <rect x="71" y="190" width="4" height="4" rx="1"/>
+        <rect x="79" y="190" width="4" height="4" rx="1"/>
+        <rect x="71" y="200" width="4" height="4" rx="1"/>
+        <rect x="260" y="188" width="4" height="4" rx="1"/>
+        <rect x="268" y="188" width="4" height="4" rx="1"/>
+        <rect x="260" y="198" width="4" height="4" rx="1"/>
+      </g>
+    `;
+  } else {
+    // Space & 21st Century: distant orbital horizon ring, luminous planetary arc & neon skyline spires
+    body = `
+      <path d="M26 244 Q170 198 314 244" fill="none" stroke="${c1}" stroke-width="2" stroke-dasharray="6 6" opacity="0.42"/>
+      <path d="M44 238 C110 206 230 206 296 238 Z" fill="#10254D" opacity="0.65"/>
+      <path d="M72 232 L82 194 L92 232 Z" fill="#1B3A75" opacity="0.75"/>
+      <path d="M248 232 L260 190 L272 232 Z" fill="#1B3A75" opacity="0.75"/>
+      <circle cx="82" cy="194" r="2.2" fill="#00F5D4" opacity="0.85"/>
+      <circle cx="260" cy="190" r="2.2" fill="#F15BB5" opacity="0.85"/>
+    `;
+  }
+
+  return `
+    <defs>
+      <linearGradient id="${maskId}-g" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#000000"/>
+        <stop offset="18%" stop-color="#FFFFFF"/>
+        <stop offset="82%" stop-color="#FFFFFF"/>
+        <stop offset="100%" stop-color="#000000"/>
+      </linearGradient>
+      <mask id="${maskId}">
+        <rect x="0" y="140" width="340" height="120" fill="url(#${maskId}-g)"/>
+      </mask>
+    </defs>
+    <g mask="url(#${maskId})">${body}</g>
+  `;
+}
+
+// Plane 4: Lush Deep-Toned Kurzgesagt Foreground Silhouette Framing Flora & Props
+// Wraps the bottom-left and bottom-right corners of every diorama in deep royal-purple,
+// dark-emerald, and glowing accent flora/rocks/crystals — knitting adjacent dioramas seamlessly!
+export function kzForegroundFlora(eraId, seed, [c1, c2, c3]) {
+  const v = seeded(seed * 31, 3);
+
+  if (eraId === 'fire-dawn' || eraId === 'bronze-age') {
+    // Deep violet/crimson foreground rocks + glowing amber/coral desert/savanna plants
+    return `
+      <g pointer-events="none">
+        <!-- Left foreground layered rock & warm fern cluster -->
+        <g transform="translate(22, 248)">
+          <circle cx="0" cy="6" r="18" fill="#2A1238"/>
+          <circle cx="18" cy="10" r="14" fill="#3F1A4B"/>
+          <path d="M-12 2 Q-18 -14 -4 -20 Q-2 -6 2 4 Z" fill="#FF6B2B"/>
+          <path d="M4 4 Q10 -14 22 -16 Q16 -2 10 8 Z" fill="#FFB800" opacity="0.9"/>
+          <circle cx="-6" cy="-16" r="3.2" fill="#FFE066"/>
+        </g>
+        <!-- Right foreground dark-purple mossy boulder & glowing bud -->
+        <g transform="translate(314, 250)">
+          <circle cx="0" cy="6" r="17" fill="#2A1238"/>
+          <circle cx="-18" cy="10" r="13" fill="#4D1E54"/>
+          <path d="M-10 4 Q-20 -12 -6 -18 Q-2 -4 0 6 Z" fill="${c1}" opacity="0.9"/>
+          <circle cx="-8" cy="-14" r="3.8" fill="${c2}"/>
+          <circle cx="-8" cy="-14" r="1.6" fill="#FFFFFF" opacity="0.8"/>
+        </g>
+      </g>
+    `;
+  }
+
+  if (eraId === 'neolithic' || eraId === 'medieval') {
+    // Signature Kurzgesagt lush dark-teal foreground foliage + glowing purple bell-flowers & spotted mushrooms!
+    return `
+      <g pointer-events="none">
+        <!-- Left foreground deep-teal bush cluster + glowing violet bell-flower -->
+        <g transform="translate(24, 248)">
+          <circle cx="-4" cy="8" r="19" fill="#0A363D"/>
+          <circle cx="16" cy="11" r="15" fill="#105252"/>
+          <circle cx="6" cy="2" r="12" fill="#187564"/>
+          <path d="M-10 -4 Q-4 -12 4 -4" stroke="#7CFF6B" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.5"/>
+          <!-- Glowing bell-flower / exotic sprout -->
+          <path d="M10 4 Q16 -10 22 -18" stroke="#7B2CBF" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          <path d="M15 -16 C18 -24 27 -24 29 -15 C25 -12 18 -12 15 -16 Z" fill="#9B5CFF"/>
+          <circle cx="20" cy="-11" r="2.2" fill="#00F5D4"/>
+          <circle cx="25" cy="-10" r="2" fill="#7CFF6B"/>
+        </g>
+        <!-- Right foreground layered emerald leaves + cute Kurzgesagt spotted mushroom -->
+        <g transform="translate(314, 248)">
+          <circle cx="4" cy="8" r="19" fill="#0A363D"/>
+          <circle cx="-16" cy="11" r="15" fill="#105252"/>
+          <circle cx="-4" cy="3" r="11" fill="#187564"/>
+          ${v === 0 ? `
+            <rect x="-24" y="-6" width="5" height="14" rx="2.5" fill="#FFF3D1"/>
+            <path d="M-32 -5 C-32 -16 -11 -16 -11 -5 Z" fill="#FF4D79"/>
+            <circle cx="-25" cy="-10" r="2" fill="#FFE066"/>
+            <circle cx="-18" cy="-8" r="1.6" fill="#FFE066"/>
+          ` : `
+            <path d="M-18 6 Q-26 -10 -12 -18 Q-8 -4 -8 6 Z" fill="#00E07A"/>
+            <path d="M-6 4 Q-2 -14 10 -16 Q8 -2 2 6 Z" fill="#7CFF6B" opacity="0.85"/>
+            <circle cx="-14" cy="-13" r="2.5" fill="#FFE066"/>
+          `}
+        </g>
+      </g>
+    `;
+  }
+
+  if (eraId === 'classical' || eraId === 'renaissance') {
+    // Coastal cypress shrubs, curling turquoise wave fronds & warm terracotta/coral accents
+    return `
+      <g pointer-events="none">
+        <g transform="translate(24, 248)">
+          <circle cx="-4" cy="8" r="18" fill="#102C4A"/>
+          <circle cx="15" cy="11" r="14" fill="#184E77"/>
+          <path d="M-10 4 Q2 -14 14 -6 Q4 -2 0 6 Z" fill="#00D4E6" opacity="0.85"/>
+          <circle cx="14" cy="-6" r="2.6" fill="#B8EEFF"/>
+        </g>
+        <g transform="translate(314, 248)">
+          <circle cx="4" cy="8" r="18" fill="#102C4A"/>
+          <circle cx="-15" cy="11" r="14" fill="#184E77"/>
+          <path d="M-12 6 Q-22 -12 -6 -16 Q-4 -4 -2 6 Z" fill="#FF4D79" opacity="0.88"/>
+          <circle cx="-8" cy="-12" r="2.6" fill="#FFE066"/>
+        </g>
+      </g>
+    `;
+  }
+
+  if (eraId === 'industrial' || eraId === 'atomic-flight') {
+    // Deep indigo industrial foreground rocks, stylized iron gear-silhouette & glowing amber lantern
+    return `
+      <g pointer-events="none">
+        <g transform="translate(24, 250)">
+          <circle cx="-4" cy="6" r="17" fill="#1A1530"/>
+          <circle cx="14" cy="10" r="13" fill="#2E224A"/>
+          <circle cx="6" cy="-4" r="6" fill="none" stroke="#FF8C42" stroke-width="2.5" stroke-dasharray="3 2.5" opacity="0.8"/>
+          <circle cx="6" cy="-4" r="2.4" fill="#FFE066"/>
+        </g>
+        <g transform="translate(314, 250)">
+          <circle cx="4" cy="6" r="17" fill="#1A1530"/>
+          <circle cx="-14" cy="10" r="13" fill="#2E224A"/>
+          <path d="M-10 4 Q-16 -10 -4 -14 Q0 -2 0 6 Z" fill="#FF4D79" opacity="0.85"/>
+        </g>
+      </g>
+    `;
+  }
+
+  // Space & 21st Century: Deep cosmic-indigo boulders + glowing neon cyan/magenta crystal fronds!
+  return `
+    <g pointer-events="none">
+      <g transform="translate(24, 248)">
+        <circle cx="-4" cy="8" r="18" fill="#0D1938"/>
+        <circle cx="16" cy="11" r="14" fill="#182C5C"/>
+        <polygon points="-2,6 6,-18 14,6" fill="#00F5D4" opacity="0.9"/>
+        <polygon points="6,-18 14,6 6,6" fill="#00A896" opacity="0.7"/>
+        <polygon points="10,8 19,-10 25,8" fill="#3A86FF" opacity="0.85"/>
+      </g>
+      <g transform="translate(314, 248)">
+        <circle cx="4" cy="8" r="18" fill="#0D1938"/>
+        <circle cx="-16" cy="11" r="14" fill="#182C5C"/>
+        <polygon points="-14,6 -6,-18 2,6" fill="#F15BB5" opacity="0.9"/>
+        <polygon points="-6,-18 2,6 -6,6" fill="#9B5CFF" opacity="0.7"/>
+        <circle cx="-6" cy="-18" r="2.4" fill="#FFFFFF" opacity="0.85"/>
+      </g>
+    </g>
+  `;
+}
