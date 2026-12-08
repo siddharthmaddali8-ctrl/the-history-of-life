@@ -146,11 +146,11 @@ export function renderPrehistoryScene(scene, event, uid, [c1, c2, c3]) {
         `).join('')}
         <!-- Shaded Neolithic Mudbrick Hut with Eaves Shadow & Glowing Window -->
         <ellipse cx="264" cy="242" rx="28" ry="5" fill="#071021" opacity="0.32"/>
-        <rect x="242" y="204" width="44" height="36" rx="2" fill="#D4A373"/>
-        <rect x="266" y="204" width="20" height="36" rx="1" fill="#B07D52"/>
-        <rect x="242" y="204" width="44" height="5" fill="#6E4427" opacity="0.45"/>
-        <polygon points="232,206 264,172 296,206" fill="${c3}"/>
-        <polygon points="264,172 296,206 264,206" fill="#071021" opacity="0.22"/>
+        <rect x="242" y="204" width="44" height="36" rx="5" fill="#D4A373"/>
+        <rect x="266" y="204" width="20" height="36" rx="4" fill="#B07D52"/>
+        <rect x="242" y="204" width="44" height="5" rx="2.5" fill="#6E4427" opacity="0.45"/>
+        <path d="M232 206 C242 190 256 173 264 172 C272 173 286 189 296 206 C276 209 252 208 232 206 Z" fill="${c3}"/>
+        <path d="M264 172 C272 173 286 189 296 206 L264 207 Z" fill="#071021" opacity="0.22"/>
         <rect x="256" y="218" width="14" height="22" rx="7" fill="#3B1D10"/>
         <rect x="272" y="216" width="8" height="8" rx="2" fill="#FFE066" opacity="0.9"/>
         ${kzBird(74, 218, 0.85, c1, '#009E60', '#FFB800', false, 'none')}
