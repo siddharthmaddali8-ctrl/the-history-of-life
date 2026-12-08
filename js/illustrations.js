@@ -1,6 +1,6 @@
-// Kurzgesagt-Style Procedural Animated Panoramic SVG Scene Engine (v2.1)
-// Checks dedicated event-specific landmark scenes first, then routes to modular era renderers.
-// Zero transform collisions — every animated element sits cleanly inside its positioned diorama.
+// Kurzgesagt-Style Procedural Animated Panoramic SVG Scene Engine (v3.0)
+// Checks dedicated event-specific monument & landmark scenes first, then routes to modular era renderers.
+// Wraps all 108 dioramas in a global Kurzgesagt directional depth, rim-light, grounded-shadow & ambient-mote pipeline.
 
 import { renderMonumentScene } from './scenes/monuments.js';
 import { renderLandmarkScene } from './scenes/landmarks.js';
@@ -8,6 +8,7 @@ import { renderPrehistoryScene } from './scenes/prehistory.js';
 import { renderAncientScene } from './scenes/ancient.js';
 import { renderMedievalScene } from './scenes/medieval.js';
 import { renderModernScene } from './scenes/modern.js';
+import { seeded } from './scenes/helpers.js';
 
 let uidCounter = 0;
 
@@ -33,6 +34,23 @@ function renderHeroBackdrop(uid, c1, c2) {
     <ellipse cx="170" cy="252" rx="180" ry="38" fill="${c1}" opacity="0.16"/>
     <ellipse cx="170" cy="256" rx="120" ry="22" fill="${c2}" opacity="0.14"/>
   `;
+}
+
+// Delicate atmospheric drifting motes (fireflies / pollen / dust / starlight) for all 108 dioramas
+function renderAmbientMotes(seed, c1, c2) {
+  const spots = [
+    [68, 198, 2.2],
+    [136, 174, 1.8],
+    [206, 188, 2.4],
+    [272, 172, 1.7]
+  ];
+  return spots.map(([bx, by, r], i) => {
+    const x = bx + (seeded(seed * 13 + i * 19, 28) - 14);
+    const y = by + (seeded(seed * 29 + i * 11, 24) - 12);
+    const col = i % 2 === 0 ? c2 : c1;
+    const delay = ((seeded(seed + i * 7, 30) / 10)).toFixed(2);
+    return `<circle class="kz-float-up" style="animation-delay:${delay}s" cx="${x}" cy="${y}" r="${r}" fill="${col}" opacity="0.68"/>`;
+  }).join('');
 }
 
 export function renderEventSVG(event, variant = 'panorama') {
@@ -70,9 +88,31 @@ export function renderEventSVG(event, variant = 'panorama') {
           <stop offset="65%" stop-color="#142A54"/>
           <stop offset="100%" stop-color="#1B366B"/>
         </linearGradient>
+        <radialGradient id="${uid}-atmo" cx="50%" cy="68%" r="52%">
+          <stop offset="0%" stop-color="${c1}" stop-opacity="0.18"/>
+          <stop offset="55%" stop-color="${c2}" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="${c1}" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="${uid}-sunbeam" x1="0" y1="0" x2="0.6" y2="1">
+          <stop offset="0%" stop-color="#FFF3D1" stop-opacity="0.1"/>
+          <stop offset="100%" stop-color="#FFF3D1" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="${uid}-depth" x="-12%" y="-12%" width="124%" height="128%">
+          <feDropShadow dx="1.5" dy="3.5" stdDeviation="2.2" flood-color="#050B18" flood-opacity="0.34"/>
+        </filter>
       </defs>
       ${isHero ? renderHeroBackdrop(uid, c1, c2) : ''}
-      ${inner}
+      <!-- Soft atmospheric backlight & diagonal warm sunlight wash -->
+      <ellipse cx="170" cy="186" rx="138" ry="86" fill="url(#${uid}-atmo)"/>
+      <polygon points="96,10 210,10 288,256 46,256" fill="url(#${uid}-sunbeam)"/>
+      <!-- Grounded ambient-occlusion contact shadow -->
+      <ellipse cx="170" cy="252" rx="108" ry="8.5" fill="#040A18" opacity="0.28"/>
+      <!-- Main diorama with crisp Kurzgesagt layered depth shadow -->
+      <g filter="url(#${uid}-depth)">
+        ${inner}
+      </g>
+      <!-- Subtle floating atmospheric motes -->
+      ${renderAmbientMotes(event.id, c1, c2)}
     </svg>
   `;
 }
