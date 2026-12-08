@@ -3,6 +3,7 @@ import { ALL_EVENTS, getEraForEvent } from './data/events.js';
 import { renderEventSVG } from './illustrations.js';
 import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js';
 import { createCosmicEffects } from './effects.js';
+import { createBirdAI } from './bird-ai.js';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
 
@@ -81,6 +82,7 @@ const els = {
 };
 
 const cosmicFx = createCosmicEffects(els.fxCanvas);
+const birdAI = createBirdAI(els.viewport);
 
 function getFilteredEvents() {
   const q = state.searchQuery.trim().toLowerCase();
@@ -223,6 +225,7 @@ function renderTimeline() {
 
   renderPanoramicTimeline(els.timelineRoot, filtered, state.explored, openEventModal);
   renderMinimap(els.minimapScrubber, filtered);
+  birdAI.refresh(els.timelineRoot);
 
   els.viewport.scrollLeft = 0;
   const firstEra = filtered.length ? getEraForEvent(filtered[0]) : ERAS[0];
@@ -262,6 +265,7 @@ function openEventModal(eventId) {
 
   // Populate modal content
   els.modalIllustration.innerHTML = renderEventSVG(ev, 'hero');
+  birdAI.refreshModal(els.modalIllustration);
   els.modalIllustration.classList.toggle('paused', state.animationsPaused);
   els.modalNumber.textContent = `#${String(ev.id).padStart(3, '0')} / ${ALL_EVENTS.length}`;
   els.modalEraBadge.textContent = era.name;
@@ -295,6 +299,7 @@ function closeEventModal() {
   els.modal.hidden = true;
   document.body.style.overflow = '';
   state.currentEventId = null;
+  birdAI.refreshModal(null);
 }
 
 function resetFilters() {
