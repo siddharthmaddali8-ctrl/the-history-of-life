@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The History of Life — Interactive Kurzgesagt-Style Timeline</title>
+  <meta name="description" content="Explore 108 defining moments of human history from the discovery of fire to the present day in an interactive, animated Kurzgesagt-style serpentine timeline." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Ambient twinkling starfield backdrop -->
+  <div class="starfield" aria-hidden="true"></div>
+
+  <!-- Poster-Style Hero Header -->
+  <header class="hero-header">
+    <div class="hero-badge">INTERACTIVE HISTORY INFOGRAPHIC</div>
+    <h1 class="hero-title">THE HISTORY OF LIFE</h1>
+    <p class="hero-subtitle">
+      From the Discovery of Fire to Now &bull; <span id="total-events-count">108</span> Animated Milestones
+    </p>
+    <p class="hero-lead">
+      Follow the glowing river of time across 1.5 million years. Click any animated illustration to dive deep into the story behind each breakthrough.
+    </p>
+
+    <div class="hero-stats">
+      <div class="stat-pill">
+        <span class="stat-dot" style="background:#FF6B2B"></span>
+        <span>~1,500,000 BCE &rarr; Present</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-dot" style="background:#00F5D4"></span>
+        <span>Explored: <strong id="explored-count">0</strong> / <span id="explored-total">108</span></span>
+      </div>
+      <button id="random-event-btn" class="btn-surprise" type="button">
+        <span>&#10024;</span> Random Moment
+      </button>
+    </div>
+  </header>
+
+  <!-- Sticky Era & Search Control Bar -->
+  <nav class="control-bar" aria-label="Timeline controls">
+    <div class="control-bar-inner">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">&#128269;</span>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search 108 events (e.g. fire, pyramids, DNA, Apollo, AI)..."
+          autocomplete="off"
+        />
+        <button id="clear-search-btn" class="clear-search" type="button" hidden aria-label="Clear search">&times;</button>
+      </div>
+      <div class="era-pills" id="era-pills" role="tablist" aria-label="Filter by historical era"></div>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="explored-progress-bar"></div>
+    </div>
+  </nav>
+
+  <!-- Active Filter Banner (shown when searching or filtering) -->
+  <div class="filter-status" id="filter-status" hidden>
+    <span id="filter-status-text"></span>
+    <button id="reset-filters-btn" class="btn-reset" type="button">Show Full Serpentine Timeline</button>
+  </div>
+
+  <!-- Main Winding Serpentine Timeline -->
+  <main class="timeline-stage" id="timeline-stage">
+    <div id="timeline-root" class="serpentine-timeline"></div>
+    <div id="empty-state" class="empty-state" hidden>
+      <div class="empty-icon">&#128301;</div>
+      <h3>No historical moments match that search</h3>
+      <p>Try searching for an era, civilization, or invention like "fire", "printing", "space", or "vaccine".</p>
+      <button id="empty-reset-btn" class="btn-surprise" type="button">Reset Search</button>
+    </div>
+  </main>
+
+  <!-- Bottom Poster Chart: Overview of Selected Human Cultures & Civilizations -->
+  <section class="civ-overview" aria-labelledby="civ-overview-title">
+    <div class="civ-overview-inner">
+      <div class="civ-header">
+        <div>
+          <span class="civ-kicker">GLOBAL PERSPECTIVE</span>
+          <h2 id="civ-overview-title">Overview of Selected Human Cultures &amp; Civilizations</h2>
+        </div>
+        <span class="civ-span-label">1,500,000 BCE &mdash;&mdash;&mdash;&rarr; Present Day</span>
+      </div>
+      <div id="civ-chart" class="civ-chart"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <p><strong>THE HISTORY OF LIFE</strong> &bull; An interactive journey across 108 milestones of human curiosity, science, and civilization.</p>
+    <p class="footer-hint">Tip: Click any illustration to explore in detail. Inside an event, use <kbd>&larr;</kbd> <kbd>&rarr;</kbd> keys to travel through time and <kbd>Esc</kbd> to return.</p>
+  </footer>
+
+  <!-- Event Deep-Dive Modal -->
+  <div id="event-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-card">
+      <button id="modal-close" class="modal-close" type="button" aria-label="Close event details">&times;</button>
+
+      <div class="modal-hero">
+        <div id="modal-illustration" class="modal-illustration"></div>
+        <div class="modal-hero-overlay">
+          <span id="modal-number" class="modal-num-pill">#001</span>
+          <span id="modal-era-badge" class="modal-era-pill">Era</span>
+          <button id="modal-anim-toggle" class="modal-anim-btn" type="button" title="Toggle animation">
+            &#9208; Pause
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-meta-row">
+          <span id="modal-date" class="modal-date-chip">~1,500,000 BCE</span>
+          <span id="modal-location" class="modal-location-chip">&#128205; East Africa</span>
+        </div>
+
+        <h2 id="modal-title" class="modal-title">Control of Fire</h2>
+        <p id="modal-brief" class="modal-brief"></p>
+
+        <div class="modal-sections">
+          <section class="detail-box">
+            <h3><span class="box-dot" style="background:#00D4E6"></span> What Happened</h3>
+            <p id="modal-what"></p>
+          </section>
+
+          <section class="detail-box">
+            <h3><span class="box-dot" style="background:#FF4D79"></span> Why It Changed Everything</h3>
+            <p id="modal-why"></p>
+          </section>
+        </div>
+
+        <section class="facts-box">
+          <h3><span class="box-dot" style="background:#FFB800"></span> Key Breakthroughs &amp; Facts</h3>
+          <ul id="modal-facts"></ul>
+        </section>
+
+        <aside class="nutshell-box">
+          <div class="nutshell-label">&#128161; IN A NUTSHELL</div>
+          <p id="modal-nutshell"></p>
+        </aside>
+
+        <div class="modal-nav">
+          <button id="modal-prev" class="modal-nav-btn" type="button">
+            <span class="nav-dir">&larr; Previous Event</span>
+            <strong id="modal-prev-title"></strong>
+          </button>
+          <button id="modal-next" class="modal-nav-btn modal-nav-next" type="button">
+            <span class="nav-dir">Next Event &rarr;</span>
+            <strong id="modal-next-title"></strong>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
