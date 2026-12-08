@@ -3,7 +3,7 @@
 // rich distant miniature valleys/villages/rivers, cel-shaded stratified rocks,
 // and lush deep-toned foreground framing flora) to all 108 dioramas!
 
-import { seeded } from './helpers.js';
+import { seeded, signedJitter } from './helpers.js';
 
 // Plane 1A: Elegant Kurzgesagt Celestial Centerpiece (concentric pastel halos, crescent moons, ringed orbs, aurora arcs)
 export function kzCelestialBackdrop(eraId, uid, seed, [c1, c2, c3]) {
@@ -211,13 +211,26 @@ export function kzHorizonScenery(eraId, uid, seed, [c1, c2, c3]) {
 // dark-emerald, and glowing accent flora/rocks/crystals — knitting adjacent dioramas seamlessly!
 export function kzForegroundFlora(eraId, seed, [c1, c2, c3]) {
   const v = seeded(seed * 31, 3);
+  // Independent left/right organic placement, lean & scale so framing flora are never mirrored twins
+  const lx = +(22 + signedJitter(seed * 7 + 1, 5)).toFixed(1);
+  const ly = +(248 + signedJitter(seed * 11 + 3, 3.5)).toFixed(1);
+  const lr = signedJitter(seed * 13 + 5, 4.2);
+  const lsx = +(1 + signedJitter(seed * 17 + 7, 0.1)).toFixed(3);
+  const lsy = +(1 + signedJitter(seed * 19 + 9, 0.1)).toFixed(3);
+  const rx = +(314 + signedJitter(seed * 23 + 2, 5)).toFixed(1);
+  const ry = +(248 + signedJitter(seed * 29 + 4, 3.5)).toFixed(1);
+  const rr = signedJitter(seed * 31 + 6, 4.2);
+  const rsx = +(1 + signedJitter(seed * 37 + 8, 0.1)).toFixed(3);
+  const rsy = +(1 + signedJitter(seed * 41 + 10, 0.1)).toFixed(3);
+  const L = `translate(${lx}, ${ly}) rotate(${lr}) scale(${lsx}, ${lsy})`;
+  const R = `translate(${rx}, ${ry}) rotate(${rr}) scale(${rsx}, ${rsy})`;
 
   if (eraId === 'fire-dawn' || eraId === 'bronze-age') {
     // Deep violet/crimson foreground rocks + glowing amber/coral desert/savanna plants
     return `
       <g pointer-events="none">
         <!-- Left foreground layered rock & warm fern cluster -->
-        <g transform="translate(22, 248)">
+        <g transform="${L}">
           <circle cx="0" cy="6" r="18" fill="#2A1238"/>
           <circle cx="18" cy="10" r="14" fill="#3F1A4B"/>
           <path d="M-12 2 Q-18 -14 -4 -20 Q-2 -6 2 4 Z" fill="#FF6B2B"/>
@@ -225,7 +238,7 @@ export function kzForegroundFlora(eraId, seed, [c1, c2, c3]) {
           <circle cx="-6" cy="-16" r="3.2" fill="#FFE066"/>
         </g>
         <!-- Right foreground dark-purple mossy boulder & glowing bud -->
-        <g transform="translate(314, 250)">
+        <g transform="${R}">
           <circle cx="0" cy="6" r="17" fill="#2A1238"/>
           <circle cx="-18" cy="10" r="13" fill="#4D1E54"/>
           <path d="M-10 4 Q-20 -12 -6 -18 Q-2 -4 0 6 Z" fill="${c1}" opacity="0.9"/>
@@ -241,7 +254,7 @@ export function kzForegroundFlora(eraId, seed, [c1, c2, c3]) {
     return `
       <g pointer-events="none">
         <!-- Left foreground deep-teal bush cluster + glowing violet bell-flower -->
-        <g transform="translate(24, 248)">
+        <g transform="${L}">
           <circle cx="-4" cy="8" r="19" fill="#0A363D"/>
           <circle cx="16" cy="11" r="15" fill="#105252"/>
           <circle cx="6" cy="2" r="12" fill="#187564"/>
@@ -253,7 +266,7 @@ export function kzForegroundFlora(eraId, seed, [c1, c2, c3]) {
           <circle cx="25" cy="-10" r="2" fill="#7CFF6B"/>
         </g>
         <!-- Right foreground layered emerald leaves + cute Kurzgesagt spotted mushroom -->
-        <g transform="translate(314, 248)">
+        <g transform="${R}">
           <circle cx="4" cy="8" r="19" fill="#0A363D"/>
           <circle cx="-16" cy="11" r="15" fill="#105252"/>
           <circle cx="-4" cy="3" r="11" fill="#187564"/>
@@ -276,13 +289,13 @@ export function kzForegroundFlora(eraId, seed, [c1, c2, c3]) {
     // Coastal cypress shrubs, curling turquoise wave fronds & warm terracotta/coral accents
     return `
       <g pointer-events="none">
-        <g transform="translate(24, 248)">
+        <g transform="${L}">
           <circle cx="-4" cy="8" r="18" fill="#102C4A"/>
           <circle cx="15" cy="11" r="14" fill="#184E77"/>
           <path d="M-10 4 Q2 -14 14 -6 Q4 -2 0 6 Z" fill="#00D4E6" opacity="0.85"/>
           <circle cx="14" cy="-6" r="2.6" fill="#B8EEFF"/>
         </g>
-        <g transform="translate(314, 248)">
+        <g transform="${R}">
           <circle cx="4" cy="8" r="18" fill="#102C4A"/>
           <circle cx="-15" cy="11" r="14" fill="#184E77"/>
           <path d="M-12 6 Q-22 -12 -6 -16 Q-4 -4 -2 6 Z" fill="#FF4D79" opacity="0.88"/>
@@ -296,13 +309,13 @@ export function kzForegroundFlora(eraId, seed, [c1, c2, c3]) {
     // Deep indigo industrial foreground rocks, stylized iron gear-silhouette & glowing amber lantern
     return `
       <g pointer-events="none">
-        <g transform="translate(24, 250)">
+        <g transform="${L}">
           <circle cx="-4" cy="6" r="17" fill="#1A1530"/>
           <circle cx="14" cy="10" r="13" fill="#2E224A"/>
           <circle cx="6" cy="-4" r="6" fill="none" stroke="#FF8C42" stroke-width="2.5" stroke-dasharray="3 2.5" opacity="0.8"/>
           <circle cx="6" cy="-4" r="2.4" fill="#FFE066"/>
         </g>
-        <g transform="translate(314, 250)">
+        <g transform="${R}">
           <circle cx="4" cy="6" r="17" fill="#1A1530"/>
           <circle cx="-14" cy="10" r="13" fill="#2E224A"/>
           <path d="M-10 4 Q-16 -10 -4 -14 Q0 -2 0 6 Z" fill="#FF4D79" opacity="0.85"/>
@@ -314,14 +327,14 @@ export function kzForegroundFlora(eraId, seed, [c1, c2, c3]) {
   // Space & 21st Century: Deep cosmic-indigo boulders + softly rounded glowing neon crystal pods!
   return `
     <g pointer-events="none">
-      <g transform="translate(24, 248)">
+      <g transform="${L}">
         <circle cx="-4" cy="8" r="18" fill="#0D1938"/>
         <circle cx="16" cy="11" r="14" fill="#182C5C"/>
         <path d="M-2 6 C-1 -4 2 -17 6 -18 C10 -17 13 -4 14 6 Z" fill="#00F5D4" opacity="0.9"/>
         <path d="M6 -18 C10 -17 13 -4 14 6 L6 6 Z" fill="#00A896" opacity="0.7"/>
         <path d="M10 8 C12 -2 15 -10 18 -11 C21 -10 24 -1 25 8 Z" fill="#3A86FF" opacity="0.85"/>
       </g>
-      <g transform="translate(314, 248)">
+      <g transform="${R}">
         <circle cx="4" cy="8" r="18" fill="#0D1938"/>
         <circle cx="-16" cy="11" r="14" fill="#182C5C"/>
         <path d="M-14 6 C-13 -4 -10 -17 -6 -18 C-2 -17 1 -4 2 6 Z" fill="#F15BB5" opacity="0.9"/>
