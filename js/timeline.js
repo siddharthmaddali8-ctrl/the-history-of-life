@@ -408,28 +408,43 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
   function renderCapRibbonSVG(era, side, w = 260) {
     const H = 68;
     const pal = ERA_TERRAIN_PALETTE[era.id] || ERA_TERRAIN_PALETTE['fire-dawn'];
+    const accent = era.accent || '#FFE066';
     const isStart = side === 'start';
     const uid = `cap-rib-${side}-${era.id}`;
+    // Organic bumpy top edge rising smoothly from the cosmic spark at (28, 41) into exact edge y=22
+    const topCurve = `M 28 41 C 62 36, 92 31, 124 27 C 144 21, 166 20, 186 24 C 206 16, 232 15, ${w} 22`;
+    const bodyPath = `${topCurve} L ${w} 60 C 234 61, 206 62, 174 58 C 122 53, 68 46, 28 41 Z`;
+    const strataPath = `M 28 41 C 92 43, 168 41, ${w} 42 L ${w} 60 C 234 61, 206 62, 174 58 C 122 53, 68 46, 28 41 Z`;
     return `
       <svg class="era-ribbon-svg" viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="${uid}-fill" x1="${isStart ? '0' : '1'}" y1="0" x2="${isStart ? '1' : '0'}" y2="0">
             <stop offset="0%" stop-color="${era.color}" stop-opacity="0"/>
-            <stop offset="28%" stop-color="${era.color}" stop-opacity="0.48"/>
-            <stop offset="72%" stop-color="${era.color}" stop-opacity="0.96"/>
+            <stop offset="28%" stop-color="${era.color}" stop-opacity="0.52"/>
+            <stop offset="72%" stop-color="${era.color}" stop-opacity="0.98"/>
             <stop offset="100%" stop-color="${era.color}" stop-opacity="1"/>
           </linearGradient>
-          <linearGradient id="${uid}-rim" x1="${isStart ? '0' : '1'}" y1="0" x2="${isStart ? '1' : '0'}" y2="0">
-            <stop offset="0%" stop-color="${pal.glow}" stop-opacity="0"/>
-            <stop offset="35%" stop-color="${pal.glow}" stop-opacity="0.7"/>
-            <stop offset="100%" stop-color="${pal.glow}" stop-opacity="0.95"/>
+          <linearGradient id="${uid}-strata" x1="${isStart ? '0' : '1'}" y1="0" x2="${isStart ? '1' : '0'}" y2="0">
+            <stop offset="0%" stop-color="#071021" stop-opacity="0"/>
+            <stop offset="55%" stop-color="#071021" stop-opacity="0.1"/>
+            <stop offset="100%" stop-color="#071021" stop-opacity="0.18"/>
           </linearGradient>
+          <linearGradient id="${uid}-rim" x1="${isStart ? '0' : '1'}" y1="0" x2="${isStart ? '1' : '0'}" y2="0">
+            <stop offset="0%" stop-color="${accent}" stop-opacity="0"/>
+            <stop offset="40%" stop-color="${accent}" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="${accent}" stop-opacity="0.65"/>
+          </linearGradient>
+          <clipPath id="${uid}-clip">
+            <path d="${bodyPath}"/>
+          </clipPath>
         </defs>
         <g transform="${isStart ? '' : `translate(${w}, 0) scale(-1, 1)`}">
-          <path d="M 28 41 C 68 35, 118 25, 176 23 C 216 21, 240 22, ${w} 22 L ${w} 60 C 236 60, 204 61, 162 57 C 110 52, 64 46, 28 41 Z" fill="url(#${uid}-fill)"/>
-          <path d="M 32 40 C 74 34, 122 25, 178 23 C 216 21, 240 22, ${w} 22" fill="none" stroke="url(#${uid}-rim)" stroke-width="2.4" stroke-linecap="round"/>
-          <circle cx="32" cy="41" r="4.2" fill="${pal.glow}" opacity="0.88"/>
-          <circle cx="32" cy="41" r="1.9" fill="#FFFFFF" opacity="0.9"/>
+          <path d="${bodyPath}" fill="url(#${uid}-fill)"/>
+          <!-- Matching lower geological strata band so two-tone shading flows seamlessly across the join -->
+          <path d="${strataPath}" fill="url(#${uid}-strata)" clip-path="url(#${uid}-clip)"/>
+          <path d="${topCurve}" fill="none" stroke="url(#${uid}-rim)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="30" cy="41" r="4.2" fill="${pal.glow}" opacity="0.88"/>
+          <circle cx="30" cy="41" r="1.9" fill="#FFFFFF" opacity="0.9"/>
         </g>
       </svg>
     `;
