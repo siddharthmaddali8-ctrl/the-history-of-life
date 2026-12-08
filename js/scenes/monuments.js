@@ -8,13 +8,13 @@ import {
   kzSparkles,
   kzTree,
   seamlessGround
-} from './helpers.js?v=11';
+} from './helpers.js?v=17';
 
 export function renderMonumentScene(event, uid, [c1, c2, c3]) {
   const id = event.id;
 
   switch (id) {
-    // #013 GÃƒÂ¶bekli Tepe Megaliths Ã¢â‚¬â€ Iconic T-Shaped Carved Limestone Pillars in Stone Ring
+    // #013 GÃƒÆ’Ã‚Â¶bekli Tepe Megaliths ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Iconic T-Shaped Carved Limestone Pillars in Stone Ring
     case 13:
       return `
         ${kzGlow(uid, 170, 148, 88, '#FFB800', 0.25)}
@@ -63,7 +63,7 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         ${kzBird(254, 218, 0.84, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none', 'spiky')}
       `;
 
-    // #014 Walled Town of Jericho Ã¢â‚¬â€ Iconic Round Stone Tower of Jericho + Crenellated Stone Wall + Oasis
+    // #014 Walled Town of Jericho ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Iconic Round Stone Tower of Jericho + Crenellated Stone Wall + Oasis
     case 14:
       return `
         ${kzGlow(uid, 256, 74, 58, '#FFB800', 0.3)}
@@ -99,7 +99,7 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         ${kzBird(248, 216, 0.84, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none', 'parrot')}
       `;
 
-    // #015 Ãƒâ€¡atalhÃƒÂ¶yÃƒÂ¼k Rooftop City Ã¢â‚¬â€ Tightly Packed Stepped Mudbrick Houses + Rooftop Hatches & Ladders!
+    // #015 ÃƒÆ’Ã¢â‚¬Â¡atalhÃƒÆ’Ã‚Â¶yÃƒÆ’Ã‚Â¼k Rooftop City ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Tightly Packed Stepped Mudbrick Houses + Rooftop Hatches & Ladders!
     case 15:
       return `
         ${kzGlow(uid, 170, 140, 88, '#FF8C42', 0.24)}
@@ -167,7 +167,7 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         ${kzBird(264, 154, 0.8, '#3A86FF', '#7CFF6B', '#FFB800', true, 'none', 'peacock')}
       `;
 
-    // #021 Rise of Uruk Ã¢â‚¬â€ Stepped Mesopotamian Ziggurat & White Temple of Anu
+    // #021 Rise of Uruk ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Stepped Mesopotamian Ziggurat & White Temple of Anu
     case 21:
       return `
         ${kzGlow(uid, 170, 128, 90, '#FFB800', 0.28)}
@@ -196,7 +196,7 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         ${kzBird(250, 218, 0.82, '#00F5D4', '#3A86FF', '#FFB800', true, 'none', 'fantail')}
       `;
 
-    // #025 Stonehenge & Megalithic Skies Ã¢â‚¬â€ Iconic Curved Ring of Sarsen Trilithons
+    // #025 Stonehenge & Megalithic Skies ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Iconic Curved Ring of Sarsen Trilithons
     case 25:
       return `
         ${kzGlow(uid, 170, 96, 86, '#FFB800', 0.34)}
@@ -226,7 +226,7 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         ${kzBird(248, 218, 0.82, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none', 'cardinal')}
       `;
 
-    // #026 Indus Valley Planned Cities (Mohenjo-daro) Ã¢â‚¬â€ Baked-Brick Great Bath & Terraced Grid Houses
+    // #026 Indus Valley Planned Cities (Mohenjo-daro) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Baked-Brick Great Bath & Terraced Grid Houses
     case 26:
       return `
         ${kzGlow(uid, 256, 72, 56, '#FFB800', 0.28)}
@@ -251,7 +251,7 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         ${kzBird(256, 218, 0.84, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none', 'flapping')}
       `;
 
-    // #027 The Great Pyramid of Giza Ã¢â‚¬â€ 3 Giza Pyramids + The Great Sphinx!
+    // #027 The Great Pyramid of Giza ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 3 Giza Pyramids + The Great Sphinx!
     case 27:
       return `
         ${kzGlow(uid, 256, 70, 62, '#FFB800', 0.34)}
@@ -278,7 +278,7 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         ${kzBird(248, 218, 0.85, '#00D4E6', '#3A86FF', '#FFB800', true, 'crown', 'hoopoe')}
       `;
 
-    // #041 Rise of the Roman Empire Ã¢â‚¬â€ The Iconic Roman Colosseum!
+    // #041 Rise of the Roman Empire ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â The Iconic Roman Colosseum!
     case 41:
       return `
         ${kzGlow(uid, 170, 140, 90, '#FF4D79', 0.25)}
@@ -302,20 +302,20 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         ${kzBird(256, 218, 0.84, '#FFB800', '#FF6B2B', '#FF4D79', true, 'helmet', 'noble')}
       `;
 
-    // #046 Classic Maya Astronomy Ã¢â‚¬â€ El Castillo (ChichÃƒÂ©n ItzÃƒÂ¡) Stepped Pyramid
+    // #046 Classic Maya Astronomy ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â El Castillo (ChichÃƒÆ’Ã‚Â©n ItzÃƒÆ’Ã‚Â¡) Stepped Pyramid
     case 46:
       return `
         ${kzGlow(uid, 170, 118, 90, '#00F5D4', 0.26)}
         ${kzSparkles(id, '#FFE066', '#00F5D4')}
         ${kzTree(40, 240, 0.92, '#6B3423', '#00E07A', '#009E60', 'round')}
         ${kzTree(300, 240, 0.92, '#6B3423', '#7CFF6B', '#009E60', 'round')}
-        <!-- 6-Tiered Limestone Mayan Pyramid of KukulcÃƒÂ¡n -->
+        <!-- 6-Tiered Limestone Mayan Pyramid of KukulcÃƒÆ’Ã‚Â¡n -->
         <rect x="64" y="218" width="212" height="26" rx="2" fill="#B5A68E"/>
         <rect x="78" y="194" width="184" height="24" rx="2" fill="#C9BA9F"/>
         <rect x="92" y="170" width="156" height="24" rx="2" fill="#B5A68E"/>
         <rect x="106" y="146" width="128" height="24" rx="2" fill="#C9BA9F"/>
         <rect x="120" y="122" width="100" height="24" rx="2" fill="#DFD1B8"/>
-        <!-- Summit Temple of KukulcÃƒÂ¡n -->
+        <!-- Summit Temple of KukulcÃƒÆ’Ã‚Â¡n -->
         <rect x="142" y="92" width="56" height="30" rx="3" fill="#F2E8D5"/>
         <rect x="158" y="102" width="24" height="20" rx="2" fill="#182C54"/>
         <!-- Steep Central Staircase with Feathered Serpent Balustrades -->
@@ -327,7 +327,7 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         ${kzBird(254, 218, 0.85, '#00C875', '#FF6B9D', '#FFB800', true, 'none', 'fantail')}
       `;
 
-    // #052 Angkor Wat Ã¢â‚¬â€ Iconic 5 Lotus-Bud Sandstone Towers Reflecting in Moat!
+    // #052 Angkor Wat ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Iconic 5 Lotus-Bud Sandstone Towers Reflecting in Moat!
     case 52:
       return `
         ${kzGlow(uid, 170, 126, 92, '#FFB800', 0.3)}
@@ -355,7 +355,7 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         ${kzBird(256, 214, 0.84, '#FF3D5A', '#FFB800', '#FFE066', true, 'none', 'crane')}
       `;
 
-    // #057 Mali Empire & Timbuktu Ã¢â‚¬â€ Great Mosque of DjennÃƒÂ© / SankorÃƒÂ© Mudbrick Spires with Toron Beams!
+    // #057 Mali Empire & Timbuktu ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Great Mosque of DjennÃƒÆ’Ã‚Â© / SankorÃƒÆ’Ã‚Â© Mudbrick Spires with Toron Beams!
     case 57:
       return `
         ${kzGlow(uid, 256, 72, 58, '#FFB800', 0.3)}
@@ -385,7 +385,7 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         ${kzBird(256, 218, 0.84, '#00A884', '#00E6B8', '#FFB800', true, 'glasses', 'pigeon')}
       `;
 
-    // #061 Inca Empire & Machu Picchu Ã¢â‚¬â€ Stepped Emerald Andean Terraces + Towering Huayna Picchu Peak!
+    // #061 Inca Empire & Machu Picchu ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Stepped Emerald Andean Terraces + Towering Huayna Picchu Peak!
     case 61:
       return `
         ${kzGlow(uid, 170, 114, 90, '#00E07A', 0.25)}
