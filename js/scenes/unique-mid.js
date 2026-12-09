@@ -22,7 +22,7 @@ export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
         <rect x="170" y="164" width="78" height="78" rx="6" fill="#C4914A"/>
         <path d="M148 242 L148 198 C148 180 192 180 192 198 L192 242 Z" fill="#182C54"/>
         <!-- Floating golden algebra symbols -->
-        <text class="kz-float-up" x="84" y="114" fill="#FFE066" font-size="22" font-weight="800" font-family="Fredoka,sans-serif">xÃƒâ€šÃ‚Â²</text>
+        <text class="kz-float-up" x="84" y="114" fill="#FFE066" font-size="22" font-weight="800" font-family="Fredoka,sans-serif">x&#178;</text>
         <text class="kz-float-up" style="animation-delay:0.8s" x="236" y="110" fill="#00F5D4" font-size="20" font-weight="800" font-family="Fredoka,sans-serif">a+b</text>
         ${kzBird(116, 220, 0.82, '#00F5D4', '#3A86FF', '#FFB800', false, 'glasses')}
         ${kzBird(228, 220, 0.82, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none')}
