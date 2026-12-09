@@ -12,7 +12,7 @@ import { renderAncientScene } from './scenes/ancient.js?v=17';
 import { renderMedievalScene } from './scenes/medieval.js?v=17';
 import { renderModernScene } from './scenes/modern.js?v=17';
 import { seeded, signedJitter, setCurrentBirdContext } from './scenes/helpers.js?v=17';
-import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js?v=6';
+import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery } from './scenes/textures.js?v=6';
 import { renderDioramaEasterEgg } from './easter-eggs.js?v=6';
 
 let uidCounter = 0;
@@ -135,8 +135,7 @@ export function renderEventSVG(event, variant = 'panorama') {
           ${inner}
         </g>
       </g>
-      <!-- Plane 4: Lush deep-toned Kurzgesagt foreground silhouette framing flora, motes & hidden Easter egg -->
-      ${kzForegroundFlora(event.era || 'neolithic', event.id, palette)}
+      <!-- Plane 4: Ambient atmospheric motes & hidden Easter egg -->
       ${renderAmbientMotes(event.id, c1, c2)}
       ${renderDioramaEasterEgg(event.id)}
     </svg>
