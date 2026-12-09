@@ -1,78 +1,93 @@
-// Scroll-Reactive Cosmic Effects Engine (Meteors, Parallax Stars, Nebulae & Era Particles)
-// Renders a live 60fps Kurzgesagt-inspired atmospheric canvas behind the horizontal panorama.
+// Kurzgesagt Visual Engine — Deterministic Scroll-Reactive Cosmic Canvas
+// Separates ambientTime (continuous drift, twinkle, orbital glow) from storyTime (scroll/era),
+// exposes pure renderFrame(t) & seek(t), and renders directional radial lighting + additive bloom.
 
 const ERA_THEMES = {
   'fire-dawn': {
-    nebula1: 'rgba(255, 107, 43, 0.16)',
-    nebula2: 'rgba(255, 184, 0, 0.12)',
-    meteorColors: ['#FFB800', '#FF6B2B', '#FF3D68'],
-    particleColor: '#FF8C42',
+    nebula1: 'rgba(255, 143, 74, 0.20)',
+    nebula2: 'rgba(255, 200, 87, 0.14)',
+    meteorColors: ['#ffc857', '#ff8f4a', '#ff5e7e'],
+    particleColor: '#ff8f4a',
     particleMode: 'embers'
   },
   neolithic: {
-    nebula1: 'rgba(0, 224, 122, 0.14)',
-    nebula2: 'rgba(124, 255, 107, 0.10)',
-    meteorColors: ['#7CFF6B', '#00E07A', '#FFB800'],
-    particleColor: '#7CFF6B',
+    nebula1: 'rgba(95, 196, 122, 0.18)',
+    nebula2: 'rgba(58, 157, 98, 0.13)',
+    meteorColors: ['#5fc47a', '#f5c75f', '#ffc857'],
+    particleColor: '#5fc47a',
     particleMode: 'fireflies'
   },
   'bronze-age': {
-    nebula1: 'rgba(255, 184, 0, 0.15)',
-    nebula2: 'rgba(255, 110, 64, 0.11)',
-    meteorColors: ['#FFE066', '#FFB800', '#FF6B2B'],
-    particleColor: '#FFE066',
+    nebula1: 'rgba(255, 200, 87, 0.19)',
+    nebula2: 'rgba(255, 143, 74, 0.14)',
+    meteorColors: ['#fff7dc', '#ffc857', '#ff8f4a'],
+    particleColor: '#f5c75f',
     particleMode: 'dust'
   },
   classical: {
-    nebula1: 'rgba(255, 77, 121, 0.15)',
-    nebula2: 'rgba(155, 92, 255, 0.12)',
-    meteorColors: ['#FF4D79', '#FFB800', '#6BF0FF'],
-    particleColor: '#FF85A1',
+    nebula1: 'rgba(255, 94, 126, 0.18)',
+    nebula2: 'rgba(155, 92, 255, 0.14)',
+    meteorColors: ['#ff5e7e', '#ffc857', '#4dc7eb'],
+    particleColor: '#ff5e7e',
     particleMode: 'fireflies'
   },
   medieval: {
-    nebula1: 'rgba(155, 92, 255, 0.16)',
-    nebula2: 'rgba(58, 134, 255, 0.12)',
-    meteorColors: ['#C49BFF', '#9B5CFF', '#00F5D4'],
+    nebula1: 'rgba(155, 92, 255, 0.18)',
+    nebula2: 'rgba(26, 102, 184, 0.16)',
+    meteorColors: ['#C49BFF', '#4dc7eb', '#ffc857'],
     particleColor: '#C49BFF',
     particleMode: 'sparkles'
   },
   renaissance: {
-    nebula1: 'rgba(0, 212, 230, 0.15)',
-    nebula2: 'rgba(107, 240, 255, 0.10)',
-    meteorColors: ['#6BF0FF', '#00D4E6', '#FFB800'],
-    particleColor: '#6BF0FF',
+    nebula1: 'rgba(77, 199, 235, 0.19)',
+    nebula2: 'rgba(24, 150, 160, 0.15)',
+    meteorColors: ['#4dc7eb', '#fff7dc', '#ffc857'],
+    particleColor: '#4dc7eb',
     particleMode: 'sparkles'
   },
   industrial: {
-    nebula1: 'rgba(255, 140, 66, 0.15)',
-    nebula2: 'rgba(255, 209, 102, 0.10)',
-    meteorColors: ['#FFD166', '#FF8C42', '#00D4E6'],
-    particleColor: '#FFD166',
+    nebula1: 'rgba(255, 143, 74, 0.18)',
+    nebula2: 'rgba(245, 199, 95, 0.13)',
+    meteorColors: ['#ffc857', '#ff8f4a', '#4dc7eb'],
+    particleColor: '#ffc857',
     particleMode: 'embers'
   },
   'atomic-flight': {
-    nebula1: 'rgba(255, 61, 104, 0.16)',
-    nebula2: 'rgba(0, 212, 230, 0.12)',
-    meteorColors: ['#FF3D68', '#00F5D4', '#FFE066'],
-    particleColor: '#FF7B9C',
+    nebula1: 'rgba(255, 94, 126, 0.19)',
+    nebula2: 'rgba(77, 199, 235, 0.15)',
+    meteorColors: ['#ff5e7e', '#4dc7eb', '#fff7dc'],
+    particleColor: '#ff5e7e',
     particleMode: 'warp'
   },
   'space-digital': {
-    nebula1: 'rgba(58, 134, 255, 0.17)',
-    nebula2: 'rgba(114, 239, 221, 0.12)',
-    meteorColors: ['#72EFDD', '#3A86FF', '#F15BB5'],
-    particleColor: '#72EFDD',
+    nebula1: 'rgba(26, 102, 184, 0.22)',
+    nebula2: 'rgba(77, 199, 235, 0.15)',
+    meteorColors: ['#4dc7eb', '#f1f8ff', '#ff5e7e'],
+    particleColor: '#4dc7eb',
     particleMode: 'warp'
   },
   hypermodern: {
-    nebula1: 'rgba(0, 245, 212, 0.16)',
-    nebula2: 'rgba(241, 91, 181, 0.14)',
-    meteorColors: ['#00F5D4', '#F15BB5', '#FFB800'],
-    particleColor: '#00F5D4',
+    nebula1: 'rgba(77, 199, 235, 0.20)',
+    nebula2: 'rgba(255, 94, 126, 0.16)',
+    meteorColors: ['#4dc7eb', '#ff5e7e', '#ffc857'],
+    particleColor: '#4dc7eb',
     particleMode: 'warp'
   }
 };
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function next() {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function wrapMod(val, max) {
+  return ((val % max) + max) % max;
+}
 
 export function createCosmicEffects(canvas) {
   if (!canvas) {
@@ -81,6 +96,12 @@ export function createCosmicEffects(canvas) {
       setEra: () => {},
       spawnBurst: () => {},
       setEnabled: () => {},
+      setLightAngle: () => {},
+      setBloom: () => {},
+      renderFrame: () => {},
+      seek: () => {},
+      resume: () => {},
+      getState: () => ({ ambientTime: 0, storyTime: 0, paused: false, lightAngle: 325, bloom: 1 }),
       destroy: () => {}
     };
   }
@@ -90,59 +111,68 @@ export function createCosmicEffects(canvas) {
   let height = 0;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
   let enabled = true;
+  let paused = false;
   let rafId = null;
-  let currentEra = 'fire-dawn';
+  let lastWallMs = 0;
+
+  // Separated deterministic time channels
+  let ambientTime = 0; // continuous background drift, twinkle & glow (seconds)
+  let storyTime = 0;   // scroll / timeline progress (px)
   let scrollX = 0;
   let scrollVelocity = 0;
-  let lastAmbientMeteor = 0;
+  let lastAmbientMeteorT = 0;
 
-  // Parallax stars (3 depth layers)
+  // Scene lighting & bloom parameters
+  let currentEra = 'fire-dawn';
+  let lightAngleDeg = 325; // upper-left warm solar key light
+  let bloomIntensity = 1.0;
+
   const stars = [];
-  // Floating distant Kurzgesagt planets / moons
   const celestialBodies = [];
-  // Active falling meteors / shooting stars
   const meteors = [];
-  // Impact / trail sparks
   const sparks = [];
-  // Ambient era-specific floating particles
   const ambientParticles = [];
 
   function initEntities() {
+    const rng = mulberry32(20261209);
+
     stars.length = 0;
-    const starColors = ['#FFFFFF', '#B8EEFF', '#FFE6A7', '#FF99C8', '#A8FFDB'];
-    for (let i = 0; i < 160; i++) {
-      const layer = i < 70 ? 0 : i < 125 ? 1 : 2;
+    const starColors = ['#f1f8ff', '#4dc7eb', '#fff7dc', '#ff5e7e', '#5fc47a'];
+    for (let i = 0; i < 165; i++) {
+      const layer = i < 72 ? 0 : i < 128 ? 1 : 2;
       stars.push({
-        x: Math.random() * 2400,
-        y: Math.random() * 0.78,
-        r: layer === 0 ? 0.9 + Math.random() * 0.9 : layer === 1 ? 1.4 + Math.random() * 1.1 : 2.1 + Math.random() * 1.3,
+        x: rng() * 2400,
+        y: rng() * 0.78,
+        r: layer === 0 ? 0.9 + rng() * 0.9 : layer === 1 ? 1.4 + rng() * 1.1 : 2.1 + rng() * 1.3,
         parallax: layer === 0 ? 0.04 : layer === 1 ? 0.11 : 0.22,
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.015 + Math.random() * 0.025,
-        color: starColors[i % starColors.length]
+        phase: rng() * Math.PI * 2,
+        freq: 1.1 + rng() * 1.8,
+        color: starColors[i % starColors.length],
+        glow: layer === 2 && i % 3 === 0
       });
     }
 
     celestialBodies.length = 0;
     const bodySpecs = [
-      { x: 320, y: 0.22, r: 34, c1: '#FF6B2B', c2: '#9B2226', ring: false, p: 0.06 },
-      { x: 960, y: 0.18, r: 44, c1: '#3A86FF', c2: '#1D3557', ring: true, ringColor: '#00F5D4', p: 0.08 },
-      { x: 1620, y: 0.25, r: 28, c1: '#FF4D79', c2: '#7209B7', ring: false, p: 0.05 },
-      { x: 2280, y: 0.16, r: 52, c1: '#FFB800', c2: '#E76F51', ring: true, ringColor: '#FFE066', p: 0.07 },
-      { x: 2950, y: 0.24, r: 32, c1: '#00F5D4', c2: '#0077B6', ring: false, p: 0.09 }
+      { x: 320, y: 0.22, r: 34, cHi: '#fff7dc', cMid: '#ff8f4a', cLo: '#8c2434', halo: 'rgba(255, 143, 74, 0.28)', ring: false, p: 0.06 },
+      { x: 960, y: 0.18, r: 44, cHi: '#f1f8ff', cMid: '#4dc7eb', cLo: '#1a66b8', halo: 'rgba(77, 199, 235, 0.30)', ring: true, ringColor: '#4dc7eb', p: 0.08 },
+      { x: 1620, y: 0.25, r: 28, cHi: '#fff7dc', cMid: '#ff5e7e', cLo: '#611d5c', halo: 'rgba(255, 94, 126, 0.26)', ring: false, p: 0.05 },
+      { x: 2280, y: 0.16, r: 52, cHi: '#fff7dc', cMid: '#ffc857', cLo: '#b34b28', halo: 'rgba(255, 200, 87, 0.30)', ring: true, ringColor: '#ffc857', p: 0.07 },
+      { x: 2950, y: 0.24, r: 32, cHi: '#f1f8ff', cMid: '#5fc47a', cLo: '#1896a0', halo: 'rgba(95, 196, 122, 0.26)', ring: false, p: 0.09 }
     ];
     bodySpecs.forEach((b) => celestialBodies.push(b));
 
     ambientParticles.length = 0;
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < 44; i++) {
       ambientParticles.push({
-        x: Math.random(),
-        y: Math.random(),
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: -0.25 - Math.random() * 0.55,
-        r: 1.4 + Math.random() * 2.8,
-        alpha: 0.25 + Math.random() * 0.55,
-        phase: Math.random() * Math.PI * 2
+        x0: rng(),
+        y0: rng(),
+        vx: (rng() - 0.5) * 0.018,
+        vy: -0.014 - rng() * 0.026,
+        r: 1.5 + rng() * 2.8,
+        alpha: 0.28 + rng() * 0.52,
+        phase: rng() * Math.PI * 2,
+        freq: 1.6 + rng() * 1.8
       });
     }
   }
@@ -156,14 +186,14 @@ export function createCosmicEffects(canvas) {
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (paused) renderFrame(ambientTime, storyTime);
   }
 
   function spawnMeteor(boost = 0, dirBias = 0) {
-    if (!enabled || meteors.length > 26) return;
+    if (!enabled || paused || meteors.length > 26) return;
     const theme = ERA_THEMES[currentEra] || ERA_THEMES['fire-dawn'];
     const color = theme.meteorColors[Math.floor(Math.random() * theme.meteorColors.length)];
 
-    // Meteors streak diagonally down-left or down-right depending on scroll direction
     const goingLeft = dirBias === 0 ? Math.random() > 0.35 : dirBias > 0;
     const startX = goingLeft
       ? width * (0.25 + Math.random() * 0.85)
@@ -209,72 +239,117 @@ export function createCosmicEffects(canvas) {
     }
   }
 
-  function drawNebulae(theme) {
-    const shift1 = -((scrollX * 0.05) % (width * 1.4));
-    const shift2 = -((scrollX * 0.09) % (width * 1.6));
+  // Layer 1: Soft multi-stop additive nebulae with slow ambient drift
+  function drawNebulae(theme, tAmb, tStory) {
+    const span1 = Math.max(width * 1.4, 900);
+    const span2 = Math.max(width * 1.6, 1050);
+    const drift1 = Math.sin(tAmb * 0.14) * 24;
+    const drift2 = Math.cos(tAmb * 0.11) * 28;
+    const cx1 = wrapMod(-tStory * 0.05 + width * 0.3 + drift1, span1) - width * 0.2;
+    const cx2 = wrapMod(-tStory * 0.09 + width * 0.85 + drift2, span2) - width * 0.2;
 
     const drawBlob = (cx, cy, radius, color) => {
-      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, radius);
+      const grad = ctx.createRadialGradient(cx, cy, radius * 0.04, cx, cy, radius);
       grad.addColorStop(0, color);
-      grad.addColorStop(1, 'rgba(9, 19, 36, 0)');
+      grad.addColorStop(0.55, color.replace(/[\d.]+\)$/, (m) => `${(parseFloat(m) * 0.38).toFixed(3)})`));
+      grad.addColorStop(1, 'rgba(8, 29, 44, 0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.fill();
     };
 
-    drawBlob(((shift1 + width * 0.3) % (width * 1.4) + width * 1.4) % (width * 1.4) - width * 0.2, height * 0.24, Math.max(width * 0.34, 280), theme.nebula1);
-    drawBlob(((shift2 + width * 0.85) % (width * 1.6) + width * 1.6) % (width * 1.6) - width * 0.2, height * 0.36, Math.max(width * 0.3, 240), theme.nebula2);
+    ctx.save();
+    if (bloomIntensity > 0.02) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.min(1, 0.72 * bloomIntensity);
+    }
+    drawBlob(cx1, height * 0.24, Math.max(width * 0.36, 300), theme.nebula1);
+    drawBlob(cx2, height * 0.36, Math.max(width * 0.32, 260), theme.nebula2);
+    ctx.restore();
   }
 
-  function drawCelestialBodies() {
+  // Layer 2: Outlineless celestial bodies with directional offset radial lighting & additive halo
+  function drawCelestialBodies(tAmb, tStory) {
     const wrapW = 3400;
+    const rad = (lightAngleDeg * Math.PI) / 180;
+    const lx = Math.cos(rad);
+    const ly = Math.sin(rad);
+
     for (const b of celestialBodies) {
-      const sx = (((b.x - scrollX * b.p) % wrapW) + wrapW) % wrapW - 120;
-      if (sx < -120 || sx > width + 120) continue;
-      const sy = b.y * height;
+      const sx = wrapMod(b.x - tStory * b.p, wrapW) - 120;
+      if (sx < -140 || sx > width + 140) continue;
+      const sy = b.y * height + Math.sin(tAmb * 0.45 + b.x * 0.01) * 4;
+
+      // Soft multi-stop additive radial halo behind planet
+      if (bloomIntensity > 0.02) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(1, 0.55 * bloomIntensity);
+        const haloR = b.r * 2.35;
+        const haloGrad = ctx.createRadialGradient(
+          sx + lx * b.r * 0.22,
+          sy + ly * b.r * 0.22,
+          b.r * 0.25,
+          sx,
+          sy,
+          haloR
+        );
+        haloGrad.addColorStop(0, b.halo);
+        haloGrad.addColorStop(0.5, b.halo.replace(/[\d.]+\)$/, '0.09)'));
+        haloGrad.addColorStop(1, 'rgba(8, 29, 44, 0)');
+        ctx.fillStyle = haloGrad;
+        ctx.beginPath();
+        ctx.arc(sx, sy, haloR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
       ctx.save();
-      ctx.globalAlpha = 0.28;
+      ctx.globalAlpha = 0.34;
 
       if (b.ring) {
         ctx.strokeStyle = b.ringColor;
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 4.2;
         ctx.beginPath();
-        ctx.ellipse(sx, sy, b.r * 1.85, b.r * 0.45, -0.24, 0, Math.PI * 2);
+        ctx.ellipse(sx, sy, b.r * 1.88, b.r * 0.44, -0.24, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      const g = ctx.createLinearGradient(sx - b.r, sy - b.r, sx + b.r, sy + b.r);
-      g.addColorStop(0, b.c1);
-      g.addColorStop(1, b.c2);
+      // Directional offset radial gradient for consistent light-source shading
+      const g = ctx.createRadialGradient(
+        sx + lx * b.r * 0.42,
+        sy + ly * b.r * 0.42,
+        b.r * 0.08,
+        sx,
+        sy,
+        b.r * 1.05
+      );
+      g.addColorStop(0, b.cHi);
+      g.addColorStop(0.38, b.cMid);
+      g.addColorStop(1, b.cLo);
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(sx, sy, b.r, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Subtle crescent highlight
-      ctx.fillStyle = 'rgba(255,255,255,0.16)';
-      ctx.beginPath();
-      ctx.arc(sx - b.r * 0.25, sy - b.r * 0.25, b.r * 0.52, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
     }
   }
 
-  function drawStars(now) {
+  // Layer 3: Deterministic 3-depth parallax stars with soft additive twinkle halos
+  function drawStars(tAmb, tStory) {
     const wrapW = 2400;
     const warpStretch = Math.min(Math.abs(scrollVelocity) * 0.45, 28);
 
     for (const s of stars) {
-      const sx = (((s.x - scrollX * s.parallax) % wrapW) + wrapW) % wrapW;
+      const sx = wrapMod(s.x - tStory * s.parallax, wrapW);
       if (sx > width + 30) continue;
       const sy = s.y * height;
-      const twinkle = 0.42 + 0.58 * Math.sin(now * 0.002 * s.speed * 60 + s.phase);
+      const twinkle = 0.42 + 0.58 * Math.sin(tAmb * s.freq + s.phase);
 
       ctx.save();
-      ctx.globalAlpha = twinkle * 0.85;
+      ctx.globalAlpha = twinkle * 0.88;
       ctx.fillStyle = s.color;
 
       if (warpStretch > 3 && s.parallax > 0.1) {
@@ -286,6 +361,19 @@ export function createCosmicEffects(canvas) {
         ctx.lineTo(sx + (scrollVelocity > 0 ? warpStretch : -warpStretch), sy);
         ctx.stroke();
       } else {
+        if (s.glow && bloomIntensity > 0.05) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = twinkle * 0.28 * bloomIntensity;
+          const hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, s.r * 4.2);
+          hg.addColorStop(0, s.color);
+          hg.addColorStop(1, 'rgba(8, 29, 44, 0)');
+          ctx.fillStyle = hg;
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.r * 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
         ctx.beginPath();
         ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
         ctx.fill();
@@ -294,58 +382,58 @@ export function createCosmicEffects(canvas) {
     }
   }
 
-  function drawAmbientParticles(theme, now) {
+  // Layer 4: Deterministic era-themed floating bioluminescent particles
+  function drawAmbientParticles(theme, tAmb, tStory) {
     const mode = theme.particleMode;
     for (const p of ambientParticles) {
-      // Shift slightly opposite to scroll velocity for depth
-      p.x += (p.vx - scrollVelocity * 0.018) / Math.max(width, 600);
-      p.y += p.vy / Math.max(height, 600);
-
-      if (p.y < -0.04) {
-        p.y = 1.04;
-        p.x = Math.random();
-      }
-      if (p.x < -0.04) p.x = 1.04;
-      if (p.x > 1.04) p.x = -0.04;
-
-      const px = p.x * width;
-      const py = p.y * height;
-      const pulse = 0.55 + 0.45 * Math.sin(now * 0.003 + p.phase);
+      const nx = wrapMod(p.x0 + tAmb * p.vx - tStory * 0.00014, 1);
+      const ny = wrapMod(p.y0 + tAmb * p.vy, 1);
+      const px = nx * width;
+      const py = ny * height;
+      const pulse = 0.52 + 0.48 * Math.sin(tAmb * p.freq + p.phase);
 
       ctx.save();
       ctx.globalAlpha = p.alpha * pulse;
-      ctx.fillStyle = theme.particleColor;
-
-      if (mode === 'embers' || mode === 'fireflies') {
-        ctx.shadowColor = theme.particleColor;
-        ctx.shadowBlur = 10;
+      if (bloomIntensity > 0.05 && (mode === 'embers' || mode === 'fireflies' || mode === 'sparkles')) {
+        ctx.globalCompositeOperation = 'lighter';
+        const gr = p.r * (2.6 + bloomIntensity * 1.4);
+        const halo = ctx.createRadialGradient(px, py, 0, px, py, gr);
+        halo.addColorStop(0, '#fff7dc');
+        halo.addColorStop(0.35, theme.particleColor);
+        halo.addColorStop(1, 'rgba(8, 29, 44, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(px, py, gr, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = theme.particleColor;
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fill();
       }
-
-      ctx.beginPath();
-      ctx.arc(px, py, p.r, 0, Math.PI * 2);
-      ctx.fill();
       ctx.restore();
     }
   }
 
-  function updateAndDrawMeteors() {
+  function updateAndDrawMeteors(stepPhysics) {
     for (let i = meteors.length - 1; i >= 0; i--) {
       const m = meteors[i];
-      m.x += m.vx;
-      m.y += m.vy;
-      m.life -= m.decay;
+      if (stepPhysics) {
+        m.x += m.vx;
+        m.y += m.vy;
+        m.life -= m.decay;
 
-      // Shed tiny Kurzgesagt embers along meteor trail
-      if (m.isBig && Math.random() < 0.45) {
-        spawnSpark(m.x, m.y, m.color, 1);
-      }
-
-      if (m.life <= 0 || m.y > height + 100 || m.x < -200 || m.x > width + 200) {
-        if (m.isBig && m.y < height * 0.88) {
-          spawnSpark(m.x, m.y, m.color, 6);
+        if (m.isBig && Math.random() < 0.45) {
+          spawnSpark(m.x, m.y, m.color, 1);
         }
-        meteors.splice(i, 1);
-        continue;
+
+        if (m.life <= 0 || m.y > height + 100 || m.x < -200 || m.x > width + 200) {
+          if (m.isBig && m.y < height * 0.88) {
+            spawnSpark(m.x, m.y, m.color, 6);
+          }
+          meteors.splice(i, 1);
+          continue;
+        }
       }
 
       const speed = Math.hypot(m.vx, m.vy) || 1;
@@ -353,13 +441,13 @@ export function createCosmicEffects(canvas) {
       const ty = m.y - (m.vy / speed) * m.length;
 
       ctx.save();
+      ctx.globalCompositeOperation = bloomIntensity > 0.05 ? 'lighter' : 'source-over';
       ctx.globalAlpha = Math.max(0, m.life);
 
-      // Glowing tapered gradient tail
       const grad = ctx.createLinearGradient(m.x, m.y, tx, ty);
-      grad.addColorStop(0, '#FFFFFF');
-      grad.addColorStop(0.22, m.color);
-      grad.addColorStop(1, 'rgba(9, 19, 36, 0)');
+      grad.addColorStop(0, '#fff7dc');
+      grad.addColorStop(0.24, m.color);
+      grad.addColorStop(1, 'rgba(8, 29, 44, 0)');
 
       ctx.strokeStyle = grad;
       ctx.lineWidth = m.size * 1.45;
@@ -369,30 +457,36 @@ export function createCosmicEffects(canvas) {
       ctx.lineTo(tx, ty);
       ctx.stroke();
 
-      // Bright meteor head glow
-      ctx.shadowColor = m.color;
-      ctx.shadowBlur = m.isBig ? 18 : 10;
-      ctx.fillStyle = '#FFFFFF';
+      // Multi-stop additive head bloom
+      const headR = m.size * (m.isBig ? 4.4 : 2.8) * Math.max(0.4, bloomIntensity);
+      const headHalo = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, headR);
+      headHalo.addColorStop(0, '#fff7dc');
+      headHalo.addColorStop(0.32, m.color);
+      headHalo.addColorStop(1, 'rgba(8, 29, 44, 0)');
+      ctx.fillStyle = headHalo;
       ctx.beginPath();
-      ctx.arc(m.x, m.y, m.size * 0.85, 0, Math.PI * 2);
+      ctx.arc(m.x, m.y, headR, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
     }
   }
 
-  function updateAndDrawSparks() {
+  function updateAndDrawSparks(stepPhysics) {
     for (let i = sparks.length - 1; i >= 0; i--) {
       const sp = sparks[i];
-      sp.x += sp.vx;
-      sp.y += sp.vy;
-      sp.vy += 0.03;
-      sp.life -= sp.decay;
-      if (sp.life <= 0) {
-        sparks.splice(i, 1);
-        continue;
+      if (stepPhysics) {
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.03;
+        sp.life -= sp.decay;
+        if (sp.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
       }
       ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = sp.life;
       ctx.fillStyle = sp.color;
       ctx.beginPath();
@@ -402,29 +496,44 @@ export function createCosmicEffects(canvas) {
     }
   }
 
-  function tick(now) {
-    rafId = requestAnimationFrame(tick);
+  // Pure deterministic frame renderer for any (ambientT, storyT) timestamp
+  function renderFrame(tAmb = ambientTime, tStory = storyTime, stepPhysics = false) {
     ctx.clearRect(0, 0, width, height);
-
     if (!enabled) return;
 
     const theme = ERA_THEMES[currentEra] || ERA_THEMES['fire-dawn'];
-    drawNebulae(theme);
-    drawCelestialBodies();
-    drawStars(now);
-    drawAmbientParticles(theme, now);
-    updateAndDrawMeteors();
-    updateAndDrawSparks();
+    drawNebulae(theme, tAmb, tStory);
+    drawCelestialBodies(tAmb, tStory);
+    drawStars(tAmb, tStory);
+    drawAmbientParticles(theme, tAmb, tStory);
+    updateAndDrawMeteors(stepPhysics);
+    updateAndDrawSparks(stepPhysics);
+  }
 
-    // Gentle ambient meteor every ~2.2 seconds
-    if (now - lastAmbientMeteor > 2100 + Math.random() * 1400) {
-      lastAmbientMeteor = now;
-      spawnMeteor(2, 0);
+  function tick(nowMs) {
+    rafId = requestAnimationFrame(tick);
+    if (!lastWallMs) lastWallMs = nowMs;
+    const dt = Math.min((nowMs - lastWallMs) / 1000, 0.05);
+    lastWallMs = nowMs;
+
+    if (!enabled) {
+      ctx.clearRect(0, 0, width, height);
+      return;
     }
 
-    // Smoothly decay scroll velocity
-    scrollVelocity *= 0.9;
-    if (Math.abs(scrollVelocity) < 0.05) scrollVelocity = 0;
+    if (!paused) {
+      ambientTime += dt;
+      storyTime = scrollX;
+      renderFrame(ambientTime, storyTime, true);
+
+      if (ambientTime - lastAmbientMeteorT > 2.4 + Math.random() * 1.4) {
+        lastAmbientMeteorT = ambientTime;
+        spawnMeteor(2, 0);
+      }
+
+      scrollVelocity *= 0.9;
+      if (Math.abs(scrollVelocity) < 0.05) scrollVelocity = 0;
+    }
   }
 
   resize();
@@ -432,7 +541,6 @@ export function createCosmicEffects(canvas) {
   window.addEventListener('resize', resize);
   rafId = requestAnimationFrame(tick);
 
-  // Trigger a welcoming opening meteor pair
   setTimeout(() => {
     spawnMeteor(8, 1);
     setTimeout(() => spawnMeteor(5, 1), 350);
@@ -441,9 +549,13 @@ export function createCosmicEffects(canvas) {
   return {
     onScroll(newScrollX, deltaX) {
       scrollX = newScrollX;
+      storyTime = newScrollX;
       scrollVelocity = deltaX;
+      if (paused) {
+        renderFrame(ambientTime, storyTime, false);
+        return;
+      }
       const speed = Math.abs(deltaX);
-      // Spawn reactive falling meteors when scrolling side-to-side!
       if (enabled && speed > 4 && Math.random() < Math.min(0.18 + speed * 0.015, 0.75)) {
         spawnMeteor(speed, deltaX);
       }
@@ -451,15 +563,16 @@ export function createCosmicEffects(canvas) {
     setEra(eraId) {
       if (eraId && eraId !== currentEra) {
         currentEra = eraId;
-        // Celebrate entering a new era with a dramatic meteor streak!
-        if (enabled) {
+        if (paused) {
+          renderFrame(ambientTime, storyTime, false);
+        } else if (enabled) {
           spawnMeteor(14, 1);
           setTimeout(() => spawnMeteor(10, 1), 160);
         }
       }
     },
     spawnBurst(count = 4) {
-      if (!enabled) return;
+      if (!enabled || paused) return;
       for (let i = 0; i < count; i++) {
         setTimeout(() => spawnMeteor(16, 1), i * 110);
       }
@@ -471,6 +584,35 @@ export function createCosmicEffects(canvas) {
         sparks.length = 0;
         ctx.clearRect(0, 0, width, height);
       }
+    },
+    setLightAngle(deg) {
+      lightAngleDeg = Number(deg) || 0;
+      if (paused) renderFrame(ambientTime, storyTime, false);
+    },
+    setBloom(scale) {
+      bloomIntensity = Math.max(0, Math.min(2, Number(scale)));
+      if (paused) renderFrame(ambientTime, storyTime, false);
+    },
+    renderFrame(tAmb, tStory = storyTime) {
+      renderFrame(tAmb, tStory, false);
+    },
+    seek(tSeconds) {
+      paused = true;
+      ambientTime = Math.max(0, Number(tSeconds) || 0);
+      renderFrame(ambientTime, storyTime, false);
+    },
+    resume() {
+      paused = false;
+      lastWallMs = 0;
+    },
+    getState() {
+      return {
+        ambientTime,
+        storyTime,
+        paused,
+        lightAngle: lightAngleDeg,
+        bloom: bloomIntensity
+      };
     },
     destroy() {
       if (rafId) cancelAnimationFrame(rafId);
