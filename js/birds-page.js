@@ -1,6 +1,6 @@
 import { BIRD_CATALOG } from './data/bird-catalog.js?v=8';
 import { BIRD_SPECIES, renderBirdSpecies } from './scenes/birds.js?v=21';
-import { createCosmicEffects } from './effects.js?v=8';
+import { createCosmicEffects } from './effects.js?v=22';
 import { createBirdAI } from './bird-ai.js?v=21';
 
 const els = {
