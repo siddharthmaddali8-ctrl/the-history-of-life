@@ -591,8 +591,8 @@ body {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -24px;
-  height: 174px;
+  bottom: 0;
+  height: 150px;
   pointer-events: none;
   z-index: 1;
   overflow: visible;
@@ -604,16 +604,16 @@ body {
   display: block;
 }
 
-/* Bumpy, Organic, Terrain-Adapted Kurzgesagt Era Ribbon (Seamlessly Rising Out of the Era Landscape) */
+/* Bumpy, Organic, Terrain-Adapted Kurzgesagt Era Ribbon (Directly Beneath the Dioramas!) */
 .era-ribbon-bar {
   position: relative;
   height: 68px;
-  margin-top: -26px;
+  margin-top: -22px;
   background: transparent;
   filter: drop-shadow(0 6px 22px color-mix(in srgb, var(--era-color) 42%, transparent));
   display: flex;
   align-items: center;
-  z-index: 3;
+  z-index: 6;
 }
 
 .era-ribbon-svg {

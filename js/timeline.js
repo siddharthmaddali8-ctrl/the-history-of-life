@@ -148,14 +148,9 @@ function renderEraLandscapeSVG(era, nextEra, widthPx, segIdx) {
           <stop offset="100%" stop-color="${nextPal.mid}" stop-opacity="0.92"/>
         </linearGradient>
         <linearGradient id="${uid}-fore" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="${era.color}" stop-opacity="0.48"/>
-          <stop offset="82%" stop-color="${era.color}" stop-opacity="0.48"/>
-          <stop offset="100%" stop-color="${nextEra ? nextEra.color : era.color}" stop-opacity="0.48"/>
-        </linearGradient>
-        <linearGradient id="${uid}-ribbon-blend" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${era.color}" stop-opacity="0"/>
-          <stop offset="55%" stop-color="${era.color}" stop-opacity="0.45"/>
-          <stop offset="100%" stop-color="${era.color}" stop-opacity="0.96"/>
+          <stop offset="0%" stop-color="${era.color}" stop-opacity="0.34"/>
+          <stop offset="82%" stop-color="${era.color}" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="${nextEra ? nextEra.color : era.color}" stop-opacity="0.34"/>
         </linearGradient>
       </defs>
       <!-- Luminous Kurzgesagt horizon atmospheric wash -->
@@ -168,8 +163,6 @@ function renderEraLandscapeSVG(era, nextEra, widthPx, segIdx) {
       <path d="${forePath}" fill="url(#${uid}-mid)"/>
       <path d="${forePath}" fill="url(#${uid}-fore)"/>
       ${bridgeProps.join('')}
-      <!-- Seamless vertical color melt into the rolling era ribbon below -->
-      <rect x="0" y="122" width="${widthPx}" height="${H - 122}" fill="url(#${uid}-ribbon-blend)"/>
     </svg>
   `;
 }
@@ -346,8 +339,8 @@ function renderEraRibbonSVG(era, nextEra, widthPx, segIdx) {
       <g clip-path="url(#${uid}-clip)">
         ${details.join('')}
       </g>
-      <!-- Soft top rim highlight blending smoothly into the era landscape -->
-      <path d="${highlightPath}" fill="none" stroke="url(#${uid}-hi)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.22"/>
+      <!-- Luminous top rim highlight following every bump -->
+      <path d="${highlightPath}" fill="none" stroke="url(#${uid}-hi)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
     </svg>
   `;
 }
