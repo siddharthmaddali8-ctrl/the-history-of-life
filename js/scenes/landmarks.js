@@ -206,10 +206,10 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
             <!-- Bold Geometric Alphabet Glyphs (Aleph, Beth, Gimel, A B C) -->
             <text x="-36" y="-22" font-family="Fredoka, sans-serif" font-size="30" font-weight="700" fill="#FF4D79">A</text>
             <text x="-4" y="-22" font-family="Fredoka, sans-serif" font-size="30" font-weight="700" fill="#00B4D8">B</text>
-            <text x="24" y="-22" font-family="Fredoka, sans-serif" font-size="30" font-weight="700" fill="#9B5CFF">ÃƒÅ½Ã¢â‚¬Å“</text>
-            <text x="-36" y="20" font-family="Fredoka, sans-serif" font-size="28" font-weight="700" fill="#FFB800">ÃƒÅ½Ã¢â‚¬Â</text>
+            <text x="24" y="-22" font-family="Fredoka, sans-serif" font-size="30" font-weight="700" fill="#9B5CFF">&#915;</text>
+            <text x="-36" y="20" font-family="Fredoka, sans-serif" font-size="28" font-weight="700" fill="#FFB800">&#916;</text>
             <text x="-4" y="20" font-family="Fredoka, sans-serif" font-size="28" font-weight="700" fill="#00E07A">E</text>
-            <text x="24" y="20" font-family="Fredoka, sans-serif" font-size="28" font-weight="700" fill="#FF6B2B">ÃƒÅ½Ã‚Â©</text>
+            <text x="24" y="20" font-family="Fredoka, sans-serif" font-size="28" font-weight="700" fill="#FF6B2B">&#937;</text>
             <rect x="-38" y="42" width="76" height="8" rx="4" fill="#9B5CFF"/>
             <rect x="-26" y="58" width="52" height="6" rx="3" fill="#00B4D8"/>
           </g>
@@ -525,11 +525,11 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
           <line x1="90" y1="142" x2="128" y2="212"/>
           <line x1="250" y1="142" x2="212" y2="212"/>
         </g>
-        <!-- Heavy Gravity Sphere & Bold E = mcÃƒâ€šÃ‚Â² -->
+        <!-- Heavy Gravity Sphere & Bold E = mc^2 -->
         <g transform="translate(170, 118)">
           <g class="kz-bob">
             <circle cx="0" cy="36" r="24" fill="#FFB800"/>
-            <text x="0" y="-12" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="38" font-weight="700" fill="#FFFFFF">E = mcÃƒâ€šÃ‚Â²</text>
+            <text x="0" y="-12" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="38" font-weight="700" fill="#FFFFFF">E = mc&#178;</text>
           </g>
         </g>
         ${kzBird(74, 218, 0.85, '#FF4D79', '#9B5CFF', '#FFB800', false, 'glasses')}
