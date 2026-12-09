@@ -583,7 +583,7 @@ body {
   display: flex;
   align-items: flex-end;
   position: relative;
-  z-index: 4;
+  z-index: 7;
 }
 
 /* Unbroken Full-Era Continuous Landscape Backdrop Behind All Dioramas */
