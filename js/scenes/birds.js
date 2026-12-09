@@ -369,7 +369,7 @@ function renderProp(prop, x = 0, y = -16) {
 function feet(c = '#FFB800', y = 16, spread = 5) {
   return `
     <g transform="translate(${-spread}, ${y})">
-      <g class="kz-leg-l">
+      <g class="kz-leg-l" data-leg-x="${-spread}" data-leg-y="${y}">
         <path class="kz-leg-shaft" d="M0 0 Q-0.4 4 0 8" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>
         <g class="kz-foot" transform="translate(0, 8)">
           <line x1="-3" y1="0" x2="4" y2="0" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>
@@ -377,7 +377,7 @@ function feet(c = '#FFB800', y = 16, spread = 5) {
       </g>
     </g>
     <g transform="translate(${spread}, ${y})">
-      <g class="kz-leg-r">
+      <g class="kz-leg-r" data-leg-x="${spread}" data-leg-y="${y}">
         <path class="kz-leg-shaft" d="M0 0 Q-0.4 4 0 8" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>
         <g class="kz-foot" transform="translate(0, 8)">
           <line x1="-3" y1="0" x2="4" y2="0" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>
