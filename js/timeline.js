@@ -537,7 +537,6 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
         <div class="pano-art">
           ${renderEventSVG(ev, 'panorama')}
         </div>
-        <div class="pano-ribbon-dot" aria-hidden="true"></div>
         <p class="pano-caption">${ev.brief}</p>
       `;
 
