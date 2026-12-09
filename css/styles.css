@@ -954,27 +954,6 @@ body {
   stroke-linecap: round;
 }
 
-/* Glowing Dot Anchored Directly Onto the Bumpy Era Ribbon */
-.pano-ribbon-dot {
-  position: absolute;
-  bottom: -28px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #FFFFFF;
-  border: 3px solid #071021;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 0 14px var(--node-color);
-  z-index: 12;
-  pointer-events: none;
-  transition: transform 0.2s ease;
-}
-
-.pano-node:hover .pano-ribbon-dot {
-  transform: translateX(-50%) scale(1.35);
-}
-
 /* Subtle Borderless Caption Positioned Below the Ribbon */
 .pano-caption {
   position: absolute;
