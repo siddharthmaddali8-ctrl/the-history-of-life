@@ -1,0 +1,100 @@
+{
+  "$schema_version": "1.0",
+  "metadata": {
+    "date": "2026-12-09",
+    "timestamp": "2026-12-09T09:04:10+05:30",
+    "keywords": [
+      "svg-mojibake-entity-fix-panorama",
+      "phoenician-stele-unicode-fix",
+      "kurzgesagt-history-of-life"
+    ],
+    "project_name": "The History of Life",
+    "workspace_root": "c:/Users/siddh/Downloads/the history of life",
+    "git_branch": "main",
+    "git_commit": "fdb01c9"
+  },
+  "critical_values": {
+    "ports": [5505],
+    "urls": [
+      "http://127.0.0.1:5505",
+      "http://localhost:5505",
+      "http://127.0.0.1:5505/birds.html",
+      "https://github.com/siddharthmaddali8-ctrl/the-history-of-life"
+    ],
+    "versions": {
+      "app": "2.2.1",
+      "python": "3.14.6"
+    },
+    "targets_and_quotas": {
+      "scene_modules_count": 14,
+      "corrupted_svg_text_remaining": 0,
+      "panorama_svg_width": 340,
+      "panorama_svg_height": 260
+    },
+    "environment_flags": {
+      "node_installed": false,
+      "python_server_command": "python -m http.server 5505 --bind 127.0.0.1",
+      "occupied_port_avoid": 8080
+    }
+  },
+  "entities_and_definitions": {
+    "functions_created": [
+      {
+        "name": "renderLandmarkScene",
+        "file": "js/scenes/landmarks.js",
+        "description": "Renders bespoke landmark dioramas including #033 Phoenician Alphabet stele and #087 Einstein Relativity with pure ASCII SVG numeric entities."
+      },
+      {
+        "name": "renderUniqueMidScene",
+        "file": "js/scenes/unique-mid.js",
+        "description": "Renders bespoke medieval/early-modern dioramas including #048 House of Wisdom & Algebra with pure ASCII x-squared SVG entity."
+      }
+    ],
+    "classes": [],
+    "storage_keys": {
+      "STORAGE_KEY": "history_of_life_explored_v1"
+    },
+    "databases": [],
+    "routes_or_endpoints": [
+      "/",
+      "/index.html",
+      "/birds.html",
+      "/css/styles.css",
+      "/js/app.js",
+      "/js/timeline.js",
+      "/js/effects.js",
+      "/js/illustrations.js",
+      "/js/scenes/landmarks.js",
+      "/js/scenes/unique-mid.js"
+    ]
+  },
+  "files_audit": {
+    "created": [],
+    "modified": [
+      "js/scenes/landmarks.js",
+      "js/scenes/unique-mid.js"
+    ],
+    "deleted": []
+  },
+  "state_and_tasks": {
+    "active_task": "Session handoff complete; all SVG text mojibake fixed and pushed to origin main.",
+    "completed_tasks": [
+      "Audited all <text> elements across all 14 scene modules in js/scenes/",
+      "Replaced double-encoded UTF-8 mojibake on #033 Phoenician Alphabet stele and #087 Einstein formula in js/scenes/landmarks.js with pure ASCII SVG entities",
+      "Replaced double-encoded x-squared glyph on #048 House of Wisdom in js/scenes/unique-mid.js with pure ASCII SVG entity",
+      "Committed both modified files individually (2652814, fdb01c9) and pushed to origin main"
+    ],
+    "pending_tasks": [
+      "Confirm clean rendering of #033, #048, and #087 at http://127.0.0.1:5505 after hard refresh",
+      "Continue any further visual polish requested by the user"
+    ],
+    "blocking_issues": []
+  },
+  "immutable_rules": [
+    "NEVER run this site on localhost:8080 because port 8080 is occupied by the user's muthi police app; always use port 5505 bound to 127.0.0.1.",
+    "Always use pure ASCII numeric entities (e.g. &#915;, &#916;, &#937;, &#178;) instead of raw non-ASCII characters inside SVG <text> tags in .js files to prevent mojibake.",
+    "NEVER place CSS animation classes on the same SVG element as transform=\"translate(...)\"; always nest animated <g> inside an outer positioning <g>.",
+    "Do not introduce Node.js/npm build dependencies.",
+    "Always commit every created, modified, or deleted file individually (one file per commit) and push to origin main."
+  ]
+}
