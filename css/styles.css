@@ -1637,8 +1637,9 @@ body {
 
 .kz-leg-l,
 .kz-leg-r {
-  transform-box: fill-box;
-  transform-origin: top center;
+  /* Articulated leg shafts & feet are driven directly in hip-local SVG coords by js/bird-ai.js */
+  transform-box: view-box;
+  transform-origin: 0 0;
 }
 
 .kz-bird-actor.is-walking .kz-leg-l {
