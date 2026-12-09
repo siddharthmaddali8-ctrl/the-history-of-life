@@ -66,6 +66,63 @@ if (typeof window !== 'undefined') {
   }, { passive: true });
 }
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+// Ensure each bird leg has a hip-anchored <path class="kz-leg-shaft"> and <g class="kz-foot">,
+// automatically upgrading any cached legacy two-<line> leg markup in-place.
+function initBirdLeg(root, idx) {
+  if (!root) return { root: null, shaft: null, foot: null, hipX: idx === 0 ? -4.5 : 4.5 };
+
+  let shaft = root.querySelector('.kz-leg-shaft');
+  let foot = root.querySelector('.kz-foot');
+  let hipX = Number(root.dataset.legX);
+  if (!Number.isFinite(hipX)) hipX = idx === 0 ? -4.5 : 4.5;
+
+  if (!shaft || !foot) {
+    const lines = root.querySelectorAll('line');
+    const shaftLine = lines[0];
+    const x0 = shaftLine ? Number(shaftLine.getAttribute('x1')) || hipX : hipX;
+    const y0 = shaftLine ? Number(shaftLine.getAttribute('y1')) || 14 : 14;
+    const stroke = (shaftLine && shaftLine.getAttribute('stroke')) || '#FFB800';
+    const strokeW = (shaftLine && shaftLine.getAttribute('stroke-width')) || '2.6';
+    hipX = x0;
+
+    root.innerHTML = '';
+    const anchor = document.createElementNS(SVG_NS, 'g');
+    anchor.setAttribute('transform', `translate(${x0}, ${y0})`);
+
+    shaft = document.createElementNS(SVG_NS, 'path');
+    shaft.setAttribute('class', 'kz-leg-shaft');
+    shaft.setAttribute('d', 'M0 0 Q-0.4 4 0 8');
+    shaft.setAttribute('fill', 'none');
+    shaft.setAttribute('stroke', stroke);
+    shaft.setAttribute('stroke-width', strokeW);
+    shaft.setAttribute('stroke-linecap', 'round');
+
+    foot = document.createElementNS(SVG_NS, 'g');
+    foot.setAttribute('class', 'kz-foot');
+    foot.setAttribute('transform', 'translate(0, 8)');
+
+    const toe = document.createElementNS(SVG_NS, 'line');
+    toe.setAttribute('x1', '-3');
+    toe.setAttribute('y1', '0');
+    toe.setAttribute('x2', '4');
+    toe.setAttribute('y2', '0');
+    toe.setAttribute('stroke', stroke);
+    toe.setAttribute('stroke-width', strokeW);
+    toe.setAttribute('stroke-linecap', 'round');
+
+    foot.appendChild(toe);
+    anchor.appendChild(shaft);
+    anchor.appendChild(foot);
+    root.appendChild(anchor);
+  }
+
+  // Subtle depth cue on the far leg so both legs stay distinct as they cross mid-stride
+  if (idx === 0) root.style.opacity = '0.86';
+  return { root, shaft, foot, hipX };
+}
+
 function createBirdAgent(el) {
   const mode = el.dataset.birdMode || 'ground';
   const initDir = Number(el.dataset.birdDir) === -1 ? -1 : 1;
@@ -76,12 +133,10 @@ function createBirdAgent(el) {
   // Stop the legacy CSS loops from fighting the JS rig.
   el.classList.remove('is-walking', 'is-flying');
 
-  const legRoots = [el.querySelector('.kz-leg-l'), el.querySelector('.kz-leg-r')];
-  const legs = legRoots.map((root) => ({
-    root,
-    shaft: root ? root.querySelector('.kz-leg-shaft') : null,
-    foot: root ? root.querySelector('.kz-foot') : null
-  }));
+  const legs = [
+    initBirdLeg(el.querySelector('.kz-leg-l'), 0),
+    initBirdLeg(el.querySelector('.kz-leg-r'), 1)
+  ];
 
   const maxRange = mode === 'fly' ? 58 : mode === 'perch' ? 16 : 40;
   const b = {
@@ -394,7 +449,7 @@ function actWalk(dx, speed) {
       const step = Math.min(total - travelled, speed * pulse * ramp * dt);
       travelled += step;
       b.x = x0 + dir * travelled;
-      b.stride += step / 8.4; // exact 1:1 ground lock for STEP_RADIUS = 4.2 (2 * 4.2 = 8.4)
+      b.stride += step / 10.0; // exact 1:1 ground lock for STEP_RADIUS = 5.0 (2 * 5.0 = 10.0)
       b.y = -(sSin * sSin) * 1.1; // gentle rise at mid-stance passing, lowest at contact
       // Smooth pigeon-like forward-back head rhythm instead of harsh step snaps
       b.leanT = Math.sin(stepPhase * 2) * 2.6 - 1.0;
@@ -674,7 +729,7 @@ function updateCursorFollow(b, dt) {
   const vx = (tx - b.x) * 4.2;
   b.x += vx * dt;
   b.walking = Math.abs(vx) > 2.2;
-  if (b.walking) b.stride += Math.abs(vx * dt) / 8.4;
+  if (b.walking) b.stride += Math.abs(vx * dt) / 10.0;
   const sSin = Math.sin(b.stride * Math.PI);
   b.y = b.walking ? -(sSin * sSin) * 1.0 : 0;
   b.syT = 1 + Math.sin(b.breath) * 0.018;
@@ -777,14 +832,15 @@ function render(b, dt) {
       `rotate(${(b.tilt + b.baseTilt).toFixed(1)}) skewX(${b.lean.toFixed(1)}) translate(0, ${-pivot})`
   );
 
-  // Articulated avian legs: flat planted stance (zero foot-skating), lifted curved swing,
-  // and proper backward aerodynamic tuck under the tail when hopping or flying.
-  springTo(b, 'walkBlend', b.walking ? 1 : 0, 260, 24, dt);
+  // Articulated avian legs: pelvis-centered symmetric left/right strides, flat planted stance
+  // (zero foot-skating), crisp lifted swing with backward avian joint bend, and proper
+  // backward aerodynamic tuck under the tail when hopping or flying.
+  springTo(b, 'walkBlend', b.walking ? 1 : 0, 240, 22, dt);
   const wb = clamp(b.walkBlend, 0, 1);
   const tuck = clamp(b.legTuck, 0, 1);
   const LEG_LEN = 8;
-  const STEP_RADIUS = 4.2;
-  const LIFT_HEIGHT = 3.4;
+  const STEP_RADIUS = 5.0;
+  const LIFT_HEIGHT = 3.8;
 
   if (wb > 0.004 || tuck > 0.004) {
     b.legsAtRest = false;
@@ -793,6 +849,9 @@ function render(b, dt) {
       const leg = b.legs[i];
       if (!leg || !leg.shaft || !leg.foot) continue;
 
+      // In side-profile walking, smoothly center the hip under the pelvis so left & right
+      // steps are 100% symmetric instead of alternating wide-splits and narrow-crosses.
+      const hipShift = -leg.hipX * wb;
       let fx = 0;
       let fy = LEG_LEN;
       let footAngle = 0;
@@ -814,30 +873,32 @@ function render(b, dt) {
           fx = STEP_RADIUS * (-1 + 2 * e);
           lift = LIFT_HEIGHT * arc;
           fy = LEG_LEN - lift;
-          footAngle = 18 * arc;
+          footAngle = 20 * arc;
         }
       }
 
       // Blend walking pose with resting stance
-      let ax = fx * wb;
+      let hx = hipShift;
+      let ax = hipShift + fx * wb;
       let ay = LEG_LEN + (fy - LEG_LEN) * wb;
       let fa = footAngle * wb;
-      let bend = 0.4 + lift * 0.55 * wb;
+      let bend = 0.4 + lift * 0.65 * wb;
 
       // Blend with proper backward airborne tuck (staggered slightly so both legs stay readable)
       if (tuck > 0.004) {
-        const tuckX = i === 0 ? -5.2 : -4.2;
-        const tuckY = i === 0 ? 4.6 : 5.0;
+        const tuckX = i === 0 ? -4.8 : -3.4;
+        const tuckY = i === 0 ? 4.5 : 5.0;
         const tuckAngle = i === 0 ? 38 : 34;
+        hx = hx * (1 - tuck);
         ax = ax * (1 - tuck) + tuckX * tuck;
         ay = ay * (1 - tuck) + tuckY * tuck;
         fa = fa * (1 - tuck) + tuckAngle * tuck;
         bend = bend * (1 - tuck) + 2.2 * tuck;
       }
 
-      const kx = ax * 0.45 - bend;
+      const kx = (hx + ax) * 0.5 - bend;
       const ky = ay * 0.48;
-      leg.shaft.setAttribute('d', `M0 0 Q${kx.toFixed(2)} ${ky.toFixed(2)} ${ax.toFixed(2)} ${ay.toFixed(2)}`);
+      leg.shaft.setAttribute('d', `M${hx.toFixed(2)} 0 Q${kx.toFixed(2)} ${ky.toFixed(2)} ${ax.toFixed(2)} ${ay.toFixed(2)}`);
       leg.foot.setAttribute('transform', `translate(${ax.toFixed(2)}, ${ay.toFixed(2)}) rotate(${fa.toFixed(1)})`);
     }
   } else if (!b.legsAtRest) {
