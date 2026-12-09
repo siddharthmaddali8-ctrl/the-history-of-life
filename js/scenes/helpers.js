@@ -1,7 +1,7 @@
 // Shared Kurzgesagt Flat-Vector Panoramic Primitives (v2.2)
 // CRITICAL: Every CSS animation class (kz-bob, kz-sway, kz-tilt, kz-spin-slow)
 // is placed on an INNER <g> so it NEVER overrides the outer SVG transform="translate(x, y)"!
-import { BIRD_SPECIES, renderBirdSpecies } from './birds.js?v=17';
+import { BIRD_SPECIES, renderBirdSpecies } from './birds.js?v=20';
 
 let birdIndexCounter = 0;
 let currentBirdEvent = null;
