@@ -3,15 +3,33 @@
    ========================================================================== */
 
 :root {
-  --bg-deep: #071021;
-  --bg-navy: #0D1B36;
-  --bg-surface: rgba(13, 27, 54, 0.78);
-  --text-main: #F4F8FF;
+  /* Kurzgesagt Visual Engine Color Tokens */
+  --kz-void-top: #081d2c;
+  --kz-void-bottom: #102348;
+  --kz-cyan: #4dc7eb;
+  --kz-teal: #1896a0;
+  --kz-ocean: #1a66b8;
+  --kz-solar-core: #fff7dc;
+  --kz-solar-gold: #ffc857;
+  --kz-solar-amber: #ff8f4a;
+  --kz-coral: #ff5e7e;
+  --kz-coral-deep: #dc5f6e;
+  --kz-flora: #5fc47a;
+  --kz-flora-deep: #3a9d62;
+  --kz-ochre: #f5c75f;
+  --kz-light: #f1f8ff;
+  --kz-pill-dark: rgba(6, 20, 40, 0.65);
+  --kz-grain-opacity: 0.05;
+
+  --bg-deep: var(--kz-void-top);
+  --bg-navy: var(--kz-void-bottom);
+  --bg-surface: var(--kz-pill-dark);
+  --text-main: var(--kz-light);
   --text-soft: #C0D2F2;
   --text-muted: #7F98C4;
-  --accent-cyan: #00F5D4;
-  --accent-pink: #FF4D79;
-  --accent-gold: #FFB800;
+  --accent-cyan: var(--kz-cyan);
+  --accent-pink: var(--kz-coral);
+  --accent-gold: var(--kz-solar-gold);
   --accent-violet: #9B5CFF;
   --font-display: 'Fredoka', system-ui, -apple-system, sans-serif;
   --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
@@ -55,7 +73,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(circle at 50% 0%, #142B59 0%, var(--bg-deep) 58%, #040914 100%);
+  background: linear-gradient(180deg, var(--kz-void-top) 0%, var(--kz-void-bottom) 62%, #071526 100%);
   color: var(--text-main);
   font-family: var(--font-body);
   line-height: 1.5;
@@ -2148,4 +2166,167 @@ body {
   .minimap-hint {
     display: none;
   }
+}
+
+/* ==========================================================================
+   Kurzgesagt Visual Engine — Subtle Tactile Film Grain & Inspector Controls
+   ========================================================================== */
+.kz-film-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 95;
+  opacity: var(--kz-grain-opacity, 0.05);
+  mix-blend-mode: overlay;
+  background-repeat: repeat;
+  background-size: 220px 220px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='0.9'/%3E%3C/svg%3E");
+}
+
+.btn-engine {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--kz-pill-dark);
+  color: var(--kz-light);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(6, 20, 40, 0.45), inset 0 1px 0 rgba(241, 248, 255, 0.14);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-engine:hover,
+.btn-engine[aria-expanded="true"] {
+  background: rgba(24, 150, 160, 0.42);
+  box-shadow: 0 6px 20px rgba(77, 199, 235, 0.3), inset 0 1px 0 rgba(255, 247, 220, 0.25);
+  transform: translateY(-1px);
+}
+
+.kz-engine-popover {
+  position: fixed;
+  top: 72px;
+  right: 24px;
+  width: 280px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: rgba(6, 20, 40, 0.88);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 42px rgba(4, 12, 26, 0.65), inset 0 1px 0 rgba(241, 248, 255, 0.14);
+  color: var(--kz-light);
+  z-index: 120;
+  transform-origin: top right;
+  animation: kzPopoverPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes kzPopoverPop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.kz-engine-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.kz-engine-title {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--kz-solar-core);
+  letter-spacing: 0.02em;
+}
+
+.kz-engine-close {
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(241, 248, 255, 0.1);
+  color: var(--kz-light);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.kz-engine-close:hover {
+  background: rgba(255, 94, 126, 0.35);
+}
+
+.kz-engine-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.kz-engine-row:last-child {
+  margin-bottom: 0;
+}
+
+.kz-engine-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #C0D2F2;
+}
+
+.kz-engine-label output {
+  font-family: var(--font-display);
+  color: var(--kz-cyan);
+}
+
+.kz-engine-slider {
+  width: 100%;
+  accent-color: var(--kz-cyan);
+  cursor: pointer;
+}
+
+.kz-engine-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.kz-engine-pill {
+  flex: 1;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(77, 199, 235, 0.18);
+  color: var(--kz-light);
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.kz-engine-pill:hover {
+  background: rgba(77, 199, 235, 0.34);
+  transform: translateY(-1px);
+}
+
+.kz-engine-pill.is-active {
+  background: linear-gradient(135deg, var(--kz-solar-gold), var(--kz-solar-amber));
+  color: #081d2c;
+}
+
+/* Depth-layer parallax helper on era landscape backdrop */
+.era-landscape-svg {
+  will-change: transform;
+  transform: translate3d(var(--kz-parallax-x, 0px), 0, 0);
 }
