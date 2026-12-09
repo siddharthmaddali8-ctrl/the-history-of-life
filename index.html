@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=17" />
+  <link rel="stylesheet" href="./css/styles.css?v=22" />
   <link rel="stylesheet" href="./css/intro.css?v=9" />
 </head>
 <body class="intro-active">
@@ -19,6 +19,9 @@
 
   <!-- Live Scroll-Reactive Cosmic Canvas (Parallax Stars, Nebulae, Falling Meteors & Sparks) -->
   <canvas id="cosmic-fx-canvas" class="cosmic-fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Tactile Kurzgesagt Film Grain Overlay (5% opacity) -->
+  <div class="kz-film-grain" aria-hidden="true"></div>
 
   <!-- Compact Top Poster Header & Navigation Bar -->
   <header class="top-hud">
@@ -47,8 +50,39 @@
         <button id="random-event-btn" class="btn-surprise" type="button">
           &#10024; Random
         </button>
+        <button id="engine-controls-btn" class="btn-engine" type="button" aria-expanded="false" aria-controls="kz-engine-popover" title="Inspect lighting, bloom, film grain & deterministic time">
+          &#9881;&#65039; Visuals
+        </button>
       </div>
     </div>
+
+    <!-- Kurzgesagt Visual Engine Inspector Popover -->
+    <aside id="kz-engine-popover" class="kz-engine-popover" hidden aria-label="Visual Engine controls">
+      <div class="kz-engine-header">
+        <span class="kz-engine-title">Visual Engine</span>
+        <button id="engine-close-btn" class="kz-engine-close" type="button" aria-label="Close visual controls">&times;</button>
+      </div>
+      <label class="kz-engine-row">
+        <span class="kz-engine-label">Light Angle <output id="engine-light-out">325&deg;</output></span>
+        <input id="engine-light-slider" class="kz-engine-slider" type="range" min="0" max="360" value="325" />
+      </label>
+      <label class="kz-engine-row">
+        <span class="kz-engine-label">Additive Bloom <output id="engine-bloom-out">100%</output></span>
+        <input id="engine-bloom-slider" class="kz-engine-slider" type="range" min="0" max="150" value="100" />
+      </label>
+      <label class="kz-engine-row">
+        <span class="kz-engine-label">Film Grain <output id="engine-grain-out">5%</output></span>
+        <input id="engine-grain-slider" class="kz-engine-slider" type="range" min="0" max="10" step="0.5" value="5" />
+      </label>
+      <label class="kz-engine-row">
+        <span class="kz-engine-label">Ambient Time <output id="engine-time-out">Live</output></span>
+        <input id="engine-time-slider" class="kz-engine-slider" type="range" min="0" max="60" step="0.1" value="0" />
+      </label>
+      <div class="kz-engine-actions">
+        <button id="engine-play-btn" class="kz-engine-pill is-active" type="button">Live Motion</button>
+        <button id="engine-reset-btn" class="kz-engine-pill" type="button">Reset</button>
+      </div>
+    </aside>
 
     <!-- Search & Era Quick-Glide Pills -->
     <nav class="control-bar" aria-label="Timeline controls">
@@ -222,6 +256,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=21"></script>
+  <script type="module" src="./js/app.js?v=22"></script>
 </body>
 </html>
