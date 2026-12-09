@@ -76,13 +76,21 @@ function createBirdAgent(el) {
   // Stop the legacy CSS loops from fighting the JS rig.
   el.classList.remove('is-walking', 'is-flying');
 
+  const legRoots = [el.querySelector('.kz-leg-l'), el.querySelector('.kz-leg-r')];
+  const legs = legRoots.map((root) => ({
+    root,
+    shaft: root ? root.querySelector('.kz-leg-shaft') : null,
+    foot: root ? root.querySelector('.kz-foot') : null
+  }));
+
   const maxRange = mode === 'fly' ? 58 : mode === 'perch' ? 16 : 40;
   const b = {
     el,
     shadow,
     mode,
     maxRange,
-    legs: [el.querySelector('.kz-leg-l'), el.querySelector('.kz-leg-r')],
+    legs,
+    legsAtRest: true,
     flapWings: Array.from(el.querySelectorAll('.kz-wing-flap')),
     flapAltWings: Array.from(el.querySelectorAll('.kz-wing-flap-alt')),
     flutterWings: Array.from(el.querySelectorAll('.kz-wing-flutter')),
@@ -125,8 +133,8 @@ function createBirdAgent(el) {
 
     // Limbs
     walking: false,
-    legSwing: 0, legSwingV: 0,
-    stride: 0, // distance-driven walk phase
+    walkBlend: 0, walkBlendV: 0,
+    stride: 0, // distance-driven walk phase (1.0 = one half-cycle = 8.4 units)
     legTuck: 0, legTuckV: 0, legTuckT: 0,
     flapPhase: rand(0, TAU),
     flapAmp: 0, flapAmpV: 0, flapAmpT: 0,
@@ -380,16 +388,17 @@ function actWalk(dx, speed) {
     update(b, t, dt) {
       if (travelled >= total) return true;
       const stepPhase = b.stride * Math.PI;
-      const pulse = 0.45 + 0.55 * Math.abs(Math.sin(stepPhase));
-      const ramp = Math.min(1, t / 0.15) * Math.min(1, (total - travelled) / 6 + 0.3);
+      const sSin = Math.sin(stepPhase);
+      const pulse = 0.68 + 0.32 * Math.abs(sSin);
+      const ramp = Math.min(1, t / 0.14) * Math.min(1, (total - travelled) / 6 + 0.32);
       const step = Math.min(total - travelled, speed * pulse * ramp * dt);
       travelled += step;
       b.x = x0 + dir * travelled;
-      b.stride += step / 7; // one leg swing per 7 units travelled
-      b.y = -Math.abs(Math.sin(stepPhase)) * 1.4;
-      // Head thrusts forward then holds while the body catches up
-      b.leanT = Math.sin(stepPhase * 2) > 0 ? -7 : 3;
-      b.tiltT = 3;
+      b.stride += step / 8.4; // exact 1:1 ground lock for STEP_RADIUS = 4.2 (2 * 4.2 = 8.4)
+      b.y = -(sSin * sSin) * 1.1; // gentle rise at mid-stance passing, lowest at contact
+      // Smooth pigeon-like forward-back head rhythm instead of harsh step snaps
+      b.leanT = Math.sin(stepPhase * 2) * 2.6 - 1.0;
+      b.tiltT = 2.5;
       return travelled >= total;
     },
     end(b) {
@@ -665,8 +674,9 @@ function updateCursorFollow(b, dt) {
   const vx = (tx - b.x) * 4.2;
   b.x += vx * dt;
   b.walking = Math.abs(vx) > 2.2;
-  if (b.walking) b.stride += Math.abs(vx * dt) / 6.5;
-  b.y = b.walking ? -Math.abs(Math.sin(b.stride * Math.PI)) * 1.1 : 0;
+  if (b.walking) b.stride += Math.abs(vx * dt) / 8.4;
+  const sSin = Math.sin(b.stride * Math.PI);
+  b.y = b.walking ? -(sSin * sSin) * 1.0 : 0;
   b.syT = 1 + Math.sin(b.breath) * 0.018;
 }
 
@@ -767,12 +777,78 @@ function render(b, dt) {
       `rotate(${(b.tilt + b.baseTilt).toFixed(1)}) skewX(${b.lean.toFixed(1)}) translate(0, ${-pivot})`
   );
 
-  // Legs: swing from stride while walking, tuck back while airborne, rest at 0
-  springTo(b, 'legSwing', b.walking ? Math.sin(b.stride * Math.PI) * 24 : 0, 400, 30, dt);
-  const swing = b.legSwing;
-  const tuck = b.legTuck * -38;
-  if (b.legs[0]) b.legs[0].style.transform = `rotate(${(swing + tuck).toFixed(1)}deg)`;
-  if (b.legs[1]) b.legs[1].style.transform = `rotate(${(-swing + tuck * 0.85).toFixed(1)}deg)`;
+  // Articulated avian legs: flat planted stance (zero foot-skating), lifted curved swing,
+  // and proper backward aerodynamic tuck under the tail when hopping or flying.
+  springTo(b, 'walkBlend', b.walking ? 1 : 0, 260, 24, dt);
+  const wb = clamp(b.walkBlend, 0, 1);
+  const tuck = clamp(b.legTuck, 0, 1);
+  const LEG_LEN = 8;
+  const STEP_RADIUS = 4.2;
+  const LIFT_HEIGHT = 3.4;
+
+  if (wb > 0.004 || tuck > 0.004) {
+    b.legsAtRest = false;
+    const basePhase = b.stride * Math.PI;
+    for (let i = 0; i < 2; i++) {
+      const leg = b.legs[i];
+      if (!leg || !leg.shaft || !leg.foot) continue;
+
+      let fx = 0;
+      let fy = LEG_LEN;
+      let footAngle = 0;
+      let lift = 0;
+
+      if (wb > 0.004) {
+        const u = ((basePhase + i * Math.PI) % TAU + TAU) % TAU;
+        if (u < Math.PI) {
+          // Stance phase: foot stays flat & locked on the ground moving +R -> -R
+          const s = u / Math.PI;
+          fx = STEP_RADIUS * (1 - 2 * s);
+          fy = LEG_LEN - b.y; // counteracts gentle body bob so planted foot stays glued to floor
+          footAngle = 0;
+        } else {
+          // Swing phase: foot lifts cleanly off the ground, avian joint bends back, toes relax
+          const s = (u - Math.PI) / Math.PI;
+          const e = s * s * (3 - 2 * s);
+          const arc = Math.sin(s * Math.PI);
+          fx = STEP_RADIUS * (-1 + 2 * e);
+          lift = LIFT_HEIGHT * arc;
+          fy = LEG_LEN - lift;
+          footAngle = 18 * arc;
+        }
+      }
+
+      // Blend walking pose with resting stance
+      let ax = fx * wb;
+      let ay = LEG_LEN + (fy - LEG_LEN) * wb;
+      let fa = footAngle * wb;
+      let bend = 0.4 + lift * 0.55 * wb;
+
+      // Blend with proper backward airborne tuck (staggered slightly so both legs stay readable)
+      if (tuck > 0.004) {
+        const tuckX = i === 0 ? -5.2 : -4.2;
+        const tuckY = i === 0 ? 4.6 : 5.0;
+        const tuckAngle = i === 0 ? 38 : 34;
+        ax = ax * (1 - tuck) + tuckX * tuck;
+        ay = ay * (1 - tuck) + tuckY * tuck;
+        fa = fa * (1 - tuck) + tuckAngle * tuck;
+        bend = bend * (1 - tuck) + 2.2 * tuck;
+      }
+
+      const kx = ax * 0.45 - bend;
+      const ky = ay * 0.48;
+      leg.shaft.setAttribute('d', `M0 0 Q${kx.toFixed(2)} ${ky.toFixed(2)} ${ax.toFixed(2)} ${ay.toFixed(2)}`);
+      leg.foot.setAttribute('transform', `translate(${ax.toFixed(2)}, ${ay.toFixed(2)}) rotate(${fa.toFixed(1)})`);
+    }
+  } else if (!b.legsAtRest) {
+    b.legsAtRest = true;
+    for (let i = 0; i < 2; i++) {
+      const leg = b.legs[i];
+      if (!leg || !leg.shaft || !leg.foot) continue;
+      leg.shaft.setAttribute('d', 'M0 0 Q-0.4 4 0 8');
+      leg.foot.setAttribute('transform', 'translate(0, 8)');
+    }
+  }
 
   // Wings
   const beat = Math.sin(b.flapPhase);
