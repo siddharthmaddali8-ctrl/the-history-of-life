@@ -2,7 +2,7 @@ import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=6';
 import { renderEventSVG } from './illustrations.js?v=17';
 import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=17';
-import { createCosmicEffects } from './effects.js?v=6';
+import { createCosmicEffects } from './effects.js?v=22';
 import { createBirdAI } from './bird-ai.js?v=21';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
 import { playIntro } from './intro.js?v=6';
@@ -118,11 +118,63 @@ const els = {
   eggsDrawerModal: document.getElementById('eggs-drawer-modal'),
   eggsDrawerClose: document.getElementById('eggs-drawer-close'),
   eggsEraFilters: document.getElementById('eggs-era-filters'),
-  eggsGrid: document.getElementById('eggs-grid')
+  eggsGrid: document.getElementById('eggs-grid'),
+  // Kurzgesagt Visual Engine inspector controls
+  engineBtn: document.getElementById('engine-controls-btn'),
+  enginePopover: document.getElementById('kz-engine-popover'),
+  engineCloseBtn: document.getElementById('engine-close-btn'),
+  engineLightSlider: document.getElementById('engine-light-slider'),
+  engineLightOut: document.getElementById('engine-light-out'),
+  engineBloomSlider: document.getElementById('engine-bloom-slider'),
+  engineBloomOut: document.getElementById('engine-bloom-out'),
+  engineGrainSlider: document.getElementById('engine-grain-slider'),
+  engineGrainOut: document.getElementById('engine-grain-out'),
+  engineTimeSlider: document.getElementById('engine-time-slider'),
+  engineTimeOut: document.getElementById('engine-time-out'),
+  enginePlayBtn: document.getElementById('engine-play-btn'),
+  engineResetBtn: document.getElementById('engine-reset-btn')
 };
 
 const cosmicFx = createCosmicEffects(els.fxCanvas);
 const birdAI = createBirdAI(els.viewport);
+
+// Expose deterministic visual engine API for inspection & frame seeking
+if (typeof window !== 'undefined') {
+  window.__kzVisualEngine = cosmicFx;
+}
+
+// Quintic ease-out camera pan (smooth Kurzgesagt horizontal glide)
+let panRafId = null;
+function cancelCameraPan() {
+  if (panRafId) {
+    cancelAnimationFrame(panRafId);
+    panRafId = null;
+  }
+}
+
+function panCameraTo(targetLeft, durationMs = 740) {
+  cancelCameraPan();
+  const vp = els.viewport;
+  const maxScroll = Math.max(0, vp.scrollWidth - vp.clientWidth);
+  const end = Math.max(0, Math.min(maxScroll, targetLeft));
+  const start = vp.scrollLeft;
+  const dist = end - start;
+  if (Math.abs(dist) < 2) return;
+
+  const t0 = performance.now();
+  const dur = Math.max(280, Math.min(1100, durationMs));
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / dur);
+    const eased = 1 - Math.pow(1 - p, 5); // easeOutQuint
+    vp.scrollLeft = start + dist * eased;
+    if (p < 1) {
+      panRafId = requestAnimationFrame(step);
+    } else {
+      panRafId = null;
+    }
+  };
+  panRafId = requestAnimationFrame(step);
+}
 
 function getFilteredEvents() {
   const q = state.searchQuery.trim().toLowerCase();
@@ -352,14 +404,14 @@ function renderEraPills() {
 
 function jumpToEra(eraId) {
   if (eraId === 'all') {
-    els.viewport.scrollTo({ left: 0, behavior: 'smooth' });
+    panCameraTo(0, 780);
     cosmicFx.spawnBurst(4);
     return;
   }
   const seg = els.timelineRoot.querySelector(`.era-segment[data-era-id="${eraId}"]`);
   if (seg) {
     const targetLeft = Math.max(0, seg.offsetLeft - 48);
-    els.viewport.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    panCameraTo(targetLeft, 780);
     cosmicFx.setEra(eraId);
     cosmicFx.spawnBurst(5);
   }
@@ -512,18 +564,22 @@ function bindHorizontalInteractions() {
   const vp = els.viewport;
   let lastScrollLeft = 0;
 
-  // 1. Scroll listener -> drives parallax stars, falling meteors & minimap
+  // 1. Scroll listener -> drives parallax stars, depth terrain, falling meteors & minimap
   vp.addEventListener('scroll', () => {
     const current = vp.scrollLeft;
     const delta = current - lastScrollLeft;
     lastScrollLeft = current;
     cosmicFx.onScroll(current, delta);
+    // Subtle mid-ground terrain parallax offset (bounded so era landscapes never show seams)
+    const parallaxShift = Math.sin(current * 0.0014) * 18;
+    els.timelineRoot.style.setProperty('--kz-parallax-x', `${parallaxShift.toFixed(1)}px`);
     updateMinimapAndVisibleEra();
   }, { passive: true });
 
   // 2. Smooth Mouse Wheel -> Horizontal Glide!
   vp.addEventListener('wheel', (e) => {
     if (!els.modal.hidden) return;
+    cancelCameraPan();
     // Allow natural horizontal trackpad scroll, or convert vertical wheel to horizontal
     const dominantDelta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
     if (dominantDelta !== 0) {
@@ -540,6 +596,7 @@ function bindHorizontalInteractions() {
 
   vp.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
+    cancelCameraPan();
     isDown = true;
     moved = false;
     startX = e.pageX;
@@ -702,6 +759,107 @@ function bindEvents() {
   });
 
   window.addEventListener('resize', updateMinimapAndVisibleEra);
+  bindVisualEngineControls();
+}
+
+function bindVisualEngineControls() {
+  if (!els.engineBtn || !els.enginePopover) return;
+
+  const setOpen = (open) => {
+    els.enginePopover.hidden = !open;
+    els.engineBtn.setAttribute('aria-expanded', String(open));
+  };
+
+  els.engineBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setOpen(els.enginePopover.hidden);
+  });
+
+  if (els.engineCloseBtn) {
+    els.engineCloseBtn.addEventListener('click', () => setOpen(false));
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!els.enginePopover.hidden && !els.enginePopover.contains(e.target) && e.target !== els.engineBtn) {
+      setOpen(false);
+    }
+  });
+
+  if (els.engineLightSlider) {
+    els.engineLightSlider.addEventListener('input', () => {
+      const deg = Number(els.engineLightSlider.value);
+      cosmicFx.setLightAngle(deg);
+      if (els.engineLightOut) els.engineLightOut.textContent = `${deg}\u00B0`;
+    });
+  }
+
+  if (els.engineBloomSlider) {
+    els.engineBloomSlider.addEventListener('input', () => {
+      const pct = Number(els.engineBloomSlider.value);
+      cosmicFx.setBloom(pct / 100);
+      if (els.engineBloomOut) els.engineBloomOut.textContent = `${pct}%`;
+    });
+  }
+
+  if (els.engineGrainSlider) {
+    els.engineGrainSlider.addEventListener('input', () => {
+      const pct = Number(els.engineGrainSlider.value);
+      document.documentElement.style.setProperty('--kz-grain-opacity', (pct / 100).toFixed(3));
+      if (els.engineGrainOut) els.engineGrainOut.textContent = `${pct}%`;
+    });
+  }
+
+  if (els.engineTimeSlider) {
+    els.engineTimeSlider.addEventListener('input', () => {
+      const t = Number(els.engineTimeSlider.value);
+      cosmicFx.seek(t);
+      if (els.engineTimeOut) els.engineTimeOut.textContent = `${t.toFixed(1)}s`;
+      if (els.enginePlayBtn) {
+        els.enginePlayBtn.classList.remove('is-active');
+        els.enginePlayBtn.textContent = 'Resume Live';
+      }
+    });
+  }
+
+  if (els.enginePlayBtn) {
+    els.enginePlayBtn.addEventListener('click', () => {
+      const st = cosmicFx.getState();
+      if (st.paused) {
+        cosmicFx.resume();
+        els.enginePlayBtn.classList.add('is-active');
+        els.enginePlayBtn.textContent = 'Live Motion';
+        if (els.engineTimeOut) els.engineTimeOut.textContent = 'Live';
+      } else {
+        const snap = Number((st.ambientTime % 60).toFixed(1));
+        cosmicFx.seek(snap);
+        if (els.engineTimeSlider) els.engineTimeSlider.value = String(snap);
+        if (els.engineTimeOut) els.engineTimeOut.textContent = `${snap.toFixed(1)}s`;
+        els.enginePlayBtn.classList.remove('is-active');
+        els.enginePlayBtn.textContent = 'Resume Live';
+      }
+    });
+  }
+
+  if (els.engineResetBtn) {
+    els.engineResetBtn.addEventListener('click', () => {
+      cosmicFx.setLightAngle(325);
+      cosmicFx.setBloom(1);
+      cosmicFx.resume();
+      document.documentElement.style.setProperty('--kz-grain-opacity', '0.05');
+      if (els.engineLightSlider) els.engineLightSlider.value = '325';
+      if (els.engineLightOut) els.engineLightOut.textContent = '325\u00B0';
+      if (els.engineBloomSlider) els.engineBloomSlider.value = '100';
+      if (els.engineBloomOut) els.engineBloomOut.textContent = '100%';
+      if (els.engineGrainSlider) els.engineGrainSlider.value = '5';
+      if (els.engineGrainOut) els.engineGrainOut.textContent = '5%';
+      if (els.engineTimeSlider) els.engineTimeSlider.value = '0';
+      if (els.engineTimeOut) els.engineTimeOut.textContent = 'Live';
+      if (els.enginePlayBtn) {
+        els.enginePlayBtn.classList.add('is-active');
+        els.enginePlayBtn.textContent = 'Live Motion';
+      }
+    });
+  }
 }
 
 function init() {
