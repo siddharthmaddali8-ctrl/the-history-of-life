@@ -118,8 +118,8 @@ function initBirdLeg(root, idx) {
     root.appendChild(anchor);
   }
 
-  // Subtle depth cue on the far leg so both legs stay distinct as they cross mid-stride
-  if (idx === 0) root.style.opacity = '0.86';
+  // Keep both legs 100% solid & opaque so background terrain never bleeds through
+  root.style.opacity = '';
   return { root, shaft, foot, hipX };
 }
 
