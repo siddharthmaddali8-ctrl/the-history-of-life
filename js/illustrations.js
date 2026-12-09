@@ -108,27 +108,14 @@ export function renderEventSVG(event, variant = 'panorama') {
           <stop offset="100%" stop-color="#1B366B"/>
         </linearGradient>
         <filter id="${uid}-depth" x="-12%" y="-12%" width="124%" height="128%" color-interpolation-filters="sRGB">
-          <!-- Crisp Kurzgesagt lower-undertone cel-shading (two-step darker bottom band clipped strictly inside every diorama silhouette!) -->
-          <feOffset in="SourceAlpha" dx="-1.6" dy="-5.5" result="shiftUp1"/>
-          <feComposite in="SourceAlpha" in2="shiftUp1" operator="out" result="lowerBand1"/>
-          <feFlood flood-color="#071021" flood-opacity="0.26" result="shadeColor1"/>
-          <feComposite in="shadeColor1" in2="lowerBand1" operator="in" result="celShade1"/>
-
-          <feOffset in="SourceAlpha" dx="-2.2" dy="-12" result="shiftUp2"/>
-          <feComposite in="SourceAlpha" in2="shiftUp2" operator="out" result="lowerBand2"/>
-          <feFlood flood-color="#071021" flood-opacity="0.13" result="shadeColor2"/>
-          <feComposite in="shadeColor2" in2="lowerBand2" operator="in" result="celShade2"/>
-
-          <!-- Subtle sunlit top-left Kurzgesagt rim highlight -->
-          <feOffset in="SourceAlpha" dx="1.2" dy="2.5" result="shiftDown"/>
+          <!-- Subtle sunlit top-left Kurzgesagt rim highlight (zero dark bottom-smudge over bird legs!) -->
+          <feOffset in="SourceAlpha" dx="1.2" dy="2.2" result="shiftDown"/>
           <feComposite in="SourceAlpha" in2="shiftDown" operator="out" result="upperRim"/>
-          <feFlood flood-color="#FFF8E7" flood-opacity="0.14" result="rimColor"/>
+          <feFlood flood-color="#FFF8E7" flood-opacity="0.12" result="rimColor"/>
           <feComposite in="rimColor" in2="upperRim" operator="in" result="celRim"/>
 
           <feMerge result="shaded">
             <feMergeNode in="SourceGraphic"/>
-            <feMergeNode in="celShade2"/>
-            <feMergeNode in="celShade1"/>
             <feMergeNode in="celRim"/>
           </feMerge>
           <feDropShadow in="shaded" dx="1.5" dy="3.5" stdDeviation="2.2" flood-color="#050B18" flood-opacity="0.34"/>
