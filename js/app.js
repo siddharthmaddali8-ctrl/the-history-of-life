@@ -170,9 +170,6 @@ const els = {
   filterModePills: document.getElementById('filter-mode-pills'),
   favCountBadge: document.getElementById('fav-count-badge'),
   cinemaToggleBtn: document.getElementById('cinema-toggle-btn'),
-  cinemaCaptionBar: document.getElementById('cinema-caption-bar'),
-  cinemaCaptionEra: document.getElementById('cinema-caption-era'),
-  cinemaCaptionText: document.getElementById('cinema-caption-text'),
   timescaleToggleBtn: document.getElementById('timescale-toggle-btn'),
   timescalePanel: document.getElementById('timescale-panel'),
   modalFavBtn: document.getElementById('modal-fav-btn'),
@@ -1171,36 +1168,6 @@ function bindNewKurzgesagtFeatures() {
       els.cinemaToggleBtn.classList.remove('is-active');
       els.cinemaToggleBtn.innerHTML = '&#9654; Auto-Glide';
     }
-    if (els.cinemaCaptionBar) els.cinemaCaptionBar.hidden = true;
-  }
-
-  function updateCinemaCaption() {
-    if (!els.cinemaCaptionBar) return;
-    const centerX = els.viewport.scrollLeft + els.viewport.clientWidth * 0.45;
-    let closest = null;
-    let bestDist = Infinity;
-    els.timelineRoot.querySelectorAll('.pano-node').forEach((n) => {
-      const mid = n.offsetLeft + n.offsetWidth * 0.5;
-      const d = Math.abs(mid - centerX);
-      if (d < bestDist) {
-        bestDist = d;
-        closest = n;
-      }
-    });
-    if (closest) {
-      const evId = Number(closest.dataset.eventId);
-      const ev = ALL_EVENTS.find((e) => e.id === evId);
-      if (ev) {
-        const era = getEraForEvent(ev);
-        if (els.cinemaCaptionEra) {
-          els.cinemaCaptionEra.textContent = `${era.shortName || era.name} • ${ev.date}`;
-          els.cinemaCaptionEra.style.color = era.color;
-        }
-        if (els.cinemaCaptionText) {
-          els.cinemaCaptionText.textContent = `${ev.title} — ${ev.brief}`;
-        }
-      }
-    }
   }
 
   function stepCinema(nowMs) {
@@ -1216,7 +1183,6 @@ function bindNewKurzgesagtFeatures() {
       return;
     }
     vp.scrollLeft += 78 * dt;
-    updateCinemaCaption();
     cinemaRaf = requestAnimationFrame(stepCinema);
   }
 
@@ -1229,8 +1195,6 @@ function bindNewKurzgesagtFeatures() {
       els.cinemaToggleBtn.classList.add('is-active');
       els.cinemaToggleBtn.innerHTML = '&#9208; Pause Glide';
     }
-    if (els.cinemaCaptionBar) els.cinemaCaptionBar.hidden = false;
-    updateCinemaCaption();
     cinemaRaf = requestAnimationFrame(stepCinema);
   }
 
