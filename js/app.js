@@ -2,10 +2,10 @@ import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=6';
 import { renderEventSVG } from './illustrations.js?v=25';
 import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=25';
-import { createCosmicEffects } from './effects.js?v=22';
+import { createCosmicEffects } from './effects.js?v=23';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
-import { playIntro } from './intro.js?v=6';
+import { playIntro } from './intro.js?v=7';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
 const EGGS_STORAGE_KEY = 'history_of_life_eggs_v1';
@@ -576,30 +576,62 @@ function bindHorizontalInteractions() {
     updateMinimapAndVisibleEra();
   }, { passive: true });
 
-  // 2. Smooth Mouse Wheel -> Horizontal Glide!
+  // 2. Apple-Fluid Interruptible Inertia Wheel -> Horizontal Glide!
+  const prefersReduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let wheelVel = 0;
+  let inertiaRaf = null;
+
+  function stopInertia() {
+    wheelVel = 0;
+    if (inertiaRaf) {
+      cancelAnimationFrame(inertiaRaf);
+      inertiaRaf = null;
+    }
+  }
+
+  function runInertia() {
+    if (Math.abs(wheelVel) < 0.35) {
+      stopInertia();
+      return;
+    }
+    vp.scrollLeft += wheelVel;
+    wheelVel *= 0.88;
+    inertiaRaf = requestAnimationFrame(runInertia);
+  }
+
   vp.addEventListener('wheel', (e) => {
     if (!els.modal.hidden) return;
     cancelCameraPan();
-    // Allow natural horizontal trackpad scroll, or convert vertical wheel to horizontal
     const dominantDelta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
     if (dominantDelta !== 0) {
       e.preventDefault();
-      vp.scrollLeft += dominantDelta * 1.35;
+      if (prefersReduced()) {
+        vp.scrollLeft += dominantDelta * 1.25;
+        return;
+      }
+      // Smooth interruptible momentum impulse
+      wheelVel = Math.max(-95, Math.min(95, wheelVel + dominantDelta * 0.24));
+      if (!inertiaRaf) inertiaRaf = requestAnimationFrame(runInertia);
     }
   }, { passive: false });
 
-  // 3. Click-and-Drag Panning
+  // 3. Click-and-Drag Panning with Velocity Throw (Apple-Fluid Interruptible Physics)
   let isDown = false;
   let startX = 0;
   let startScrollLeft = 0;
   let moved = false;
+  let lastDragX = 0;
+  let dragVel = 0;
 
   vp.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
     cancelCameraPan();
+    stopInertia();
     isDown = true;
     moved = false;
     startX = e.pageX;
+    lastDragX = e.pageX;
+    dragVel = 0;
     startScrollLeft = vp.scrollLeft;
     vp.classList.add('is-grabbing');
     els.timelineRoot.dataset.dragging = 'false';
@@ -608,11 +640,13 @@ function bindHorizontalInteractions() {
   window.addEventListener('mousemove', (e) => {
     if (!isDown) return;
     const dx = e.pageX - startX;
+    dragVel = (lastDragX - e.pageX) * 0.85;
+    lastDragX = e.pageX;
     if (Math.abs(dx) > 6) {
       moved = true;
       els.timelineRoot.dataset.dragging = 'true';
     }
-    vp.scrollLeft = startScrollLeft - dx * 1.15;
+    vp.scrollLeft = startScrollLeft - dx * 1.12;
   });
 
   window.addEventListener('mouseup', () => {
@@ -620,6 +654,10 @@ function bindHorizontalInteractions() {
     isDown = false;
     vp.classList.remove('is-grabbing');
     if (moved) {
+      if (!prefersReduced() && Math.abs(dragVel) > 1.5) {
+        wheelVel = Math.max(-75, Math.min(75, dragVel));
+        if (!inertiaRaf) inertiaRaf = requestAnimationFrame(runInertia);
+      }
       setTimeout(() => {
         els.timelineRoot.dataset.dragging = 'false';
       }, 40);
