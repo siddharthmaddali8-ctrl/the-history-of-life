@@ -24,9 +24,9 @@ import {
   bindTalkingBirds,
   createNarrator,
   createAchievements
-} from './delight.js?v=1';
+} from './delight.js?v=2';
 import { createWorldMap } from './world-map.js?v=1';
-import { createStoryTrailsController } from './story-trails.js?v=2';
+import { createStoryTrailsController } from './story-trails.js?v=3';
 import { FUTURE_ERA, FUTURE_EVENTS } from './future-era.js?v=1';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
@@ -1240,9 +1240,32 @@ function bindNewKurzgesagtFeatures() {
     const on = kzAudio.isEnabled();
     els.soundToggleBtn.setAttribute('aria-pressed', String(on));
     els.soundToggleBtn.classList.toggle('is-on', on);
-    els.soundToggleBtn.innerHTML = on ? '&#128266; Sound' : '&#128263; Sound';
+    els.soundToggleBtn.innerHTML = on ? '&#128266;' : '&#128263;';
   };
   syncSoundUI();
+
+  // Clean "More" HUD dropdown popover toggle
+  const moreBtn = document.getElementById('more-menu-btn');
+  const morePopover = document.getElementById('hud-more-popover');
+  if (moreBtn && morePopover) {
+    moreBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const opening = morePopover.hidden;
+      morePopover.hidden = !opening;
+      moreBtn.setAttribute('aria-expanded', String(opening));
+      kzAudio.playClick();
+    });
+    morePopover.addEventListener('click', () => {
+      morePopover.hidden = true;
+      moreBtn.setAttribute('aria-expanded', 'false');
+    });
+    document.addEventListener('click', (e) => {
+      if (!morePopover.hidden && !morePopover.contains(e.target) && e.target !== moreBtn) {
+        morePopover.hidden = true;
+        moreBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
 
   if (els.soundToggleBtn) {
     els.soundToggleBtn.addEventListener('click', () => {
