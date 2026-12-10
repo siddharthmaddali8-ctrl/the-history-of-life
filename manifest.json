@@ -1,0 +1,18 @@
+{
+  "name": "The History of Life — Kurzgesagt Panorama",
+  "short_name": "History of Life",
+  "description": "Glide horizontally through 110 defining milestones of human history from the Control of Fire to AI in an interactive Kurzgesagt-style panorama.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#081d2c",
+  "theme_color": "#081d2c",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
