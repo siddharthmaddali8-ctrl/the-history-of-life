@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=27" />
+  <link rel="stylesheet" href="./css/styles.css?v=28" />
   <link rel="stylesheet" href="./css/intro.css?v=10" />
 </head>
 <body class="intro-active">
@@ -49,6 +49,12 @@
         </button>
         <button id="random-event-btn" class="btn-surprise" type="button">
           &#10024; Random
+        </button>
+        <button id="quiz-open-btn" class="btn-quiz" type="button" title="Play Guess the Era Quiz & unlock the Golden Kurzgesagt Owl!">
+          &#127918; Quiz
+        </button>
+        <button id="sound-toggle-btn" class="btn-sound" type="button" aria-pressed="false" title="Toggle Kurzgesagt synth soundscape & UI chimes">
+          &#128263; Sound
         </button>
         <button id="engine-controls-btn" class="btn-engine" type="button" aria-expanded="false" aria-controls="kz-engine-popover" title="Inspect lighting, bloom, film grain & deterministic time">
           &#9881;&#65039; Visuals
@@ -96,6 +102,11 @@
         />
         <button id="clear-search-btn" class="clear-search" type="button" hidden aria-label="Clear search">&times;</button>
       </div>
+      <div class="filter-mode-pills" id="filter-mode-pills" role="group" aria-label="Filter milestones">
+        <button type="button" class="filter-mode-btn is-active" data-filter="all">All</button>
+        <button type="button" class="filter-mode-btn" data-filter="favorites">&#9733; Saved <span id="fav-count-badge">0</span></button>
+        <button type="button" class="filter-mode-btn" data-filter="unexplored">Unexplored</button>
+      </div>
       <div class="era-pills" id="era-pills" role="tablist" aria-label="Jump to historical era"></div>
     </nav>
 
@@ -130,14 +141,30 @@
       <button id="empty-reset-btn" class="btn-surprise" type="button">Reset Search</button>
     </div>
 
+    <!-- Floating Kurzgesagt Cinema Auto-Glide Narration Banner -->
+    <div id="cinema-caption-bar" class="cinema-caption-bar" hidden aria-live="polite">
+      <span class="cinema-live-dot"></span>
+      <span id="cinema-caption-era" class="cinema-caption-era">Dawn of Fire &amp; Stone</span>
+      <span id="cinema-caption-text" class="cinema-caption-text">Gliding through 1.5 million years of human history...</span>
+    </div>
+
     <!-- Interactive Bottom Rainbow Minimap Scrubber -->
     <div class="minimap-hud" id="minimap-hud">
       <div class="minimap-info">
         <span class="minimap-era-dot" id="minimap-era-dot"></span>
         <strong id="minimap-era-name">Dawn of Fire &amp; Stone</strong>
         <span class="minimap-hint">Scroll wheel, drag, or scrub the rainbow bar &larr; &rarr;</span>
+        <div class="minimap-tools">
+          <button id="cinema-toggle-btn" class="minimap-tool-btn" type="button" aria-pressed="false" title="Auto-glide documentary cinema mode">
+            &#9654; Auto-Glide
+          </button>
+          <button id="timescale-toggle-btn" class="minimap-tool-btn" type="button" aria-expanded="false" title="Compare Story Scale vs True 1.5M-Year Time Scale">
+            &#9203; Time Scale
+          </button>
+        </div>
       </div>
       <div class="minimap-scrubber" id="minimap-scrubber" role="slider" aria-label="Timeline position scrubber" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></div>
+      <div id="timescale-panel" class="timescale-panel" hidden></div>
     </div>
   </main>
 
@@ -174,6 +201,12 @@
           <button id="modal-anim-toggle" class="modal-anim-btn" type="button" title="Toggle animation">
             &#9208; Pause
           </button>
+          <button id="modal-fav-btn" class="modal-anim-btn modal-fav-btn" type="button" aria-pressed="false" title="Bookmark this milestone">
+            &#9734; Save
+          </button>
+          <button id="modal-postcard-btn" class="modal-anim-btn modal-postcard-btn" type="button" title="Download high-res Kurzgesagt milestone postcard PNG">
+            &#128248; Postcard
+          </button>
         </div>
       </div>
 
@@ -207,6 +240,9 @@
           <div class="nutshell-label">&#128161; IN A NUTSHELL</div>
           <p id="modal-nutshell"></p>
         </aside>
+
+        <!-- Butterfly-Effect Causal Connections -->
+        <section id="modal-connections" class="modal-connections" aria-label="Connected milestones"></section>
 
         <div class="modal-nav">
           <button id="modal-prev" class="modal-nav-btn" type="button">
@@ -256,6 +292,27 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=29"></script>
+  <!-- Interactive "Guess the Era" Timeline Quiz Modal -->
+  <div id="quiz-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quiz-title" hidden>
+    <div class="quiz-card">
+      <button id="quiz-close" class="modal-close" type="button" aria-label="Close quiz">&times;</button>
+      <div class="quiz-header">
+        <span class="quiz-badge">&#127918; KURZGESAGT TIMELINE QUIZ</span>
+        <span id="quiz-streak" class="quiz-streak">Streak: 0 &bull; Best: 0</span>
+      </div>
+      <div id="quiz-owl-badge" class="quiz-owl-badge" hidden>&#129417; Golden Kurzgesagt Owl Unlocked!</div>
+      <h2 id="quiz-title" class="quiz-title">Guess the Historical Era</h2>
+      <div id="quiz-art" class="quiz-art-stage"></div>
+      <p id="quiz-clue" class="quiz-clue"></p>
+      <div id="quiz-options" class="quiz-options"></div>
+      <div id="quiz-feedback" class="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button id="quiz-jump-btn" class="btn-engine" type="button">Glide to Diorama &rarr;</button>
+        <button id="quiz-next-btn" class="btn-surprise" type="button" hidden>Next Diorama &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js?v=30"></script>
 </body>
 </html>
