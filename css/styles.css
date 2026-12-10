@@ -2342,21 +2342,165 @@ body {
 
 .pano-pin {
   transition:
-    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.22s ease,
+    border-color 0.22s ease;
+  overflow: hidden;
 }
 
-.pano-event:hover .pano-pin {
-  transform: translate3d(0, -4px, 0) scale(1.025);
+/* Soft Kurzgesagt sunlit directional sheen gliding across plaques on hover */
+.pano-pin::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--mx, 35%) var(--my, 25%),
+    rgba(255, 247, 220, 0.26) 0%,
+    rgba(77, 199, 235, 0.1) 38%,
+    rgba(8, 29, 44, 0) 70%
+  );
+  transition: opacity 0.22s ease;
 }
 
-.pano-diorama {
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), filter 0.32s ease;
+.pano-node:hover .pano-pin::after,
+.pano-node:focus-visible .pano-pin::after {
+  opacity: 1;
 }
 
-.pano-event:hover .pano-diorama {
-  transform: translate3d(0, -3px, 0) scale(1.03);
-  filter: drop-shadow(0 12px 26px rgba(77, 199, 235, 0.22));
+/* ==========================================================================
+   3D Spatial Diorama Stage & Multi-Plane Kurzgesagt Parallax Depth
+   ========================================================================== */
+.pano-node {
+  perspective: 960px;
+}
+
+.pano-art {
+  transform-style: preserve-3d;
+  will-change: transform, filter;
+  transform: perspective(960px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+}
+
+.pano-node.is-tilting .pano-art {
+  transition: transform 0.08s linear, filter 0.24s ease;
+}
+
+.pano-node:hover .pano-art,
+.pano-node:focus-visible .pano-art {
+  transform: perspective(960px) translate3d(0, -10px, 18px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.065);
+  filter:
+    drop-shadow(0 18px 28px rgba(4, 10, 24, 0.55))
+    drop-shadow(0 0 22px color-mix(in srgb, var(--node-color) 55%, transparent));
+}
+
+/* Internal SVG 4-plane depth parallax inside every single diorama */
+.kz-plane {
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.pano-node.is-tilting .kz-plane,
+.modal-illustration.is-tilting .kz-plane {
+  transition: transform 0.08s linear;
+}
+
+.pano-node:hover .kz-plane-far,
+.modal-illustration:hover .kz-plane-far {
+  transform: translate3d(calc(var(--tx, 0px) * -0.45), calc(var(--ty, 0px) * -0.45), 0);
+}
+
+.pano-node:hover .kz-plane-mid,
+.modal-illustration:hover .kz-plane-mid {
+  transform: translate3d(calc(var(--tx, 0px) * -0.18), calc(var(--ty, 0px) * -0.18), 0);
+}
+
+.pano-node:hover .kz-plane-shadow,
+.modal-illustration:hover .kz-plane-shadow {
+  transform: translate3d(calc(var(--tx, 0px) * -0.32), calc(var(--ty, 0px) * 0.12), 0);
+}
+
+.pano-node:hover .kz-plane-hero,
+.modal-illustration:hover .kz-plane-hero {
+  transform: translate3d(calc(var(--tx, 0px) * 0.42), calc(var(--ty, 0px) * 0.35), 0);
+}
+
+.pano-node:hover .kz-plane-fore,
+.modal-illustration:hover .kz-plane-fore {
+  transform: translate3d(calc(var(--tx, 0px) * 0.85), calc(var(--ty, 0px) * 0.7), 0);
+}
+
+/* 3D Hero Diorama Stage inside the Deep-Dive Modal */
+.modal-illustration {
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.modal-illustration .kz-svg-hero {
+  will-change: transform, filter;
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 22px 36px rgba(4, 10, 24, 0.6));
+}
+
+.modal-illustration.is-tilting .kz-svg-hero {
+  transition: transform 0.08s linear;
+}
+
+/* ==========================================================================
+   Whole-Site Volumetric Kurzgesagt Shading (Matching Intro Globe Lighting)
+   Top-left sunlit warm rim + deep navy underside shade + soft radial depth
+   ========================================================================== */
+.era-ribbon-svg {
+  filter: drop-shadow(0 12px 24px rgba(4, 10, 26, 0.58)) drop-shadow(0 -2px 10px rgba(77, 199, 235, 0.14));
+}
+
+.era-ribbon-label {
+  box-shadow:
+    0 8px 20px rgba(4, 10, 24, 0.42),
+    inset 0 1.5px 0 rgba(255, 247, 220, 0.35),
+    inset 0 -3px 0 rgba(6, 20, 40, 0.25);
+}
+
+.stat-pill,
+.search-box input,
+.minimap-hud {
+  box-shadow:
+    0 10px 26px rgba(4, 10, 24, 0.44),
+    inset 0 1.5px 0 rgba(255, 247, 220, 0.16),
+    inset 0 -3px 0 rgba(4, 10, 24, 0.38);
+}
+
+.btn-fx,
+.btn-surprise,
+.btn-eggs,
+.btn-birds,
+.btn-engine,
+.era-pill {
+  box-shadow:
+    0 6px 18px rgba(4, 10, 24, 0.36),
+    inset 0 1.5px 0 rgba(255, 247, 220, 0.24),
+    inset 0 -2.5px 0 rgba(4, 10, 24, 0.28);
+}
+
+.modal-card,
+.egg-modal-card,
+.eggs-drawer-card {
+  box-shadow:
+    0 28px 68px rgba(3, 8, 22, 0.78),
+    0 0 42px rgba(77, 199, 235, 0.14),
+    inset 0 1.5px 0 rgba(255, 247, 220, 0.22),
+    inset 0 -4px 0 rgba(4, 10, 24, 0.45);
+}
+
+.civ-bar-fill {
+  box-shadow:
+    0 4px 14px rgba(4, 10, 24, 0.35),
+    inset 0 2px 0 rgba(255, 247, 220, 0.32),
+    inset 0 -2px 0 rgba(4, 10, 24, 0.28);
 }
 
 .modal-backdrop:not([hidden]) .modal-card,
@@ -2386,12 +2530,17 @@ body {
   .stage-nav-arrow,
   .kz-engine-pill,
   .pano-pin,
-  .pano-diorama {
+  .pano-art,
+  .kz-plane,
+  .modal-illustration .kz-svg-hero {
     transition: none !important;
   }
 
-  .pano-event:hover .pano-pin,
-  .pano-event:hover .pano-diorama {
+  .pano-node:hover .pano-pin,
+  .pano-node:hover .pano-art,
+  .pano-node:hover .kz-plane,
+  .modal-illustration:hover .kz-plane,
+  .modal-illustration .kz-svg-hero {
     transform: none !important;
   }
 
