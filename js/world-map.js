@@ -18,11 +18,11 @@ export const WORLD_REGIONS = [
 // Exact & keyword-matched [x, y] coordinates on the 1000x520 Kurzgesagt projection
 const LOCATION_PATTERNS = [
   // Off-world, Space & Future
-  [/moon|tranquility/i, 872, 74],
-  [/mars|martian/i, 922, 92],
-  [/lagrange|l2|voyager|interstellar|orion|milky way|dyson|solar system/i, 902, 58],
+  [/moon|tranquility/i, 916, 56],
+  [/mars|martian/i, 950, 72],
+  [/lagrange|l2|voyager|interstellar|orion|milky way|dyson|solar system/i, 936, 46],
   [/orbit|baikonur/i, 660, 148],
-  [/global & orbit|planet earth & beyond/i, 854, 108],
+  [/global & orbit|planet earth & beyond/i, 908, 82],
 
   // Americas
   [/kitty hawk|north carolina/i, 254, 206],
@@ -99,7 +99,7 @@ export function getEventCoordinates(event) {
 
   const h = hashId(event?.id || loc.length);
   const angle = ((h % 360) * Math.PI) / 180;
-  const radius = 3 + (h % 11);
+  const radius = 2 + (h % 7);
   return {
     x: Math.max(24, Math.min(MAP_WIDTH - 24, +(baseX + Math.cos(angle) * radius).toFixed(1))),
     y: Math.max(24, Math.min(MAP_HEIGHT - 24, +(baseY + Math.sin(angle) * radius).toFixed(1)))
@@ -107,181 +107,361 @@ export function getEventCoordinates(event) {
 }
 
 function renderWorldMapArtSVG() {
+  // Green & desert continents across the full 1000x520 Kurzgesagt projection
   const landShapes = `
-    <!-- North & Central America -->
-    <path d="M58 118 L96 102 L148 96 L196 92 L248 96 L282 114 L294 134 L276 144 L264 136 L246 148 L268 164 L296 168 L286 184 L264 202 L248 224 L236 226 L232 214 L216 218 L206 234 L216 254 L236 266 L248 278 L236 284 L214 268 L188 250 L166 226 L146 194 L126 158 L98 142 L68 140 Z"/>
-    <!-- Greenland -->
-    <path d="M294 64 L344 52 L386 64 L394 90 L368 116 L328 124 L302 104 Z"/>
-    <!-- Caribbean (Cuba & Hispaniola) -->
-    <path d="M236 238 L266 236 L274 244 L244 248 Z"/>
-    <path d="M278 246 L296 246 L298 254 L280 254 Z"/>
-    <!-- South America -->
-    <path d="M248 286 L284 282 L322 296 L354 326 L360 356 L336 392 L310 426 L292 464 L276 468 L266 436 L256 384 L242 336 Z"/>
-    <!-- UK & Ireland -->
-    <path d="M460 132 L472 128 L478 144 L474 160 L460 158 Z"/>
-    <path d="M446 142 L455 140 L456 152 L446 152 Z"/>
-    <!-- Europe (Iberia, France, Central Europe, Italy, Balkans, Scandinavia) -->
-    <path d="M450 186 L468 176 L490 160 L504 146 L508 118 L534 98 L568 98 L576 116 L552 130 L534 128 L528 144 L548 146 L574 144 L584 166 L568 192 L556 208 L544 206 L542 192 L528 184 L528 202 L516 206 L510 188 L492 184 L476 196 L454 198 Z"/>
-    <!-- Africa -->
-    <path d="M446 232 L474 214 L518 214 L558 220 L578 232 L592 262 L614 276 L602 304 L584 334 L568 378 L546 418 L522 418 L508 380 L498 334 L484 302 L452 290 L438 264 Z"/>
+    <!-- North & Central America (Alaska, Canada, Hudson Bay notch, Quebec square peninsula, US, Florida, Baja, Mexico, Isthmus) -->
+    <path d="M48 114 L92 114 L108 102 L168 102 L188 120 L180 144 L198 160 L224 138 L244 126 L268 148 L246 174 L234 196 L232 214 L236 230 L226 234 L218 218 L198 218 L188 232 L198 248 L214 248 L222 260 L212 274 L228 288 L242 296 L234 304 L212 292 L192 272 L176 248 L162 224 L156 238 L148 234 L146 208 L130 188 L124 164 L106 148 L78 148 L56 134 L44 124 Z"/>
+    <!-- Cuba & Caribbean -->
+    <rect x="226" y="244" width="24" height="11" rx="5.5" transform="rotate(24 238 250)"/>
+    <!-- South America (Colombia shoulder, broad Amazon bulge, Andes west spine, Patagonia taper) -->
+    <path d="M244 302 L274 292 L298 308 L322 308 L348 334 L360 362 L352 392 L332 420 L312 452 L298 484 L280 490 L270 464 L264 424 L250 386 L234 352 L234 318 Z"/>
+    <!-- Great Britain & Ireland -->
+    <path d="M454 134 L468 130 L476 148 L474 166 L454 166 L450 150 Z"/>
+    <rect x="434" y="144" width="13" height="16" rx="6.5"/>
+    <!-- Europe (Iberia, France, Scandinavia 45° arch, Central/Eastern Europe, Italy, Greece) -->
+    <path d="M446 188 L466 174 L484 164 L496 146 L496 126 L526 98 L554 98 L572 116 L576 144 L586 168 L570 192 L556 208 L544 208 L540 194 L526 184 L532 204 L522 208 L512 190 L496 184 L480 202 L450 204 Z"/>
+    <!-- Africa (Maghreb, Sahara, West Africa bulge, Horn of Africa, Congo & Southern Cape) -->
+    <path d="M446 226 L474 216 L526 216 L546 224 L566 226 L582 252 L598 276 L618 282 L608 310 L590 336 L584 370 L564 410 L542 440 L516 440 L506 402 L502 358 L494 326 L460 322 L438 296 L432 260 Z"/>
     <!-- Madagascar -->
-    <path d="M598 354 L610 350 L612 384 L598 392 Z"/>
-    <!-- Eurasia / Asia (Arabia, Anatolia, Steppe, India, SE Asia, China, Siberia) -->
-    <path d="M568 120 L618 102 L696 96 L788 104 L868 118 L908 134 L886 152 L858 158 L848 182 L828 196 L822 222 L802 246 L784 264 L782 288 L766 294 L754 272 L736 254 L718 256 L696 292 L680 288 L666 252 L646 234 L628 242 L614 256 L588 260 L574 234 L586 218 L566 202 L568 176 L578 150 Z"/>
-    <!-- Japan -->
-    <path d="M846 184 L862 174 L868 194 L852 214 L840 210 Z"/>
-    <!-- Maritime SE Asia (Sumatra, Borneo, Java, Philippines) -->
-    <path d="M754 304 L778 318 L774 328 L748 314 Z"/>
-    <path d="M792 300 L816 298 L820 322 L796 324 Z"/>
-    <path d="M778 332 L814 332 L816 340 L778 340 Z"/>
-    <path d="M830 264 L842 264 L844 288 L832 288 Z"/>
-    <!-- Australia & New Zealand -->
-    <path d="M778 364 L814 348 L852 350 L878 374 L874 406 L844 420 L806 412 L780 394 Z"/>
-    <path d="M896 414 L910 404 L914 422 L898 432 Z"/>
+    <rect x="602" y="366" width="16" height="40" rx="8" transform="rotate(10 610 386)"/>
+    <!-- Eurasia / Asia (Anatolia, Arabia, Persia, India triangle, Indochina, China, Korea, Siberia) -->
+    <path d="M568 114 L616 98 L696 96 L780 100 L854 114 L894 130 L882 150 L856 158 L862 176 L848 186 L830 178 L822 196 L832 214 L824 238 L802 260 L782 270 L784 296 L770 306 L758 284 L746 264 L728 262 L704 306 L690 306 L672 266 L654 248 L636 250 L628 270 L602 282 L588 256 L576 230 L588 218 L566 206 L566 190 L582 184 L574 154 Z"/>
+    <!-- Sri Lanka -->
+    <circle cx="710" cy="314" r="5.5"/>
+    <!-- Japan & Taiwan -->
+    <path d="M852 188 L866 182 L872 204 L856 224 L844 220 L852 204 Z"/>
+    <rect x="816" y="252" width="9" height="16" rx="4.5" transform="rotate(15 820 260)"/>
+    <!-- Maritime SE Asia (Sumatra, Borneo, Java, Sulawesi, Philippines, New Guinea) -->
+    <rect x="748" y="310" width="36" height="12" rx="6" transform="rotate(34 766 316)"/>
+    <rect x="788" y="306" width="26" height="24" rx="9"/>
+    <rect x="776" y="338" width="36" height="10" rx="5"/>
+    <rect x="826" y="272" width="12" height="24" rx="6" transform="rotate(-10 832 284)"/>
+    <rect x="842" y="322" width="38" height="16" rx="8" transform="rotate(14 861 330)"/>
+    <!-- Australia, Tasmania & New Zealand -->
+    <path d="M782 378 L814 358 L848 358 L876 378 L882 408 L862 432 L832 434 L804 420 L778 408 Z"/>
+    <circle cx="854" cy="446" r="5.5"/>
+    <rect x="904" y="424" width="12" height="32" rx="6" transform="rotate(28 910 440)"/>
   `;
 
-  const mtn = (x, y, s = 1) => `
+  // Pure Arctic ice landmasses (Greenland, angled Canadian Arctic pill-islands, Svalbard, New Siberian Island)
+  // Rendered with icy cyan-white bevels instead of green lime rims, matching the Kurzgesagt reference!
+  const arcticIceShapes = `
+    <!-- Canadian Arctic Archipelago Pill-Islands & Ice Dots -->
+    <rect x="192" y="80" width="28" height="13" rx="6.5" transform="rotate(-38 206 86)"/>
+    <rect x="224" y="54" width="44" height="16" rx="8" transform="rotate(-38 246 62)"/>
+    <rect x="218" y="88" width="34" height="14" rx="7" transform="rotate(-36 235 95)"/>
+    <circle cx="168" cy="84" r="6"/>
+    <circle cx="188" cy="70" r="5.5"/>
+    <circle cx="212" cy="68" r="5.5"/>
+    <!-- Greenland (Stepped Kurzgesagt Ice Continent tapering to Cape Farewell) -->
+    <path d="M286 58 L314 58 L324 66 L364 66 L378 78 L368 96 L350 114 L330 136 L316 136 L308 114 L292 98 L280 76 Z"/>
+    <!-- Jan Mayen / Iceland Ice Dot & Svalbard Dot -->
+    <circle cx="372" cy="112" r="5.5"/>
+    <circle cx="518" cy="62" r="7"/>
+    <!-- New Siberian / Wrangel Arctic Ice Island -->
+    <path d="M792 64 L832 64 L842 78 L824 90 L798 86 Z"/>
+  `;
+
+  // Isometric dual-shaded Kurzgesagt mountain (warm coral sunlit left + deep crimson right + optional snow cap)
+  const mtn = (x, y, s = 1, snow = true) => `
     <g transform="translate(${x}, ${y}) scale(${s})">
-      <path d="M-16 10 L0 -12 L16 10 Z" fill="#D94E34"/>
-      <path d="M0 -12 L16 10 L2 10 Z" fill="#A83224"/>
-      <path d="M-7 0 L0 -12 L7 0 L2 -3 L-2 1 Z" fill="#FFFFFF"/>
+      <path d="M-20 12 L0 -14 L0 12 Z" fill="#F05A28"/>
+      <path d="M0 -14 L20 12 L0 12 Z" fill="#9E162A"/>
+      ${snow ? `
+        <path d="M-9 -2 L0 -14 L0 -1 Z" fill="#FFFFFF"/>
+        <path d="M0 -14 L9 -2 L0 -1 Z" fill="#BCEBFF"/>
+      ` : ''}
     </g>
   `;
+
+  // Towering faceted Arctic blue-and-white glacier massif
+  const iceMtn = (x, y, s = 1) => `
+    <g transform="translate(${x}, ${y}) scale(${s})">
+      <path d="M-26 14 L-2 -18 L2 14 Z" fill="#FFFFFF"/>
+      <path d="M-2 -18 L26 14 L2 14 Z" fill="#79CEFF"/>
+      <path d="M-15 14 L-5 -3 L5 14 Z" fill="#C4EEFF"/>
+      <path d="M5 14 L12 1 L22 14 Z" fill="#5BB8F5"/>
+    </g>
+  `;
+
+  // Wide low-profile isometric Sahara/Arabia sand-dune pyramid
+  const dune = (x, y, s = 1) => `
+    <g transform="translate(${x}, ${y}) scale(${s})">
+      <path d="M-17 7 L-2 -5 L2 7 Z" fill="#E35217"/>
+      <path d="M-2 -5 L17 7 L2 7 Z" fill="#9E1929"/>
+    </g>
+  `;
+
+  // Little rounded dark-green Kurzgesagt forest hill bump
+  const hill = (x, y, s = 1) => `<path d="M${x - 9.5 * s} ${y} C${x - 6 * s} ${y - 9.5 * s}, ${x + 6 * s} ${y - 9.5 * s}, ${x + 9.5 * s} ${y} Z" fill="#2B8017"/>`;
+
+  // Puffy multi-lobed Kurzgesagt deep-crimson canopy cluster
+  const berryCluster = (x, y, s = 1) => `
+    <g transform="translate(${x}, ${y}) scale(${s})">
+      <circle cx="-9" cy="5" r="10.5" fill="#5E0523"/>
+      <circle cx="9" cy="5" r="9.5" fill="#5E0523"/>
+      <circle cx="0" cy="8" r="10.5" fill="#5E0523"/>
+      <circle cx="-8" cy="1" r="10" fill="#960E3C"/>
+      <circle cx="8" cy="2" r="9" fill="#960E3C"/>
+      <circle cx="0" cy="-5" r="10.5" fill="#B8174D"/>
+      <circle cx="-3" cy="-7" r="4.5" fill="#D62964" opacity="0.72"/>
+    </g>
+  `;
+
+  const hillsHTML = [
+    // North America forest bumps
+    [82, 128, 0.95], [108, 136, 1], [146, 152, 1.05], [178, 158, 1.1], [216, 162, 0.95], [244, 158, 0.9], [168, 178, 1], [202, 184, 0.9],
+    // South America Amazon bumps
+    [268, 322, 1], [292, 326, 1.1], [318, 344, 1.05], [286, 356, 1.1], [328, 368, 0.95], [304, 380, 0.9],
+    // Europe & Russia forest bumps
+    [462, 154, 0.8], [482, 180, 0.85], [506, 162, 0.95], [546, 156, 1], [574, 160, 1], [608, 148, 1.1], [646, 156, 1.05], [684, 148, 1.1], [726, 162, 1], [768, 152, 1.05], [812, 158, 0.95],
+    // Central Africa Congo bumps
+    [514, 318, 1], [534, 330, 1.05], [520, 348, 0.95], [542, 356, 0.9],
+    // India, China & SE Asia bumps
+    [702, 276, 0.9], [758, 226, 1.05], [788, 220, 1], [804, 240, 0.95], [772, 258, 0.9], [858, 414, 0.9]
+  ].map(([x, y, s]) => hill(x, y, s)).join('');
 
   return `
     <defs>
       <linearGradient id="kzwm-ocean" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#210B6B"/>
-        <stop offset="55%" stop-color="#1A0857"/>
-        <stop offset="100%" stop-color="#11053E"/>
+        <stop offset="0%" stop-color="#2B0588"/>
+        <stop offset="55%" stop-color="#240475"/>
+        <stop offset="100%" stop-color="#1B025C"/>
       </linearGradient>
       <clipPath id="kzwm-land-clip">
         ${landShapes}
       </clipPath>
+      <clipPath id="kzwm-ice-clip">
+        ${arcticIceShapes}
+      </clipPath>
       <radialGradient id="kzwm-space-halo" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#A855F7" stop-opacity="0.34"/>
+        <stop offset="0%" stop-color="#A855F7" stop-opacity="0.38"/>
         <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
       </radialGradient>
     </defs>
 
-    <!-- Deep Kurzgesagt Royal-Indigo Ocean -->
+    <!-- 1. Deep Kurzgesagt Royal Purple-Indigo Ocean -->
     <rect width="1000" height="520" rx="22" fill="url(#kzwm-ocean)"/>
 
-    <!-- Subtle Ocean Wave Ripples & Graticule -->
-    <g opacity="0.16" stroke="#5E3CF5" stroke-width="1.5" fill="none" stroke-linecap="round">
-      <path d="M360 228 Q376 222 392 228 T424 228"/>
-      <path d="M372 340 Q388 334 404 340 T436 340"/>
-      <path d="M642 332 Q658 326 674 332 T706 332"/>
-      <path d="M120 330 Q136 324 152 330 T184 330"/>
+    <!-- Subtle Kurzgesagt Ocean Wave Ripples -->
+    <g opacity="0.32" stroke="#4720CF" stroke-width="2.4" fill="none" stroke-linecap="round">
+      <path d="M342 232 Q358 225 374 232 T406 232"/>
+      <path d="M380 364 Q396 357 412 364 T444 364"/>
+      <path d="M646 348 Q662 341 678 348 T710 348"/>
+      <path d="M674 436 Q690 429 706 436 T738 436"/>
+      <path d="M108 344 Q124 337 140 344 T172 344"/>
+      <path d="M138 438 Q154 431 170 438 T202 438"/>
     </g>
 
-    <!-- Kurzgesagt Concentric Violet/Indigo Coastal Aura Rings -->
-    <g fill="#31158C" stroke="#31158C" stroke-width="28" stroke-linejoin="round" stroke-linecap="round" opacity="0.72">
+    <!-- 2. Three Wide Concentric Kurzgesagt Coastal Water Shelves -->
+    <!-- Outer Deep Royal Violet Shelf -->
+    <g fill="#390FA8" stroke="#390FA8" stroke-width="68" stroke-linejoin="round" stroke-linecap="round">
       ${landShapes}
+      ${arcticIceShapes}
     </g>
-    <g fill="#4E29D6" stroke="#4E29D6" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" opacity="0.85">
+    <!-- Middle Electric Purple-Blue Shelf -->
+    <g fill="#4E24D9" stroke="#4E24D9" stroke-width="44" stroke-linejoin="round" stroke-linecap="round">
       ${landShapes}
+      ${arcticIceShapes}
+    </g>
+    <!-- Inner Bright Periwinkle Shallow Sea (Fills Mediterranean, Red Sea, Persian Gulf, Caribbean & Arctic Straits!) -->
+    <g fill="#5C7EFF" stroke="#5C7EFF" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+      ${landShapes}
+      ${arcticIceShapes}
     </g>
 
-    <!-- Bright Lime-Green Kurzgesagt Shoreline Rim -->
-    <g fill="#64CE3B" stroke="#9BF046" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-      ${landShapes}
+    <!-- 3A. Arctic Ice Islands & Greenland (Icy Cyan Rim + Layered Snow Shelves, No Green Rim) -->
+    <g fill="#BCEBFF" stroke="#79CEFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      ${arcticIceShapes}
+    </g>
+    <g clip-path="url(#kzwm-ice-clip)">
+      <rect width="1000" height="200" fill="#BCEBFF"/>
+      <path d="M284 56 L372 56 L356 96 L312 112 L286 84 Z" fill="#E8FAFF"/>
+      <path d="M296 58 L352 58 L340 82 L306 86 Z" fill="#FFFFFF"/>
+      <rect x="160" y="48" width="118" height="44" fill="#E8FAFF"/>
+      <rect x="790" y="60" width="54" height="20" fill="#F0FBFF"/>
     </g>
 
-    <!-- Rich Kurzgesagt Biomes Clipped Inside Continents -->
+    <!-- 3B. Bright Chartreuse-Lime Shoreline Rim on Continents (+ Warm Golden Sand Rim on Desert Coasts) -->
+    <g fill="#5AC426" stroke="#A8F53B" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      ${landShapes}
+    </g>
+    <!-- Warm Golden-Yellow Sandy Shoreline Rim on Sahara, Mediterranean Africa, Red Sea, Arabia, Madagascar & Outback -->
+    <g fill="none" stroke="#FFE03D" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M432 260 L446 226 L474 216 L526 216 L546 224 L566 226 L582 252 L598 276 L618 282 L608 310 L590 336"/>
+      <path d="M576 230 L588 256 L602 282 L628 270 L636 250 L654 248"/>
+      <rect x="602" y="366" width="16" height="40" rx="8" transform="rotate(10 610 386)"/>
+      <path d="M148 234 L146 208 L162 224 L176 248"/>
+      <path d="M782 378 L814 358 L848 358"/>
+    </g>
+
+    <!-- 4. Rich Kurzgesagt Biomes Clipped Cleanly Inside Green/Desert Landmasses -->
     <g clip-path="url(#kzwm-land-clip)">
-      <!-- Base Lush Meadow Green -->
-      <rect width="1000" height="520" fill="#5BC43A"/>
+      <!-- Lush Kurzgesagt Meadow Base -->
+      <rect width="1000" height="520" fill="#5AC426"/>
 
-      <!-- Rolling Forest & Jungle Canopy Patches -->
-      <g fill="#3CA135" opacity="0.88">
-        <ellipse cx="184" cy="176" rx="52" ry="26"/>
-        <ellipse cx="304" cy="342" rx="46" ry="38"/>
-        <ellipse cx="526" cy="322" rx="34" ry="32"/>
-        <ellipse cx="520" cy="148" rx="48" ry="24"/>
-        <ellipse cx="758" cy="204" rx="58" ry="34"/>
-        <ellipse cx="776" cy="272" rx="28" ry="26"/>
+      <!-- Deeper Emerald Forest & Taiga Blobs -->
+      <g fill="#3B9E1D">
+        <ellipse cx="176" cy="164" rx="68" ry="30"/>
+        <ellipse cx="302" cy="348" rx="54" ry="44"/>
+        <ellipse cx="524" cy="336" rx="36" ry="36"/>
+        <ellipse cx="536" cy="156" rx="56" ry="26"/>
+        <ellipse cx="668" cy="152" rx="96" ry="28"/>
+        <ellipse cx="776" cy="228" rx="54" ry="36"/>
+        <ellipse cx="786" cy="318" rx="48" ry="28"/>
       </g>
 
-      <!-- Autumn / Crimson Forest Clusters (Eastern NA & Patagonia) -->
-      <g fill="#A81D42" opacity="0.9">
-        <circle cx="236" cy="190" r="14"/><circle cx="250" cy="196" r="12"/><circle cx="242" cy="206" r="10"/>
-        <circle cx="176" cy="204" r="11"/><circle cx="186" cy="214" r="10"/>
-        <circle cx="294" cy="408" r="14"/><circle cx="284" cy="422" r="12"/><circle cx="300" cy="428" r="10"/>
+      <!-- Sunlit Chartreuse Meadow Highlights -->
+      <g fill="#8DF03E" opacity="0.5">
+        <ellipse cx="220" cy="176" rx="28" ry="12"/>
+        <ellipse cx="316" cy="332" rx="24" ry="14"/>
+        <ellipse cx="496" cy="174" rx="22" ry="10"/>
+        <ellipse cx="754" cy="242" rx="26" ry="12"/>
       </g>
 
-      <!-- Golden-Amber Deserts & Dunes (Sahara, Arabia, SW US, Central Asia, Outback) -->
-      <g fill="#FF9E1B">
-        <!-- Sahara & Arabia -->
-        <path d="M432 212 Q518 206 588 214 L646 226 L628 264 L570 268 L516 268 L442 266 Z"/>
-        <!-- Namib / Kalahari -->
-        <ellipse cx="528" cy="392" rx="24" ry="26"/>
-        <!-- SW North America / Mexico -->
-        <path d="M148 184 Q182 184 206 238 L228 272 L182 260 L148 218 Z"/>
-        <!-- Central Asia / Gobi / Thar -->
-        <ellipse cx="668" cy="196" rx="56" ry="24"/>
-        <ellipse cx="728" cy="174" rx="46" ry="18"/>
+      <!-- Golden-Amber Deserts (Sahara, East/South Africa, Arabia, Iberia tip, Siberian Basin, Persia/Gobi, Sonora, Atacama, Outback) -->
+      <g fill="#FFA31A">
+        <!-- Sahara, Arabia & Horn of Africa (leaving lush green Guinea/Congo wedge on West/Central Africa!) -->
+        <path d="M426 212 L656 212 L650 282 L620 304 L596 368 L560 364 L554 316 L516 296 L462 292 L428 272 Z"/>
+        <!-- Southern Africa Kalahari / Namib -->
+        <path d="M500 384 Q544 372 588 386 L568 446 L504 446 Z"/>
+        <!-- Madagascar -->
+        <rect x="596" y="360" width="28" height="52"/>
+        <!-- SW US & Mexico Sonora/Baja -->
+        <path d="M140 188 L186 196 L208 244 L200 278 L152 256 L138 218 Z"/>
+        <!-- Andes Western Atacama Strip -->
+        <path d="M232 346 L268 358 L286 430 L254 430 Z"/>
+        <!-- Southern Iberia -->
+        <ellipse cx="464" cy="196" rx="18" ry="11"/>
+        <!-- North-Central Siberian Amber Basin (Matching Top-Right of Reference!) -->
+        <ellipse cx="728" cy="142" rx="34" ry="14"/>
+        <!-- Anatolia, Persia, Central Asia & Thar -->
+        <path d="M566 196 L754 178 L768 206 L712 246 L684 282 L646 254 L572 228 Z"/>
         <!-- Australian Outback -->
-        <ellipse cx="824" cy="384" rx="34" ry="20"/>
+        <ellipse cx="822" cy="394" rx="44" ry="26"/>
       </g>
 
-      <!-- Warm Orange Dune Ridges -->
-      <g fill="#E86A17" opacity="0.72">
-        <path d="M466 236 L486 226 L502 238 Z"/>
-        <path d="M518 242 L538 232 L556 244 Z"/>
-        <path d="M598 244 L616 234 L630 246 Z"/>
-        <path d="M652 198 L674 188 L692 200 Z"/>
-        <path d="M812 386 L830 376 L846 388 Z"/>
+      <!-- Sweeping Warm Terracotta-Orange Sand Contour Waves -->
+      <g fill="#E66810" opacity="0.82">
+        <path d="M434 252 Q494 238 552 254 T634 252 L634 276 Q554 266 494 276 T434 272 Z"/>
+        <path d="M508 404 Q544 392 580 406 L570 434 L508 434 Z"/>
+        <path d="M634 198 Q694 184 748 198 L738 216 Q688 206 634 216 Z"/>
+        <ellipse cx="728" cy="145" rx="24" ry="8"/>
+        <ellipse cx="818" cy="398" rx="30" ry="13"/>
       </g>
 
-      <!-- Arctic & Greenland Ice / Snow Caps -->
-      <g fill="#B8EEFF">
-        <path d="M290 50 L400 50 L400 128 L290 128 Z"/>
-        <path d="M54 90 L296 90 L282 132 L210 132 L170 124 L94 126 Z"/>
-        <path d="M502 90 L916 90 L916 140 L768 138 L660 126 L568 126 L504 124 Z"/>
-      </g>
-      <g fill="#FFFFFF" opacity="0.72">
-        <ellipse cx="344" cy="84" rx="28" ry="14"/>
-        <ellipse cx="182" cy="108" rx="38" ry="10"/>
-        <ellipse cx="742" cy="112" rx="48" ry="12"/>
-      </g>
+      <!-- Isometric 3D Shaded Sand-Dune Pyramids -->
+      ${dune(470, 236, 0.95)}
+      ${dune(510, 228, 1.05)}
+      ${dune(538, 246, 0.9)}
+      ${dune(482, 260, 1.05)}
+      ${dune(524, 270, 0.95)}
+      ${dune(576, 286, 0.95)}
+      ${dune(608, 256, 0.95)}
+      ${dune(542, 416, 0.9)}
+      ${dune(728, 136, 1.15)}
+      ${dune(820, 394, 0.95)}
 
-      <!-- Winding Kurzgesagt Blue Rivers -->
-      <g stroke="#4E7BFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.92">
-        <!-- Mississippi -->
-        <path d="M214 156 Q226 178 220 196 T226 222"/>
-        <!-- Amazon -->
-        <path d="M262 328 Q294 334 328 320"/>
-        <!-- Nile -->
-        <path d="M558 224 Q564 252 558 278 T566 314"/>
+      <!-- Northern Mainland Tundra Snow Strips -->
+      <path d="M576 96 L898 96 L894 122 L776 118 L676 114 L576 114 Z" fill="#BCEBFF"/>
+
+      <!-- Enclosed Baltic Sea Loop Inside Scandinavia (Periwinkle Water + Lime Rim, Matching Reference!) -->
+      <path d="M524 128 L538 118 L552 128 L538 142 Z" fill="#5C7EFF" stroke="#A8F53B" stroke-width="4.5" stroke-linejoin="round"/>
+
+      <!-- Little Dark-Green Kurzgesagt Forest Hill Mounds -->
+      ${hillsHTML}
+
+      <!-- Crisp 45°-Routed Kurzgesagt Periwinkle-Blue Rivers -->
+      <g stroke="#5C7EFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <!-- Mississippi + Missouri/Ohio Branching Network -->
+        <path d="M182 174 L204 174 L214 186 L212 204 L218 220"/>
+        <path d="M222 162 L214 186"/>
+        <!-- Rio Grande -->
+        <path d="M174 202 L188 218 L194 234"/>
+        <!-- Amazon + Tributary -->
+        <path d="M268 338 L298 338 L320 324 L344 330"/>
+        <path d="M288 354 L304 338"/>
+        <!-- Parana -->
+        <path d="M314 380 L304 400 L318 416"/>
+        <!-- Bold Nile River (Mediterranean Delta all the way down East Africa!) -->
+        <path d="M550 218 L558 242 L552 260 L560 284 L560 310 L568 318"/>
         <!-- Congo -->
-        <path d="M508 312 Q528 302 544 316"/>
-        <!-- Indus / Ganges -->
-        <path d="M674 226 Q682 246 676 264"/>
-        <path d="M694 236 Q712 244 724 256"/>
-        <!-- Yangtze -->
-        <path d="M752 192 Q782 204 818 200"/>
+        <path d="M496 324 L516 310 L536 310 L546 324"/>
+        <!-- Danube & Russian Steppes Rivers -->
+        <path d="M508 164 L532 172 L560 172"/>
+        <path d="M624 156 L648 168 L664 164 L684 176"/>
+        <!-- Tigris & Euphrates -->
+        <path d="M588 204 L608 224 L630 246"/>
+        <!-- Indus & Ganges -->
+        <path d="M674 220 L664 244 L658 256"/>
+        <path d="M694 228 L716 240 L730 258"/>
+        <!-- Yangtze & Yellow River -->
+        <path d="M744 200 L778 210 L806 206 L828 214"/>
+        <path d="M756 180 L786 178 L816 190"/>
       </g>
 
-      <!-- Snow-Capped Mountains (Rockies, Andes, Alps, Himalayas, Siberia) -->
-      ${mtn(134, 154, 0.9)}
-      ${mtn(154, 174, 0.8)}
-      ${mtn(264, 344, 0.85)}
-      ${mtn(272, 384, 0.85)}
-      ${mtn(516, 168, 0.72)}
-      ${mtn(682, 206, 0.95)}
-      ${mtn(712, 212, 0.9)}
-      ${mtn(738, 208, 0.82)}
-      ${mtn(786, 152, 0.85)}
+      <!-- Diagonal Icy Siberian Meltwater Channel (Like Top-Right of Reference) -->
+      <path d="M654 110 L702 134" stroke="#BCEBFF" stroke-width="3.5" stroke-linecap="round"/>
+
+      <!-- Puffy Deep-Crimson Canopy Clusters (Exact Match to Reference Image!) -->
+      ${berryCluster(152, 198, 0.95)}
+      ${berryCluster(160, 216, 0.88)}
+      ${berryCluster(206, 206, 1.12)}
+      ${berryCluster(198, 224, 0.95)}
+      ${berryCluster(230, 192, 0.58)}
+      ${berryCluster(246, 204, 0.58)}
+      ${berryCluster(228, 226, 0.55)}
+      ${berryCluster(244, 356, 0.92)}
+      ${berryCluster(298, 414, 1.18)}
+      ${berryCluster(286, 438, 1.08)}
+      ${berryCluster(276, 464, 0.88)}
+
+      <!-- Isometric 3D Dual-Shaded Mountain Chains -->
+      <!-- Andes Spine -->
+      ${mtn(258, 376, 0.82, false)}
+      ${mtn(268, 398, 0.92, true)}
+      ${mtn(276, 426, 0.86, true)}
+      <!-- Alps -->
+      ${mtn(508, 174, 0.74, true)}
+      ${mtn(526, 176, 0.68, false)}
+      <!-- Continuous Anatolia -> Zagros -> Persia -> Himalaya Chain -->
+      ${mtn(588, 206, 0.82, false)}
+      ${mtn(612, 212, 0.88, false)}
+      ${mtn(638, 216, 0.86, false)}
+      ${mtn(664, 214, 0.92, false)}
+      ${mtn(692, 214, 1.08, true)}
+      ${mtn(720, 218, 1.0, true)}
+      ${mtn(746, 216, 0.88, false)}
     </g>
 
-    <!-- Off-World, Orbit & Future Zone (Upper Right) -->
-    <g transform="translate(910, 74)">
-      <circle cx="0" cy="0" r="64" fill="url(#kzwm-space-halo)"/>
-      <circle cx="0" cy="0" r="44" fill="none" stroke="#A855F7" stroke-width="1.5" stroke-dasharray="5 6" opacity="0.6"/>
-      <circle cx="-20" cy="-6" r="11" fill="#F1F8FF" opacity="0.92"/>
-      <circle cx="24" cy="14" r="9" fill="#FF8F4A" opacity="0.92"/>
-      <text x="0" y="40" text-anchor="middle" fill="#C49BFF" font-size="9" font-weight="700" font-family="Fredoka, sans-serif" letter-spacing="0.06em">ORBIT &amp; BEYOND</text>
+    <!-- 5. Protruding Mountains & Towering Arctic Glaciers Breaking Above Northern Coastlines (Like Reference!) -->
+    <!-- Alaska/Yukon Red-Orange Snow-Capped Peak + Twin Rockies Peaks -->
+    ${mtn(146, 102, 1.08, true)}
+    ${mtn(106, 122, 0.78, true)}
+    ${mtn(118, 134, 0.92, true)}
+    <!-- Northern Canada Nunavut Faceted Ice Glacier Range -->
+    ${iceMtn(196, 114, 1.05)}
+    ${iceMtn(222, 118, 0.92)}
+    ${iceMtn(174, 118, 0.82)}
+    <!-- Northern Russia Arctic Glacier Massif -->
+    ${iceMtn(632, 96, 1.25)}
+    ${iceMtn(666, 102, 1.0)}
+    ${iceMtn(856, 112, 0.95)}
+
+    <!-- Golden Mediterranean Island Dot (Sicily/Sardinia) -->
+    <circle cx="504" cy="200" r="4.5" fill="#FFA31A" stroke="#FFE03D" stroke-width="1.5"/>
+
+    <!-- Kurzgesagt Dashed White Maritime Arc off Portugal / West Africa -->
+    <path d="M448 196 Q424 204 418 232 Q412 248 398 258" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="4 6" stroke-linecap="round" opacity="0.9"/>
+    <circle cx="418" cy="232" r="5.5" fill="#7D092F"/>
+
+    <!-- 6. Off-World, Orbit & Future Zone (Compact Upper-Right Corner) -->
+    <g transform="translate(936, 58)">
+      <circle cx="0" cy="0" r="48" fill="url(#kzwm-space-halo)"/>
+      <circle cx="0" cy="0" r="34" fill="none" stroke="#B77BFF" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.65"/>
+      <circle cx="-14" cy="-5" r="8" fill="#F1F8FF" opacity="0.94"/>
+      <circle cx="16" cy="9" r="6.5" fill="#FF8F4A" opacity="0.94"/>
+      <text x="0" y="30" text-anchor="middle" fill="#D8B4FE" font-size="7.2" font-weight="700" font-family="Fredoka, sans-serif" letter-spacing="0.06em">ORBIT &amp; BEYOND</text>
     </g>
   `;
 }
@@ -306,12 +486,12 @@ function injectWorldMapStyles() {
     }
     .kz-world-map-modal[hidden] { display: none; }
     .kz-wm-shell {
-      width: min(1180px, 100%);
-      max-height: 92vh;
+      width: min(1140px, 100%);
+      max-height: 95vh;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      padding: 20px;
+      gap: 8px;
+      padding: 13px 18px;
       border-radius: 24px;
       background: linear-gradient(160deg, #0b1c36, #071326);
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -387,15 +567,20 @@ function injectWorldMapStyles() {
     .kz-wm-pill.is-active .kz-wm-dot { background: #061428; }
     .kz-wm-stage {
       position: relative;
-      flex: 1;
-      min-height: 320px;
+      flex: 1 1 auto;
+      width: 100%;
+      aspect-ratio: 1000 / 520;
+      min-height: 220px;
+      margin: 0 auto;
       border-radius: 18px;
       overflow: hidden;
-      background: #081d2c;
+      background: #240475;
       user-select: none;
       touch-action: none;
     }
     .kz-wm-svg {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       display: block;
@@ -423,16 +608,17 @@ function injectWorldMapStyles() {
     .kz-wm-preview {
       display: flex;
       align-items: center;
-      gap: 14px;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: rgba(6, 20, 40, 0.85);
+      gap: 12px;
+      padding: 9px 13px;
+      border-radius: 14px;
+      background: rgba(6, 20, 40, 0.88);
+      flex-shrink: 0;
     }
     .kz-wm-preview[hidden] { display: none; }
     .kz-wm-preview-art {
-      width: 112px;
-      height: 78px;
-      border-radius: 10px;
+      width: 96px;
+      height: 64px;
+      border-radius: 9px;
       overflow: hidden;
       flex-shrink: 0;
       background: #09152e;
@@ -491,6 +677,7 @@ export function createWorldMap({
   let activeEra = 'all';
   let activeRegion = 'all';
   let selectedEvent = null;
+  let showPins = true;
   let zoom = 1;
   let panX = 0;
   let panY = 0;
@@ -505,6 +692,7 @@ export function createWorldMap({
           <p class="kz-wm-sub" id="kzwm-count">Explore ${allEvents.length} milestones across Earth and Orbit</p>
         </div>
         <div class="kz-wm-controls">
+          <button type="button" class="kz-wm-btn is-active" id="kzwm-pins-toggle" title="Toggle milestone pins">Pins: On</button>
           <button type="button" class="kz-wm-btn" id="kzwm-zoom-in" title="Zoom in">+</button>
           <button type="button" class="kz-wm-btn" id="kzwm-zoom-out" title="Zoom out">−</button>
           <button type="button" class="kz-wm-btn" id="kzwm-zoom-reset">Reset</button>
@@ -573,18 +761,22 @@ export function createWorldMap({
     if (countEl) {
       countEl.textContent = `Showing ${visible.length} of ${allEvents.length} milestones`;
     }
+    if (!showPins) {
+      pinsLayer.innerHTML = '';
+      return;
+    }
 
     pinsLayer.innerHTML = visible.map((ev) => {
       const { x, y } = getEventCoordinates(ev);
       const col = eraColorMap[ev.era] || ev.palette?.[0] || '#4DC7EB';
       const isDone = explored.has(ev.id);
       const isSelected = selectedEvent?.id === ev.id;
-      const r = isSelected ? 7.5 : 5.2;
+      const r = isSelected ? 6.2 : 3.2;
       return `
         <g class="kz-wm-pin" data-wm-event="${ev.id}" transform="translate(${x}, ${y})">
-          <circle cx="0" cy="0" r="${r + 4}" fill="${col}" opacity="${isSelected ? 0.36 : 0.18}"/>
-          <circle class="kz-wm-pin-core" cx="0" cy="0" r="${r}" fill="${col}"/>
-          ${isDone ? '<circle cx="0" cy="0" r="2.2" fill="#FFF7DC"/>' : ''}
+          <circle cx="0" cy="0" r="${r + 2.4}" fill="${col}" opacity="${isSelected ? 0.45 : 0.16}"/>
+          <circle class="kz-wm-pin-core" cx="0" cy="0" r="${r}" fill="${col}" stroke="#16044E" stroke-width="1.1"/>
+          ${isDone ? '<circle cx="0" cy="0" r="1.4" fill="#FFF7DC"/>' : ''}
         </g>
       `;
     }).join('');
@@ -659,6 +851,18 @@ export function createWorldMap({
   rootEl.addEventListener('click', (e) => {
     if (e.target === rootEl) close();
   });
+
+  const pinsToggleBtn = rootEl.querySelector('#kzwm-pins-toggle');
+  if (pinsToggleBtn) {
+    pinsToggleBtn.addEventListener('click', () => {
+      showPins = !showPins;
+      pinsToggleBtn.textContent = showPins ? 'Pins: On' : 'Pins: Off';
+      pinsToggleBtn.classList.toggle('is-active', showPins);
+      if (!showPins) tooltipEl.hidden = true;
+      if (audio?.playClick) audio.playClick();
+      renderPins();
+    });
+  }
 
   rootEl.querySelector('#kzwm-zoom-in').addEventListener('click', () => {
     zoom = Math.min(4.5, +(zoom * 1.35).toFixed(2));
