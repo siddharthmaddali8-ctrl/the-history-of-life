@@ -11,6 +11,7 @@ import { renderPrehistoryScene } from './scenes/prehistory.js?v=17';
 import { renderAncientScene } from './scenes/ancient.js?v=17';
 import { renderMedievalScene } from './scenes/medieval.js?v=17';
 import { renderModernScene } from './scenes/modern.js?v=17';
+import { renderFutureScene } from './scenes/future.js?v=1';
 import { seeded, signedJitter, setCurrentBirdContext } from './scenes/helpers.js?v=17';
 import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js?v=6';
 import { renderDioramaEasterEgg } from './easter-eggs.js?v=6';
@@ -65,6 +66,7 @@ export function renderEventSVG(event, variant = 'panorama') {
 
   setCurrentBirdContext(event);
   let inner =
+    (event.era === 'unwritten-future' ? renderFutureScene(event, uid, palette) : null) ||
     renderMonumentScene(event, uid, palette) ||
     renderLandmarkScene(event, uid, palette) ||
     renderUniqueEarlyScene(event, uid, palette) ||
