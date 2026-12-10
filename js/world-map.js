@@ -107,78 +107,181 @@ export function getEventCoordinates(event) {
 }
 
 function renderWorldMapArtSVG() {
+  const landShapes = `
+    <!-- North & Central America -->
+    <path d="M58 118 L96 102 L148 96 L196 92 L248 96 L282 114 L294 134 L276 144 L264 136 L246 148 L268 164 L296 168 L286 184 L264 202 L248 224 L236 226 L232 214 L216 218 L206 234 L216 254 L236 266 L248 278 L236 284 L214 268 L188 250 L166 226 L146 194 L126 158 L98 142 L68 140 Z"/>
+    <!-- Greenland -->
+    <path d="M294 64 L344 52 L386 64 L394 90 L368 116 L328 124 L302 104 Z"/>
+    <!-- Caribbean (Cuba & Hispaniola) -->
+    <path d="M236 238 L266 236 L274 244 L244 248 Z"/>
+    <path d="M278 246 L296 246 L298 254 L280 254 Z"/>
+    <!-- South America -->
+    <path d="M248 286 L284 282 L322 296 L354 326 L360 356 L336 392 L310 426 L292 464 L276 468 L266 436 L256 384 L242 336 Z"/>
+    <!-- UK & Ireland -->
+    <path d="M460 132 L472 128 L478 144 L474 160 L460 158 Z"/>
+    <path d="M446 142 L455 140 L456 152 L446 152 Z"/>
+    <!-- Europe (Iberia, France, Central Europe, Italy, Balkans, Scandinavia) -->
+    <path d="M450 186 L468 176 L490 160 L504 146 L508 118 L534 98 L568 98 L576 116 L552 130 L534 128 L528 144 L548 146 L574 144 L584 166 L568 192 L556 208 L544 206 L542 192 L528 184 L528 202 L516 206 L510 188 L492 184 L476 196 L454 198 Z"/>
+    <!-- Africa -->
+    <path d="M446 232 L474 214 L518 214 L558 220 L578 232 L592 262 L614 276 L602 304 L584 334 L568 378 L546 418 L522 418 L508 380 L498 334 L484 302 L452 290 L438 264 Z"/>
+    <!-- Madagascar -->
+    <path d="M598 354 L610 350 L612 384 L598 392 Z"/>
+    <!-- Eurasia / Asia (Arabia, Anatolia, Steppe, India, SE Asia, China, Siberia) -->
+    <path d="M568 120 L618 102 L696 96 L788 104 L868 118 L908 134 L886 152 L858 158 L848 182 L828 196 L822 222 L802 246 L784 264 L782 288 L766 294 L754 272 L736 254 L718 256 L696 292 L680 288 L666 252 L646 234 L628 242 L614 256 L588 260 L574 234 L586 218 L566 202 L568 176 L578 150 Z"/>
+    <!-- Japan -->
+    <path d="M846 184 L862 174 L868 194 L852 214 L840 210 Z"/>
+    <!-- Maritime SE Asia (Sumatra, Borneo, Java, Philippines) -->
+    <path d="M754 304 L778 318 L774 328 L748 314 Z"/>
+    <path d="M792 300 L816 298 L820 322 L796 324 Z"/>
+    <path d="M778 332 L814 332 L816 340 L778 340 Z"/>
+    <path d="M830 264 L842 264 L844 288 L832 288 Z"/>
+    <!-- Australia & New Zealand -->
+    <path d="M778 364 L814 348 L852 350 L878 374 L874 406 L844 420 L806 412 L780 394 Z"/>
+    <path d="M896 414 L910 404 L914 422 L898 432 Z"/>
+  `;
+
+  const mtn = (x, y, s = 1) => `
+    <g transform="translate(${x}, ${y}) scale(${s})">
+      <path d="M-16 10 L0 -12 L16 10 Z" fill="#D94E34"/>
+      <path d="M0 -12 L16 10 L2 10 Z" fill="#A83224"/>
+      <path d="M-7 0 L0 -12 L7 0 L2 -3 L-2 1 Z" fill="#FFFFFF"/>
+    </g>
+  `;
+
   return `
     <defs>
       <linearGradient id="kzwm-ocean" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#081D2C"/>
-        <stop offset="60%" stop-color="#0E264C"/>
-        <stop offset="100%" stop-color="#07182E"/>
+        <stop offset="0%" stop-color="#210B6B"/>
+        <stop offset="55%" stop-color="#1A0857"/>
+        <stop offset="100%" stop-color="#11053E"/>
       </linearGradient>
-      <linearGradient id="kzwm-land" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#3FB984"/>
-        <stop offset="100%" stop-color="#1896A0"/>
-      </linearGradient>
-      <linearGradient id="kzwm-land-warm" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#5FC47A"/>
-        <stop offset="100%" stop-color="#228B7D"/>
-      </linearGradient>
+      <clipPath id="kzwm-land-clip">
+        ${landShapes}
+      </clipPath>
       <radialGradient id="kzwm-space-halo" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#A855F7" stop-opacity="0.28"/>
+        <stop offset="0%" stop-color="#A855F7" stop-opacity="0.34"/>
         <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
       </radialGradient>
     </defs>
 
-    <!-- Ocean Base -->
+    <!-- Deep Kurzgesagt Royal-Indigo Ocean -->
     <rect width="1000" height="520" rx="22" fill="url(#kzwm-ocean)"/>
 
-    <!-- Subtle Graticule Curves (no harsh strokes) -->
-    <g opacity="0.14" stroke="#4DC7EB" stroke-width="1" fill="none">
-      <line x1="0" y1="260" x2="1000" y2="260" stroke-dasharray="6 8"/>
-      <line x1="0" y1="145" x2="1000" y2="145" stroke-dasharray="4 10"/>
-      <line x1="0" y1="375" x2="1000" y2="375" stroke-dasharray="4 10"/>
-      <line x1="500" y1="0" x2="500" y2="520" stroke-dasharray="4 10"/>
+    <!-- Subtle Ocean Wave Ripples & Graticule -->
+    <g opacity="0.16" stroke="#5E3CF5" stroke-width="1.5" fill="none" stroke-linecap="round">
+      <path d="M360 228 Q376 222 392 228 T424 228"/>
+      <path d="M372 340 Q388 334 404 340 T436 340"/>
+      <path d="M642 332 Q658 326 674 332 T706 332"/>
+      <path d="M120 330 Q136 324 152 330 T184 330"/>
     </g>
 
-    <!-- Continental Shelf Soft Halos -->
-    <g opacity="0.32" fill="#1896A0">
-      <path d="M90 112 Q180 78 292 108 Q305 168 256 225 Q226 268 186 266 Q128 232 90 112 Z"/>
-      <path d="M238 282 Q314 274 344 334 Q326 420 278 468 Q244 432 238 282 Z"/>
-      <path d="M446 118 Q556 96 588 158 Q562 206 462 206 Q436 168 446 118 Z"/>
-      <path d="M444 218 Q556 206 604 268 Q594 374 544 428 Q494 390 444 218 Z"/>
-      <path d="M566 116 Q764 90 874 166 Q852 268 748 292 Q646 286 566 196 Z"/>
-      <path d="M768 338 Q862 326 888 392 Q846 436 774 416 Z"/>
+    <!-- Kurzgesagt Concentric Violet/Indigo Coastal Aura Rings -->
+    <g fill="#31158C" stroke="#31158C" stroke-width="28" stroke-linejoin="round" stroke-linecap="round" opacity="0.72">
+      ${landShapes}
+    </g>
+    <g fill="#4E29D6" stroke="#4E29D6" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" opacity="0.85">
+      ${landShapes}
     </g>
 
-    <!-- Outlineless Stylized Continents -->
-    <!-- North America -->
-    <path d="M98 118 Q186 86 286 114 Q298 158 262 208 Q230 248 206 264 Q174 252 152 212 Q112 178 98 118 Z" fill="url(#kzwm-land-warm)"/>
-    <!-- Greenland -->
-    <path d="M314 78 Q364 68 386 104 Q364 138 324 128 Z" fill="#4DC7EB" opacity="0.65"/>
-    <!-- South America -->
-    <path d="M242 288 Q304 282 336 334 Q322 414 278 460 Q254 434 246 364 Z" fill="url(#kzwm-land)"/>
-    <!-- UK & Ireland -->
-    <ellipse cx="468" cy="148" rx="12" ry="18" fill="#5FC47A"/>
-    <!-- Europe -->
-    <path d="M454 176 Q492 128 564 126 Q586 156 566 198 Q516 204 464 198 Z" fill="url(#kzwm-land-warm)"/>
-    <!-- Africa -->
-    <path d="M452 222 Q536 210 592 262 Q584 358 542 418 Q502 384 484 316 Q442 282 452 222 Z" fill="url(#kzwm-land)"/>
-    <!-- Madagascar -->
-    <ellipse cx="604" cy="366" rx="9" ry="20" transform="rotate(18 604 366)" fill="#3FB984"/>
-    <!-- Asia -->
-    <path d="M570 124 Q748 96 862 166 Q846 248 766 278 Q686 286 626 246 Q576 226 570 124 Z" fill="url(#kzwm-land-warm)"/>
-    <!-- Japan & Maritime SE Asia -->
-    <ellipse cx="852" cy="194" rx="10" ry="24" transform="rotate(24 852 194)" fill="#5FC47A"/>
-    <ellipse cx="798" cy="316" rx="28" ry="12" fill="#3FB984"/>
-    <!-- Australia -->
-    <path d="M776 346 Q852 336 876 388 Q842 426 782 406 Z" fill="url(#kzwm-land)"/>
+    <!-- Bright Lime-Green Kurzgesagt Shoreline Rim -->
+    <g fill="#64CE3B" stroke="#9BF046" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      ${landShapes}
+    </g>
+
+    <!-- Rich Kurzgesagt Biomes Clipped Inside Continents -->
+    <g clip-path="url(#kzwm-land-clip)">
+      <!-- Base Lush Meadow Green -->
+      <rect width="1000" height="520" fill="#5BC43A"/>
+
+      <!-- Rolling Forest & Jungle Canopy Patches -->
+      <g fill="#3CA135" opacity="0.88">
+        <ellipse cx="184" cy="176" rx="52" ry="26"/>
+        <ellipse cx="304" cy="342" rx="46" ry="38"/>
+        <ellipse cx="526" cy="322" rx="34" ry="32"/>
+        <ellipse cx="520" cy="148" rx="48" ry="24"/>
+        <ellipse cx="758" cy="204" rx="58" ry="34"/>
+        <ellipse cx="776" cy="272" rx="28" ry="26"/>
+      </g>
+
+      <!-- Autumn / Crimson Forest Clusters (Eastern NA & Patagonia) -->
+      <g fill="#A81D42" opacity="0.9">
+        <circle cx="236" cy="190" r="14"/><circle cx="250" cy="196" r="12"/><circle cx="242" cy="206" r="10"/>
+        <circle cx="176" cy="204" r="11"/><circle cx="186" cy="214" r="10"/>
+        <circle cx="294" cy="408" r="14"/><circle cx="284" cy="422" r="12"/><circle cx="300" cy="428" r="10"/>
+      </g>
+
+      <!-- Golden-Amber Deserts & Dunes (Sahara, Arabia, SW US, Central Asia, Outback) -->
+      <g fill="#FF9E1B">
+        <!-- Sahara & Arabia -->
+        <path d="M432 212 Q518 206 588 214 L646 226 L628 264 L570 268 L516 268 L442 266 Z"/>
+        <!-- Namib / Kalahari -->
+        <ellipse cx="528" cy="392" rx="24" ry="26"/>
+        <!-- SW North America / Mexico -->
+        <path d="M148 184 Q182 184 206 238 L228 272 L182 260 L148 218 Z"/>
+        <!-- Central Asia / Gobi / Thar -->
+        <ellipse cx="668" cy="196" rx="56" ry="24"/>
+        <ellipse cx="728" cy="174" rx="46" ry="18"/>
+        <!-- Australian Outback -->
+        <ellipse cx="824" cy="384" rx="34" ry="20"/>
+      </g>
+
+      <!-- Warm Orange Dune Ridges -->
+      <g fill="#E86A17" opacity="0.72">
+        <path d="M466 236 L486 226 L502 238 Z"/>
+        <path d="M518 242 L538 232 L556 244 Z"/>
+        <path d="M598 244 L616 234 L630 246 Z"/>
+        <path d="M652 198 L674 188 L692 200 Z"/>
+        <path d="M812 386 L830 376 L846 388 Z"/>
+      </g>
+
+      <!-- Arctic & Greenland Ice / Snow Caps -->
+      <g fill="#B8EEFF">
+        <path d="M290 50 L400 50 L400 128 L290 128 Z"/>
+        <path d="M54 90 L296 90 L282 132 L210 132 L170 124 L94 126 Z"/>
+        <path d="M502 90 L916 90 L916 140 L768 138 L660 126 L568 126 L504 124 Z"/>
+      </g>
+      <g fill="#FFFFFF" opacity="0.72">
+        <ellipse cx="344" cy="84" rx="28" ry="14"/>
+        <ellipse cx="182" cy="108" rx="38" ry="10"/>
+        <ellipse cx="742" cy="112" rx="48" ry="12"/>
+      </g>
+
+      <!-- Winding Kurzgesagt Blue Rivers -->
+      <g stroke="#4E7BFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.92">
+        <!-- Mississippi -->
+        <path d="M214 156 Q226 178 220 196 T226 222"/>
+        <!-- Amazon -->
+        <path d="M262 328 Q294 334 328 320"/>
+        <!-- Nile -->
+        <path d="M558 224 Q564 252 558 278 T566 314"/>
+        <!-- Congo -->
+        <path d="M508 312 Q528 302 544 316"/>
+        <!-- Indus / Ganges -->
+        <path d="M674 226 Q682 246 676 264"/>
+        <path d="M694 236 Q712 244 724 256"/>
+        <!-- Yangtze -->
+        <path d="M752 192 Q782 204 818 200"/>
+      </g>
+
+      <!-- Snow-Capped Mountains (Rockies, Andes, Alps, Himalayas, Siberia) -->
+      ${mtn(134, 154, 0.9)}
+      ${mtn(154, 174, 0.8)}
+      ${mtn(264, 344, 0.85)}
+      ${mtn(272, 384, 0.85)}
+      ${mtn(516, 168, 0.72)}
+      ${mtn(682, 206, 0.95)}
+      ${mtn(712, 212, 0.9)}
+      ${mtn(738, 208, 0.82)}
+      ${mtn(786, 152, 0.85)}
+    </g>
 
     <!-- Off-World, Orbit & Future Zone (Upper Right) -->
-    <g transform="translate(894, 78)">
-      <circle cx="0" cy="0" r="68" fill="url(#kzwm-space-halo)"/>
-      <circle cx="0" cy="0" r="46" fill="none" stroke="#A855F7" stroke-width="1.5" stroke-dasharray="5 6" opacity="0.5"/>
-      <circle cx="-22" cy="-6" r="11" fill="#F1F8FF" opacity="0.85"/>
-      <circle cx="26" cy="14" r="9" fill="#FF8F4A" opacity="0.85"/>
-      <text x="0" y="42" text-anchor="middle" fill="#C49BFF" font-size="9" font-weight="700" font-family="Fredoka, sans-serif" letter-spacing="0.06em">ORBIT &amp; BEYOND</text>
+    <g transform="translate(910, 74)">
+      <circle cx="0" cy="0" r="64" fill="url(#kzwm-space-halo)"/>
+      <circle cx="0" cy="0" r="44" fill="none" stroke="#A855F7" stroke-width="1.5" stroke-dasharray="5 6" opacity="0.6"/>
+      <circle cx="-20" cy="-6" r="11" fill="#F1F8FF" opacity="0.92"/>
+      <circle cx="24" cy="14" r="9" fill="#FF8F4A" opacity="0.92"/>
+      <text x="0" y="40" text-anchor="middle" fill="#C49BFF" font-size="9" font-weight="700" font-family="Fredoka, sans-serif" letter-spacing="0.06em">ORBIT &amp; BEYOND</text>
     </g>
   `;
 }
