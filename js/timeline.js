@@ -482,12 +482,25 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
     segEl.style.setProperty('--era-accent', seg.era.accent || seg.era.color);
     segEl.style.setProperty('--era-next-color', nextColor);
 
-    // Soft atmospheric crossfade mist at era transitions (no hard vertical line!)
+    // Soft atmospheric crossfade mist + glowing Kurzgesagt chapter portal at era transitions
     if (segIdx > 0) {
       const mist = document.createElement('div');
       mist.className = 'era-transition-mist';
       mist.setAttribute('aria-hidden', 'true');
       segEl.appendChild(mist);
+
+      const portal = document.createElement('div');
+      portal.className = 'era-portal-gate';
+      portal.style.setProperty('--portal-color', seg.era.color);
+      portal.setAttribute('aria-hidden', 'true');
+      portal.innerHTML = `
+        <div class="era-portal-beam"></div>
+        <div class="era-portal-pill">
+          <span class="era-portal-dot"></span>
+          <span>${seg.era.shortName || seg.era.name}</span>
+        </div>
+      `;
+      segEl.appendChild(portal);
     }
 
     // Continuous overlapping illustrated scenes row with unbroken background terrain
