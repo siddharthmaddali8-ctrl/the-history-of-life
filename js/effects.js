@@ -122,6 +122,12 @@ export function createCosmicEffects(canvas) {
   let scrollVelocity = 0;
   let lastAmbientMeteorT = 0;
 
+  // Smooth damped 3D pointer parallax state
+  let pointerTargetX = 0;
+  let pointerTargetY = 0;
+  let pointerX = 0;
+  let pointerY = 0;
+
   // Scene lighting & bloom parameters
   let currentEra = 'fire-dawn';
   let lightAngleDeg = 325; // upper-left warm solar key light
@@ -239,14 +245,14 @@ export function createCosmicEffects(canvas) {
     }
   }
 
-  // Layer 1: Soft multi-stop additive nebulae with slow ambient drift
+  // Layer 1: Soft multi-stop additive nebulae with slow ambient drift + subtle 3D pointer depth
   function drawNebulae(theme, tAmb, tStory) {
     const span1 = Math.max(width * 1.4, 900);
     const span2 = Math.max(width * 1.6, 1050);
     const drift1 = Math.sin(tAmb * 0.14) * 24;
     const drift2 = Math.cos(tAmb * 0.11) * 28;
-    const cx1 = wrapMod(-tStory * 0.05 + width * 0.3 + drift1, span1) - width * 0.2;
-    const cx2 = wrapMod(-tStory * 0.09 + width * 0.85 + drift2, span2) - width * 0.2;
+    const cx1 = wrapMod(-tStory * 0.05 + width * 0.3 + drift1, span1) - width * 0.2 - pointerX * 18;
+    const cx2 = wrapMod(-tStory * 0.09 + width * 0.85 + drift2, span2) - width * 0.2 - pointerX * 26;
 
     const drawBlob = (cx, cy, radius, color) => {
       const grad = ctx.createRadialGradient(cx, cy, radius * 0.04, cx, cy, radius);
@@ -264,8 +270,49 @@ export function createCosmicEffects(canvas) {
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = Math.min(1, 0.72 * bloomIntensity);
     }
-    drawBlob(cx1, height * 0.24, Math.max(width * 0.36, 300), theme.nebula1);
-    drawBlob(cx2, height * 0.36, Math.max(width * 0.32, 260), theme.nebula2);
+    drawBlob(cx1, height * 0.24 - pointerY * 12, Math.max(width * 0.36, 300), theme.nebula1);
+    drawBlob(cx2, height * 0.36 - pointerY * 16, Math.max(width * 0.32, 260), theme.nebula2);
+    ctx.restore();
+  }
+
+  // Layer 1.5: Outlineless flowing Kurzgesagt cosmic aurora wave (deterministic on ambientTime)
+  function drawAuroraRibbon(theme, tAmb, tStory) {
+    if (bloomIntensity <= 0.05) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.min(0.42, 0.26 * bloomIntensity);
+
+    const baseY = height * 0.2 - pointerY * 10;
+    const phaseShift = tStory * 0.00055;
+    const steps = 12;
+    const dx = width / steps;
+
+    const grad = ctx.createLinearGradient(0, baseY - 50, width, baseY + 60);
+    grad.addColorStop(0, 'rgba(8, 29, 44, 0)');
+    grad.addColorStop(0.22, theme.nebula1);
+    grad.addColorStop(0.55, theme.nebula2);
+    grad.addColorStop(0.82, theme.nebula1);
+    grad.addColorStop(1, 'rgba(8, 29, 44, 0)');
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(0, baseY);
+    for (let i = 0; i <= steps; i++) {
+      const x = i * dx;
+      const y = baseY
+        + Math.sin(i * 0.55 + tAmb * 0.42 - phaseShift) * 24
+        + Math.cos(i * 0.9 - tAmb * 0.28) * 10;
+      ctx.lineTo(x, y);
+    }
+    for (let i = steps; i >= 0; i--) {
+      const x = i * dx;
+      const thickness = 46 + Math.sin(i * 0.7 + tAmb * 0.35) * 16;
+      const y = baseY + thickness
+        + Math.sin(i * 0.55 + tAmb * 0.42 - phaseShift + 0.4) * 22;
+      ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
   }
 
@@ -277,9 +324,9 @@ export function createCosmicEffects(canvas) {
     const ly = Math.sin(rad);
 
     for (const b of celestialBodies) {
-      const sx = wrapMod(b.x - tStory * b.p, wrapW) - 120;
+      const sx = wrapMod(b.x - tStory * b.p, wrapW) - 120 - pointerX * (b.p * 260);
       if (sx < -140 || sx > width + 140) continue;
-      const sy = b.y * height + Math.sin(tAmb * 0.45 + b.x * 0.01) * 4;
+      const sy = b.y * height + Math.sin(tAmb * 0.45 + b.x * 0.01) * 4 - pointerY * (b.p * 180);
 
       // Soft multi-stop additive radial halo behind planet
       if (bloomIntensity > 0.02) {
@@ -343,9 +390,9 @@ export function createCosmicEffects(canvas) {
     const warpStretch = Math.min(Math.abs(scrollVelocity) * 0.45, 28);
 
     for (const s of stars) {
-      const sx = wrapMod(s.x - tStory * s.parallax, wrapW);
+      const sx = wrapMod(s.x - tStory * s.parallax, wrapW) - pointerX * (s.parallax * 75);
       if (sx > width + 30) continue;
-      const sy = s.y * height;
+      const sy = s.y * height - pointerY * (s.parallax * 55);
       const twinkle = 0.42 + 0.58 * Math.sin(tAmb * s.freq + s.phase);
 
       ctx.save();
@@ -503,6 +550,7 @@ export function createCosmicEffects(canvas) {
 
     const theme = ERA_THEMES[currentEra] || ERA_THEMES['fire-dawn'];
     drawNebulae(theme, tAmb, tStory);
+    drawAuroraRibbon(theme, tAmb, tStory);
     drawCelestialBodies(tAmb, tStory);
     drawStars(tAmb, tStory);
     drawAmbientParticles(theme, tAmb, tStory);
@@ -512,9 +560,17 @@ export function createCosmicEffects(canvas) {
 
   function tick(nowMs) {
     rafId = requestAnimationFrame(tick);
+    if (document.hidden) {
+      lastWallMs = nowMs;
+      return;
+    }
     if (!lastWallMs) lastWallMs = nowMs;
     const dt = Math.min((nowMs - lastWallMs) / 1000, 0.05);
     lastWallMs = nowMs;
+
+    // Smoothly damp 3D pointer parallax
+    pointerX += (pointerTargetX - pointerX) * 0.06;
+    pointerY += (pointerTargetY - pointerY) * 0.06;
 
     if (!enabled) {
       ctx.clearRect(0, 0, width, height);
@@ -536,9 +592,16 @@ export function createCosmicEffects(canvas) {
     }
   }
 
+  const onPointerMove = (e) => {
+    if (!enabled || paused) return;
+    pointerTargetX = ((e.clientX / Math.max(1, window.innerWidth)) - 0.5) * 2;
+    pointerTargetY = ((e.clientY / Math.max(1, window.innerHeight)) - 0.5) * 2;
+  };
+
   resize();
   initEntities();
   window.addEventListener('resize', resize);
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
   rafId = requestAnimationFrame(tick);
 
   setTimeout(() => {
@@ -617,6 +680,7 @@ export function createCosmicEffects(canvas) {
     destroy() {
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', onPointerMove);
     }
   };
 }
