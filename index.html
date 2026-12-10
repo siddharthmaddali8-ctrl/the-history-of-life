@@ -5,12 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The History of Life — Seamless Horizontal Kurzgesagt Timeline</title>
   <meta name="description" content="Glide horizontally through 110 defining moments of human history from the discovery of fire to the present day in a seamless, animated Kurzgesagt-style panorama." />
+  <meta name="theme-color" content="#081d2c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="The History of Life — 1.5 Million Years in a Nutshell" />
+  <meta property="og:description" content="An interactive Kurzgesagt-inspired horizontal panorama across 110 defining milestones of human history, from Control of Fire to AI." />
+  <meta property="og:image" content="./favicon.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="The History of Life — Kurzgesagt Panorama" />
+  <meta name="twitter:description" content="Explore 110 animated milestones, 110 hidden Easter eggs, a Timeline Quiz, and 1.5 million years of human history." />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="apple-touch-icon" href="./favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=36" />
+  <link rel="stylesheet" href="./css/styles.css?v=37" />
   <link rel="stylesheet" href="./css/intro.css?v=11" />
 </head>
 <body class="intro-active">
@@ -55,6 +66,12 @@
         </button>
         <button id="quiz-open-btn" class="btn-quiz" type="button" title="Play Guess the Era Quiz & unlock the Golden Kurzgesagt Owl!">
           &#127918; Quiz
+        </button>
+        <button id="poster-open-btn" class="btn-poster" type="button" title="Zoom out to the full 10-Era Wall-Poster Overview Grid">
+          &#128506;&#65039; Poster
+        </button>
+        <button id="cmd-open-btn" class="btn-cmd" type="button" title="Quick-Jump Spotlight (Ctrl+K or /)">
+          &#8984;K
         </button>
         <button id="sound-toggle-btn" class="btn-sound" type="button" aria-pressed="false" title="Toggle Kurzgesagt synth soundscape & UI chimes">
           &#128263; Sound
@@ -203,6 +220,12 @@
           <button id="modal-postcard-btn" class="modal-anim-btn modal-postcard-btn" type="button" title="Download high-res Kurzgesagt milestone postcard PNG">
             &#128248; Postcard
           </button>
+          <button id="modal-compare-btn" class="modal-anim-btn" type="button" title="Compare this milestone side-by-side with another moment in history">
+            &#9878;&#65039; Compare
+          </button>
+          <button id="modal-share-btn" class="modal-anim-btn" type="button" title="Copy direct shareable link to this milestone">
+            &#128279; Share
+          </button>
         </div>
       </div>
 
@@ -309,6 +332,59 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=34"></script>
+  <!-- Full-Screen Wall-Poster Overview Grid Modal -->
+  <div id="poster-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="poster-title" hidden>
+    <div class="poster-card">
+      <button id="poster-close" class="modal-close" type="button" aria-label="Close poster overview">&times;</button>
+      <div class="poster-header">
+        <div>
+          <span class="quiz-badge">&#128506;&#65039; WALL-POSTER OVERVIEW</span>
+          <h2 id="poster-title" class="poster-title">All 10 Eras &amp; 110 Milestones at a Glance</h2>
+        </div>
+        <span id="poster-stats" class="poster-stats">0 / 110 Explored</span>
+      </div>
+      <div id="poster-grid" class="poster-grid"></div>
+    </div>
+  </div>
+
+  <!-- Split-Screen "Compare Two Moments" Time Machine Modal -->
+  <div id="compare-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="compare-title" hidden>
+    <div class="compare-card">
+      <button id="compare-close" class="modal-close" type="button" aria-label="Close comparison">&times;</button>
+      <div class="compare-header">
+        <span class="quiz-badge">&#9878;&#65039; SPLIT-SCREEN TIME MACHINE</span>
+        <h2 id="compare-title" class="compare-title">Compare Two Moments in History</h2>
+        <div id="compare-gap-badge" class="compare-gap-badge"></div>
+      </div>
+      <div class="compare-pickers">
+        <select id="compare-select-a" class="compare-select" aria-label="First milestone to compare"></select>
+        <span class="compare-vs">VS</span>
+        <select id="compare-select-b" class="compare-select" aria-label="Second milestone to compare"></select>
+      </div>
+      <div class="compare-grid">
+        <div id="compare-slot-a" class="compare-slot"></div>
+        <div id="compare-slot-b" class="compare-slot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ctrl+K / "/" Kurzgesagt Quick-Jump Command Palette -->
+  <div id="cmd-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Quick-Jump Command Palette" hidden>
+    <div class="cmd-card">
+      <div class="cmd-input-row">
+        <span class="cmd-search-icon" aria-hidden="true">&#128269;</span>
+        <input id="cmd-input" class="cmd-input" type="search" placeholder="Jump to any milestone, era, Quiz, Poster, or Auto-Glide..." autocomplete="off" />
+        <button id="cmd-close" class="kz-engine-close" type="button" aria-label="Close command palette">&times;</button>
+      </div>
+      <div id="cmd-results" class="cmd-results"></div>
+      <div class="cmd-footer">
+        <span><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate</span>
+        <span><kbd>Enter</kbd> jump</span>
+        <span><kbd>Esc</kbd> close</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js?v=35"></script>
 </body>
 </html>
