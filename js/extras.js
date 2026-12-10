@@ -254,6 +254,32 @@ export function createCommandPalette({
     const q = query.trim().toLowerCase();
     const results = [];
 
+    // 0. "Jump to Any Year" instant closest-milestone matcher (e.g. "1969", "-3000", "500 bce")
+    const yearMatch = q.match(/^(-?\d{1,7})\s*(bce|bc|ce|ad)?$/i);
+    if (yearMatch) {
+      let targetYear = parseInt(yearMatch[1], 10);
+      if (yearMatch[2] && /bce|bc/i.test(yearMatch[2]) && targetYear > 0) targetYear = -targetYear;
+      let closestEv = allEvents[0];
+      let bestDiff = Infinity;
+      for (const ev of allEvents) {
+        const d = Math.abs(parseEventYear(ev.date) - targetYear);
+        if (d < bestDiff) {
+          bestDiff = d;
+          closestEv = ev;
+        }
+      }
+      if (closestEv) {
+        const displayYear = targetYear < 0 ? `${Math.abs(targetYear).toLocaleString()} BCE` : `${targetYear} CE`;
+        results.push({
+          type: 'year',
+          icon: '⏳',
+          title: `Closest to ${displayYear}: ${closestEv.title}`,
+          meta: closestEv.date,
+          run: () => onSelectEvent && onSelectEvent(closestEv.id)
+        });
+      }
+    }
+
     // 1. Quick Actions
     actions.forEach((act) => {
       if (!q || act.label.toLowerCase().includes(q) || act.keywords.includes(q)) {
