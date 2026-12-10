@@ -3429,7 +3429,8 @@ body {
    Command Palette Spotlight, Your Life on the Timeline & Share Buttons
    ========================================================================== */
 .btn-poster,
-.btn-cmd {
+.btn-cmd,
+.btn-install {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -3446,6 +3447,52 @@ body {
     inset 0 1.5px 0 rgba(255, 247, 220, 0.24),
     inset 0 -2.5px 0 rgba(4, 10, 24, 0.28);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, background 0.18s ease;
+}
+
+.btn-install {
+  background: linear-gradient(135deg, #5FC47A, #1896A0);
+  color: #081D2C;
+  font-weight: 700;
+}
+
+.btn-install[hidden] {
+  display: none !important;
+}
+
+.btn-install:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.btn-install:active {
+  transform: scale(0.96);
+}
+
+.kz-install-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom, 20px));
+  transform: translate(-50%, 24px);
+  z-index: 1200;
+  max-width: min(440px, 92vw);
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: rgba(6, 20, 40, 0.94);
+  color: #F1F8FF;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow:
+    0 16px 40px rgba(3, 8, 22, 0.72),
+    inset 0 1.5px 0 rgba(255, 247, 220, 0.22);
+  transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kz-install-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 .btn-poster {
