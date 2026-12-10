@@ -6,19 +6,49 @@ import { createCosmicEffects } from './effects.js?v=23';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
 import { playIntro } from './intro.js?v=7';
+import { createKurzgesagtAudio } from './audio.js?v=1';
+import {
+  applyEraSky,
+  getCausalConnections,
+  renderTimeScalePanel,
+  createTimelineQuiz,
+  exportMilestonePostcard
+} from './features.js?v=1';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
 const EGGS_STORAGE_KEY = 'history_of_life_eggs_v1';
+const FAVS_STORAGE_KEY = 'history_of_life_favorites_v1';
 
 const state = {
   activeEra: 'all',
+  filterMode: 'all',
   currentVisibleEra: 'fire-dawn',
   searchQuery: '',
   currentEventId: null,
   animationsPaused: false,
+  cinemaPlaying: false,
   explored: loadExplored(),
-  foundEggs: loadFoundEggs()
+  foundEggs: loadFoundEggs(),
+  favorites: loadFavorites()
 };
+
+function loadFavorites() {
+  try {
+    const raw = localStorage.getItem(FAVS_STORAGE_KEY);
+    if (!raw) return new Set();
+    return new Set(JSON.parse(raw));
+  } catch {
+    return new Set();
+  }
+}
+
+function saveFavorites() {
+  try {
+    localStorage.setItem(FAVS_STORAGE_KEY, JSON.stringify([...state.favorites]));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 function loadFoundEggs() {
   try {
@@ -132,11 +162,27 @@ const els = {
   engineTimeSlider: document.getElementById('engine-time-slider'),
   engineTimeOut: document.getElementById('engine-time-out'),
   enginePlayBtn: document.getElementById('engine-play-btn'),
-  engineResetBtn: document.getElementById('engine-reset-btn')
+  engineResetBtn: document.getElementById('engine-reset-btn'),
+  // New Kurzgesagt Feature Suite elements
+  soundToggleBtn: document.getElementById('sound-toggle-btn'),
+  quizOpenBtn: document.getElementById('quiz-open-btn'),
+  quizModal: document.getElementById('quiz-modal'),
+  filterModePills: document.getElementById('filter-mode-pills'),
+  favCountBadge: document.getElementById('fav-count-badge'),
+  cinemaToggleBtn: document.getElementById('cinema-toggle-btn'),
+  cinemaCaptionBar: document.getElementById('cinema-caption-bar'),
+  cinemaCaptionEra: document.getElementById('cinema-caption-era'),
+  cinemaCaptionText: document.getElementById('cinema-caption-text'),
+  timescaleToggleBtn: document.getElementById('timescale-toggle-btn'),
+  timescalePanel: document.getElementById('timescale-panel'),
+  modalFavBtn: document.getElementById('modal-fav-btn'),
+  modalPostcardBtn: document.getElementById('modal-postcard-btn'),
+  modalConnections: document.getElementById('modal-connections')
 };
 
 const cosmicFx = createCosmicEffects(els.fxCanvas);
 const birdAI = createBirdAI(els.viewport);
+const kzAudio = createKurzgesagtAudio();
 
 // Expose deterministic visual engine API for inspection & frame seeking
 if (typeof window !== 'undefined') {
@@ -177,9 +223,15 @@ function panCameraTo(targetLeft, durationMs = 740) {
 }
 
 function getFilteredEvents() {
+  let list = ALL_EVENTS;
+  if (state.filterMode === 'favorites') {
+    list = list.filter((ev) => state.favorites.has(ev.id));
+  } else if (state.filterMode === 'unexplored') {
+    list = list.filter((ev) => !state.explored.has(ev.id));
+  }
   const q = state.searchQuery.trim().toLowerCase();
-  if (!q) return ALL_EVENTS;
-  return ALL_EVENTS.filter((ev) => (
+  if (!q) return list;
+  return list.filter((ev) => (
     ev.title.toLowerCase().includes(q) ||
     ev.date.toLowerCase().includes(q) ||
     ev.location.toLowerCase().includes(q) ||
@@ -197,6 +249,7 @@ function updateProgressUI() {
   els.progressBar.style.width = `${Math.round((count / total) * 100)}%`;
   if (els.eggsCount) els.eggsCount.textContent = String(state.foundEggs.size);
   if (els.eggsTotal) els.eggsTotal.textContent = String(EASTER_EGGS.length);
+  if (els.favCountBadge) els.favCountBadge.textContent = String(state.favorites.size);
 }
 
 function spawnConfettiBurst(clientX, clientY, accent = '#FFB800') {
@@ -453,6 +506,8 @@ function updateMinimapAndVisibleEra() {
       els.minimapEraName.textContent = `${era.name} (${era.range})`;
       els.minimapEraDot.style.background = era.color;
       cosmicFx.setEra(era.id);
+      kzAudio.setEra(era.id);
+      applyEraSky(era.id);
       highlightActiveEraPill(era.id);
     }
   }
@@ -460,11 +515,17 @@ function updateMinimapAndVisibleEra() {
 
 function renderTimeline() {
   const filtered = getFilteredEvents();
-  const isSearching = state.searchQuery.trim() !== '';
+  const isSearching = state.searchQuery.trim() !== '' || state.filterMode !== 'all';
 
   els.filterStatus.hidden = !isSearching;
   if (isSearching) {
-    els.filterStatusText.textContent = `Showing ${filtered.length} of ${ALL_EVENTS.length} milestones matching "${state.searchQuery.trim()}"`;
+    const modeLabel = state.filterMode === 'favorites'
+      ? 'saved favorites'
+      : state.filterMode === 'unexplored'
+        ? 'unexplored milestones'
+        : 'milestones';
+    const qPart = state.searchQuery.trim() ? ` matching "${state.searchQuery.trim()}"` : '';
+    els.filterStatusText.textContent = `Showing ${filtered.length} ${modeLabel}${qPart}`;
   }
 
   els.emptyState.hidden = filtered.length > 0;
@@ -482,6 +543,8 @@ function renderTimeline() {
   els.minimapEraName.textContent = `${firstEra.name} (${firstEra.range})`;
   els.minimapEraDot.style.background = firstEra.color;
   cosmicFx.setEra(firstEra.id);
+  kzAudio.setEra(firstEra.id);
+  applyEraSky(firstEra.id);
   requestAnimationFrame(updateMinimapAndVisibleEra);
 }
 
@@ -539,12 +602,85 @@ function openEventModal(eventId) {
   els.modalNextTitle.textContent = nextEv ? `${nextEv.title} (${nextEv.date})` : 'Present Day';
   els.modalNext.onclick = () => nextEv && openEventModal(nextEv.id);
 
+  // Sync Favorite button state
+  if (els.modalFavBtn) {
+    const isFav = state.favorites.has(ev.id);
+    els.modalFavBtn.setAttribute('aria-pressed', String(isFav));
+    els.modalFavBtn.classList.toggle('is-saved', isFav);
+    els.modalFavBtn.innerHTML = isFav ? '&#9733; Saved' : '&#9734; Save';
+    els.modalFavBtn.onclick = () => {
+      if (state.favorites.has(ev.id)) {
+        state.favorites.delete(ev.id);
+      } else {
+        state.favorites.add(ev.id);
+      }
+      saveFavorites();
+      updateProgressUI();
+      kzAudio.playClick();
+      const nowFav = state.favorites.has(ev.id);
+      els.modalFavBtn.setAttribute('aria-pressed', String(nowFav));
+      els.modalFavBtn.classList.toggle('is-saved', nowFav);
+      els.modalFavBtn.innerHTML = nowFav ? '&#9733; Saved' : '&#9734; Save';
+    };
+  }
+
+  // Wire High-Res Kurzgesagt Milestone Postcard Exporter
+  if (els.modalPostcardBtn) {
+    els.modalPostcardBtn.innerHTML = '&#128248; Postcard';
+    els.modalPostcardBtn.onclick = async () => {
+      kzAudio.playClick();
+      els.modalPostcardBtn.innerHTML = '&#10024; Exporting...';
+      await exportMilestonePostcard(ev, era, els.modalIllustration.querySelector('svg'));
+      els.modalPostcardBtn.innerHTML = '&#10003; Saved PNG!';
+      setTimeout(() => {
+        if (els.modalPostcardBtn) els.modalPostcardBtn.innerHTML = '&#128248; Postcard';
+      }, 1800);
+    };
+  }
+
+  // Render Butterfly-Effect Causal Connections ("Built On <-" & "Led To ->")
+  if (els.modalConnections) {
+    const { prev, next } = getCausalConnections(ev, ALL_EVENTS);
+    const makePills = (arr, arrow) => arr.map((item) => `
+      <button type="button" class="causal-pill" data-jump-id="${item.id}">
+        <span class="causal-arrow">${arrow}</span>
+        <span class="causal-title">${item.title}</span>
+        <span class="causal-date">${item.date}</span>
+      </button>
+    `).join('');
+
+    els.modalConnections.innerHTML = `
+      <div class="causal-group">
+        <span class="causal-label">BUILT ON</span>
+        <div class="causal-list">${prev.length ? makePills(prev, '&larr;') : '<span class="causal-empty">Dawn of humanity</span>'}</div>
+      </div>
+      <div class="causal-group">
+        <span class="causal-label">LED TO</span>
+        <div class="causal-list">${next.length ? makePills(next, '&rarr;') : '<span class="causal-empty">The unfolding future</span>'}</div>
+      </div>
+    `;
+
+    els.modalConnections.querySelectorAll('.causal-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = Number(btn.dataset.jumpId);
+        kzAudio.playClick();
+        const node = els.timelineRoot.querySelector(`.pano-node[data-event-id="${targetId}"]`);
+        if (node) {
+          panCameraTo(Math.max(0, node.offsetLeft - els.viewport.clientWidth * 0.35), 700);
+        }
+        openEventModal(targetId);
+      });
+    });
+  }
+
+  kzAudio.playModalOpen();
   els.modal.hidden = false;
   document.body.style.overflow = 'hidden';
   els.modal.querySelector('.modal-card').scrollTop = 0;
 }
 
 function closeEventModal() {
+  if (!els.modal.hidden) kzAudio.playModalClose();
   els.modal.hidden = true;
   document.body.style.overflow = '';
   state.currentEventId = null;
@@ -553,9 +689,15 @@ function closeEventModal() {
 
 function resetFilters() {
   state.activeEra = 'all';
+  state.filterMode = 'all';
   state.searchQuery = '';
   els.searchInput.value = '';
   els.clearSearchBtn.hidden = true;
+  if (els.filterModePills) {
+    els.filterModePills.querySelectorAll('.filter-mode-btn').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.filter === 'all');
+    });
+  }
   renderEraPills();
   renderTimeline();
 }
@@ -967,6 +1109,212 @@ function bind3DDioramaTilt() {
   }
 }
 
+function bindNewKurzgesagtFeatures() {
+  // 1. Web Audio Synth Toggle + first-gesture unlock
+  const syncSoundUI = () => {
+    if (!els.soundToggleBtn) return;
+    const on = kzAudio.isEnabled();
+    els.soundToggleBtn.setAttribute('aria-pressed', String(on));
+    els.soundToggleBtn.classList.toggle('is-on', on);
+    els.soundToggleBtn.innerHTML = on ? '&#128266; Sound' : '&#128263; Sound';
+  };
+  syncSoundUI();
+
+  if (els.soundToggleBtn) {
+    els.soundToggleBtn.addEventListener('click', () => {
+      kzAudio.toggle();
+      syncSoundUI();
+    });
+  }
+  window.addEventListener('pointerdown', () => kzAudio.unlockIfEnabled(), { once: true });
+
+  if (els.meteorBurstBtn) {
+    els.meteorBurstBtn.addEventListener('click', () => kzAudio.playMeteor());
+  }
+
+  // Subtle marimba hover pop on timeline nodes
+  if (els.timelineRoot) {
+    els.timelineRoot.addEventListener('pointerover', (e) => {
+      if (e.target.closest('.pano-node')) kzAudio.playHover();
+    }, { passive: true });
+  }
+
+  // 2. Favorites & Unexplored Quick Filter Pills
+  if (els.filterModePills) {
+    els.filterModePills.querySelectorAll('.filter-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.filter || 'all';
+        if (state.filterMode === mode) return;
+        state.filterMode = mode;
+        els.filterModePills.querySelectorAll('.filter-mode-btn').forEach((b) => {
+          b.classList.toggle('is-active', b === btn);
+        });
+        kzAudio.playClick();
+        renderTimeline();
+      });
+    });
+  }
+
+  // 3. Cinema Mode / Auto-Glide Documentary Tour
+  let cinemaRaf = null;
+  let cinemaLastMs = 0;
+
+  function stopCinema() {
+    if (!state.cinemaPlaying) return;
+    state.cinemaPlaying = false;
+    if (cinemaRaf) {
+      cancelAnimationFrame(cinemaRaf);
+      cinemaRaf = null;
+    }
+    if (els.cinemaToggleBtn) {
+      els.cinemaToggleBtn.setAttribute('aria-pressed', 'false');
+      els.cinemaToggleBtn.classList.remove('is-active');
+      els.cinemaToggleBtn.innerHTML = '&#9654; Auto-Glide';
+    }
+    if (els.cinemaCaptionBar) els.cinemaCaptionBar.hidden = true;
+  }
+
+  function updateCinemaCaption() {
+    if (!els.cinemaCaptionBar) return;
+    const centerX = els.viewport.scrollLeft + els.viewport.clientWidth * 0.45;
+    let closest = null;
+    let bestDist = Infinity;
+    els.timelineRoot.querySelectorAll('.pano-node').forEach((n) => {
+      const mid = n.offsetLeft + n.offsetWidth * 0.5;
+      const d = Math.abs(mid - centerX);
+      if (d < bestDist) {
+        bestDist = d;
+        closest = n;
+      }
+    });
+    if (closest) {
+      const evId = Number(closest.dataset.eventId);
+      const ev = ALL_EVENTS.find((e) => e.id === evId);
+      if (ev) {
+        const era = getEraForEvent(ev);
+        if (els.cinemaCaptionEra) {
+          els.cinemaCaptionEra.textContent = `${era.shortName || era.name} • ${ev.date}`;
+          els.cinemaCaptionEra.style.color = era.color;
+        }
+        if (els.cinemaCaptionText) {
+          els.cinemaCaptionText.textContent = `${ev.title} — ${ev.brief}`;
+        }
+      }
+    }
+  }
+
+  function stepCinema(nowMs) {
+    if (!state.cinemaPlaying) return;
+    if (!cinemaLastMs) cinemaLastMs = nowMs;
+    const dt = Math.min((nowMs - cinemaLastMs) / 1000, 0.05);
+    cinemaLastMs = nowMs;
+
+    const vp = els.viewport;
+    const maxScroll = Math.max(0, vp.scrollWidth - vp.clientWidth);
+    if (vp.scrollLeft >= maxScroll - 2) {
+      stopCinema();
+      return;
+    }
+    vp.scrollLeft += 78 * dt;
+    updateCinemaCaption();
+    cinemaRaf = requestAnimationFrame(stepCinema);
+  }
+
+  function startCinema() {
+    cancelCameraPan();
+    state.cinemaPlaying = true;
+    cinemaLastMs = 0;
+    if (els.cinemaToggleBtn) {
+      els.cinemaToggleBtn.setAttribute('aria-pressed', 'true');
+      els.cinemaToggleBtn.classList.add('is-active');
+      els.cinemaToggleBtn.innerHTML = '&#9208; Pause Glide';
+    }
+    if (els.cinemaCaptionBar) els.cinemaCaptionBar.hidden = false;
+    updateCinemaCaption();
+    cinemaRaf = requestAnimationFrame(stepCinema);
+  }
+
+  if (els.cinemaToggleBtn) {
+    els.cinemaToggleBtn.addEventListener('click', () => {
+      kzAudio.playClick();
+      if (state.cinemaPlaying) stopCinema();
+      else startCinema();
+    });
+  }
+
+  // Interrupt Cinema Mode cleanly on any manual user wheel, drag, or touch
+  els.viewport.addEventListener('wheel', stopCinema, { passive: true });
+  els.viewport.addEventListener('mousedown', stopCinema, { passive: true });
+  els.viewport.addEventListener('touchstart', stopCinema, { passive: true });
+
+  // 4. True Time Scale Perspective Drawer Toggle
+  if (els.timescaleToggleBtn && els.timescalePanel) {
+    els.timescaleToggleBtn.addEventListener('click', () => {
+      const opening = els.timescalePanel.hidden;
+      els.timescalePanel.hidden = !opening;
+      els.timescaleToggleBtn.setAttribute('aria-expanded', String(opening));
+      els.timescaleToggleBtn.classList.toggle('is-active', opening);
+      kzAudio.playClick();
+      if (opening) {
+        renderTimeScalePanel(els.timescalePanel, ERAS, 'linear', (eraId) => {
+          kzAudio.playClick();
+          glideToEra(eraId);
+        });
+      }
+    });
+  }
+
+  // 5. Interactive "Guess the Era" Timeline Quiz Modal
+  const quiz = createTimelineQuiz({
+    modalEl: els.quizModal,
+    eras: ERAS,
+    allEvents: ALL_EVENTS,
+    renderEventSVG,
+    audio: kzAudio,
+    onJumpToEvent: (eventId) => {
+      const node = els.timelineRoot.querySelector(`.pano-node[data-event-id="${eventId}"]`);
+      if (node) {
+        panCameraTo(Math.max(0, node.offsetLeft - els.viewport.clientWidth * 0.35), 760);
+      }
+    }
+  });
+  if (els.quizOpenBtn) {
+    els.quizOpenBtn.addEventListener('click', () => quiz.open());
+  }
+
+  // 6. Smooth Mobile Touch-Swipe Momentum on Panorama Viewport
+  let touchStartX = 0;
+  let touchLastX = 0;
+  let touchVel = 0;
+  let touchRaf = null;
+
+  els.viewport.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    if (touchRaf) cancelAnimationFrame(touchRaf);
+    touchStartX = e.touches[0].clientX;
+    touchLastX = touchStartX;
+    touchVel = 0;
+  }, { passive: true });
+
+  els.viewport.addEventListener('touchmove', (e) => {
+    if (e.touches.length !== 1) return;
+    const x = e.touches[0].clientX;
+    touchVel = touchLastX - x;
+    touchLastX = x;
+  }, { passive: true });
+
+  els.viewport.addEventListener('touchend', () => {
+    if (Math.abs(touchVel) < 2) return;
+    const glide = () => {
+      if (Math.abs(touchVel) < 0.4) return;
+      els.viewport.scrollLeft += touchVel;
+      touchVel *= 0.91;
+      touchRaf = requestAnimationFrame(glide);
+    };
+    touchRaf = requestAnimationFrame(glide);
+  }, { passive: true });
+}
+
 function init() {
   updateProgressUI();
   renderEraPills();
@@ -974,6 +1322,7 @@ function init() {
   renderCivilizationChart(els.civChart);
   bindEvents();
   bind3DDioramaTilt();
+  bindNewKurzgesagtFeatures();
 
   // Deep-link support from Bird Collection (?event=<id>): skip intro and glide straight to that diorama!
   const params = new URLSearchParams(window.location.search);
