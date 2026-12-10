@@ -1,7 +1,7 @@
 import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=6';
-import { renderEventSVG } from './illustrations.js?v=28';
-import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=28';
+import { renderEventSVG } from './illustrations.js?v=29';
+import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=29';
 import { createCosmicEffects } from './effects.js?v=23';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
@@ -467,14 +467,33 @@ function jumpToEra(eraId) {
   }
 }
 
+// Cached horizontal scroll metrics so scrolling triggers ZERO forced layout reflows!
+let cachedMaxScroll = 1;
+let cachedClientWidth = 1;
+let cachedScrollWidth = 1;
+let cachedSegments = [];
+
+function refreshScrollMetrics() {
+  const vp = els.viewport;
+  cachedScrollWidth = Math.max(vp.scrollWidth, 1);
+  cachedClientWidth = Math.max(vp.clientWidth, 1);
+  cachedMaxScroll = Math.max(cachedScrollWidth - cachedClientWidth, 1);
+  cachedSegments = Array.from(els.timelineRoot.querySelectorAll('.era-segment')).map((seg) => ({
+    eraId: seg.dataset.eraId,
+    start: seg.offsetLeft,
+    end: seg.offsetLeft + seg.offsetWidth
+  }));
+}
+
 function updateMinimapAndVisibleEra() {
   const vp = els.viewport;
-  const maxScroll = Math.max(vp.scrollWidth - vp.clientWidth, 1);
-  const ratio = Math.min(Math.max(vp.scrollLeft / maxScroll, 0), 1);
+  if (cachedMaxScroll <= 1 && vp.scrollWidth > vp.clientWidth) refreshScrollMetrics();
+  const scrollLeft = vp.scrollLeft;
+  const ratio = Math.min(Math.max(scrollLeft / cachedMaxScroll, 0), 1);
 
   const thumb = document.getElementById('minimap-thumb');
   if (thumb) {
-    const visibleFraction = Math.min(Math.max(vp.clientWidth / Math.max(vp.scrollWidth, 1), 0.04), 1);
+    const visibleFraction = Math.min(Math.max(cachedClientWidth / cachedScrollWidth, 0.04), 1);
     const thumbWidthPct = visibleFraction * 100;
     const thumbLeftPct = ratio * (100 - thumbWidthPct);
     thumb.style.width = `${thumbWidthPct.toFixed(2)}%`;
@@ -482,16 +501,14 @@ function updateMinimapAndVisibleEra() {
   }
   els.minimapScrubber.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
 
-  // Detect which era segment is currently centered in the viewport
-  const centerX = vp.scrollLeft + vp.clientWidth * 0.42;
-  const segments = els.timelineRoot.querySelectorAll('.era-segment');
+  // Detect which era segment is currently centered using cached offsets (zero reflow!)
+  const centerX = scrollLeft + cachedClientWidth * 0.42;
   let foundEraId = state.currentVisibleEra;
 
-  for (const seg of segments) {
-    const start = seg.offsetLeft;
-    const end = start + seg.offsetWidth;
-    if (centerX >= start && centerX <= end) {
-      foundEraId = seg.dataset.eraId;
+  for (let i = 0; i < cachedSegments.length; i++) {
+    const seg = cachedSegments[i];
+    if (centerX >= seg.start && centerX <= seg.end) {
+      foundEraId = seg.eraId;
       break;
     }
   }
@@ -542,7 +559,10 @@ function renderTimeline() {
   cosmicFx.setEra(firstEra.id);
   kzAudio.setEra(firstEra.id);
   applyEraSky(firstEra.id);
-  requestAnimationFrame(updateMinimapAndVisibleEra);
+  requestAnimationFrame(() => {
+    refreshScrollMetrics();
+    updateMinimapAndVisibleEra();
+  });
 }
 
 function openEventModal(eventId) {
@@ -703,17 +723,21 @@ function bindHorizontalInteractions() {
   const vp = els.viewport;
   let lastScrollLeft = 0;
 
-  // 1. Scroll listener -> drives parallax stars, depth terrain, falling meteors & minimap
+  // 1. RAF-throttled scroll listener -> drives parallax stars, falling meteors & minimap with ZERO layout thrash
+  let scrollRafPending = false;
   vp.addEventListener('scroll', () => {
-    const current = vp.scrollLeft;
-    const delta = current - lastScrollLeft;
-    lastScrollLeft = current;
-    cosmicFx.onScroll(current, delta);
-    // Subtle mid-ground terrain parallax offset (bounded so era landscapes never show seams)
-    const parallaxShift = Math.sin(current * 0.0014) * 18;
-    els.timelineRoot.style.setProperty('--kz-parallax-x', `${parallaxShift.toFixed(1)}px`);
-    updateMinimapAndVisibleEra();
+    if (scrollRafPending) return;
+    scrollRafPending = true;
+    requestAnimationFrame(() => {
+      scrollRafPending = false;
+      const current = vp.scrollLeft;
+      const delta = current - lastScrollLeft;
+      lastScrollLeft = current;
+      cosmicFx.onScroll(current, delta);
+      updateMinimapAndVisibleEra();
+    });
   }, { passive: true });
+  window.addEventListener('resize', refreshScrollMetrics, { passive: true });
 
   // 2. Apple-Fluid Interruptible Inertia Wheel -> Horizontal Glide!
   const prefersReduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
