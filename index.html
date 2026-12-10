@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=40" />
+  <link rel="stylesheet" href="./css/styles.css?v=41" />
   <link rel="stylesheet" href="./css/intro.css?v=11" />
 </head>
 <body class="intro-active">
@@ -70,6 +70,9 @@
         <button id="poster-open-btn" class="btn-poster" type="button" title="Zoom out to the full 10-Era Wall-Poster Overview Grid">
           &#128506;&#65039; Poster
         </button>
+        <button id="badges-open-btn" class="btn-badges" type="button" title="View your Explorer Achievements & Trophy Shelf">
+          &#127942; <strong>0</strong>/8
+        </button>
         <button id="cmd-open-btn" class="btn-cmd" type="button" title="Quick-Jump Spotlight (Ctrl+K or /)">
           &#8984;K
         </button>
@@ -107,6 +110,15 @@
         <span class="kz-engine-label">Ambient Time <output id="engine-time-out">Live</output></span>
         <input id="engine-time-slider" class="kz-engine-slider" type="range" min="0" max="60" step="0.1" value="0" />
       </label>
+      <div class="kz-engine-presets" aria-label="Atmosphere mood presets">
+        <span class="kz-engine-presets-label">Mood Presets</span>
+        <div class="kz-mood-row" id="kz-mood-row">
+          <button type="button" class="kz-mood-btn is-active" data-mood="classic">Classic</button>
+          <button type="button" class="kz-mood-btn" data-mood="sunset">Sunset</button>
+          <button type="button" class="kz-mood-btn" data-mood="biolum">Biolum</button>
+          <button type="button" class="kz-mood-btn" data-mood="minimal">Minimal</button>
+        </div>
+      </div>
       <div class="kz-engine-actions">
         <button id="engine-play-btn" class="kz-engine-pill is-active" type="button">Live Motion</button>
         <button id="engine-reset-btn" class="kz-engine-pill" type="button">Reset</button>
@@ -216,6 +228,9 @@
           <span id="modal-era-badge" class="modal-era-pill">Era</span>
           <button id="modal-anim-toggle" class="modal-anim-btn" type="button" title="Toggle animation">
             &#9208; Pause
+          </button>
+          <button id="modal-listen-btn" class="modal-anim-btn modal-listen-btn" type="button" aria-pressed="false" title="Listen to Kurzgesagt-style read-aloud narration">
+            &#128483;&#65039; Listen
           </button>
           <button id="modal-fav-btn" class="modal-anim-btn modal-fav-btn" type="button" aria-pressed="false" title="Bookmark this milestone">
             &#9734; Save
@@ -388,6 +403,21 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=37"></script>
+  <!-- Explorer Achievements & Trophy Shelf Modal -->
+  <div id="badges-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="badges-title" hidden>
+    <div class="badges-card">
+      <button id="badges-close" class="modal-close" type="button" aria-label="Close achievements">&times;</button>
+      <div class="poster-header">
+        <div>
+          <span class="quiz-badge">&#127942; EXPLORER TROPHY SHELF</span>
+          <h2 id="badges-title" class="poster-title">Your History of Life Achievements</h2>
+        </div>
+        <span id="badges-progress" class="poster-stats">0 / 8 Badges Unlocked</span>
+      </div>
+      <div id="badges-grid" class="badges-grid"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js?v=38"></script>
 </body>
 </html>
