@@ -125,16 +125,17 @@ export function renderEventSVG(event, variant = 'panorama') {
           <stop offset="62%" stop-color="#102348"/>
           <stop offset="100%" stop-color="#1A3A6E"/>
         </linearGradient>
-        <!-- Kurzgesagt volumetric atmospheric back-halo (matches intro globe directional bloom) -->
-        <radialGradient id="${uid}-atmo" cx="38%" cy="34%" r="62%">
-          <stop offset="0%" stop-color="${c2}" stop-opacity="0.34"/>
-          <stop offset="48%" stop-color="${c1}" stop-opacity="0.18"/>
+        <!-- Continuous horizon-hugging atmospheric wash (zero circular dome edges!) -->
+        <linearGradient id="${uid}-horizon-wash" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="${c1}" stop-opacity="0"/>
+          <stop offset="52%" stop-color="${c1}" stop-opacity="0.11"/>
+          <stop offset="82%" stop-color="${c2}" stop-opacity="0.14"/>
           <stop offset="100%" stop-color="#081D2C" stop-opacity="0"/>
-        </radialGradient>
-        <!-- Soft directional sunlit key-light wash from top-left -->
-        <radialGradient id="${uid}-sunwash" cx="26%" cy="22%" r="68%">
-          <stop offset="0%" stop-color="#FFF7DC" stop-opacity="0.22"/>
-          <stop offset="45%" stop-color="${c2}" stop-opacity="0.08"/>
+        </linearGradient>
+        <!-- Soft centered radial halo (used ONLY in standalone hero modal, never as repeating panorama domes) -->
+        <radialGradient id="${uid}-hero-halo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="${c2}" stop-opacity="0.28"/>
+          <stop offset="48%" stop-color="${c1}" stop-opacity="0.12"/>
           <stop offset="100%" stop-color="#081D2C" stop-opacity="0"/>
         </radialGradient>
         <!-- Grounded ambient-occlusion + era bounce-light shadow gradient -->
@@ -170,9 +171,12 @@ export function renderEventSVG(event, variant = 'panorama') {
       </defs>
       ${isHero ? renderHeroBackdrop(uid, c1, c2) : ''}
       ${wrapStart}
-      <!-- Plane 0: Volumetric Kurzgesagt radial atmospheric halo -->
+      <!-- Plane 0: Seamless horizon-hugging atmospheric wash (or centered radial halo in standalone hero modal) -->
       <g class="kz-plane kz-plane-far">
-        <ellipse cx="170" cy="148" rx="152" ry="114" fill="url(#${uid}-atmo)"/>
+        ${isHero
+          ? `<circle cx="170" cy="146" r="145" fill="url(#${uid}-hero-halo)"/>`
+          : `<rect x="0" y="96" width="340" height="164" fill="url(#${uid}-horizon-wash)"/>`
+        }
         <!-- Plane 1: Celestial accents & stylized Kurzgesagt pill-clouds -->
         ${kzCelestialBackdrop(event.era || 'neolithic', uid, event.id, palette)}
         ${kzRichClouds(event.id, '#D8F3FF', c1)}
@@ -191,9 +195,8 @@ export function renderEventSVG(event, variant = 'panorama') {
       <g class="kz-plane kz-plane-hero" filter="url(#${uid}-depth)">
         ${inner}
       </g>
-      <!-- Plane 4: Directional sunlit key-light wash, floating atmospheric motes & hidden Easter egg -->
+      <!-- Plane 4: Floating atmospheric motes & hidden Easter egg -->
       <g class="kz-plane kz-plane-fore">
-        <ellipse cx="128" cy="112" rx="140" ry="102" fill="url(#${uid}-sunwash)" pointer-events="none"/>
         ${renderAmbientMotes(event.id, c1, c2)}
         ${renderDioramaEasterEgg(event.id)}
       </g>
