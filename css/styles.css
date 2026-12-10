@@ -406,7 +406,8 @@ body {
   position: relative;
   z-index: 5;
   width: 100%;
-  padding: 0 0 10px;
+  margin-top: -6px;
+  padding: 0 0 8px;
 }
 
 .panorama-viewport {
@@ -418,7 +419,7 @@ body {
   user-select: none;
   scrollbar-width: thin;
   scrollbar-color: rgba(0, 245, 212, 0.45) rgba(7, 16, 33, 0.4);
-  padding: 2px 0 8px;
+  padding: 0 0 6px;
 }
 
 .panorama-viewport.is-grabbing {
@@ -671,7 +672,7 @@ body {
   align-items: center;
   cursor: pointer;
   outline: none;
-  padding-top: 112px; /* Compact space for staggered floating sky callout pins so HUD + timeline fit together */
+  padding-top: 78px; /* Tight space for staggered floating sky callout pins right beneath the HUD */
   padding-bottom: 0;
   margin-bottom: 0;
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
@@ -807,11 +808,11 @@ body {
 }
 
 .pano-node.pin-mid .pano-pin {
-  top: 24px;
+  top: 18px;
 }
 
 .pano-node.pin-low .pano-pin {
-  top: 48px;
+  top: 36px;
 }
 
 .pano-node:hover .pano-pin,
@@ -909,18 +910,18 @@ body {
 }
 
 .pano-node.pin-high .pano-stem {
-  top: 66px;
-  height: 74px;
+  top: 60px;
+  height: 50px;
 }
 
 .pano-node.pin-mid .pano-stem {
-  top: 90px;
-  height: 52px;
+  top: 78px;
+  height: 34px;
 }
 
 .pano-node.pin-low .pano-stem {
-  top: 114px;
-  height: 30px;
+  top: 96px;
+  height: 18px;
 }
 
 /* Borderless Animated Kurzgesagt SVG Diorama */
@@ -2626,7 +2627,7 @@ body {
 .era-portal-gate {
   position: absolute;
   left: -4px;
-  top: 24px;
+  top: 4px;
   bottom: 64px;
   width: 8px;
   z-index: 6;
@@ -3226,8 +3227,8 @@ body {
   .pano-node {
     flex: 0 0 264px;
     width: 264px;
-    padding-top: 90px;
-    contain-intrinsic-size: 264px 350px;
+    padding-top: 66px;
+    contain-intrinsic-size: 264px 326px;
   }
 
   .pano-node + .pano-node {
@@ -3263,12 +3264,12 @@ body {
   }
 
   .pano-node.pin-high .pano-pin { top: 0px; }
-  .pano-node.pin-mid .pano-pin { top: 18px; }
-  .pano-node.pin-low .pano-pin { top: 36px; }
+  .pano-node.pin-mid .pano-pin { top: 14px; }
+  .pano-node.pin-low .pano-pin { top: 28px; }
 
-  .pano-node.pin-high .pano-stem { top: 58px; height: 56px; }
-  .pano-node.pin-mid .pano-stem { top: 76px; height: 40px; }
-  .pano-node.pin-low .pano-stem { top: 94px; height: 22px; }
+  .pano-node.pin-high .pano-stem { top: 52px; height: 38px; }
+  .pano-node.pin-mid .pano-stem { top: 66px; height: 26px; }
+  .pano-node.pin-low .pano-stem { top: 80px; height: 14px; }
 
   .pano-caption {
     width: 206px;
