@@ -229,3 +229,46 @@
   background: rgba(255, 255, 255, 0.07) !important;
   box-shadow: none !important;
 }
+
+/* ---- v3: all buttons translucent, title typeface on every label ---- */
+.hud-actions .btn-quiz,
+.hud-actions .btn-world-map,
+.hud-actions .btn-poster,
+.hud-actions .btn-future-toggle,
+.hud-actions .btn-quiz:hover,
+.hud-actions .btn-world-map:hover,
+.hud-actions .btn-poster:hover,
+.hud-actions .btn-future-toggle:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+}
+.hud-actions .btn-quiz:hover,
+.hud-actions .btn-world-map:hover,
+.hud-actions .btn-poster:hover,
+.hud-actions .btn-future-toggle:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+.hud-actions .btn-future-toggle[aria-pressed='true'] {
+  background: rgba(255, 246, 223, 0.22) !important;
+  box-shadow: none !important;
+}
+
+.hud-actions .stat-pill,
+.hud-actions button,
+.filter-mode-btn,
+.era-pill,
+.story-trails-bar button,
+.story-trails-bar [class*='trail-chip'] {
+  font-family: var(--font-display, 'Fredoka', sans-serif) !important;
+  color: #fff6df !important;
+  text-shadow: 1px 1px 0 #ff4f81 !important;
+  letter-spacing: 0.02em !important;
+  font-weight: 700 !important;
+}
+.filter-mode-btn.is-active,
+.era-pill.active {
+  color: #1a0b3f !important;
+  text-shadow: none !important;
+}
+.filter-mode-btn.is-active { background: rgba(255, 196, 31, 0.9) !important; }
+.era-pill.active { background: #fff6df !important; }
