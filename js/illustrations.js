@@ -103,41 +103,83 @@ export function renderEventSVG(event, variant = 'panorama') {
     >
       <defs>
         <linearGradient id="${uid}-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0B1730"/>
-          <stop offset="65%" stop-color="#142A54"/>
-          <stop offset="100%" stop-color="#1B366B"/>
+          <stop offset="0%" stop-color="#081D2C"/>
+          <stop offset="62%" stop-color="#102348"/>
+          <stop offset="100%" stop-color="#1A3A6E"/>
         </linearGradient>
-        <filter id="${uid}-depth" x="-12%" y="-12%" width="124%" height="128%" color-interpolation-filters="sRGB">
-          <!-- Subtle sunlit top-left Kurzgesagt rim highlight (zero dark bottom-smudge over bird legs!) -->
-          <feOffset in="SourceAlpha" dx="1.2" dy="2.2" result="shiftDown"/>
+        <!-- Kurzgesagt volumetric atmospheric back-halo (matches intro globe directional bloom) -->
+        <radialGradient id="${uid}-atmo" cx="38%" cy="34%" r="62%">
+          <stop offset="0%" stop-color="${c2}" stop-opacity="0.34"/>
+          <stop offset="48%" stop-color="${c1}" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#081D2C" stop-opacity="0"/>
+        </radialGradient>
+        <!-- Soft directional sunlit key-light wash from top-left -->
+        <radialGradient id="${uid}-sunwash" cx="26%" cy="22%" r="68%">
+          <stop offset="0%" stop-color="#FFF7DC" stop-opacity="0.22"/>
+          <stop offset="45%" stop-color="${c2}" stop-opacity="0.08"/>
+          <stop offset="100%" stop-color="#081D2C" stop-opacity="0"/>
+        </radialGradient>
+        <!-- Grounded ambient-occlusion + era bounce-light shadow gradient -->
+        <radialGradient id="${uid}-ao" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#030816" stop-opacity="0.58"/>
+          <stop offset="60%" stop-color="#061436" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#061436" stop-opacity="0"/>
+        </radialGradient>
+        <!-- True 3D Kurzgesagt cel-shading rig: warm top-left rim + cool deep-indigo terminator + soft 3D drop shadow -->
+        <filter id="${uid}-depth" x="-16%" y="-16%" width="132%" height="136%" color-interpolation-filters="sRGB">
+          <!-- 1. Sunlit upper-left warm rim highlight -->
+          <feOffset in="SourceAlpha" dx="1.8" dy="2.8" result="shiftDown"/>
           <feComposite in="SourceAlpha" in2="shiftDown" operator="out" result="upperRim"/>
-          <feFlood flood-color="#FFF8E7" flood-opacity="0.12" result="rimColor"/>
+          <feFlood flood-color="#FFF7DC" flood-opacity="0.24" result="rimColor"/>
           <feComposite in="rimColor" in2="upperRim" operator="in" result="celRim"/>
 
+          <!-- 2. Cool deep-indigo right/bottom terminator shade (stays strictly inside silhouette, zero dark outline!) -->
+          <feOffset in="SourceAlpha" dx="-2.6" dy="-2.2" result="shiftUp"/>
+          <feComposite in="SourceAlpha" in2="shiftUp" operator="out" result="lowerShade"/>
+          <feFlood flood-color="#061436" flood-opacity="0.22" result="shadeColor"/>
+          <feComposite in="shadeColor" in2="lowerShade" operator="in" result="celShade"/>
+
+          <!-- 3. Merge volumetric cel-shading over crisp flat-vector art -->
           <feMerge result="shaded">
             <feMergeNode in="SourceGraphic"/>
+            <feMergeNode in="celShade"/>
             <feMergeNode in="celRim"/>
           </feMerge>
-          <feDropShadow in="shaded" dx="1.5" dy="3.5" stdDeviation="2.2" flood-color="#050B18" flood-opacity="0.34"/>
+
+          <!-- 4. Layered grounded 3D elevation shadow -->
+          <feDropShadow in="shaded" dx="3" dy="7" stdDeviation="4.2" flood-color="#040A18" flood-opacity="0.46"/>
         </filter>
       </defs>
       ${isHero ? renderHeroBackdrop(uid, c1, c2) : ''}
-      <!-- Plane 1: Celestial accents & stylized Kurzgesagt pill-clouds -->
-      ${kzCelestialBackdrop(event.era || 'neolithic', uid, event.id, palette)}
-      ${kzRichClouds(event.id, '#D8F3FF', c1)}
+      <!-- Plane 0: Volumetric Kurzgesagt radial atmospheric halo -->
+      <g class="kz-plane kz-plane-far">
+        <ellipse cx="170" cy="148" rx="158" ry="118" fill="url(#${uid}-atmo)"/>
+        <!-- Plane 1: Celestial accents & stylized Kurzgesagt pill-clouds -->
+        ${kzCelestialBackdrop(event.era || 'neolithic', uid, event.id, palette)}
+        ${kzRichClouds(event.id, '#D8F3FF', c1)}
+      </g>
       <!-- Plane 2: Distant miniature Kurzgesagt landscape valley / rivers / islands / mesas -->
-      ${kzHorizonScenery(event.era || 'neolithic', uid, event.id, palette)}
-      <!-- Grounded ambient-occlusion contact shadow -->
-      <ellipse cx="${shCx}" cy="252" rx="${shRx}" ry="9" fill="#040A18" opacity="0.3" transform="rotate(${shRot} ${shCx} 252)"/>
-      <!-- Plane 3: Main cel-shaded hero diorama with crisp Kurzgesagt layered depth shadow & subtle organic hand-crafted tilt -->
-      <g filter="url(#${uid}-depth)">
+      <g class="kz-plane kz-plane-mid">
+        ${kzHorizonScenery(event.era || 'neolithic', uid, event.id, palette)}
+      </g>
+      <!-- Grounded 3D ambient-occlusion contact shadow + subtle era bounce glow -->
+      <g class="kz-plane kz-plane-shadow">
+        <ellipse cx="${shCx}" cy="252" rx="${(shRx * 1.24).toFixed(1)}" ry="13" fill="url(#${uid}-ao)" transform="rotate(${shRot} ${shCx} 252)"/>
+        <ellipse cx="${shCx}" cy="252" rx="${(shRx * 0.72).toFixed(1)}" ry="6.5" fill="#030816" opacity="0.42" transform="rotate(${shRot} ${shCx} 252)"/>
+        <ellipse cx="${(shCx - 12).toFixed(1)}" cy="250" rx="${(shRx * 0.55).toFixed(1)}" ry="4" fill="${c1}" opacity="0.16"/>
+      </g>
+      <!-- Plane 3: Main cel-shaded 3D hero diorama with warm rim, cool terminator & layered depth shadow -->
+      <g class="kz-plane kz-plane-hero" filter="url(#${uid}-depth)">
         <g transform="translate(${170 + dDx}, ${232 + dDy}) rotate(${dRot}) scale(${dSx}, ${dSy}) translate(-170, -232)">
           ${inner}
         </g>
       </g>
-      <!-- Plane 4: Ambient atmospheric motes & hidden Easter egg -->
-      ${renderAmbientMotes(event.id, c1, c2)}
-      ${renderDioramaEasterEgg(event.id)}
+      <!-- Plane 4: Directional sunlit key-light wash, floating atmospheric motes & hidden Easter egg -->
+      <g class="kz-plane kz-plane-fore">
+        <ellipse cx="128" cy="112" rx="145" ry="105" fill="url(#${uid}-sunwash)" pointer-events="none"/>
+        ${renderAmbientMotes(event.id, c1, c2)}
+        ${renderDioramaEasterEgg(event.id)}
+      </g>
     </svg>
   `;
 }
