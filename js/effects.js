@@ -134,6 +134,7 @@ export function createCosmicEffects(canvas) {
   let bloomIntensity = 1.0;
 
   const stars = [];
+  const constellations = [];
   const celestialBodies = [];
   const meteors = [];
   const sparks = [];
@@ -156,6 +157,19 @@ export function createCosmicEffects(canvas) {
         color: starColors[i % starColors.length],
         glow: layer === 2 && i % 3 === 0
       });
+    }
+
+    // Pre-compute delicate Kurzgesagt constellation links between nearby deep-sky stars (zero per-frame O(N^2) cost!)
+    constellations.length = 0;
+    for (let i = 0; i < 72; i++) {
+      for (let j = i + 1; j < 72; j++) {
+        const dx = stars[i].x - stars[j].x;
+        const dy = (stars[i].y - stars[j].y) * 900;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 45 && dist < 135 && constellations.length < 38) {
+          constellations.push([i, j]);
+        }
+      }
     }
 
     celestialBodies.length = 0;
@@ -384,6 +398,92 @@ export function createCosmicEffects(canvas) {
     }
   }
 
+  // Layer 2.5: Subtle Kurzgesagt geometric star constellations + drifting ringed comet + orbiting space-era satellite
+  function drawConstellationsAndSkyActors(tAmb, tStory) {
+    const wrapW = 2400;
+
+    // 1. Ultra-thin geometric constellation lines
+    ctx.save();
+    ctx.strokeStyle = 'rgba(184, 238, 255, 0.11)';
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    for (let k = 0; k < constellations.length; k++) {
+      const [i, j] = constellations[k];
+      const a = stars[i];
+      const b = stars[j];
+      const ax = wrapMod(a.x - tStory * a.parallax, wrapW) - pointerX * (a.parallax * 75);
+      const bx = wrapMod(b.x - tStory * b.parallax, wrapW) - pointerX * (b.parallax * 75);
+      if (Math.abs(ax - bx) > 220 || (ax > width + 40 && bx > width + 40)) continue;
+      const ay = a.y * height - pointerY * (a.parallax * 55);
+      const by = b.y * height - pointerY * (b.parallax * 55);
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. Deterministic drifting Kurzgesagt glowing comet (cycles smoothly every 22s)
+    const cometCycle = (tAmb % 22) / 22;
+    if (cometCycle < 0.42) {
+      const p = cometCycle / 0.42;
+      const cx = width * (1.08 - p * 1.18);
+      const cy = height * (0.08 + p * 0.22 + Math.sin(p * Math.PI) * 0.03);
+      const alpha = Math.sin(p * Math.PI) * 0.72;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = alpha;
+      const tailGrad = ctx.createLinearGradient(cx, cy, cx + 115, cy - 34);
+      tailGrad.addColorStop(0, '#FFF7DC');
+      tailGrad.addColorStop(0.3, '#4DC7EB');
+      tailGrad.addColorStop(1, 'rgba(8, 29, 44, 0)');
+      ctx.strokeStyle = tailGrad;
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.quadraticCurveTo(cx + 55, cy - 10, cx + 115, cy - 34);
+      ctx.stroke();
+
+      const headGlow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 12);
+      headGlow.addColorStop(0, '#FFF7DC');
+      headGlow.addColorStop(0.45, '#4DC7EB');
+      headGlow.addColorStop(1, 'rgba(8, 29, 44, 0)');
+      ctx.fillStyle = headGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 3. Space-era tiny flat-vector Kurzgesagt satellite gliding silently across upper sky
+    if (currentEra === 'space-digital' || currentEra === 'hypermodern') {
+      const satP = (tAmb * 0.038) % 1;
+      const sx = width * (satP * 1.16 - 0.08);
+      const sy = height * (0.14 + Math.sin(satP * Math.PI * 2) * 0.03);
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(-0.18);
+      ctx.globalAlpha = 0.48;
+      // Solar wings (cyan outlineless rounded rects)
+      ctx.fillStyle = '#4DC7EB';
+      ctx.fillRect(-16, -2.5, 10, 5);
+      ctx.fillRect(6, -2.5, 10, 5);
+      // Central satellite capsule
+      ctx.fillStyle = '#FFF7DC';
+      ctx.beginPath();
+      ctx.arc(0, 0, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      // Blinking coral beacon
+      if (Math.sin(tAmb * 6) > 0.2) {
+        ctx.fillStyle = '#FF5E7E';
+        ctx.beginPath();
+        ctx.arc(0, -5, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
   // Layer 3: Deterministic 3-depth parallax stars with soft additive twinkle halos
   function drawStars(tAmb, tStory) {
     const wrapW = 2400;
@@ -552,6 +652,7 @@ export function createCosmicEffects(canvas) {
     drawNebulae(theme, tAmb, tStory);
     drawAuroraRibbon(theme, tAmb, tStory);
     drawCelestialBodies(tAmb, tStory);
+    drawConstellationsAndSkyActors(tAmb, tStory);
     drawStars(tAmb, tStory);
     drawAmbientParticles(theme, tAmb, tStory);
     updateAndDrawMeteors(stepPhysics);
