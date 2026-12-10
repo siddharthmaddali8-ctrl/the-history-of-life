@@ -493,7 +493,7 @@ body {
   justify-content: flex-end;
   align-self: stretch;
   text-align: center;
-  padding: 0 0 104px;
+  padding: 0 0 72px;
   margin-bottom: 0;
 }
 
@@ -553,18 +553,18 @@ body {
   flex: 0 0 auto;
 }
 
-/* Overlap adjacent era segments so dioramas interlock by -62px across era boundaries too! */
+/* Overlap adjacent era segments so dioramas interlock by -68px across era boundaries too! */
 .era-segment + .era-segment {
-  margin-left: -62px;
+  margin-left: -68px;
 }
 
 /* Keep the continuous landscape backdrop and bumpy ribbon meeting pixel-for-pixel at era joins */
 .era-segment + .era-segment .era-landscape-backdrop {
-  left: 62px;
+  left: 68px;
 }
 
 .era-segment + .era-segment .era-ribbon-bar {
-  margin-left: 62px;
+  margin-left: 68px;
 }
 
 /* Soft dreamy atmospheric mist at era transitions (no hard vertical cut!) */
