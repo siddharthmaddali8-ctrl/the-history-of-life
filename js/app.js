@@ -1,7 +1,7 @@
 import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=6';
-import { renderEventSVG } from './illustrations.js?v=25';
-import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=25';
+import { renderEventSVG } from './illustrations.js?v=26';
+import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=26';
 import { createCosmicEffects } from './effects.js?v=23';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
@@ -900,12 +900,80 @@ function bindVisualEngineControls() {
   }
 }
 
+// 3D Multi-Plane Diorama Perspective Tilt & Specular Light Tracking (delegated for 60fps across all 110 dioramas)
+function bind3DDioramaTilt() {
+  const prefersReduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let activeNode = null;
+
+  function resetTarget(el) {
+    if (!el) return;
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--ry', '0deg');
+    el.style.setProperty('--tx', '0px');
+    el.style.setProperty('--ty', '0px');
+    el.style.setProperty('--mx', '50%');
+    el.style.setProperty('--my', '30%');
+    el.classList.remove('is-tilting');
+  }
+
+  function applyTilt(el, clientX, clientY, maxDeg = 8.5) {
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const px = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const py = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+    const nx = (px - 0.5) * 2;
+    const ny = (py - 0.5) * 2;
+    el.style.setProperty('--rx', `${(-ny * maxDeg).toFixed(2)}deg`);
+    el.style.setProperty('--ry', `${(nx * maxDeg).toFixed(2)}deg`);
+    el.style.setProperty('--tx', `${(nx * 10).toFixed(2)}px`);
+    el.style.setProperty('--ty', `${(ny * 7).toFixed(2)}px`);
+    el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+    el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+    el.classList.add('is-tilting');
+  }
+
+  if (els.timelineRoot) {
+    els.timelineRoot.addEventListener('pointermove', (e) => {
+      if (prefersReduced() || els.timelineRoot.dataset.dragging === 'true') {
+        if (activeNode) {
+          resetTarget(activeNode);
+          activeNode = null;
+        }
+        return;
+      }
+      const node = e.target.closest('.pano-node');
+      if (node !== activeNode) {
+        resetTarget(activeNode);
+        activeNode = node;
+      }
+      if (node) applyTilt(node, e.clientX, e.clientY, 8.5);
+    }, { passive: true });
+
+    els.timelineRoot.addEventListener('pointerleave', () => {
+      resetTarget(activeNode);
+      activeNode = null;
+    });
+  }
+
+  if (els.modalIllustration) {
+    els.modalIllustration.addEventListener('pointermove', (e) => {
+      if (prefersReduced()) return;
+      applyTilt(els.modalIllustration, e.clientX, e.clientY, 6.5);
+    }, { passive: true });
+
+    els.modalIllustration.addEventListener('pointerleave', () => {
+      resetTarget(els.modalIllustration);
+    });
+  }
+}
+
 function init() {
   updateProgressUI();
   renderEraPills();
   renderTimeline();
   renderCivilizationChart(els.civChart);
   bindEvents();
+  bind3DDioramaTilt();
 
   // Deep-link support from Bird Collection (?event=<id>): skip intro and glide straight to that diorama!
   const params = new URLSearchParams(window.location.search);
