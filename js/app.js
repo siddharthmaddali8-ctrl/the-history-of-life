@@ -1,8 +1,8 @@
 import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=6';
 import { renderEventSVG } from './illustrations.js?v=30';
-import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=30';
-import { createCosmicEffects } from './effects.js?v=23';
+import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=31';
+import { createCosmicEffects } from './effects.js?v=24';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
 import { playIntro } from './intro.js?v=7';
@@ -691,9 +691,15 @@ function openEventModal(eventId) {
   }
 
   kzAudio.playModalOpen();
+  const modalCard = els.modal.querySelector('.modal-card');
+  if (modalCard) {
+    const pal = ev.palette || [era.color, era.accent || '#4DC7EB'];
+    modalCard.style.setProperty('--modal-c1', pal[0] || era.color);
+    modalCard.style.setProperty('--modal-c2', pal[1] || era.accent || '#4DC7EB');
+  }
   els.modal.hidden = false;
   document.body.style.overflow = 'hidden';
-  els.modal.querySelector('.modal-card').scrollTop = 0;
+  if (modalCard) modalCard.scrollTop = 0;
 }
 
 function closeEventModal() {
@@ -1314,6 +1320,42 @@ function bindNewKurzgesagtFeatures() {
     };
     touchRaf = requestAnimationFrame(glide);
   }, { passive: true });
+  // 7. Subtle Desktop Kurzgesagt Cursor Halo (pointer: fine & no reduced-motion only)
+  const halo = document.getElementById('kz-cursor-halo');
+  const isFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (halo && isFinePointer && !reducedMotion) {
+    let hx = -200;
+    let hy = -200;
+    let tx = -200;
+    let ty = -200;
+    let haloActive = false;
+
+    window.addEventListener('pointermove', (e) => {
+      tx = e.clientX;
+      ty = e.clientY;
+      if (!haloActive) {
+        haloActive = true;
+        hx = tx;
+        hy = ty;
+        halo.classList.add('is-visible');
+        requestAnimationFrame(stepHalo);
+      }
+    }, { passive: true });
+
+    document.addEventListener('mouseleave', () => {
+      haloActive = false;
+      halo.classList.remove('is-visible');
+    });
+
+    function stepHalo() {
+      if (!haloActive) return;
+      hx += (tx - hx) * 0.16;
+      hy += (ty - hy) * 0.16;
+      halo.style.transform = `translate3d(${hx.toFixed(1)}px, ${hy.toFixed(1)}px, 0)`;
+      requestAnimationFrame(stepHalo);
+    }
+  }
 }
 
 function init() {
