@@ -86,29 +86,27 @@ export function renderEventSVG(event, variant = 'panorama') {
   const shCx = +(170 + signedJitter(event.id * 29, 6)).toFixed(1);
   const shRx = +(108 + signedJitter(event.id * 31, 8)).toFixed(1);
 
-  const seamMaskDefs = isHero ? '' : `
-        <!-- Seamless horizontal + bottom edge-feathering masks so overlapping dioramas cross-dissolve with zero hard cuts -->
-        <linearGradient id="${uid}-fade-x" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#000000"/>
-          <stop offset="15%" stop-color="#FFFFFF"/>
-          <stop offset="85%" stop-color="#FFFFFF"/>
-          <stop offset="100%" stop-color="#000000"/>
-        </linearGradient>
-        <linearGradient id="${uid}-fade-y" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#FFFFFF"/>
-          <stop offset="88%" stop-color="#FFFFFF"/>
-          <stop offset="96%" stop-color="#B8B8B8"/>
-          <stop offset="100%" stop-color="#000000"/>
-        </linearGradient>
-        <mask id="${uid}-mask-x" maskUnits="userSpaceOnUse" x="0" y="0" width="340" height="260">
-          <rect x="0" y="0" width="340" height="260" fill="url(#${uid}-fade-x)"/>
-        </mask>
-        <mask id="${uid}-mask-xy" maskUnits="userSpaceOnUse" x="0" y="0" width="340" height="260">
-          <rect x="0" y="0" width="340" height="260" fill="url(#${uid}-fade-y)" mask="url(#${uid}-mask-x)"/>
-        </mask>`;
+  // Full 4-pass volumetric cel-shading + drop-shadow filter for standalone hero modal;
+  // zero heavy Gaussian blur filters on 110 scrolling panorama cards (grounded AO + rim shading stay crisp at 60fps!)
+  const heroFilterDef = isHero ? `
+        <filter id="${uid}-depth" x="-14%" y="-14%" width="128%" height="130%" color-interpolation-filters="sRGB">
+          <feOffset in="SourceAlpha" dx="1.8" dy="2.6" result="shiftDown"/>
+          <feComposite in="SourceAlpha" in2="shiftDown" operator="out" result="upperRim"/>
+          <feFlood flood-color="#FFF7DC" flood-opacity="0.24" result="rimColor"/>
+          <feComposite in="rimColor" in2="upperRim" operator="in" result="celRim"/>
 
-  const wrapStart = isHero ? '' : `<g mask="url(#${uid}-mask-xy)">`;
-  const wrapEnd = isHero ? '' : `</g>`;
+          <feOffset in="SourceAlpha" dx="-2.4" dy="-2.0" result="shiftUp"/>
+          <feComposite in="SourceAlpha" in2="shiftUp" operator="out" result="lowerShade"/>
+          <feFlood flood-color="#061436" flood-opacity="0.22" result="shadeColor"/>
+          <feComposite in="shadeColor" in2="lowerShade" operator="in" result="celShade"/>
+
+          <feMerge result="shaded">
+            <feMergeNode in="SourceGraphic"/>
+            <feMergeNode in="celShade"/>
+            <feMergeNode in="celRim"/>
+          </feMerge>
+          <feDropShadow in="shaded" dx="2" dy="4" stdDeviation="3.4" flood-color="#040A18" flood-opacity="0.38"/>
+        </filter>` : '';
 
   return `
     <svg
@@ -119,7 +117,6 @@ export function renderEventSVG(event, variant = 'panorama') {
       aria-label="${event.title} Kurzgesagt-style animated illustration"
     >
       <defs>
-        ${seamMaskDefs}
         <linearGradient id="${uid}-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#081D2C"/>
           <stop offset="62%" stop-color="#102348"/>
@@ -144,33 +141,9 @@ export function renderEventSVG(event, variant = 'panorama') {
           <stop offset="60%" stop-color="#061436" stop-opacity="0.22"/>
           <stop offset="100%" stop-color="#061436" stop-opacity="0"/>
         </radialGradient>
-        <!-- True 3D Kurzgesagt cel-shading rig: warm top-left rim + cool deep-indigo terminator + soft 3D depth -->
-        <filter id="${uid}-depth" x="-14%" y="-14%" width="128%" height="130%" color-interpolation-filters="sRGB">
-          <!-- 1. Sunlit upper-left warm rim highlight -->
-          <feOffset in="SourceAlpha" dx="1.8" dy="2.6" result="shiftDown"/>
-          <feComposite in="SourceAlpha" in2="shiftDown" operator="out" result="upperRim"/>
-          <feFlood flood-color="#FFF7DC" flood-opacity="0.24" result="rimColor"/>
-          <feComposite in="rimColor" in2="upperRim" operator="in" result="celRim"/>
-
-          <!-- 2. Cool deep-indigo right/bottom terminator shade (strictly inside silhouette, zero dark outline!) -->
-          <feOffset in="SourceAlpha" dx="-2.4" dy="-2.0" result="shiftUp"/>
-          <feComposite in="SourceAlpha" in2="shiftUp" operator="out" result="lowerShade"/>
-          <feFlood flood-color="#061436" flood-opacity="0.22" result="shadeColor"/>
-          <feComposite in="shadeColor" in2="lowerShade" operator="in" result="celShade"/>
-
-          <!-- 3. Merge volumetric cel-shading over crisp flat-vector art -->
-          <feMerge result="shaded">
-            <feMergeNode in="SourceGraphic"/>
-            <feMergeNode in="celShade"/>
-            <feMergeNode in="celRim"/>
-          </feMerge>
-
-          <!-- 4. Soft grounded 3D elevation shadow (feathered cleanly by outer seam mask in panorama mode) -->
-          <feDropShadow in="shaded" dx="2" dy="4" stdDeviation="3.4" flood-color="#040A18" flood-opacity="0.38"/>
-        </filter>
+        ${heroFilterDef}
       </defs>
       ${isHero ? renderHeroBackdrop(uid, c1, c2) : ''}
-      ${wrapStart}
       <!-- Plane 0: Seamless horizon-hugging atmospheric wash (or centered radial halo in standalone hero modal) -->
       <g class="kz-plane kz-plane-far">
         ${isHero
@@ -191,8 +164,8 @@ export function renderEventSVG(event, variant = 'panorama') {
         <ellipse cx="${shCx}" cy="248" rx="${(shRx * 0.68).toFixed(1)}" ry="5.5" fill="#030816" opacity="0.34"/>
         <ellipse cx="${(shCx - 12).toFixed(1)}" cy="246" rx="${(shRx * 0.5).toFixed(1)}" ry="3.5" fill="${c1}" opacity="0.16"/>
       </g>
-      <!-- Plane 3: Main cel-shaded 3D hero diorama (flat-seated so ground never tilts into a jagged corner) -->
-      <g class="kz-plane kz-plane-hero" filter="url(#${uid}-depth)">
+      <!-- Plane 3: Main hero diorama -->
+      <g class="kz-plane kz-plane-hero"${isHero ? ` filter="url(#${uid}-depth)"` : ''}>
         ${inner}
       </g>
       <!-- Plane 4: Floating atmospheric motes & hidden Easter egg -->
@@ -200,7 +173,6 @@ export function renderEventSVG(event, variant = 'panorama') {
         ${renderAmbientMotes(event.id, c1, c2)}
         ${renderDioramaEasterEgg(event.id)}
       </g>
-      ${wrapEnd}
     </svg>
   `;
 }
