@@ -9,6 +9,8 @@ body.intro-active {
 .intro {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100dvh;
   z-index: 1000;
   display: grid;
   place-items: center;
@@ -483,6 +485,33 @@ body.intro-reveal .panorama-stage {
 @keyframes introStageGlide {
   from { transform: scale(1.07) translateY(14px); opacity: 0.25; }
   to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@media (max-width: 640px) {
+  .intro-svg {
+    width: min(74vw, 320px);
+    height: min(74vw, 320px);
+  }
+
+  .intro-title {
+    font-size: clamp(1.65rem, 8.2vw, 2.6rem);
+  }
+
+  .intro-tagline {
+    font-size: clamp(0.82rem, 3.6vw, 1.05rem);
+  }
+
+  .intro-spectrum-seg {
+    width: 12px;
+    height: 4px;
+  }
+
+  .intro-skip {
+    right: 14px;
+    bottom: max(16px, env(safe-area-inset-bottom, 16px));
+    padding: 7px 14px;
+    font-size: 0.8rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
