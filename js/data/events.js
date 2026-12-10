@@ -4,6 +4,7 @@ import { MEDIEVAL_EVENTS } from './events-medieval.js';
 import { EARLY_MODERN_EVENTS } from './events-earlymodern.js';
 import { MODERN_EVENTS } from './events-modern.js?v=6';
 import { ERAS } from './eras.js';
+import { FUTURE_ERA } from '../future-era.js?v=1';
 
 export const ALL_EVENTS = [
   ...PREHISTORY_EVENTS,
@@ -16,5 +17,6 @@ export const ALL_EVENTS = [
 export const ERA_MAP = Object.fromEntries(ERAS.map((era) => [era.id, era]));
 
 export function getEraForEvent(event) {
+  if (event && event.era === FUTURE_ERA.id) return FUTURE_ERA;
   return ERA_MAP[event.era] || ERAS[0];
 }
