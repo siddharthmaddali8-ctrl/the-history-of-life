@@ -2309,3 +2309,95 @@ body {
   will-change: transform;
   transform: translate3d(var(--kz-parallax-x, 0px), 0, 0);
 }
+
+/* ==========================================================================
+   Purposeful UI Motion & Tactile Kurzgesagt Micro-Interactions
+   (Emil Kowalski + Apple-Fluid GPU-Composited Polish)
+   ========================================================================== */
+.btn-fx,
+.btn-surprise,
+.btn-eggs,
+.btn-birds,
+.btn-engine,
+.era-pill,
+.stage-nav-arrow,
+.kz-engine-pill {
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease,
+    filter 0.18s ease;
+}
+
+.btn-fx:active,
+.btn-surprise:active,
+.btn-eggs:active,
+.btn-birds:active,
+.btn-engine:active,
+.era-pill:active,
+.stage-nav-arrow:active,
+.kz-engine-pill:active {
+  transform: scale(0.96);
+}
+
+.pano-pin {
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pano-event:hover .pano-pin {
+  transform: translate3d(0, -4px, 0) scale(1.025);
+}
+
+.pano-diorama {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), filter 0.32s ease;
+}
+
+.pano-event:hover .pano-diorama {
+  transform: translate3d(0, -3px, 0) scale(1.03);
+  filter: drop-shadow(0 12px 26px rgba(77, 199, 235, 0.22));
+}
+
+.modal-backdrop:not([hidden]) .modal-card,
+.modal-backdrop:not([hidden]) .egg-modal-card,
+.modal-backdrop:not([hidden]) .eggs-drawer-card {
+  animation: kzModalSpring 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes kzModalSpring {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-fx,
+  .btn-surprise,
+  .btn-eggs,
+  .btn-birds,
+  .btn-engine,
+  .era-pill,
+  .stage-nav-arrow,
+  .kz-engine-pill,
+  .pano-pin,
+  .pano-diorama {
+    transition: none !important;
+  }
+
+  .pano-event:hover .pano-pin,
+  .pano-event:hover .pano-diorama {
+    transform: none !important;
+  }
+
+  .modal-backdrop:not([hidden]) .modal-card,
+  .modal-backdrop:not([hidden]) .egg-modal-card,
+  .modal-backdrop:not([hidden]) .eggs-drawer-card {
+    animation: none !important;
+  }
+}
