@@ -231,6 +231,28 @@ function renderWorldMapArtSVG() {
       <clipPath id="kzwm-land-clip">
         ${landShapes}
       </clipPath>
+      <pattern id="kzwm-hillpat" width="38" height="24" patternUnits="userSpaceOnUse">
+        <path d="M3 12 C7 3, 17 3, 21 12 Z" fill="#3A9A1E"/>
+        <path d="M22 23 C26 14, 34 14, 38 23 Z" fill="#2E8416"/>
+        <path d="M12 8 C14 5, 18 5, 20 8 Z" fill="#86E23A" opacity="0.75"/>
+        <path d="M28 10 C30 7, 34 7, 36 10 Z" fill="#86E23A" opacity="0.55"/>
+      </pattern>
+      <pattern id="kzwm-dunepat" width="46" height="28" patternUnits="userSpaceOnUse">
+        <path d="M2 19 L15 6 L28 19 Z" fill="#F26A14"/>
+        <path d="M15 6 L28 19 L19 19 Z" fill="#B8281F" opacity="0.85"/>
+        <path d="M27 28 L37 17 L46 28 Z" fill="#FF8A00"/>
+        <path d="M37 17 L46 28 L40 28 Z" fill="#C9331A" opacity="0.8"/>
+        <path d="M0 23 Q10 20 20 23 T40 23" fill="none" stroke="#FFD23A" stroke-width="2" opacity="0.8"/>
+      </pattern>
+      <clipPath id="kzwm-desert-clip">
+        <path d="M426 212 L656 212 L650 282 L620 304 L596 368 L560 364 L554 316 L516 296 L462 292 L428 272 Z"/>
+        <path d="M500 384 Q544 372 588 386 L568 446 L504 446 Z"/>
+        <path d="M140 188 L186 196 L208 244 L200 278 L152 256 L138 218 Z"/>
+        <path d="M232 346 L268 358 L286 430 L254 430 Z"/>
+        <path d="M566 196 L754 178 L768 206 L712 246 L684 282 L646 254 L572 228 Z"/>
+        <ellipse cx="822" cy="394" rx="44" ry="26"/>
+        <ellipse cx="728" cy="142" rx="34" ry="14"/>
+      </clipPath>
       <clipPath id="kzwm-ice-clip">
         ${arcticIceShapes}
       </clipPath>
@@ -319,6 +341,12 @@ function renderWorldMapArtSVG() {
         <ellipse cx="754" cy="242" rx="26" ry="12"/>
       </g>
 
+      <!-- Dense hand-drawn hill texture + darker inner coastal shading -->
+      <rect width="1000" height="520" fill="url(#kzwm-hillpat)"/>
+      <g fill="none" stroke="#2F8A18" stroke-width="14" stroke-linejoin="round" opacity="0.5">
+        ${landShapes}
+      </g>
+
       <!-- Golden-Amber Deserts (Sahara, East/South Africa, Arabia, Iberia tip, Siberian Basin, Persia/Gobi, Sonora, Atacama, Outback) -->
       <g fill="#FFA31A">
         <!-- Sahara, Arabia & Horn of Africa (leaving lush green Guinea/Congo wedge on West/Central Africa!) -->
@@ -348,6 +376,11 @@ function renderWorldMapArtSVG() {
         <path d="M634 198 Q694 184 748 198 L738 216 Q688 206 634 216 Z"/>
         <ellipse cx="728" cy="145" rx="24" ry="8"/>
         <ellipse cx="818" cy="398" rx="30" ry="13"/>
+      </g>
+
+      <!-- Layered dune-ridge texture across all deserts -->
+      <g clip-path="url(#kzwm-desert-clip)">
+        <rect width="1000" height="520" fill="url(#kzwm-dunepat)" opacity="0.9"/>
       </g>
 
       <!-- Isometric 3D Shaded Sand-Dune Pyramids -->
