@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=23" />
-  <link rel="stylesheet" href="./css/birds-page.css?v=20" />
+  <link rel="stylesheet" href="./css/styles.css?v=42" />
+  <link rel="stylesheet" href="./css/birds-page.css?v=25" />
 </head>
 <body class="birds-page-body">
   <canvas id="cosmic-fx-canvas" class="cosmic-fx-canvas" aria-hidden="true"></canvas>
@@ -25,6 +25,12 @@
         <span class="hud-subtitle"><strong id="bird-count-visible">32</strong> / 32 Named Historical Birds &bull; 12 Species</span>
       </div>
       <div class="hud-actions">
+        <button id="open-studio-btn" class="btn-studio" type="button" title="Build and download your own custom Kurzgesagt bird avatar">
+          &#10024; Bird Avatar Studio
+        </button>
+        <button id="sound-toggle-btn" class="btn-sound" type="button" aria-pressed="false" title="Toggle Kurzgesagt synth soundscape &amp; bird chirps">
+          &#128263; Sound
+        </button>
         <a href="./index.html" class="btn-back-timeline">&larr; Back to Timeline</a>
       </div>
     </div>
@@ -72,12 +78,86 @@
           <div><span>Favorite Milestone</span><strong id="bird-modal-milestone"></strong></div>
         </div>
         <div class="bird-modal-actions">
+          <button id="bird-modal-chirp" type="button" class="btn-chirp">&#128266; Chirp</button>
           <a id="bird-modal-visit" href="./index.html" class="btn-visit-diorama">Visit in Timeline &rarr;</a>
         </div>
       </div>
     </div>
   </div>
 
-  <script type="module" src="./js/birds-page.js?v=23"></script>
+  <!-- Build Your Own Kurzgesagt Bird Avatar Studio Modal -->
+  <div class="modal-backdrop" id="studio-modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="studio-modal-title">
+    <div class="modal-card studio-modal-card">
+      <button class="modal-close" id="studio-modal-close" type="button" aria-label="Close Bird Avatar Studio">&times;</button>
+      <div class="studio-header">
+        <span class="bird-badge-pill">AVATAR STUDIO</span>
+        <h2 id="studio-modal-title">Build Your Own Kurzgesagt Bird</h2>
+        <p>Pick a species, customize feather colors, equip a historical prop, and export a crisp PNG avatar.</p>
+      </div>
+
+      <div class="studio-layout">
+        <div class="studio-preview-col">
+          <div class="studio-preview-stage" id="studio-preview-stage" data-bg="space">
+            <div class="studio-stage-glow" aria-hidden="true"></div>
+            <div class="studio-stage-bird" id="studio-preview-bird"></div>
+          </div>
+
+          <div class="studio-bg-row">
+            <span class="studio-sub-label">Backdrop</span>
+            <div class="studio-bg-pills" id="studio-bg-pills" role="group" aria-label="Avatar background theme"></div>
+          </div>
+
+          <div class="studio-preview-tools">
+            <button id="studio-chirp-btn" type="button" class="btn-chirp">&#128266; Chirp</button>
+            <button id="studio-random-btn" type="button" class="btn-studio-random">&#127922; Randomize</button>
+          </div>
+
+          <div class="studio-export-box">
+            <label class="studio-name-label" for="studio-bird-name">Avatar Name (optional, for filename)</label>
+            <input id="studio-bird-name" type="text" maxlength="32" placeholder="e.g. Astro Pigeon" autocomplete="off" />
+            <button id="studio-download-btn" type="button" class="btn-studio-download">
+              &#11015; Download PNG Avatar
+            </button>
+          </div>
+        </div>
+
+        <div class="studio-controls-col">
+          <section class="studio-section">
+            <h3 class="studio-section-title">1. Choose Species</h3>
+            <div class="studio-species-grid" id="studio-species-grid"></div>
+          </section>
+
+          <section class="studio-section">
+            <h3 class="studio-section-title">2. Feather Colors</h3>
+            <div class="studio-palettes" id="studio-palettes"></div>
+            <div class="studio-color-pickers">
+              <label class="color-picker-chip">
+                <input id="studio-color-body" type="color" value="#00D4E6" />
+                <span>Body</span>
+              </label>
+              <label class="color-picker-chip">
+                <input id="studio-color-wing" type="color" value="#3A86FF" />
+                <span>Wing &amp; Crest</span>
+              </label>
+              <label class="color-picker-chip">
+                <input id="studio-color-beak" type="color" value="#FFB800" />
+                <span>Beak &amp; Feet</span>
+              </label>
+            </div>
+          </section>
+
+          <section class="studio-section">
+            <div class="studio-section-head">
+              <h3 class="studio-section-title">3. Historical Prop</h3>
+              <span class="studio-prop-count" id="studio-prop-active">None</span>
+            </div>
+            <div class="studio-props-grid" id="studio-props-grid"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/birds-page.js?v=26"></script>
 </body>
 </html>
