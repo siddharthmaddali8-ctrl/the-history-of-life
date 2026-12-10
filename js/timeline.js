@@ -623,7 +623,7 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
   container.appendChild(track);
 }
 
-export function renderMinimap(container, events) {
+export function renderMinimap(container, events, eras = ERAS) {
   if (!container) return;
   const total = Math.max(events.length, 1);
 
@@ -633,7 +633,7 @@ export function renderMinimap(container, events) {
     counts.set(ev.era, (counts.get(ev.era) || 0) + 1);
   });
 
-  const segmentsHtml = ERAS.filter((era) => counts.has(era.id))
+  const segmentsHtml = eras.filter((era) => counts.has(era.id))
     .map((era) => {
       const pct = ((counts.get(era.id) / total) * 100).toFixed(2);
       return `<div class="minimap-seg" style="width:${pct}%;background:${era.color}" title="${era.name} (${era.range})" data-era="${era.id}"></div>`;
