@@ -1,7 +1,7 @@
 import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=6';
-import { renderEventSVG } from './illustrations.js?v=29';
-import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=29';
+import { renderEventSVG } from './illustrations.js?v=30';
+import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=30';
 import { createCosmicEffects } from './effects.js?v=23';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
@@ -739,26 +739,33 @@ function bindHorizontalInteractions() {
   }, { passive: true });
   window.addEventListener('resize', refreshScrollMetrics, { passive: true });
 
-  // 2. Apple-Fluid Interruptible Inertia Wheel -> Horizontal Glide!
+  // 2. Silky Frame-Rate-Independent Apple-Fluid Inertia Wheel -> Horizontal Glide!
   const prefersReduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let wheelVel = 0;
+  let wheelVel = 0; // px per second
   let inertiaRaf = null;
+  let lastInertiaMs = 0;
 
   function stopInertia() {
     wheelVel = 0;
+    lastInertiaMs = 0;
     if (inertiaRaf) {
       cancelAnimationFrame(inertiaRaf);
       inertiaRaf = null;
     }
   }
 
-  function runInertia() {
-    if (Math.abs(wheelVel) < 0.35) {
+  function runInertia(nowMs) {
+    if (!lastInertiaMs) lastInertiaMs = nowMs;
+    const dt = Math.min((nowMs - lastInertiaMs) / 1000, 0.05);
+    lastInertiaMs = nowMs;
+
+    if (Math.abs(wheelVel) < 12) {
       stopInertia();
       return;
     }
-    vp.scrollLeft += wheelVel;
-    wheelVel *= 0.88;
+    vp.scrollLeft += wheelVel * dt;
+    // Smooth exponential damping independent of 60Hz / 120Hz / 144Hz refresh rate
+    wheelVel *= Math.exp(-7.2 * dt);
     inertiaRaf = requestAnimationFrame(runInertia);
   }
 
@@ -772,9 +779,12 @@ function bindHorizontalInteractions() {
         vp.scrollLeft += dominantDelta * 1.25;
         return;
       }
-      // Smooth interruptible momentum impulse
-      wheelVel = Math.max(-95, Math.min(95, wheelVel + dominantDelta * 0.24));
-      if (!inertiaRaf) inertiaRaf = requestAnimationFrame(runInertia);
+      // Smooth interruptible momentum impulse (px/s)
+      wheelVel = Math.max(-4200, Math.min(4200, wheelVel + dominantDelta * 11.5));
+      if (!inertiaRaf) {
+        lastInertiaMs = 0;
+        inertiaRaf = requestAnimationFrame(runInertia);
+      }
     }
   }, { passive: false });
 
@@ -818,8 +828,11 @@ function bindHorizontalInteractions() {
     vp.classList.remove('is-grabbing');
     if (moved) {
       if (!prefersReduced() && Math.abs(dragVel) > 1.5) {
-        wheelVel = Math.max(-75, Math.min(75, dragVel));
-        if (!inertiaRaf) inertiaRaf = requestAnimationFrame(runInertia);
+        wheelVel = Math.max(-3400, Math.min(3400, dragVel * 48));
+        if (!inertiaRaf) {
+          lastInertiaMs = 0;
+          inertiaRaf = requestAnimationFrame(runInertia);
+        }
       }
       setTimeout(() => {
         els.timelineRoot.dataset.dragging = 'false';
