@@ -26,7 +26,7 @@ import {
   createAchievements
 } from './delight.js?v=1';
 import { createWorldMap } from './world-map.js?v=1';
-import { createStoryTrailsController } from './story-trails.js?v=1';
+import { createStoryTrailsController } from './story-trails.js?v=2';
 import { FUTURE_ERA, FUTURE_EVENTS } from './future-era.js?v=1';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
