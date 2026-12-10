@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#081D2C"/>
+      <stop offset="60%" stop-color="#102348"/>
+      <stop offset="100%" stop-color="#051024"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#4DC7EB" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#1A66B8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#081D2C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ocean" cx="35%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#38B6FF"/>
+      <stop offset="55%" stop-color="#1A66B8"/>
+      <stop offset="100%" stop-color="#0C2D6B"/>
+    </radialGradient>
+    <clipPath id="globeClip"><circle cx="300" cy="305" r="130"/></clipPath>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF6B2B"/>
+      <stop offset="14%" stop-color="#00E07A"/>
+      <stop offset="28%" stop-color="#FFB800"/>
+      <stop offset="44%" stop-color="#FF4D79"/>
+      <stop offset="58%" stop-color="#9B5CFF"/>
+      <stop offset="72%" stop-color="#00D4E6"/>
+      <stop offset="86%" stop-color="#3A86FF"/>
+      <stop offset="100%" stop-color="#00F5D4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Deep Kurzgesagt Space Backdrop -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="300" cy="305" r="240" fill="url(#glow)"/>
+
+  <!-- Stars -->
+  <g fill="#F1F8FF" opacity="0.75">
+    <circle cx="96" cy="88" r="2.5"/><circle cx="190" cy="54" r="1.8"/><circle cx="512" cy="96" r="2.2"/>
+    <circle cx="660" cy="64" r="2.8" fill="#4DC7EB"/><circle cx="842" cy="92" r="2.0" fill="#FFC857"/>
+    <circle cx="1024" cy="76" r="3.0" fill="#FF5E7E"/><circle cx="1110" cy="168" r="2.2"/>
+    <circle cx="108" cy="480" r="2.4" fill="#4DC7EB"/><circle cx="556" cy="512" r="2.0" fill="#FFC857"/>
+    <circle cx="1095" cy="498" r="2.6" fill="#5FC47A"/>
+  </g>
+
+  <!-- Concentric Atmospheric Halos -->
+  <circle cx="300" cy="305" r="210" fill="#0B1D4A" opacity="0.55"/>
+  <circle cx="300" cy="305" r="172" fill="#102C68" opacity="0.65"/>
+  <circle cx="300" cy="305" r="146" fill="#18428F" opacity="0.75"/>
+
+  <!-- Outlineless Kurzgesagt Spinning Earth -->
+  <g clip-path="url(#globeClip)">
+    <circle cx="300" cy="305" r="130" fill="url(#ocean)"/>
+    <rect x="195" y="245" width="95" height="22" rx="11" fill="#5FC47A"/>
+    <rect x="220" y="272" width="124" height="24" rx="12" fill="#5FC47A"/>
+    <rect x="250" y="302" width="84" height="22" rx="11" fill="#5FC47A"/>
+    <rect x="330" y="332" width="82" height="22" rx="11" fill="#5FC47A"/>
+    <rect x="208" y="352" width="90" height="20" rx="10" fill="#5FC47A"/>
+    <rect x="210" y="232" width="66" height="12" rx="6" fill="#F1F8FF" opacity="0.88"/>
+    <rect x="310" y="294" width="74" height="12" rx="6" fill="#F1F8FF" opacity="0.88"/>
+    <rect x="235" y="380" width="60" height="11" rx="5.5" fill="#F1F8FF" opacity="0.85"/>
+    <rect x="302" y="170" width="140" height="270" fill="#061436" opacity="0.38"/>
+    <path d="M192 248 A130 130 0 0 1 300 175" stroke="#A8ECFF" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.45"/>
+  </g>
+
+  <!-- Orbiting Kurzgesagt Bird -->
+  <g transform="translate(300, 142) scale(1.6)">
+    <path d="M-9 1 C-9 -7 3 -9 8 -3 C11 0 9 6 3 7 C-3 8 -9 6 -9 1 Z" fill="#FF5E7E"/>
+    <path d="M8 -3 L14 -1 L8 1 Z" fill="#FFC857"/>
+    <circle cx="4" cy="-2.6" r="1.7" fill="#FFFFFF"/><circle cx="4.5" cy="-2.6" r="0.85" fill="#081D2C"/>
+    <path d="M-9 0 L-15 -3 L-14 3 Z" fill="#9B5CFF"/>
+    <path d="M-4 -1 C-6 -12 2 -14 4 -2 Z" fill="#FFF7DC"/>
+  </g>
+
+  <!-- Right-Side Editorial Poster Copy -->
+  <rect x="570" y="168" width="242" height="36" rx="18" fill="#FF5E7E"/>
+  <text x="691" y="191" text-anchor="middle" fill="#FFFFFF" font-family="Fredoka, system-ui, sans-serif" font-size="14" font-weight="700" letter-spacing="2">KURZGESAGT PANORAMA</text>
+
+  <text x="570" y="274" fill="#F1F8FF" font-family="Fredoka, system-ui, sans-serif" font-size="64" font-weight="700">THE HISTORY</text>
+  <text x="570" y="344" fill="#4DC7EB" font-family="Fredoka, system-ui, sans-serif" font-size="64" font-weight="700">OF LIFE</text>
+  <text x="570" y="398" fill="#C0D2F2" font-family="Nunito, system-ui, sans-serif" font-size="25" font-weight="700">1.5 Million Years in a Nutshell</text>
+  <text x="570" y="438" fill="#7F98C4" font-family="Nunito, system-ui, sans-serif" font-size="19" font-weight="600">110 Animated Dioramas • 10 Historical Eras • 110 Secrets</text>
+
+  <!-- Bottom 10-Era Kurzgesagt Rainbow Ribbon -->
+  <rect x="0" y="610" width="1200" height="20" fill="url(#ribbon)"/>
+</svg>
