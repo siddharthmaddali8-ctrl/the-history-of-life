@@ -2658,53 +2658,6 @@ body {
   box-shadow: 0 0 10px var(--portal-color, #4DC7EB);
 }
 
-/* Floating Cinema Auto-Glide Narration Banner */
-.cinema-caption-bar {
-  position: fixed;
-  left: 50%;
-  bottom: 102px;
-  transform: translateX(-50%);
-  z-index: 80;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  max-width: min(760px, 92vw);
-  padding: 10px 20px;
-  border-radius: 999px;
-  background: rgba(6, 20, 40, 0.88);
-  backdrop-filter: blur(14px);
-  box-shadow:
-    0 16px 38px rgba(3, 8, 22, 0.65),
-    inset 0 1.5px 0 rgba(255, 247, 220, 0.22);
-  animation: kzPopoverPop 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cinema-live-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #FF5E7E;
-  box-shadow: 0 0 12px #FF5E7E;
-  flex: 0 0 9px;
-  animation: introTwinkle 1.4s ease-in-out infinite;
-}
-
-.cinema-caption-era {
-  font-family: var(--font-display);
-  font-size: 0.78rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.cinema-caption-text {
-  font-size: 0.84rem;
-  color: #F1F8FF;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* Minimap Cinema & Time Scale Tools */
 .minimap-tools {
   margin-left: auto;
@@ -3074,11 +3027,6 @@ body {
   .modal-connections,
   .quiz-options {
     grid-template-columns: 1fr;
-  }
-
-  .cinema-caption-bar {
-    bottom: 84px;
-    padding: 8px 14px;
   }
 
   .minimap-tools {
