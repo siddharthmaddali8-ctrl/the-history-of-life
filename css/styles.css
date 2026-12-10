@@ -672,7 +672,7 @@ body {
   align-items: center;
   cursor: pointer;
   outline: none;
-  padding-top: 78px; /* Tight space for staggered floating sky callout pins right beneath the HUD */
+  padding-top: 124px; /* Plaques sit high at 0/12/24px so even tall lighthouses & rockets never clash */
   padding-bottom: 0;
   margin-bottom: 0;
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
@@ -808,11 +808,11 @@ body {
 }
 
 .pano-node.pin-mid .pano-pin {
-  top: 18px;
+  top: 12px;
 }
 
 .pano-node.pin-low .pano-pin {
-  top: 36px;
+  top: 24px;
 }
 
 .pano-node:hover .pano-pin,
@@ -910,18 +910,18 @@ body {
 }
 
 .pano-node.pin-high .pano-stem {
-  top: 60px;
-  height: 50px;
+  top: 72px;
+  height: 76px;
 }
 
 .pano-node.pin-mid .pano-stem {
-  top: 78px;
-  height: 34px;
+  top: 84px;
+  height: 64px;
 }
 
 .pano-node.pin-low .pano-stem {
   top: 96px;
-  height: 18px;
+  height: 52px;
 }
 
 /* Borderless Animated Kurzgesagt SVG Diorama */
@@ -3227,8 +3227,8 @@ body {
   .pano-node {
     flex: 0 0 264px;
     width: 264px;
-    padding-top: 66px;
-    contain-intrinsic-size: 264px 326px;
+    padding-top: 100px;
+    contain-intrinsic-size: 264px 360px;
   }
 
   .pano-node + .pano-node {
@@ -3264,12 +3264,12 @@ body {
   }
 
   .pano-node.pin-high .pano-pin { top: 0px; }
-  .pano-node.pin-mid .pano-pin { top: 14px; }
-  .pano-node.pin-low .pano-pin { top: 28px; }
+  .pano-node.pin-mid .pano-pin { top: 10px; }
+  .pano-node.pin-low .pano-pin { top: 20px; }
 
-  .pano-node.pin-high .pano-stem { top: 52px; height: 38px; }
-  .pano-node.pin-mid .pano-stem { top: 66px; height: 26px; }
-  .pano-node.pin-low .pano-stem { top: 80px; height: 14px; }
+  .pano-node.pin-high .pano-stem { top: 62px; height: 56px; }
+  .pano-node.pin-mid .pano-stem { top: 72px; height: 46px; }
+  .pano-node.pin-low .pano-stem { top: 82px; height: 36px; }
 
   .pano-caption {
     width: 206px;
