@@ -3981,6 +3981,83 @@ body {
   }
 }
 
+/* ==========================================================================
+   Figma Design System Polish Pass:
+   Luminous Progress Bar, Tactile Minimap Scrubber, Elevated Story Cards &
+   Refined Civilization Overview Chart
+   ========================================================================== */
+.progress-track {
+  height: 4px;
+  background: rgba(6, 20, 40, 0.55);
+  overflow: visible;
+}
+
+.progress-fill {
+  position: relative;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FF6B2B 0%, #FFB800 32%, #00E07A 64%, #4DC7EB 100%);
+  box-shadow: 0 0 12px rgba(77, 199, 235, 0.55);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.era-pill.active {
+  box-shadow:
+    0 6px 20px color-mix(in srgb, var(--pill-color, #4DC7EB) 45%, rgba(4, 10, 24, 0.45)),
+    inset 0 1.5px 0 rgba(255, 247, 220, 0.42),
+    inset 0 -2px 0 rgba(4, 10, 24, 0.28);
+}
+
+.search-box input:focus {
+  box-shadow:
+    0 0 0 3px rgba(77, 199, 235, 0.22),
+    0 10px 26px rgba(4, 10, 24, 0.5),
+    inset 0 1.5px 0 rgba(255, 247, 220, 0.24);
+}
+
+/* Tactile Figma-grade capsule scrubber thumb with subtle grip indicator */
+.minimap-thumb::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 4px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* Elevated Kurzgesagt reading surfaces inside the Deep-Dive Story Modal */
+.detail-box,
+.facts-box,
+.nutshell-box {
+  border-radius: 20px;
+  box-shadow:
+    0 10px 26px rgba(3, 8, 22, 0.34),
+    inset 0 1.5px 0 rgba(255, 247, 220, 0.14),
+    inset 0 -2px 0 rgba(4, 10, 24, 0.32);
+}
+
+.nutshell-box {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--modal-c1, #4DC7EB) 14%, rgba(6, 20, 40, 0.82)) 0%,
+    rgba(6, 20, 40, 0.86) 100%
+  );
+}
+
+/* Refined Civilization Overview Chart rows */
+.civ-row {
+  padding: 6px 10px;
+  border-radius: 14px;
+  transition: background 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.civ-row:hover {
+  background: rgba(77, 199, 235, 0.08);
+  transform: translateX(3px);
+}
+
 .kz-cursor-halo {
   position: fixed;
   top: -26px;
