@@ -45,6 +45,7 @@ html {
   scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: rgba(107, 240, 255, 0.28) transparent;
+  overflow-x: clip;
 }
 
 /* Sleek cosmic dark-translucent scrollbars everywhere (zero ugly Windows white scrollbars!) */
@@ -73,11 +74,12 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   background: linear-gradient(180deg, var(--sky-top, var(--kz-void-top)) 0%, var(--sky-mid, var(--kz-void-bottom)) 62%, var(--sky-bot, #071526) 100%);
   color: var(--text-main);
   font-family: var(--font-body);
   line-height: 1.5;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background 0.9s ease;
 }
 
@@ -3036,14 +3038,304 @@ body {
 }
 
 @media (max-width: 820px) {
+  .hud-brand-row {
+    padding: 8px 14px 4px;
+    gap: 8px;
+  }
+
+  .hud-title-group {
+    gap: 8px;
+  }
+
+  .brand-logo {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+  }
+
+  .hero-badge {
+    font-size: 0.6rem;
+    padding: 3px 9px;
+  }
+
+  .hero-title {
+    font-size: 1.2rem;
+  }
+
+  .hud-subtitle {
+    display: none;
+  }
+
+  /* Single-row horizontal swipeable HUD action pills on mobile (prevents 3-row header bloat!) */
+  .hud-actions {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 7px;
+    padding-bottom: 2px;
+  }
+
+  .hud-actions::-webkit-scrollbar,
+  .era-pills::-webkit-scrollbar,
+  .filter-mode-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hud-actions > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .stat-pill,
+  .btn-fx,
+  .btn-surprise,
+  .btn-eggs,
+  .btn-birds,
+  .btn-quiz,
+  .btn-sound,
+  .btn-engine {
+    padding: 5px 11px;
+    font-size: 0.76rem;
+  }
+
+  .control-bar {
+    padding: 4px 14px 6px;
+    gap: 7px;
+  }
+
+  .search-box input {
+    padding: 7px 30px 7px 34px;
+    font-size: 0.84rem;
+  }
+
+  .filter-mode-pills {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .filter-mode-btn {
+    flex: 1;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 0.74rem;
+  }
+
+  .era-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .era-pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 5px 11px;
+    font-size: 0.75rem;
+  }
+
   .modal-connections,
   .quiz-options {
     grid-template-columns: 1fr;
   }
 
+  .minimap-hud {
+    margin: 2px 10px 0;
+    padding: 8px 12px 10px;
+    border-radius: 16px;
+  }
+
+  .minimap-info {
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 0.78rem;
+  }
+
   .minimap-tools {
-    width: 100%;
-    justify-content: flex-end;
+    width: auto;
+    margin-left: auto;
+    gap: 5px;
+  }
+
+  .minimap-tool-btn {
+    padding: 4px 9px;
+    font-size: 0.7rem;
+  }
+
+  .kz-engine-popover {
+    top: 60px;
+    right: 10px;
+    left: 10px;
+    width: auto;
+    max-width: 340px;
+    margin-left: auto;
+  }
+}
+
+/* Dedicated Phone Scale (<= 640px): fits HUD + Plaques + Full Diorama + Ribbon + Minimap cleanly on phone screens */
+@media (max-width: 640px) {
+  .panorama-stage {
+    padding: 0 0 8px;
+  }
+
+  .panorama-viewport {
+    padding: 0 0 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .panorama-track {
+    padding: 0 16px;
+  }
+
+  .panorama-cap {
+    flex: 0 0 185px;
+    padding: 0 0 58px;
+  }
+
+  .cap-stage {
+    padding: 12px 10px 96px;
+  }
+
+  .cap-year {
+    font-size: 1.15rem;
+  }
+
+  .cap-hint {
+    font-size: 0.72rem;
+  }
+
+  .era-segment {
+    padding-bottom: 58px;
+  }
+
+  .era-segment + .era-segment {
+    margin-left: -48px;
+  }
+
+  .era-segment + .era-segment .era-landscape-backdrop {
+    left: 48px;
+  }
+
+  .era-segment + .era-segment .era-ribbon-bar {
+    margin-left: 48px;
+  }
+
+  .pano-node {
+    flex: 0 0 264px;
+    width: 264px;
+    padding-top: 90px;
+    contain-intrinsic-size: 264px 350px;
+  }
+
+  .pano-node + .pano-node {
+    margin-left: -48px;
+  }
+
+  .pano-art {
+    width: 264px;
+    height: 202px;
+    margin-bottom: -5px;
+  }
+
+  .pano-pin {
+    width: 204px;
+    padding: 7px 10px 6px;
+  }
+
+  .pano-title {
+    font-size: 0.82rem;
+  }
+
+  .pano-date {
+    font-size: 0.68rem;
+  }
+
+  .pano-num {
+    font-size: 0.62rem;
+    padding: 1px 6px;
+  }
+
+  .pano-loc {
+    font-size: 0.62rem;
+  }
+
+  .pano-node.pin-high .pano-pin { top: 0px; }
+  .pano-node.pin-mid .pano-pin { top: 18px; }
+  .pano-node.pin-low .pano-pin { top: 36px; }
+
+  .pano-node.pin-high .pano-stem { top: 58px; height: 56px; }
+  .pano-node.pin-mid .pano-stem { top: 76px; height: 40px; }
+  .pano-node.pin-low .pano-stem { top: 94px; height: 22px; }
+
+  .pano-caption {
+    width: 206px;
+    bottom: -56px;
+    font-size: 0.69rem;
+    line-height: 1.28;
+  }
+
+  .era-ribbon-bar {
+    height: 54px;
+  }
+
+  .era-ribbon-name {
+    font-size: 0.78rem;
+  }
+
+  .era-ribbon-range {
+    font-size: 0.66rem;
+    padding: 1px 8px;
+  }
+
+  /* Full-fit mobile modals */
+  .modal-backdrop {
+    padding: 8px;
+  }
+
+  .modal-card,
+  .quiz-card,
+  .egg-modal-card,
+  .eggs-drawer-card {
+    width: calc(100vw - 16px);
+    max-height: 92dvh;
+    border-radius: 22px;
+  }
+
+  .modal-hero {
+    min-height: 210px;
+  }
+
+  .modal-hero-overlay {
+    flex-wrap: wrap;
+    padding-right: 44px;
+    gap: 6px;
+  }
+
+  .modal-body {
+    padding: 16px 16px 20px;
+  }
+
+  .modal-title {
+    font-size: 1.35rem;
+  }
+
+  .quiz-card {
+    padding: 18px 16px 18px;
+  }
+
+  .quiz-art-stage {
+    height: 175px;
+  }
+
+  .quiz-art-stage .kz-svg {
+    max-height: 175px;
+  }
+
+  .civ-overview {
+    padding: 28px 14px 36px;
   }
 }
 
