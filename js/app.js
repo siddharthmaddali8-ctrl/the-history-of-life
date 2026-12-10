@@ -187,7 +187,8 @@ const els = {
   posterModal: document.getElementById('poster-modal'),
   compareModal: document.getElementById('compare-modal'),
   cmdOpenBtn: document.getElementById('cmd-open-btn'),
-  cmdModal: document.getElementById('cmd-modal')
+  cmdModal: document.getElementById('cmd-modal'),
+  installAppBtn: document.getElementById('install-app-btn')
 };
 
 const cosmicFx = createCosmicEffects(els.fxCanvas);
@@ -1480,6 +1481,64 @@ function bindNewKurzgesagtFeatures() {
       }
     }
   });
+  // 9. One-Tap PWA Install Button (Android/Desktop native prompt + iOS Safari guided hint)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  let deferredInstallPrompt = null;
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  const showInstallToast = (msg) => {
+    let toast = document.getElementById('kz-install-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'kz-install-toast';
+      toast.className = 'kz-install-toast';
+      document.body.appendChild(toast);
+    }
+    toast.innerHTML = msg;
+    toast.classList.add('is-visible');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toast.classList.remove('is-visible'), 5200);
+  };
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (els.installAppBtn && !isStandalone) els.installAppBtn.hidden = false;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (els.installAppBtn) els.installAppBtn.hidden = true;
+    showInstallToast('&#10024; <strong>The History of Life</strong> installed to your home screen!');
+  });
+
+  if (isIOS && !isStandalone && els.installAppBtn) {
+    els.installAppBtn.hidden = false;
+  }
+
+  if (els.installAppBtn) {
+    els.installAppBtn.addEventListener('click', async () => {
+      kzAudio.playClick();
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          els.installAppBtn.hidden = true;
+        }
+        deferredInstallPrompt = null;
+      } else if (isIOS) {
+        showInstallToast('&#128242; Tap Safari\'s <strong>Share (&uarr;)</strong> button &rarr; <strong>Add to Home Screen</strong>!');
+      } else {
+        showInstallToast('&#128242; Open your browser menu (<strong>&#8942;</strong>) &rarr; <strong>Add to Home screen</strong>!');
+      }
+    });
+  }
 }
 
 function init() {
