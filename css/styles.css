@@ -99,10 +99,10 @@ body {
 .top-hud {
   position: relative;
   z-index: 60;
-  /* Zero backdrop-filter & zero sticky overlap: blends 100% into cosmic sky and scrolls cleanly out of the way */
-  background: transparent;
+  /* Soft top-down cosmic atmospheric vignette so HUD pills blend seamlessly into the starry sky */
+  background: linear-gradient(180deg, rgba(4, 11, 26, 0.72) 0%, rgba(6, 18, 38, 0.28) 72%, transparent 100%);
   border-bottom: none;
-  padding-bottom: 2px;
+  padding-bottom: 4px;
 }
 
 .hud-brand-row {
@@ -2472,7 +2472,16 @@ body {
    Top-left sunlit warm rim + deep navy underside shade + soft radial depth
    ========================================================================== */
 .era-ribbon-svg {
-  filter: drop-shadow(0 10px 18px rgba(4, 10, 26, 0.45));
+  filter: drop-shadow(0 12px 22px rgba(4, 10, 26, 0.56)) drop-shadow(0 -3px 10px color-mix(in srgb, var(--era-color, #4DC7EB) 28%, transparent));
+}
+
+/* Seamless atmospheric fade on lower sections so there are zero hard horizontal seams */
+.civ-overview {
+  background: linear-gradient(180deg, transparent 0%, rgba(4, 12, 28, 0.42) 18%, rgba(4, 11, 26, 0.68) 100%);
+}
+
+.site-footer {
+  background: linear-gradient(180deg, rgba(4, 11, 26, 0.68) 0%, rgba(3, 8, 20, 0.92) 100%);
 }
 
 .era-ribbon-label {
