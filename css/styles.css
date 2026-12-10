@@ -406,8 +406,8 @@ body {
   position: relative;
   z-index: 5;
   width: 100%;
-  margin-top: -6px;
-  padding: 0 0 8px;
+  margin-top: -12px;
+  padding: 0 0 6px;
 }
 
 .panorama-viewport {
@@ -672,7 +672,7 @@ body {
   align-items: center;
   cursor: pointer;
   outline: none;
-  padding-top: 124px; /* Plaques sit high at 0/12/24px so even tall lighthouses & rockets never clash */
+  padding-top: 94px; /* Compact plaque clearance right below Story Trails so full HUD + timeline fit in 1 screen */
   padding-bottom: 0;
   margin-bottom: 0;
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
@@ -808,11 +808,11 @@ body {
 }
 
 .pano-node.pin-mid .pano-pin {
-  top: 12px;
+  top: 10px;
 }
 
 .pano-node.pin-low .pano-pin {
-  top: 24px;
+  top: 20px;
 }
 
 .pano-node:hover .pano-pin,
@@ -910,18 +910,18 @@ body {
 }
 
 .pano-node.pin-high .pano-stem {
-  top: 72px;
-  height: 76px;
+  top: 66px;
+  height: 52px;
 }
 
 .pano-node.pin-mid .pano-stem {
-  top: 84px;
-  height: 64px;
+  top: 76px;
+  height: 42px;
 }
 
 .pano-node.pin-low .pano-stem {
-  top: 96px;
-  height: 52px;
+  top: 86px;
+  height: 32px;
 }
 
 /* Borderless Animated Kurzgesagt SVG Diorama */
@@ -2384,7 +2384,7 @@ body {
    ========================================================================== */
 .pano-node {
   content-visibility: auto;
-  contain-intrinsic-size: 340px 420px;
+  contain-intrinsic-size: 340px 348px;
   contain: layout style;
 }
 
@@ -3240,8 +3240,8 @@ body {
   .pano-node {
     flex: 0 0 264px;
     width: 264px;
-    padding-top: 100px;
-    contain-intrinsic-size: 264px 360px;
+    padding-top: 84px;
+    contain-intrinsic-size: 264px 281px;
   }
 
   .pano-node + .pano-node {
@@ -3566,7 +3566,7 @@ body {
   position: relative;
   z-index: 6;
   max-width: 1440px;
-  margin: 0 auto 8px;
+  margin: 0 auto 2px;
   padding: 0 20px;
 }
 
