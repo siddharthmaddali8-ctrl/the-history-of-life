@@ -95,9 +95,29 @@ const ERA_YEARS_AGO = {
   'hypermodern':   { start: 26,      end: 0,     label: 'Last 26 years', pctLinear: 0.002 }
 };
 
-export function renderTimeScalePanel(container, eras, mode = 'log', onJumpEra) {
+const BIRTH_YEAR_KEY = 'history_of_life_birth_year_v1';
+
+// Parse approximate numeric year from event.date (negative for BCE, positive for CE)
+export function parseEventYear(dateStr) {
+  const s = String(dateStr || '').replace(/,/g, '');
+  const m = s.match(/(\d+(?:\.\d+)?)/);
+  if (!m) return 0;
+  let num = parseFloat(m[1]);
+  if (/million/i.test(s)) num *= 1000000;
+  if (/bce|bc\b/i.test(s)) return -Math.round(num);
+  return Math.round(num);
+}
+
+export function renderTimeScalePanel(container, eras, mode = 'log', onJumpEra, allEvents = []) {
   if (!container) return;
   const isLinear = mode === 'linear';
+
+  let savedBirth = '';
+  try {
+    savedBirth = localStorage.getItem(BIRTH_YEAR_KEY) || '';
+  } catch {
+    savedBirth = '';
+  }
 
   const segmentsHTML = eras.map((era, i) => {
     const meta = ERA_YEARS_AGO[era.id] || { label: era.range, pctLinear: 1 };
@@ -117,6 +137,18 @@ export function renderTimeScalePanel(container, eras, mode = 'log', onJumpEra) {
     `;
   }).join('');
 
+  const buildLifeFact = (yr) => {
+    const y = Number(yr);
+    if (!y || y < 1900 || y > 2026) {
+      return 'Enter your birth year to see your sliver of the 1.5-million-year human story.';
+    }
+    const age = Math.max(1, 2026 - y);
+    const pct = ((age / 1502026) * 100).toFixed(4);
+    const inLifetime = allEvents.filter((e) => parseEventYear(e.date) >= y);
+    const highlights = inLifetime.slice(-3).map((e) => e.title).join(', ');
+    return `You've lived through <strong>${pct}%</strong> of human history (${age} yrs) — yet witnessed <strong>${inLifetime.length}</strong> major milestones${highlights ? ` including ${highlights}` : ''}!`;
+  };
+
   container.innerHTML = `
     <div class="ts-header">
       <div class="ts-title-wrap">
@@ -133,6 +165,11 @@ export function renderTimeScalePanel(container, eras, mode = 'log', onJumpEra) {
       </div>
     </div>
     <div class="ts-track">${segmentsHTML}</div>
+    <div class="ts-life-row">
+      <label class="ts-life-label" for="ts-birth-input">&#128205; Your Life on the Timeline:</label>
+      <input id="ts-birth-input" class="ts-birth-input" type="number" min="1900" max="2026" placeholder="Birth year (e.g. 2004)" value="${savedBirth}" />
+      <span id="ts-life-output" class="ts-life-output">${buildLifeFact(savedBirth)}</span>
+    </div>
   `;
 
   container.querySelectorAll('.ts-seg').forEach((btn) => {
@@ -143,9 +180,23 @@ export function renderTimeScalePanel(container, eras, mode = 'log', onJumpEra) {
 
   container.querySelectorAll('.ts-mode-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      renderTimeScalePanel(container, eras, btn.dataset.tsMode, onJumpEra);
+      renderTimeScalePanel(container, eras, btn.dataset.tsMode, onJumpEra, allEvents);
     });
   });
+
+  const birthInput = container.querySelector('#ts-birth-input');
+  const lifeOutput = container.querySelector('#ts-life-output');
+  if (birthInput && lifeOutput) {
+    birthInput.addEventListener('input', () => {
+      const val = birthInput.value.trim();
+      try {
+        localStorage.setItem(BIRTH_YEAR_KEY, val);
+      } catch {
+        // Ignore storage errors
+      }
+      lifeOutput.innerHTML = buildLifeFact(val);
+    });
+  }
 }
 
 // Interactive "Guess the Era" Kurzgesagt Timeline Quiz
