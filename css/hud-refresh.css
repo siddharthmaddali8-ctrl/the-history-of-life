@@ -160,3 +160,72 @@
 @media (prefers-reduced-motion: reduce) {
   .hud-actions button, .era-pill { transition: none !important; }
 }
+
+/* ---- v2: calmer spacing + header melts into the backdrop ---- */
+.top-hud {
+  background: linear-gradient(180deg,
+    rgba(16, 7, 42, 0.92) 0%,
+    rgba(16, 7, 42, 0.7) 55%,
+    rgba(16, 7, 42, 0) 100%) !important;
+  box-shadow: none !important;
+  padding-bottom: 22px !important;
+}
+.top-hud::after { display: none !important; }
+
+.hud-brand-row { gap: 22px !important; margin-bottom: 14px !important; align-items: center !important; }
+.hud-title-group { gap: 14px !important; }
+.hud-actions { gap: 10px !important; }
+.control-bar { gap: 14px !important; row-gap: 10px !important; }
+.era-pills { gap: 8px !important; }
+
+/* Quieter secondary controls: only the four main actions keep a bright fill */
+.hud-actions .stat-pill,
+.hud-actions .btn-eggs {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #fff6df !important;
+  box-shadow: none !important;
+}
+.hud-actions .btn-more,
+.hud-actions .btn-cmd,
+.hud-actions .btn-sound,
+.hud-actions .btn-engine {
+  background: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+}
+.hud-actions .btn-quiz,
+.hud-actions .btn-world-map,
+.hud-actions .btn-poster,
+.hud-actions .btn-future-toggle {
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3) !important;
+}
+.hud-actions button:hover { background-color: rgba(255, 255, 255, 0.16) !important; }
+.hud-actions .btn-quiz:hover { background-color: #7dd3fc !important; }
+.hud-actions .btn-world-map:hover { background-color: #86e23a !important; }
+.hud-actions .btn-poster:hover { background-color: #ff8fb1 !important; }
+.hud-actions .btn-future-toggle:hover { background-color: #b794ff !important; }
+
+.control-bar .search-box { background: rgba(8, 3, 26, 0.55) !important; }
+.filter-mode-pills { background: rgba(8, 3, 26, 0.55) !important; }
+
+.era-pill {
+  background: rgba(255, 255, 255, 0.07) !important;
+  box-shadow: none !important;
+}
+.era-pill:hover { background: rgba(255, 255, 255, 0.14) !important; }
+.era-pill.active { box-shadow: none !important; transform: none !important; }
+
+.progress-track { background: rgba(255, 255, 255, 0.06) !important; }
+
+/* Story trails: no box, just floating labels on the sky */
+.story-trails-bar {
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
+.story-trails-bar button,
+.story-trails-bar .trail-btn,
+.story-trails-bar [class*='trail-chip'] {
+  background: rgba(255, 255, 255, 0.07) !important;
+  box-shadow: none !important;
+}
