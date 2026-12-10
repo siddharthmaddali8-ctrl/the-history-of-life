@@ -54,14 +54,14 @@ function injectStoryTrailsStyles() {
     .kz-trails-wrap {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 7px 14px;
-      border-radius: 18px;
-      background: linear-gradient(180deg, rgba(16, 35, 72, 0.92), rgba(8, 29, 44, 0.96));
-      border: 1px solid rgba(77, 199, 235, 0.22);
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 16px;
+      background: rgba(8, 24, 48, 0.72);
+      border: 1px solid rgba(77, 199, 235, 0.16);
       color: #F1F8FF;
       font-family: var(--font-body, 'Nunito', system-ui, sans-serif);
-      box-shadow: 0 12px 30px rgba(4, 12, 28, 0.42);
+      box-shadow: 0 8px 22px rgba(4, 12, 28, 0.34);
     }
     .kz-trails-header {
       display: flex;
