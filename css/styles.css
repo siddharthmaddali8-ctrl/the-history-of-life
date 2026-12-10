@@ -695,11 +695,10 @@ body {
   border-radius: var(--pin-radius, 22px 18px 24px 16px);
   background: linear-gradient(
     145deg,
-    color-mix(in srgb, var(--pin-c1, var(--node-color)) 18%, rgba(12, 26, 52, 0.88)) 0%,
-    rgba(9, 20, 42, 0.88) 62%,
-    color-mix(in srgb, var(--pin-c3, var(--node-color)) 14%, rgba(8, 17, 36, 0.9)) 100%
+    color-mix(in srgb, var(--pin-c1, var(--node-color)) 20%, rgba(11, 24, 50, 0.94)) 0%,
+    rgba(8, 19, 40, 0.94) 62%,
+    color-mix(in srgb, var(--pin-c3, var(--node-color)) 16%, rgba(7, 16, 35, 0.95)) 100%
   );
-  backdrop-filter: blur(10px);
   border: 1.5px solid color-mix(in srgb, var(--pin-c1, var(--node-color)) 58%, rgba(255, 255, 255, 0.16));
   box-shadow:
     0 10px 26px rgba(0, 0, 0, 0.36),
@@ -2157,11 +2156,11 @@ body {
   inset: 0;
   pointer-events: none;
   z-index: 95;
-  opacity: var(--kz-grain-opacity, 0.05);
-  mix-blend-mode: overlay;
+  opacity: calc(var(--kz-grain-opacity, 0.05) * 0.72);
+  contain: strict;
   background-repeat: repeat;
   background-size: 220px 220px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='0.9'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='0.75'/%3E%3C/svg%3E");
 }
 
 .btn-engine {
@@ -2308,8 +2307,7 @@ body {
 
 /* Depth-layer parallax helper on era landscape backdrop */
 .era-landscape-svg {
-  will-change: transform;
-  transform: translate3d(var(--kz-parallax-x, 0px), 0, 0);
+  transform: translate3d(0, 0, 0);
 }
 
 /* ==========================================================================
@@ -2375,19 +2373,34 @@ body {
 
 /* ==========================================================================
    3D Spatial Diorama Stage & Multi-Plane Kurzgesagt Parallax Depth
+   (GPU-optimized: content-visibility + CSS edge-feather mask + on-hover promotion only!)
    ========================================================================== */
 .pano-node {
-  perspective: 960px;
+  content-visibility: auto;
+  contain-intrinsic-size: 340px 420px;
+  contain: layout style;
 }
 
 .pano-art {
-  transform-style: preserve-3d;
-  will-change: transform, filter;
-  transform: perspective(960px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  /* GPU-composited seamless horizontal + bottom edge-feathering (replaces 220 SVG masks!) */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%),
+    linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%),
+    linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
+  mask-composite: intersect;
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
 }
 
+.pano-node.is-tilting {
+  perspective: 960px;
+}
+
 .pano-node.is-tilting .pano-art {
+  will-change: transform;
+  transform-style: preserve-3d;
   transition: transform 0.08s linear, filter 0.24s ease;
 }
 
@@ -2395,14 +2408,13 @@ body {
 .pano-node:focus-visible .pano-art {
   transform: perspective(960px) translate3d(0, -10px, 18px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.065);
   filter:
-    drop-shadow(0 18px 28px rgba(4, 10, 24, 0.55))
-    drop-shadow(0 0 22px color-mix(in srgb, var(--node-color) 55%, transparent));
+    drop-shadow(0 16px 24px rgba(4, 10, 24, 0.5))
+    drop-shadow(0 0 20px color-mix(in srgb, var(--node-color) 52%, transparent));
 }
 
-/* Internal SVG 4-plane depth parallax inside every single diorama */
+/* Internal SVG 4-plane depth parallax (promoted ONLY on hovered card — zero idle VRAM bloat!) */
 .kz-plane {
-  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .pano-node.is-tilting .kz-plane,
@@ -2457,7 +2469,7 @@ body {
    Top-left sunlit warm rim + deep navy underside shade + soft radial depth
    ========================================================================== */
 .era-ribbon-svg {
-  filter: drop-shadow(0 12px 24px rgba(4, 10, 26, 0.58)) drop-shadow(0 -2px 10px rgba(77, 199, 235, 0.14));
+  filter: drop-shadow(0 10px 18px rgba(4, 10, 26, 0.45));
 }
 
 .era-ribbon-label {
