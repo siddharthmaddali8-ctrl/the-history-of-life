@@ -158,8 +158,8 @@ function renderEraLandscapeSVG(era, nextEra, widthPx, segIdx) {
       <path d="${farPath}" fill="url(#${uid}-far)"/>
       <path d="${midPath}" fill="url(#${uid}-mid)"/>
       <!-- Shimmering continuous winding valley stream / lava / circuit line -->
-      <path d="${streamPath}" fill="none" stroke="${pal.glow}" stroke-width="4" stroke-linecap="round" opacity="0.32"/>
-      <path d="${streamPath}" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.35"/>
+      <path d="${streamPath}" fill="none" stroke="${pal.glow}" stroke-width="4" stroke-linecap="round" opacity="0.34"/>
+      <path class="era-stream-shimmer" d="${streamPath}" fill="none" stroke="#FFF7DC" stroke-width="1.4" stroke-linecap="round" opacity="0.42"/>
       <path d="${forePath}" fill="url(#${uid}-mid)"/>
       <path d="${forePath}" fill="url(#${uid}-fore)"/>
       ${bridgeProps.join('')}
@@ -511,6 +511,13 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
     backdropWrap.className = 'era-landscape-backdrop';
     backdropWrap.innerHTML = renderEraLandscapeSVG(seg.era, nextEra, segWidth, segIdx);
     scenesRow.appendChild(backdropWrap);
+
+    // Subtle Kurzgesagt editorial date-range watermark floating in the deep sky behind each era
+    const watermark = document.createElement('div');
+    watermark.className = 'era-sky-watermark';
+    watermark.setAttribute('aria-hidden', 'true');
+    watermark.textContent = seg.era.range;
+    segEl.appendChild(watermark);
 
     seg.events.forEach((ev) => {
       const isExplored = exploredSet.has(ev.id);
