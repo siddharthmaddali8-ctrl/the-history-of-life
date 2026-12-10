@@ -86,27 +86,36 @@ export function renderEventSVG(event, variant = 'panorama') {
   const shCx = +(170 + signedJitter(event.id * 29, 6)).toFixed(1);
   const shRx = +(108 + signedJitter(event.id * 31, 8)).toFixed(1);
 
-  // Full 4-pass volumetric cel-shading + drop-shadow filter for standalone hero modal;
-  // zero heavy Gaussian blur filters on 110 scrolling panorama cards (grounded AO + rim shading stay crisp at 60fps!)
-  const heroFilterDef = isHero ? `
-        <filter id="${uid}-depth" x="-14%" y="-14%" width="128%" height="130%" color-interpolation-filters="sRGB">
+  // Zero-blur GPU-fast Kurzgesagt Volumetric Cel-Shading Filter for ALL 110 panorama dioramas:
+  // Warm top-left sunlit rim + cool deep-indigo right/bottom terminator + crisp offset depth shadow (0 Gaussian blur = 60fps!)
+  // Standalone modal hero gets the extra soft feDropShadow pass.
+  const celFilterDef = `
+        <filter id="${uid}-depth" x="-8%" y="-8%" width="116%" height="120%" color-interpolation-filters="sRGB">
+          <!-- 1. Sunlit upper-left warm Kurzgesagt rim highlight -->
           <feOffset in="SourceAlpha" dx="1.8" dy="2.6" result="shiftDown"/>
           <feComposite in="SourceAlpha" in2="shiftDown" operator="out" result="upperRim"/>
-          <feFlood flood-color="#FFF7DC" flood-opacity="0.24" result="rimColor"/>
+          <feFlood flood-color="#FFF7DC" flood-opacity="0.26" result="rimColor"/>
           <feComposite in="rimColor" in2="upperRim" operator="in" result="celRim"/>
 
-          <feOffset in="SourceAlpha" dx="-2.4" dy="-2.0" result="shiftUp"/>
+          <!-- 2. Cool deep-indigo right/bottom terminator shade (strictly inside silhouette, zero dark outline!) -->
+          <feOffset in="SourceAlpha" dx="-2.6" dy="-2.2" result="shiftUp"/>
           <feComposite in="SourceAlpha" in2="shiftUp" operator="out" result="lowerShade"/>
-          <feFlood flood-color="#061436" flood-opacity="0.22" result="shadeColor"/>
+          <feFlood flood-color="#061436" flood-opacity="0.24" result="shadeColor"/>
           <feComposite in="shadeColor" in2="lowerShade" operator="in" result="celShade"/>
 
-          <feMerge result="shaded">
+          <!-- 3. Crisp zero-blur 3D directional depth offset shadow behind subject -->
+          <feOffset in="SourceAlpha" dx="2.5" dy="4.5" result="offShadow"/>
+          <feFlood flood-color="#040A18" flood-opacity="0.34" result="shadowTint"/>
+          <feComposite in="shadowTint" in2="offShadow" operator="in" result="crispShadow"/>
+
+          <feMerge${isHero ? ' result="shaded"' : ''}>
+            <feMergeNode in="crispShadow"/>
             <feMergeNode in="SourceGraphic"/>
             <feMergeNode in="celShade"/>
             <feMergeNode in="celRim"/>
           </feMerge>
-          <feDropShadow in="shaded" dx="2" dy="4" stdDeviation="3.4" flood-color="#040A18" flood-opacity="0.38"/>
-        </filter>` : '';
+          ${isHero ? '<feDropShadow in="shaded" dx="2" dy="5" stdDeviation="3.4" flood-color="#040A18" flood-opacity="0.36"/>' : ''}
+        </filter>`;
 
   return `
     <svg
@@ -125,8 +134,8 @@ export function renderEventSVG(event, variant = 'panorama') {
         <!-- Continuous horizon-hugging atmospheric wash (zero circular dome edges!) -->
         <linearGradient id="${uid}-horizon-wash" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stop-color="${c1}" stop-opacity="0"/>
-          <stop offset="52%" stop-color="${c1}" stop-opacity="0.11"/>
-          <stop offset="82%" stop-color="${c2}" stop-opacity="0.14"/>
+          <stop offset="50%" stop-color="${c1}" stop-opacity="0.13"/>
+          <stop offset="82%" stop-color="${c2}" stop-opacity="0.16"/>
           <stop offset="100%" stop-color="#081D2C" stop-opacity="0"/>
         </linearGradient>
         <!-- Soft centered radial halo (used ONLY in standalone hero modal, never as repeating panorama domes) -->
@@ -137,11 +146,11 @@ export function renderEventSVG(event, variant = 'panorama') {
         </radialGradient>
         <!-- Grounded ambient-occlusion + era bounce-light shadow gradient -->
         <radialGradient id="${uid}-ao" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#030816" stop-opacity="0.52"/>
-          <stop offset="60%" stop-color="#061436" stop-opacity="0.22"/>
+          <stop offset="0%" stop-color="#030816" stop-opacity="0.58"/>
+          <stop offset="58%" stop-color="#061436" stop-opacity="0.26"/>
           <stop offset="100%" stop-color="#061436" stop-opacity="0"/>
         </radialGradient>
-        ${heroFilterDef}
+        ${celFilterDef}
       </defs>
       ${isHero ? renderHeroBackdrop(uid, c1, c2) : ''}
       <!-- Plane 0: Seamless horizon-hugging atmospheric wash (or centered radial halo in standalone hero modal) -->
@@ -160,12 +169,12 @@ export function renderEventSVG(event, variant = 'panorama') {
       </g>
       <!-- Grounded 3D ambient-occlusion contact shadow + subtle era bounce glow -->
       <g class="kz-plane kz-plane-shadow">
-        <ellipse cx="${shCx}" cy="248" rx="${(shRx * 1.18).toFixed(1)}" ry="11" fill="url(#${uid}-ao)"/>
-        <ellipse cx="${shCx}" cy="248" rx="${(shRx * 0.68).toFixed(1)}" ry="5.5" fill="#030816" opacity="0.34"/>
-        <ellipse cx="${(shCx - 12).toFixed(1)}" cy="246" rx="${(shRx * 0.5).toFixed(1)}" ry="3.5" fill="${c1}" opacity="0.16"/>
+        <ellipse cx="${shCx}" cy="248" rx="${(shRx * 1.2).toFixed(1)}" ry="12" fill="url(#${uid}-ao)"/>
+        <ellipse cx="${shCx}" cy="248" rx="${(shRx * 0.7).toFixed(1)}" ry="6" fill="#030816" opacity="0.38"/>
+        <ellipse cx="${(shCx - 12).toFixed(1)}" cy="246" rx="${(shRx * 0.52).toFixed(1)}" ry="3.8" fill="${c1}" opacity="0.18"/>
       </g>
-      <!-- Plane 3: Main hero diorama -->
-      <g class="kz-plane kz-plane-hero"${isHero ? ` filter="url(#${uid}-depth)"` : ''}>
+      <!-- Plane 3: Main cel-shaded 3D hero diorama (warm rim + cool terminator + crisp 3D depth) -->
+      <g class="kz-plane kz-plane-hero" filter="url(#${uid}-depth)">
         ${inner}
       </g>
       <!-- Plane 4: Floating atmospheric motes & hidden Easter egg -->
