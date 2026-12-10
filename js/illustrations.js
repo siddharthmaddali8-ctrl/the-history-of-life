@@ -12,7 +12,7 @@ import { renderAncientScene } from './scenes/ancient.js?v=17';
 import { renderMedievalScene } from './scenes/medieval.js?v=17';
 import { renderModernScene } from './scenes/modern.js?v=17';
 import { seeded, signedJitter, setCurrentBirdContext } from './scenes/helpers.js?v=17';
-import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery } from './scenes/textures.js?v=6';
+import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js?v=6';
 import { renderDioramaEasterEgg } from './easter-eggs.js?v=6';
 
 let uidCounter = 0;
@@ -86,35 +86,44 @@ export function renderEventSVG(event, variant = 'panorama') {
   const shCx = +(170 + signedJitter(event.id * 29, 6)).toFixed(1);
   const shRx = +(108 + signedJitter(event.id * 31, 8)).toFixed(1);
 
-  // Zero-blur GPU-fast Kurzgesagt Volumetric Cel-Shading Filter for ALL 110 panorama dioramas:
-  // Warm top-left sunlit rim + cool deep-indigo right/bottom terminator + crisp offset depth shadow (0 Gaussian blur = 60fps!)
-  // Standalone modal hero gets the extra soft feDropShadow pass.
+  // Zero-blur GPU-fast Kurzgesagt 3-Light Volumetric Cel-Shading Rig for ALL 110 dioramas:
+  // 1) Warm top-left sunlit solar rim (#FFF7DC)
+  // 2) Cool deep-indigo right/bottom inner terminator (#051232)
+  // 3) Subtle era-colored lower bounce-light reflection (c1) so every subject blends physically into its glowing terrain!
+  // 4) Crisp zero-blur 3D directional depth offset shadow (0 Gaussian blur on panorama = 60fps!)
   const celFilterDef = `
         <filter id="${uid}-depth" x="-8%" y="-8%" width="116%" height="120%" color-interpolation-filters="sRGB">
           <!-- 1. Sunlit upper-left warm Kurzgesagt rim highlight -->
           <feOffset in="SourceAlpha" dx="1.8" dy="2.6" result="shiftDown"/>
           <feComposite in="SourceAlpha" in2="shiftDown" operator="out" result="upperRim"/>
-          <feFlood flood-color="#FFF7DC" flood-opacity="0.26" result="rimColor"/>
+          <feFlood flood-color="#FFF7DC" flood-opacity="0.30" result="rimColor"/>
           <feComposite in="rimColor" in2="upperRim" operator="in" result="celRim"/>
 
           <!-- 2. Cool deep-indigo right/bottom terminator shade (strictly inside silhouette, zero dark outline!) -->
-          <feOffset in="SourceAlpha" dx="-2.6" dy="-2.2" result="shiftUp"/>
+          <feOffset in="SourceAlpha" dx="-2.8" dy="-2.2" result="shiftUp"/>
           <feComposite in="SourceAlpha" in2="shiftUp" operator="out" result="lowerShade"/>
-          <feFlood flood-color="#061436" flood-opacity="0.24" result="shadeColor"/>
+          <feFlood flood-color="#051232" flood-opacity="0.28" result="shadeColor"/>
           <feComposite in="shadeColor" in2="lowerShade" operator="in" result="celShade"/>
 
-          <!-- 3. Crisp zero-blur 3D directional depth offset shadow behind subject -->
-          <feOffset in="SourceAlpha" dx="2.5" dy="4.5" result="offShadow"/>
-          <feFlood flood-color="#040A18" flood-opacity="0.34" result="shadowTint"/>
+          <!-- 3. Subtle era-tinted reflected bounce light along the lower edge -->
+          <feOffset in="SourceAlpha" dx="0" dy="-1.8" result="shiftBounce"/>
+          <feComposite in="SourceAlpha" in2="shiftBounce" operator="out" result="lowerEdge"/>
+          <feFlood flood-color="${c1}" flood-opacity="0.16" result="bounceColor"/>
+          <feComposite in="bounceColor" in2="lowerEdge" operator="in" result="celBounce"/>
+
+          <!-- 4. Crisp zero-blur 3D directional depth offset shadow behind subject -->
+          <feOffset in="SourceAlpha" dx="2.8" dy="4.8" result="offShadow"/>
+          <feFlood flood-color="#040A18" flood-opacity="0.38" result="shadowTint"/>
           <feComposite in="shadowTint" in2="offShadow" operator="in" result="crispShadow"/>
 
           <feMerge${isHero ? ' result="shaded"' : ''}>
             <feMergeNode in="crispShadow"/>
             <feMergeNode in="SourceGraphic"/>
             <feMergeNode in="celShade"/>
+            <feMergeNode in="celBounce"/>
             <feMergeNode in="celRim"/>
           </feMerge>
-          ${isHero ? '<feDropShadow in="shaded" dx="2" dy="5" stdDeviation="3.4" flood-color="#040A18" flood-opacity="0.36"/>' : ''}
+          ${isHero ? '<feDropShadow in="shaded" dx="2" dy="5" stdDeviation="3.6" flood-color="#040A18" flood-opacity="0.4"/>' : ''}
         </filter>`;
 
   return `
@@ -134,30 +143,30 @@ export function renderEventSVG(event, variant = 'panorama') {
         <!-- Continuous horizon-hugging atmospheric wash (zero circular dome edges!) -->
         <linearGradient id="${uid}-horizon-wash" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stop-color="${c1}" stop-opacity="0"/>
-          <stop offset="50%" stop-color="${c1}" stop-opacity="0.13"/>
-          <stop offset="82%" stop-color="${c2}" stop-opacity="0.16"/>
+          <stop offset="46%" stop-color="${c1}" stop-opacity="0.14"/>
+          <stop offset="80%" stop-color="${c2}" stop-opacity="0.18"/>
           <stop offset="100%" stop-color="#081D2C" stop-opacity="0"/>
         </linearGradient>
         <!-- Soft centered radial halo (used ONLY in standalone hero modal, never as repeating panorama domes) -->
         <radialGradient id="${uid}-hero-halo" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="${c2}" stop-opacity="0.28"/>
-          <stop offset="48%" stop-color="${c1}" stop-opacity="0.12"/>
+          <stop offset="0%" stop-color="${c2}" stop-opacity="0.30"/>
+          <stop offset="48%" stop-color="${c1}" stop-opacity="0.14"/>
           <stop offset="100%" stop-color="#081D2C" stop-opacity="0"/>
         </radialGradient>
         <!-- Grounded ambient-occlusion + era bounce-light shadow gradient -->
         <radialGradient id="${uid}-ao" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#030816" stop-opacity="0.58"/>
-          <stop offset="58%" stop-color="#061436" stop-opacity="0.26"/>
+          <stop offset="0%" stop-color="#030816" stop-opacity="0.62"/>
+          <stop offset="56%" stop-color="#061436" stop-opacity="0.28"/>
           <stop offset="100%" stop-color="#061436" stop-opacity="0"/>
         </radialGradient>
         ${celFilterDef}
       </defs>
       ${isHero ? renderHeroBackdrop(uid, c1, c2) : ''}
-      <!-- Plane 0: Seamless horizon-hugging atmospheric wash (or centered radial halo in standalone hero modal) -->
+      <!-- Plane 0: Seamless horizon-hugging atmospheric wash -->
       <g class="kz-plane kz-plane-far">
         ${isHero
           ? `<circle cx="170" cy="146" r="145" fill="url(#${uid}-hero-halo)"/>`
-          : `<rect x="0" y="96" width="340" height="164" fill="url(#${uid}-horizon-wash)"/>`
+          : `<rect x="0" y="92" width="340" height="168" fill="url(#${uid}-horizon-wash)"/>`
         }
         <!-- Plane 1: Celestial accents & stylized Kurzgesagt pill-clouds -->
         ${kzCelestialBackdrop(event.era || 'neolithic', uid, event.id, palette)}
@@ -169,16 +178,17 @@ export function renderEventSVG(event, variant = 'panorama') {
       </g>
       <!-- Grounded 3D ambient-occlusion contact shadow + subtle era bounce glow -->
       <g class="kz-plane kz-plane-shadow">
-        <ellipse cx="${shCx}" cy="248" rx="${(shRx * 1.2).toFixed(1)}" ry="12" fill="url(#${uid}-ao)"/>
-        <ellipse cx="${shCx}" cy="248" rx="${(shRx * 0.7).toFixed(1)}" ry="6" fill="#030816" opacity="0.38"/>
-        <ellipse cx="${(shCx - 12).toFixed(1)}" cy="246" rx="${(shRx * 0.52).toFixed(1)}" ry="3.8" fill="${c1}" opacity="0.18"/>
+        <ellipse cx="${shCx}" cy="248" rx="${(shRx * 1.24).toFixed(1)}" ry="13" fill="url(#${uid}-ao)"/>
+        <ellipse cx="${shCx}" cy="248" rx="${(shRx * 0.72).toFixed(1)}" ry="6.5" fill="#030816" opacity="0.42"/>
+        <ellipse cx="${(shCx - 12).toFixed(1)}" cy="246" rx="${(shRx * 0.56).toFixed(1)}" ry="4.2" fill="${c1}" opacity="0.22"/>
       </g>
-      <!-- Plane 3: Main cel-shaded 3D hero diorama (warm rim + cool terminator + crisp 3D depth) -->
+      <!-- Plane 3: Main 3-light cel-shaded 3D hero diorama (warm rim + cool terminator + era bounce-light) -->
       <g class="kz-plane kz-plane-hero" filter="url(#${uid}-depth)">
         ${inner}
       </g>
-      <!-- Plane 4: Floating atmospheric motes & hidden Easter egg -->
+      <!-- Plane 4: Lush deep-toned Kurzgesagt foreground framing flora, atmospheric motes & hidden Easter egg -->
       <g class="kz-plane kz-plane-fore">
+        ${kzForegroundFlora(event.era || 'neolithic', event.id, palette)}
         ${renderAmbientMotes(event.id, c1, c2)}
         ${renderDioramaEasterEgg(event.id)}
       </g>
