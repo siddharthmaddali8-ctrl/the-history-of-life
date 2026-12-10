@@ -54,9 +54,9 @@ function injectStoryTrailsStyles() {
     .kz-trails-wrap {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding: 10px 14px;
-      border-radius: 20px;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 18px;
       background: linear-gradient(180deg, rgba(16, 35, 72, 0.92), rgba(8, 29, 44, 0.96));
       border: 1px solid rgba(77, 199, 235, 0.22);
       color: #F1F8FF;
