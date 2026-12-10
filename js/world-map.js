@@ -446,32 +446,27 @@ function renderWorldMapArtSVG() {
       ${berryCluster(228, 226, 0.55)}
       ${berryCluster(244, 356, 0.92)}
       ${berryCluster(298, 414, 1.18)}
-      ${berryCluster(286, 438, 1.08)}
       ${berryCluster(276, 464, 0.88)}
 
       <!-- Isometric 3D Dual-Shaded Mountain Chains -->
       <!-- Andes Spine -->
-      ${mtn(258, 376, 0.82, false)}
-      ${mtn(268, 398, 0.92, true)}
-      ${mtn(276, 426, 0.86, true)}
+      ${mtn(246, 362, 0.82, false)}
+      ${mtn(250, 394, 0.9, true)}
+      ${mtn(254, 428, 0.86, true)}
       <!-- Alps -->
       ${mtn(508, 174, 0.74, true)}
-      ${mtn(526, 176, 0.68, false)}
       <!-- Continuous Anatolia -> Zagros -> Persia -> Himalaya Chain -->
-      ${mtn(588, 206, 0.82, false)}
-      ${mtn(612, 212, 0.88, false)}
-      ${mtn(638, 216, 0.86, false)}
-      ${mtn(664, 214, 0.92, false)}
-      ${mtn(692, 214, 1.08, true)}
-      ${mtn(720, 218, 1.0, true)}
-      ${mtn(746, 216, 0.88, false)}
+      ${mtn(590, 206, 0.9, false)}
+      ${mtn(630, 214, 0.95, false)}
+      ${mtn(670, 212, 1.0, false)}
+      ${mtn(710, 216, 1.1, true)}
+      ${mtn(752, 214, 0.9, false)}
     </g>
 
     <!-- 5. Protruding Mountains & Towering Arctic Glaciers Breaking Above Northern Coastlines (Like Reference!) -->
     <!-- Alaska/Yukon Red-Orange Snow-Capped Peak + Twin Rockies Peaks -->
     ${mtn(146, 102, 1.08, true)}
-    ${mtn(106, 122, 0.78, true)}
-    ${mtn(118, 134, 0.92, true)}
+    ${mtn(106, 126, 0.85, true)}
     <!-- Northern Canada Nunavut Faceted Ice Glacier Range -->
     ${iceMtn(196, 114, 1.05)}
     ${iceMtn(232, 120, 0.92)}
