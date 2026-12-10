@@ -164,40 +164,34 @@ function renderWorldMapArtSVG() {
 
   // Isometric dual-shaded Kurzgesagt mountain (warm coral sunlit left + deep crimson right + optional snow cap)
   const mtn = (x, y, s = 1, snow = true) => `
-    <g transform="translate(${x}, ${y}) scale(${s})">
-      <path d="M-20 12 L0 -14 L0 12 Z" fill="#F05A28"/>
-      <path d="M0 -14 L20 12 L0 12 Z" fill="#9E162A"/>
+    <g transform="translate(${x}, ${y}) scale(${s * 0.78})" stroke-linejoin="round" stroke-width="4">
+      <path d="M-20 12 L0 -14 L0 12 Z" fill="#F05A28" stroke="#F05A28"/>
+      <path d="M0 -14 L20 12 L0 12 Z" fill="#9E162A" stroke="#9E162A"/>
       ${snow ? `
-        <path d="M-9 -2 L0 -14 L0 -1 Z" fill="#FFFFFF"/>
-        <path d="M0 -14 L9 -2 L0 -1 Z" fill="#BCEBFF"/>
+        <path d="M-9 -2 L0 -14 L0 -1 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2"/>
+        <path d="M0 -14 L9 -2 L0 -1 Z" fill="#BCEBFF" stroke="#BCEBFF" stroke-width="2"/>
       ` : ''}
     </g>
   `;
 
   // Towering faceted Arctic blue-and-white glacier massif
   const iceMtn = (x, y, s = 1) => `
-    <g transform="translate(${x}, ${y}) scale(${s})">
-      <path d="M-26 14 L-2 -18 L2 14 Z" fill="#FFFFFF"/>
-      <path d="M-2 -18 L26 14 L2 14 Z" fill="#79CEFF"/>
-      <path d="M-15 14 L-5 -3 L5 14 Z" fill="#C4EEFF"/>
-      <path d="M5 14 L12 1 L22 14 Z" fill="#5BB8F5"/>
+    <g transform="translate(${x}, ${y}) scale(${s * 0.8})" stroke-linejoin="round" stroke-width="4">
+      <path d="M-26 14 L-2 -18 L2 14 Z" fill="#FFFFFF" stroke="#FFFFFF"/>
+      <path d="M-2 -18 L26 14 L2 14 Z" fill="#79CEFF" stroke="#79CEFF"/>
+      <path d="M-15 14 L-5 -3 L5 14 Z" fill="#C4EEFF" stroke="#C4EEFF" stroke-width="2"/>
     </g>
   `;
 
   // Wide low-profile isometric Sahara/Arabia sand-dune pyramid
-  const dune = (x, y, s = 1) => `
-    <g transform="translate(${x}, ${y}) scale(${s})">
-      <path d="M-17 7 L-2 -5 L2 7 Z" fill="#E35217"/>
-      <path d="M-2 -5 L17 7 L2 7 Z" fill="#9E1929"/>
-    </g>
-  `;
+  const dune = () => '';
 
   // Little rounded dark-green Kurzgesagt forest hill bump
   const hill = (x, y, s = 1) => `<path d="M${x - 9.5 * s} ${y} C${x - 6 * s} ${y - 9.5 * s}, ${x + 6 * s} ${y - 9.5 * s}, ${x + 9.5 * s} ${y} Z" fill="#2B8017"/>`;
 
   // Puffy multi-lobed Kurzgesagt deep-crimson canopy cluster
   const berryCluster = (x, y, s = 1) => `
-    <g transform="translate(${x}, ${y}) scale(${s})">
+    <g transform="translate(${x}, ${y}) scale(${s * 0.72})">
       <circle cx="-9" cy="5" r="10.5" fill="#5E0523"/>
       <circle cx="9" cy="5" r="9.5" fill="#5E0523"/>
       <circle cx="0" cy="8" r="10.5" fill="#5E0523"/>
@@ -238,12 +232,16 @@ function renderWorldMapArtSVG() {
         <path d="M28 10 C30 7, 34 7, 36 10 Z" fill="#86E23A" opacity="0.55"/>
       </pattern>
       <pattern id="kzwm-dunepat" width="46" height="28" patternUnits="userSpaceOnUse">
-        <path d="M2 19 L15 6 L28 19 Z" fill="#F26A14"/>
-        <path d="M15 6 L28 19 L19 19 Z" fill="#B8281F" opacity="0.85"/>
-        <path d="M27 28 L37 17 L46 28 Z" fill="#FF8A00"/>
-        <path d="M37 17 L46 28 L40 28 Z" fill="#C9331A" opacity="0.8"/>
-        <path d="M0 23 Q10 20 20 23 T40 23" fill="none" stroke="#FFD23A" stroke-width="2" opacity="0.8"/>
+        <g stroke-linejoin="round" stroke-width="3">
+          <path d="M4 18 L15 8 L26 18 Z" fill="#F5700F" stroke="#F5700F"/>
+          <path d="M15 8 L26 18 L19 18 Z" fill="#C23A1C" stroke="#C23A1C" stroke-width="1.5"/>
+        </g>
+        <path d="M28 24 Q36 20 44 24" fill="none" stroke="#FFD23A" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
       </pattern>
+      <filter id="kzwm-soft" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="520">
+        <feGaussianBlur stdDeviation="4.5" result="b"/>
+        <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"/>
+      </filter>
       <clipPath id="kzwm-desert-clip">
         <path d="M426 212 L656 212 L650 282 L620 304 L596 368 L560 364 L554 316 L516 296 L462 292 L428 272 Z"/>
         <path d="M500 384 Q544 372 588 386 L568 446 L504 446 Z"/>
@@ -277,6 +275,7 @@ function renderWorldMapArtSVG() {
 
     <!-- 2. Three Wide Concentric Kurzgesagt Coastal Water Shelves -->
     <!-- Outer Deep Royal Violet Shelf -->
+    <g filter="url(#kzwm-soft)">
     <g fill="#390FA8" stroke="#390FA8" stroke-width="68" stroke-linejoin="round" stroke-linecap="round">
       ${landShapes}
       ${arcticIceShapes}
@@ -292,6 +291,7 @@ function renderWorldMapArtSVG() {
       ${arcticIceShapes}
     </g>
 
+    </g>
     <!-- 3A. Arctic Ice Islands & Greenland (Icy Cyan Rim + Layered Snow Shelves, No Green Rim) -->
     <g fill="#BCEBFF" stroke="#79CEFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
       ${arcticIceShapes}
@@ -474,11 +474,9 @@ function renderWorldMapArtSVG() {
     ${mtn(118, 134, 0.92, true)}
     <!-- Northern Canada Nunavut Faceted Ice Glacier Range -->
     ${iceMtn(196, 114, 1.05)}
-    ${iceMtn(222, 118, 0.92)}
-    ${iceMtn(174, 118, 0.82)}
+    ${iceMtn(232, 120, 0.92)}
     <!-- Northern Russia Arctic Glacier Massif -->
     ${iceMtn(632, 96, 1.25)}
-    ${iceMtn(666, 102, 1.0)}
     ${iceMtn(856, 112, 0.95)}
 
     <!-- Golden Mediterranean Island Dot (Sicily/Sardinia) -->
