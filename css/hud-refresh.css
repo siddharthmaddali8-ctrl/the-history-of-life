@@ -1,0 +1,162 @@
+/* HUD refresh: flat "printed poster" controls instead of glassy pills.
+   Solid fills, hard offset shadows, no blur/gradients/glows. Behaviour untouched. */
+
+.top-hud {
+  background: #140a33 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 0 !important;
+  box-shadow: 0 5px 0 #0b0522 !important;
+  position: relative;
+}
+
+/* Era-coloured ink strip along the bottom edge of the header */
+.top-hud::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 5px;
+  background: linear-gradient(90deg,
+    #ff7a3d 0 10%, #19c37d 10% 20%, #ffc41f 20% 30%, #ff4f81 30% 40%, #8b5cf6 40% 50%,
+    #22d3ee 50% 60%, #ff9248 60% 70%, #ec4899 70% 80%, #3b82f6 80% 90%, #2dd4bf 90% 100%);
+  pointer-events: none;
+}
+
+/* Brand block */
+.hero-badge {
+  background: #ffc41f !important;
+  color: #1a0b3f !important;
+  border-radius: 6px !important;
+  box-shadow: 3px 3px 0 #ff4f81 !important;
+  letter-spacing: 0.08em !important;
+  text-shadow: none !important;
+  border: 0 !important;
+}
+.hero-title {
+  background: none !important;
+  -webkit-text-fill-color: #fff6df !important;
+  color: #fff6df !important;
+  text-shadow: 3px 3px 0 #ff4f81 !important;
+  letter-spacing: 0.01em !important;
+  filter: none !important;
+}
+.hud-subtitle {
+  color: #a99fd6 !important;
+  font-weight: 700 !important;
+}
+
+/* Action buttons: flat stickers with a hard bottom edge */
+.hud-actions .stat-pill,
+.hud-actions button {
+  border: 0 !important;
+  border-radius: 10px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  text-shadow: none !important;
+  font-weight: 800 !important;
+  color: #1a0b3f !important;
+  transition: transform 0.12s ease-out, box-shadow 0.12s ease-out !important;
+}
+.hud-actions .stat-pill { background: #2dd4bf !important; box-shadow: 0 4px 0 #118477 !important; }
+.hud-actions .btn-eggs { background: #ffc41f !important; box-shadow: 0 4px 0 #b88700 !important; }
+.hud-actions .btn-quiz { background: #7dd3fc !important; box-shadow: 0 4px 0 #2b8bbf !important; }
+.hud-actions .btn-world-map { background: #86e23a !important; box-shadow: 0 4px 0 #4a9a14 !important; }
+.hud-actions .btn-poster { background: #ff8fb1 !important; box-shadow: 0 4px 0 #c24a73 !important; }
+.hud-actions .btn-future-toggle { background: #b794ff !important; box-shadow: 0 4px 0 #6b45c9 !important; }
+.hud-actions .btn-future-toggle[aria-pressed='true'] { background: #fff6df !important; box-shadow: 0 4px 0 #a99fd6 !important; }
+.hud-actions .btn-more,
+.hud-actions .btn-cmd,
+.hud-actions .btn-sound,
+.hud-actions .btn-engine {
+  background: #2a1a63 !important;
+  color: #fff6df !important;
+  box-shadow: 0 4px 0 #0b0522 !important;
+}
+.hud-actions button:hover { transform: translateY(-2px) !important; filter: none !important; }
+.hud-actions button:active {
+  transform: translateY(3px) !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Search + filters */
+.control-bar .search-box {
+  background: #0b0522 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: none !important;
+}
+.control-bar .search-box input { color: #fff6df !important; }
+
+.filter-mode-pills {
+  background: #0b0522 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  padding: 3px !important;
+  gap: 2px !important;
+  box-shadow: none !important;
+}
+.filter-mode-btn {
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: #a99fd6 !important;
+  font-weight: 800 !important;
+  box-shadow: none !important;
+}
+.filter-mode-btn.is-active {
+  background: #ffc41f !important;
+  color: #1a0b3f !important;
+}
+
+/* Era tabs: flat chips with a colour tab, active one is solid */
+.era-pill {
+  background: #221350 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  color: #cfc6f5 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 3px 0 #0b0522 !important;
+  backdrop-filter: none !important;
+  transition: transform 0.12s ease-out, box-shadow 0.12s ease-out !important;
+}
+.era-pill:hover { transform: translateY(-1px) !important; background: #2d1a68 !important; }
+.era-pill.active {
+  background: #fff6df !important;
+  color: #1a0b3f !important;
+  box-shadow: 0 3px 0 #a99fd6 !important;
+  transform: translateY(1px) !important;
+}
+.era-pill-dot {
+  box-shadow: none !important;
+  border-radius: 3px !important;
+}
+
+/* Progress rail */
+.progress-track { background: #0b0522 !important; border-radius: 0 !important; }
+.progress-fill { background: #2dd4bf !important; box-shadow: none !important; }
+
+/* Story trails strip */
+.story-trails-bar {
+  background: #1c0f45 !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 0 #0b0522 !important;
+  backdrop-filter: none !important;
+}
+.story-trails-bar button,
+.story-trails-bar .trail-btn,
+.story-trails-bar [class*='trail-chip'] {
+  background: #2d1a68 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 3px 0 #0b0522 !important;
+  color: #fff6df !important;
+  font-weight: 800 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-actions button, .era-pill { transition: none !important; }
+}
