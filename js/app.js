@@ -25,7 +25,7 @@ import {
   createNarrator,
   createAchievements
 } from './delight.js?v=2';
-import { createWorldMap } from './world-map.js?v=5';
+import { createWorldMap } from './world-map.js?v=6';
 import { createStoryTrailsController } from './story-trails.js?v=3';
 import { FUTURE_ERA, FUTURE_EVENTS } from './future-era.js?v=1';
 
