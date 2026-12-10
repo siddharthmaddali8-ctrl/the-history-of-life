@@ -1,7 +1,7 @@
 import { ERAS } from './data/eras.js?v=6';
-import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=6';
-import { renderEventSVG } from './illustrations.js?v=31';
-import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=32';
+import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
+import { renderEventSVG } from './illustrations.js?v=32';
+import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=33';
 import { createCosmicEffects } from './effects.js?v=24';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
@@ -13,7 +13,7 @@ import {
   renderTimeScalePanel,
   createTimelineQuiz,
   exportMilestonePostcard
-} from './features.js?v=2';
+} from './features.js?v=3';
 import {
   shareEventLink,
   createPosterOverview,
@@ -25,6 +25,9 @@ import {
   createNarrator,
   createAchievements
 } from './delight.js?v=1';
+import { createWorldMap } from './world-map.js?v=1';
+import { createStoryTrailsController } from './story-trails.js?v=1';
+import { FUTURE_ERA, FUTURE_EVENTS } from './future-era.js?v=1';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
 const EGGS_STORAGE_KEY = 'history_of_life_eggs_v1';
@@ -38,10 +41,19 @@ const state = {
   currentEventId: null,
   animationsPaused: false,
   cinemaPlaying: false,
+  showFutureEra: false,
   explored: loadExplored(),
   foundEggs: loadFoundEggs(),
   favorites: loadFavorites()
 };
+
+function getActiveEras() {
+  return state.showFutureEra ? [...ERAS, FUTURE_ERA] : ERAS;
+}
+
+function getActiveEvents() {
+  return state.showFutureEra ? [...ALL_EVENTS, ...FUTURE_EVENTS] : ALL_EVENTS;
+}
 
 function loadFavorites() {
   try {
@@ -197,7 +209,10 @@ const els = {
   badgesOpenBtn: document.getElementById('badges-open-btn'),
   badgesModal: document.getElementById('badges-modal'),
   modalListenBtn: document.getElementById('modal-listen-btn'),
-  moodRow: document.getElementById('kz-mood-row')
+  moodRow: document.getElementById('kz-mood-row'),
+  worldMapOpenBtn: document.getElementById('world-map-open-btn'),
+  futureToggleBtn: document.getElementById('future-toggle-btn'),
+  storyTrailsBar: document.getElementById('story-trails-bar')
 };
 
 const cosmicFx = createCosmicEffects(els.fxCanvas);
@@ -215,7 +230,7 @@ function checkAchievements() {
     exploredCount: state.explored.size,
     eggsCount: state.foundEggs.size,
     favoritesCount: state.favorites.size,
-    totalEvents: ALL_EVENTS.length
+    totalEvents: getActiveEvents().length
   });
 }
 
@@ -258,7 +273,7 @@ function panCameraTo(targetLeft, durationMs = 740) {
 }
 
 function getFilteredEvents() {
-  let list = ALL_EVENTS;
+  let list = getActiveEvents();
   if (state.filterMode === 'favorites') {
     list = list.filter((ev) => state.favorites.has(ev.id));
   } else if (state.filterMode === 'unexplored') {
@@ -276,7 +291,7 @@ function getFilteredEvents() {
 }
 
 function updateProgressUI() {
-  const total = ALL_EVENTS.length;
+  const total = getActiveEvents().length;
   const count = state.explored.size;
   els.totalCount.textContent = String(total);
   els.exploredTotal.textContent = String(total);
@@ -450,9 +465,11 @@ function highlightActiveEraPill(eraId) {
 }
 
 function renderEraPills() {
+  const activeEvents = getActiveEvents();
+  const activeEras = getActiveEras();
   const pills = [
-    { id: 'all', label: `Start (${ALL_EVENTS.length})`, color: '#00D4E6' },
-    ...ERAS.map((era) => ({
+    { id: 'all', label: `Start (${activeEvents.length})`, color: '#00D4E6' },
+    ...activeEras.map((era) => ({
       id: era.id,
       label: era.shortName,
       color: era.color
@@ -553,7 +570,7 @@ function updateMinimapAndVisibleEra() {
 
   if (foundEraId && foundEraId !== state.currentVisibleEra) {
     state.currentVisibleEra = foundEraId;
-    const era = ERAS.find((e) => e.id === foundEraId);
+    const era = getActiveEras().find((e) => e.id === foundEraId);
     if (era) {
       els.minimapEraName.textContent = `${era.name} (${era.range})`;
       els.minimapEraDot.style.background = era.color;
@@ -587,7 +604,7 @@ function renderTimeline() {
   els.minimapHud.hidden = filtered.length === 0;
 
   renderPanoramicTimeline(els.timelineRoot, filtered, state.explored, openEventModal);
-  renderMinimap(els.minimapScrubber, filtered);
+  renderMinimap(els.minimapScrubber, filtered, getActiveEras());
   birdAI.refresh(els.timelineRoot);
   syncFoundEggStyles();
 
@@ -606,10 +623,11 @@ function renderTimeline() {
 }
 
 function openEventModal(eventId) {
-  const idx = ALL_EVENTS.findIndex((e) => e.id === eventId);
+  const activeEvents = getActiveEvents();
+  const idx = activeEvents.findIndex((e) => e.id === eventId);
   if (idx === -1) return;
 
-  const ev = ALL_EVENTS[idx];
+  const ev = activeEvents[idx];
   const era = getEraForEvent(ev);
   state.currentEventId = ev.id;
 
@@ -636,7 +654,7 @@ function openEventModal(eventId) {
   els.modalIllustration.innerHTML = renderEventSVG(ev, 'hero');
   birdAI.refreshModal(els.modalIllustration);
   els.modalIllustration.classList.toggle('paused', state.animationsPaused);
-  els.modalNumber.textContent = `#${String(ev.id).padStart(3, '0')} / ${ALL_EVENTS.length}`;
+  els.modalNumber.textContent = `#${String(ev.id).padStart(3, '0')} / ${activeEvents.length}`;
   els.modalEraBadge.textContent = era.name;
   els.modalEraBadge.style.background = era.color;
   els.modalDate.textContent = ev.date;
@@ -648,8 +666,8 @@ function openEventModal(eventId) {
   els.modalFacts.innerHTML = ev.details.keyFacts.map((f) => `<li>${f}</li>`).join('');
   els.modalNutshell.textContent = ev.details.kurzgesagtNote;
 
-  const prevEv = idx > 0 ? ALL_EVENTS[idx - 1] : null;
-  const nextEv = idx < ALL_EVENTS.length - 1 ? ALL_EVENTS[idx + 1] : null;
+  const prevEv = idx > 0 ? activeEvents[idx - 1] : null;
+  const nextEv = idx < activeEvents.length - 1 ? activeEvents[idx + 1] : null;
 
   els.modalPrev.disabled = !prevEv;
   els.modalPrevTitle.textContent = prevEv ? `${prevEv.title} (${prevEv.date})` : 'Beginning of Timeline';
@@ -719,7 +737,7 @@ function openEventModal(eventId) {
 
   // Render Butterfly-Effect Causal Connections ("Built On <-" & "Led To ->")
   if (els.modalConnections) {
-    const { prev, next } = getCausalConnections(ev, ALL_EVENTS);
+    const { prev, next } = getCausalConnections(ev, activeEvents);
     const makePills = (arr, arrow) => arr.map((item) => `
       <button type="button" class="causal-pill" data-jump-id="${item.id}">
         <span class="causal-arrow">${arrow}</span>
@@ -965,7 +983,8 @@ function bindEvents() {
   });
 
   els.randomBtn.addEventListener('click', () => {
-    const randomEvent = ALL_EVENTS[Math.floor(Math.random() * ALL_EVENTS.length)];
+    const activeEvents = getActiveEvents();
+    const randomEvent = activeEvents[Math.floor(Math.random() * activeEvents.length)];
     // Also glide horizontally to that event in the background!
     const node = els.timelineRoot.querySelector(`[data-event-id="${randomEvent.id}"]`);
     if (node) {
@@ -1430,6 +1449,68 @@ function bindNewKurzgesagtFeatures() {
     if (openModal) openEventModal(eventId);
   };
 
+  // 8b. Interactive World Map, Curated Story Trails & The Unwritten Future (11th Bonus Era)
+  const toggleFutureEra = (forceState) => {
+    const next = typeof forceState === 'boolean' ? forceState : !state.showFutureEra;
+    if (next === state.showFutureEra) return;
+    state.showFutureEra = next;
+    if (els.futureToggleBtn) {
+      els.futureToggleBtn.setAttribute('aria-pressed', String(next));
+      els.futureToggleBtn.classList.toggle('is-active', next);
+      els.futureToggleBtn.innerHTML = next ? '&#128302; Future On' : '&#128302; Peek Future';
+    }
+    kzAudio.playClick();
+    updateProgressUI();
+    renderEraPills();
+    renderTimeline();
+    if (next) {
+      requestAnimationFrame(() => jumpToEra(FUTURE_ERA.id));
+    }
+  };
+
+  if (els.futureToggleBtn) {
+    els.futureToggleBtn.addEventListener('click', () => toggleFutureEra());
+  }
+
+  const worldMap = createWorldMap({
+    allEvents: [...ALL_EVENTS, ...FUTURE_EVENTS],
+    eras: [...ERAS, FUTURE_ERA],
+    getExplored: () => state.explored,
+    renderSVG: (ev) => renderEventSVG(ev, 'panorama'),
+    onSelectEvent: (ev) => {
+      if (ev.era === FUTURE_ERA.id && !state.showFutureEra) {
+        toggleFutureEra(true);
+      }
+      requestAnimationFrame(() => jumpToEvent(ev.id, true));
+    },
+    audio: kzAudio
+  });
+  if (els.worldMapOpenBtn) {
+    els.worldMapOpenBtn.addEventListener('click', () => worldMap.open());
+  }
+
+  const storyTrails = createStoryTrailsController({
+    barEl: els.storyTrailsBar,
+    allEvents: ALL_EVENTS,
+    onJumpToEvent: (id) => {
+      if (state.searchQuery || state.filterMode !== 'all') {
+        state.searchQuery = '';
+        state.filterMode = 'all';
+        if (els.searchInput) els.searchInput.value = '';
+        if (els.clearSearchBtn) els.clearSearchBtn.hidden = true;
+        renderTimeline();
+      }
+      jumpToEvent(id, false);
+    },
+    onTrailChange: (trail) => {
+      const activeIds = new Set(trail ? trail.eventIds : []);
+      els.timelineRoot.querySelectorAll('.pano-node').forEach((node) => {
+        node.classList.toggle('is-trail-active', activeIds.has(Number(node.dataset.eventId)));
+      });
+    },
+    audio: kzAudio
+  });
+
   const poster = createPosterOverview({
     modalEl: els.posterModal,
     eras: ERAS,
@@ -1459,6 +1540,9 @@ function bindNewKurzgesagtFeatures() {
     onSelectEra: (eraId) => glideToEra(eraId),
     actions: [
       { icon: '🗺️', label: 'Open Wall-Poster Overview (All 110 Milestones)', keywords: 'poster grid map overview', run: () => poster.open() },
+      { icon: '🌎', label: 'Open Interactive World Map ("Where History Happened")', keywords: 'world map globe geography regions', run: () => worldMap.open() },
+      { icon: '🔮', label: 'Toggle The Unwritten Future (11th Bonus Era)', keywords: 'future unwritten fusion mars dyson', run: () => toggleFutureEra() },
+      { icon: '⚡', label: 'Start Story Trail: Energy', keywords: 'story trail energy fire fusion', run: () => storyTrails.openTrail('energy') },
       { icon: '🏆', label: 'Open Explorer Trophy Shelf (Badges)', keywords: 'badges trophy achievements', run: () => achievements.open() },
       { icon: '⚖️', label: 'Compare Two Moments in History', keywords: 'compare vs split diff time', run: () => compare.open(1) },
       { icon: '🎮', label: 'Play Guess the Era Quiz', keywords: 'quiz game trivia owl', run: () => quiz.open() },
