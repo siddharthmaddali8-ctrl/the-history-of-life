@@ -199,7 +199,7 @@ export function createAchievements({ modalEl, badgeBtnEl, audio }) {
 
   const syncBtn = () => {
     if (badgeBtnEl) {
-      badgeBtnEl.innerHTML = `&#127942; <strong>${unlocked.size}</strong>/${BADGE_DEFS.length}`;
+      badgeBtnEl.innerHTML = `&#127942; Achievements (<strong>${unlocked.size}</strong>/${BADGE_DEFS.length})`;
     }
   };
 
