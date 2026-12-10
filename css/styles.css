@@ -100,13 +100,13 @@ body {
   /* Zero backdrop-filter & zero sticky overlap: blends 100% into cosmic sky and scrolls cleanly out of the way */
   background: transparent;
   border-bottom: none;
-  padding-bottom: 10px;
+  padding-bottom: 2px;
 }
 
 .hud-brand-row {
   max-width: 1520px;
   margin: 0 auto;
-  padding: 12px 24px 8px;
+  padding: 8px 24px 4px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -235,7 +235,7 @@ body {
 .control-bar {
   max-width: 1520px;
   margin: 0 auto;
-  padding: 6px 24px 10px;
+  padding: 4px 24px 6px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -404,7 +404,7 @@ body {
   position: relative;
   z-index: 5;
   width: 100%;
-  padding: 10px 0 18px;
+  padding: 0 0 10px;
 }
 
 .panorama-viewport {
@@ -416,7 +416,7 @@ body {
   user-select: none;
   scrollbar-width: thin;
   scrollbar-color: rgba(0, 245, 212, 0.45) rgba(7, 16, 33, 0.4);
-  padding: 14px 0 18px;
+  padding: 2px 0 8px;
 }
 
 .panorama-viewport.is-grabbing {
@@ -669,7 +669,7 @@ body {
   align-items: center;
   cursor: pointer;
   outline: none;
-  padding-top: 158px; /* Space for staggered floating sky callout pins */
+  padding-top: 112px; /* Compact space for staggered floating sky callout pins so HUD + timeline fit together */
   padding-bottom: 0;
   margin-bottom: 0;
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
@@ -801,15 +801,15 @@ body {
 }
 
 .pano-node.pin-high .pano-pin {
-  top: 4px;
+  top: 0px;
 }
 
 .pano-node.pin-mid .pano-pin {
-  top: 44px;
+  top: 24px;
 }
 
 .pano-node.pin-low .pano-pin {
-  top: 84px;
+  top: 48px;
 }
 
 .pano-node:hover .pano-pin,
@@ -907,18 +907,18 @@ body {
 }
 
 .pano-node.pin-high .pano-stem {
-  top: 72px;
-  height: 112px;
+  top: 66px;
+  height: 74px;
 }
 
 .pano-node.pin-mid .pano-stem {
-  top: 112px;
-  height: 78px;
+  top: 90px;
+  height: 52px;
 }
 
 .pano-node.pin-low .pano-stem {
-  top: 150px;
-  height: 46px;
+  top: 114px;
+  height: 30px;
 }
 
 /* Borderless Animated Kurzgesagt SVG Diorama */
@@ -958,18 +958,18 @@ body {
 /* Subtle Borderless Caption Positioned Below the Ribbon */
 .pano-caption {
   position: absolute;
-  bottom: -102px;
+  bottom: -76px;
   left: 50%;
   transform: translateX(-50%);
   width: 248px;
   margin: 0;
-  font-size: 0.77rem;
-  line-height: 1.35;
+  font-size: 0.76rem;
+  line-height: 1.32;
   color: var(--text-soft);
   text-align: center;
   opacity: 0.72;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   transition: opacity 0.2s ease, color 0.2s ease;
@@ -982,9 +982,9 @@ body {
   color: #FFFFFF;
 }
 
-/* Extra bottom breathing room for the captions hanging below the ribbon */
+/* Compact bottom breathing room for the captions hanging below the ribbon */
 .era-segment {
-  padding-bottom: 104px;
+  padding-bottom: 72px;
 }
 
 /* ==========================================================================
@@ -992,8 +992,8 @@ body {
    ========================================================================== */
 .minimap-hud {
   max-width: 1180px;
-  margin: 4px auto 0;
-  padding: 10px 20px 12px;
+  margin: 0 auto;
+  padding: 8px 18px 10px;
   background: rgba(11, 24, 48, 0.8);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(107, 240, 255, 0.2);
