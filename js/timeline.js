@@ -2,7 +2,7 @@
 // Zero boxes, zero hard edges — overlapping feathered dioramas flowing atop a
 // continuous full-era landscape backdrop and a bumpy, terrain-adapted era ribbon.
 
-import { renderEventSVG } from './illustrations.js?v=30';
+import { renderEventSVG } from './illustrations.js?v=31';
 import { getEraForEvent } from './data/events.js?v=6';
 import { ERAS, CIVILIZATION_BARS } from './data/eras.js?v=6';
 import { buildEventPinSpec } from './pin-styles.js?v=6';
@@ -152,16 +152,25 @@ function renderEraLandscapeSVG(era, nextEra, widthPx, segIdx) {
           <stop offset="82%" stop-color="${era.color}" stop-opacity="0.34"/>
           <stop offset="100%" stop-color="${nextEra ? nextEra.color : era.color}" stop-opacity="0.34"/>
         </linearGradient>
+        <linearGradient id="${uid}-groundfog" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${pal.glow}" stop-opacity="0"/>
+          <stop offset="65%" stop-color="${era.color}" stop-opacity="0.14"/>
+          <stop offset="100%" stop-color="${era.color}" stop-opacity="0.34"/>
+        </linearGradient>
       </defs>
       <!-- Luminous Kurzgesagt horizon atmospheric wash -->
-      <rect x="0" y="34" width="${widthPx}" height="${H - 34}" fill="url(#${uid}-horizon)"/>
+      <rect x="0" y="28" width="${widthPx}" height="${H - 28}" fill="url(#${uid}-horizon)"/>
       <path d="${farPath}" fill="url(#${uid}-far)"/>
+      <!-- Soft sunlit rim along distant hills -->
       <path d="${midPath}" fill="url(#${uid}-mid)"/>
+      <path d="${midPath}" fill="none" stroke="${pal.glow}" stroke-width="1.6" opacity="0.26"/>
       <!-- Shimmering continuous winding valley stream / lava / circuit line -->
       <path d="${streamPath}" fill="none" stroke="${pal.glow}" stroke-width="4" stroke-linecap="round" opacity="0.34"/>
       <path class="era-stream-shimmer" d="${streamPath}" fill="none" stroke="#FFF7DC" stroke-width="1.4" stroke-linecap="round" opacity="0.42"/>
       <path d="${forePath}" fill="url(#${uid}-mid)"/>
       <path d="${forePath}" fill="url(#${uid}-fore)"/>
+      <!-- Soft ground-fog blend melting hills into the sculpted era ribbon -->
+      <rect x="0" y="106" width="${widthPx}" height="${H - 106}" fill="url(#${uid}-groundfog)"/>
       ${bridgeProps.join('')}
     </svg>
   `;
