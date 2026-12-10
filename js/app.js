@@ -13,7 +13,13 @@ import {
   renderTimeScalePanel,
   createTimelineQuiz,
   exportMilestonePostcard
-} from './features.js?v=1';
+} from './features.js?v=2';
+import {
+  shareEventLink,
+  createPosterOverview,
+  createCompareModal,
+  createCommandPalette
+} from './extras.js?v=1';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
 const EGGS_STORAGE_KEY = 'history_of_life_eggs_v1';
@@ -174,7 +180,14 @@ const els = {
   timescalePanel: document.getElementById('timescale-panel'),
   modalFavBtn: document.getElementById('modal-fav-btn'),
   modalPostcardBtn: document.getElementById('modal-postcard-btn'),
-  modalConnections: document.getElementById('modal-connections')
+  modalCompareBtn: document.getElementById('modal-compare-btn'),
+  modalShareBtn: document.getElementById('modal-share-btn'),
+  modalConnections: document.getElementById('modal-connections'),
+  posterOpenBtn: document.getElementById('poster-open-btn'),
+  posterModal: document.getElementById('poster-modal'),
+  compareModal: document.getElementById('compare-modal'),
+  cmdOpenBtn: document.getElementById('cmd-open-btn'),
+  cmdModal: document.getElementById('cmd-modal')
 };
 
 const cosmicFx = createCosmicEffects(els.fxCanvas);
@@ -651,6 +664,27 @@ function openEventModal(eventId) {
       els.modalPostcardBtn.innerHTML = '&#10003; Saved PNG!';
       setTimeout(() => {
         if (els.modalPostcardBtn) els.modalPostcardBtn.innerHTML = '&#128248; Postcard';
+      }, 1800);
+    };
+  }
+
+  // Wire Split-Screen Compare Button
+  if (els.modalCompareBtn) {
+    els.modalCompareBtn.onclick = () => {
+      closeEventModal();
+      if (window.__kzCompare) window.__kzCompare.open(ev.id);
+    };
+  }
+
+  // Wire One-Click Shareable Deep Link (?event=<id>)
+  if (els.modalShareBtn) {
+    els.modalShareBtn.innerHTML = '&#128279; Share';
+    els.modalShareBtn.onclick = async () => {
+      kzAudio.playClick();
+      const status = await shareEventLink(ev);
+      els.modalShareBtn.innerHTML = status === 'shared' ? '&#10003; Shared!' : '&#10003; Link Copied!';
+      setTimeout(() => {
+        if (els.modalShareBtn) els.modalShareBtn.innerHTML = '&#128279; Share';
       }, 1800);
     };
   }
@@ -1266,7 +1300,7 @@ function bindNewKurzgesagtFeatures() {
         renderTimeScalePanel(els.timescalePanel, ERAS, 'linear', (eraId) => {
           kzAudio.playClick();
           glideToEra(eraId);
-        });
+        }, ALL_EVENTS);
       }
     });
   }
@@ -1356,6 +1390,96 @@ function bindNewKurzgesagtFeatures() {
       requestAnimationFrame(stepHalo);
     }
   }
+  // 8. Wall-Poster Overview, Split-Screen Compare Time Machine & Ctrl+K Command Palette
+  const jumpToEvent = (eventId, openModal = false) => {
+    const node = els.timelineRoot.querySelector(`.pano-node[data-event-id="${eventId}"]`);
+    if (node) {
+      panCameraTo(Math.max(0, node.offsetLeft - els.viewport.clientWidth * 0.35), 760);
+    }
+    if (openModal) openEventModal(eventId);
+  };
+
+  const poster = createPosterOverview({
+    modalEl: els.posterModal,
+    eras: ERAS,
+    allEvents: ALL_EVENTS,
+    getExplored: () => state.explored,
+    getFavorites: () => state.favorites,
+    audio: kzAudio,
+    onSelectEvent: (id) => jumpToEvent(id, true)
+  });
+  if (els.posterOpenBtn) els.posterOpenBtn.addEventListener('click', () => poster.open());
+
+  const compare = createCompareModal({
+    modalEl: els.compareModal,
+    allEvents: ALL_EVENTS,
+    getEraForEvent,
+    renderEventSVG,
+    audio: kzAudio
+  });
+  window.__kzCompare = compare;
+
+  const cmdPalette = createCommandPalette({
+    modalEl: els.cmdModal,
+    eras: ERAS,
+    allEvents: ALL_EVENTS,
+    audio: kzAudio,
+    onSelectEvent: (id) => jumpToEvent(id, true),
+    onSelectEra: (eraId) => glideToEra(eraId),
+    actions: [
+      { icon: '🗺️', label: 'Open Wall-Poster Overview (All 110 Milestones)', keywords: 'poster grid map overview', run: () => poster.open() },
+      { icon: '⚖️', label: 'Compare Two Moments in History', keywords: 'compare vs split diff time', run: () => compare.open(1) },
+      { icon: '🎮', label: 'Play Guess the Era Quiz', keywords: 'quiz game trivia owl', run: () => quiz.open() },
+      { icon: '▶', label: 'Toggle Cinema Auto-Glide', keywords: 'play auto glide cinema tour', run: () => els.cinemaToggleBtn && els.cinemaToggleBtn.click() },
+      { icon: '⏳', label: 'Toggle Time Scale & Your Life Perspective', keywords: 'time scale birth year life', run: () => els.timescaleToggleBtn && els.timescaleToggleBtn.click() },
+      { icon: '☄️', label: 'Launch Meteor Shower', keywords: 'meteor shower fx stars', run: () => { cosmicFx.spawnBurst(7); kzAudio.playMeteor(); } },
+      { icon: '🐦', label: 'Open Bird Collection Field Guide', keywords: 'birds collection guide', run: () => { window.location.href = './birds.html'; } }
+    ]
+  });
+  if (els.cmdOpenBtn) els.cmdOpenBtn.addEventListener('click', () => cmdPalette.open());
+
+  // Global Keyboard Shortcuts: Ctrl+K / Cmd+K / "/" for Spotlight, Left/Right arrows to glide
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName || '').toLowerCase();
+    const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (cmdPalette.isOpen()) cmdPalette.close();
+      else cmdPalette.open();
+      return;
+    }
+
+    if (e.key === '/' && !isTyping && els.modal.hidden) {
+      e.preventDefault();
+      cmdPalette.open();
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      if (els.cmdModal && !els.cmdModal.hidden) cmdPalette.close();
+      if (els.posterModal && !els.posterModal.hidden) poster.close();
+      if (els.compareModal && !els.compareModal.hidden) compare.close();
+      if (els.quizModal && !els.quizModal.hidden) quiz.close();
+      return;
+    }
+
+    const anyModalOpen = !els.modal.hidden
+      || (els.posterModal && !els.posterModal.hidden)
+      || (els.compareModal && !els.compareModal.hidden)
+      || (els.cmdModal && !els.cmdModal.hidden)
+      || (els.quizModal && !els.quizModal.hidden);
+
+    if (!anyModalOpen && !isTyping) {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        panCameraTo(els.viewport.scrollLeft + Math.round(els.viewport.clientWidth * 0.55), 520);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        panCameraTo(els.viewport.scrollLeft - Math.round(els.viewport.clientWidth * 0.55), 520);
+      }
+    }
+  });
 }
 
 function init() {
