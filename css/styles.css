@@ -3340,7 +3340,122 @@ body {
   }
 }
 
+/* ==========================================================================
+   Kurzgesagt Aesthetic Elevation: Sky Watermarks, Ribbon Spotlight,
+   Horizon Shimmer, Explored Sparkle, Desktop Cursor Halo & Era-Tinted Modals
+   ========================================================================== */
+.era-sky-watermark {
+  position: absolute;
+  top: 28px;
+  left: 72px;
+  font-family: var(--font-display);
+  font-size: clamp(3.2rem, 7vw, 6.2rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--era-color, #4DC7EB);
+  opacity: 0.055;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.era-stream-shimmer {
+  stroke-dasharray: 28 36;
+  animation: kzStreamShimmer 9s linear infinite;
+}
+
+@keyframes kzStreamShimmer {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -128; }
+}
+
+/* Luminous era-tinted floor spotlight on the terrain ribbon beneath the hovered diorama */
+.pano-node::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  width: 240px;
+  height: 36px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--node-color) 62%, #FFF7DC) 0%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pano-node:hover::after,
+.pano-node:focus-visible::after {
+  opacity: 0.72;
+}
+
+/* Subtle Kurzgesagt golden star-gleam on explored milestone plaques */
+.pano-node.explored .pano-pin::before {
+  content: '✦';
+  position: absolute;
+  top: 5px;
+  right: 10px;
+  font-size: 0.72rem;
+  color: #FFC857;
+  text-shadow: 0 0 10px rgba(255, 200, 87, 0.85);
+  pointer-events: none;
+  opacity: 0.88;
+}
+
+/* Dynamic event-palette hero glow inside the open Deep-Dive Modal */
+.modal-card {
+  box-shadow:
+    0 28px 68px rgba(3, 8, 22, 0.78),
+    0 0 46px color-mix(in srgb, var(--modal-c1, #4DC7EB) 22%, transparent),
+    inset 0 1.5px 0 color-mix(in srgb, var(--modal-c2, #FFF7DC) 35%, rgba(255, 247, 220, 0.2)),
+    inset 0 -4px 0 rgba(4, 10, 24, 0.45);
+}
+
+.modal-hero {
+  background: radial-gradient(
+    ellipse at 50% 38%,
+    color-mix(in srgb, var(--modal-c1, #4DC7EB) 22%, transparent) 0%,
+    color-mix(in srgb, var(--modal-c2, #102348) 10%, transparent) 48%,
+    transparent 76%
+  );
+}
+
+/* Subtle Desktop Kurzgesagt Pointer Aura */
+.kz-cursor-halo {
+  position: fixed;
+  top: -26px;
+  left: -26px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 94;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(77, 199, 235, 0.22) 0%, rgba(255, 200, 87, 0.08) 45%, transparent 72%);
+  transition: opacity 0.35s ease;
+  will-change: transform;
+}
+
+.kz-cursor-halo.is-visible {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .kz-cursor-halo {
+    display: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .era-stream-shimmer {
+    animation: none !important;
+  }
+  .kz-cursor-halo {
+    display: none !important;
+  }
   .btn-fx,
   .btn-surprise,
   .btn-eggs,
