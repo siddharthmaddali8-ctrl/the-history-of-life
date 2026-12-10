@@ -17,8 +17,9 @@ export const ERA_SKY_PALETTES = {
   'renaissance':   { top: '#081F36', mid: '#103159', bot: '#061529' },
   'industrial':    { top: '#19192C', mid: '#27233B', bot: '#0D1020' },
   'atomic-flight': { top: '#1B1330', mid: '#291944', bot: '#0C0D22' },
-  'space-digital': { top: '#061530', mid: '#0D2657', bot: '#040C20' },
-  'hypermodern':   { top: '#061D2E', mid: '#0C314D', bot: '#041222' }
+  'space-digital':    { top: '#061530', mid: '#0D2657', bot: '#040C20' },
+  'hypermodern':      { top: '#061D2E', mid: '#0C314D', bot: '#041222' },
+  'unwritten-future': { top: '#090D2E', mid: '#17124A', bot: '#06091F' }
 };
 
 export function applyEraSky(eraId) {
@@ -199,9 +200,246 @@ export function renderTimeScalePanel(container, eras, mode = 'log', onJumpEra, a
   }
 }
 
-// Interactive "Guess the Era" Kurzgesagt Timeline Quiz
+function injectChronoSortStyles() {
+  if (typeof document === 'undefined') return;
+  if (document.getElementById('kz-chrono-sort-styles')) return;
+
+  const style = document.createElement('style');
+  style.id = 'kz-chrono-sort-styles';
+  style.textContent = `
+    #quiz-modal [hidden] {
+      display: none !important;
+    }
+    .quiz-mode-tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      margin: 6px 0 10px;
+      border-radius: 999px;
+      background: rgba(6, 20, 40, 0.78);
+    }
+    .quiz-mode-tab {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      background: transparent;
+      color: #B4C9E8;
+      font-family: var(--font-display, 'Fredoka', system-ui, sans-serif);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+    }
+    .quiz-mode-tab:hover:not(.is-active) {
+      color: #F1F8FF;
+      background: rgba(77, 199, 235, 0.14);
+    }
+    .quiz-mode-tab.is-active {
+      background: linear-gradient(135deg, #4DC7EB, #1A66B8);
+      color: #081D2C;
+    }
+    .chrono-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 6px 0 10px;
+    }
+    .chrono-hint-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #8EB2DB;
+      padding: 0 4px;
+    }
+    .chrono-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chrono-card {
+      display: grid;
+      grid-template-columns: 28px 68px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 16px;
+      background: rgba(6, 20, 40, 0.78);
+      box-shadow: 0 0 0 1px rgba(77, 199, 235, 0.14);
+      cursor: grab;
+      user-select: none;
+      transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+    }
+    .chrono-card:hover:not(.is-checked) {
+      background: rgba(77, 199, 235, 0.14);
+    }
+    .chrono-card.is-selected {
+      background: rgba(77, 199, 235, 0.22);
+      box-shadow: 0 0 0 2px #4DC7EB;
+      transform: translateY(-1px);
+    }
+    .chrono-card.is-dragging {
+      opacity: 0.55;
+      transform: scale(0.98);
+    }
+    .chrono-card.is-correct {
+      background: linear-gradient(135deg, rgba(95, 196, 122, 0.32), rgba(24, 150, 160, 0.32));
+      box-shadow: 0 0 0 2px #5FC47A;
+      cursor: pointer;
+    }
+    .chrono-card.is-wrong {
+      background: rgba(255, 94, 126, 0.22);
+      box-shadow: 0 0 0 2px #FF5E7E;
+      cursor: pointer;
+    }
+    .chrono-slot-num {
+      font-family: var(--font-display, 'Fredoka', system-ui, sans-serif);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #4DC7EB;
+      text-align: center;
+    }
+    .chrono-thumb {
+      width: 68px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: rgba(16, 35, 72, 0.75);
+      overflow: hidden;
+    }
+    .chrono-thumb .kz-svg {
+      width: 100%;
+      height: 100%;
+    }
+    .chrono-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .chrono-card-title {
+      font-family: var(--font-display, 'Fredoka', system-ui, sans-serif);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #F1F8FF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chrono-card-date {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #FFC857;
+    }
+    .chrono-card-date.is-hidden {
+      color: #7E9BC4;
+      letter-spacing: 0.04em;
+    }
+    .chrono-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .chrono-move-btn {
+      width: 28px;
+      height: 22px;
+      border: none;
+      border-radius: 8px;
+      background: rgba(77, 199, 235, 0.16);
+      color: #F1F8FF;
+      font-size: 0.7rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 140ms ease;
+    }
+    .chrono-move-btn:hover:not(:disabled) {
+      background: rgba(77, 199, 235, 0.34);
+    }
+    .chrono-move-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+    .chrono-rank-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-family: var(--font-display, 'Fredoka', system-ui, sans-serif);
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(6, 20, 40, 0.75);
+      color: #F1F8FF;
+    }
+    .chrono-check-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 4px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .quiz-mode-tab,
+      .chrono-card,
+      .chrono-move-btn {
+        transition: none;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+/**
+ * Picks `count` milestones with strictly distinct numeric years for Chrono-Sort.
+ */
+export function pickChronoSortRound(allEvents = [], count = 4) {
+  const pool = [...allEvents].sort(() => Math.random() - 0.5);
+  const picked = [];
+  const usedYears = new Set();
+
+  for (const ev of pool) {
+    const yr = parseEventYear(ev.date);
+    if (usedYears.has(yr)) continue;
+    usedYears.add(yr);
+    picked.push(ev);
+    if (picked.length >= count) break;
+  }
+
+  return picked.sort(() => Math.random() - 0.5);
+}
+
+/**
+ * Evaluates a user-ordered array of events from oldest to newest.
+ */
+export function evaluateChronoSortOrder(orderedEvents = []) {
+  const sortedEvents = [...orderedEvents].sort(
+    (a, b) => parseEventYear(a.date) - parseEventYear(b.date)
+  );
+  const correctRankById = new Map(sortedEvents.map((ev, idx) => [ev.id, idx]));
+
+  const slotResults = orderedEvents.map((ev, userIndex) => {
+    const correctIndex = correctRankById.get(ev.id);
+    return {
+      event: ev,
+      userIndex,
+      correctIndex,
+      isCorrect: userIndex === correctIndex,
+      year: parseEventYear(ev.date)
+    };
+  });
+
+  return {
+    isAllCorrect: slotResults.length > 0 && slotResults.every((r) => r.isCorrect),
+    slotResults,
+    sortedEvents
+  };
+}
+
+// Interactive "Guess the Era" + "Chrono-Sort" Kurzgesagt Timeline Quiz
 export function createTimelineQuiz({ modalEl, eras, allEvents, renderEventSVG, audio, onJumpToEvent }) {
-  if (!modalEl) return { open: () => {}, close: () => {} };
+  if (!modalEl) return { open: () => {}, close: () => {}, setMode: () => {} };
+
+  injectChronoSortStyles();
 
   let stats = { bestStreak: 0, owlUnlocked: false };
   try {
@@ -211,9 +449,17 @@ export function createTimelineQuiz({ modalEl, eras, allEvents, renderEventSVG, a
     // Ignore storage errors
   }
 
+  let mode = 'era'; // 'era' | 'chrono'
   let currentStreak = 0;
   let currentEvent = null;
   let answered = false;
+
+  // Chrono-Sort state
+  let chronoCards = [];
+  let chronoChecked = false;
+  let chronoSelectedIdx = null;
+  let chronoDragIdx = null;
+  let chronoResults = null;
 
   const saveStats = () => {
     try {
@@ -223,7 +469,234 @@ export function createTimelineQuiz({ modalEl, eras, allEvents, renderEventSVG, a
     }
   };
 
+  // Inject mode tabs and Chrono-Sort stage into the existing quiz modal card
+  const quizCard = modalEl.querySelector('.quiz-card');
+  const titleEl = modalEl.querySelector('#quiz-title');
+  const artEl = modalEl.querySelector('#quiz-art');
+  const clueEl = modalEl.querySelector('#quiz-clue');
+  const optsEl = modalEl.querySelector('#quiz-options');
+  const feedbackEl = modalEl.querySelector('#quiz-feedback');
+  const nextBtn = modalEl.querySelector('#quiz-next-btn');
+  const jumpBtn = modalEl.querySelector('#quiz-jump-btn');
+  const streakEl = modalEl.querySelector('#quiz-streak');
+  const owlBadge = modalEl.querySelector('#quiz-owl-badge');
+
+  let modeTabsEl = modalEl.querySelector('#quiz-mode-tabs');
+  if (!modeTabsEl && quizCard && titleEl) {
+    modeTabsEl = document.createElement('div');
+    modeTabsEl.id = 'quiz-mode-tabs';
+    modeTabsEl.className = 'quiz-mode-tabs';
+    modeTabsEl.setAttribute('role', 'tablist');
+    modeTabsEl.innerHTML = `
+      <button type="button" class="quiz-mode-tab is-active" data-quiz-mode="era" role="tab" aria-selected="true">&#127919; Guess the Era</button>
+      <button type="button" class="quiz-mode-tab" data-quiz-mode="chrono" role="tab" aria-selected="false">&#9203; Chrono-Sort</button>
+    `;
+    titleEl.parentNode.insertBefore(modeTabsEl, titleEl);
+  }
+
+  let chronoStageEl = modalEl.querySelector('#quiz-chrono-stage');
+  if (!chronoStageEl && quizCard && feedbackEl) {
+    chronoStageEl = document.createElement('div');
+    chronoStageEl.id = 'quiz-chrono-stage';
+    chronoStageEl.className = 'chrono-stage';
+    chronoStageEl.hidden = true;
+    feedbackEl.parentNode.insertBefore(chronoStageEl, feedbackEl);
+  }
+
+  function updateStreakUI() {
+    if (streakEl) streakEl.textContent = `Streak: ${currentStreak}  •  Best: ${stats.bestStreak}`;
+    if (owlBadge) owlBadge.hidden = !stats.owlUnlocked;
+  }
+
+  function syncModeVisibility() {
+    const isChrono = mode === 'chrono';
+    if (modeTabsEl) {
+      modeTabsEl.querySelectorAll('.quiz-mode-tab').forEach((tab) => {
+        const active = tab.dataset.quizMode === mode;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+    }
+    if (titleEl) {
+      titleEl.textContent = isChrono ? 'Chrono-Sort: Oldest to Newest' : 'Guess the Historical Era';
+    }
+    if (artEl) artEl.hidden = isChrono;
+    if (clueEl) clueEl.hidden = isChrono;
+    if (optsEl) optsEl.hidden = isChrono;
+    if (jumpBtn) jumpBtn.hidden = isChrono;
+    if (chronoStageEl) chronoStageEl.hidden = !isChrono;
+  }
+
+  function renderChronoStage() {
+    if (!chronoStageEl) return;
+
+    const listHTML = chronoCards.map((ev, idx) => {
+      const res = chronoResults ? chronoResults.slotResults[idx] : null;
+      const stateClass = chronoChecked && res
+        ? (res.isCorrect ? 'is-correct is-checked' : 'is-wrong is-checked')
+        : (chronoSelectedIdx === idx ? 'is-selected' : '');
+
+      return `
+        <div
+          class="chrono-card ${stateClass}"
+          data-chrono-idx="${idx}"
+          draggable="${!chronoChecked}"
+          title="${chronoChecked ? 'Click to glide to this diorama' : 'Drag, click two cards to swap, or use arrows'}"
+        >
+          <span class="chrono-slot-num">${idx + 1}</span>
+          <div class="chrono-thumb">${renderEventSVG ? renderEventSVG(ev, 'thumb') : ''}</div>
+          <div class="chrono-meta">
+            <span class="chrono-card-title">${ev.title}</span>
+            <span class="chrono-card-date ${chronoChecked ? '' : 'is-hidden'}">
+              ${chronoChecked ? ev.date : 'Date: ???'}
+            </span>
+          </div>
+          ${chronoChecked && res ? `
+            <span class="chrono-rank-pill">${res.isCorrect ? '&#10003; #' : 'True #'}${res.correctIndex + 1}</span>
+          ` : `
+            <div class="chrono-controls">
+              <button type="button" class="chrono-move-btn" data-chrono-move="up" data-chrono-idx="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Move up">&#9650;</button>
+              <button type="button" class="chrono-move-btn" data-chrono-move="down" data-chrono-idx="${idx}" ${idx === chronoCards.length - 1 ? 'disabled' : ''} aria-label="Move down">&#9660;</button>
+            </div>
+          `}
+        </div>
+      `;
+    }).join('');
+
+    chronoStageEl.innerHTML = `
+      <div class="chrono-hint-row">
+        <span>&#9650; Oldest (Earliest)</span>
+        <span>Newest (Latest) &#9660;</span>
+      </div>
+      <div class="chrono-list">${listHTML}</div>
+      ${chronoChecked ? '' : `
+        <div class="chrono-check-wrap">
+          <button type="button" id="chrono-check-btn" class="btn-surprise">Check Chronological Order</button>
+        </div>
+      `}
+    `;
+
+    const swapCards = (a, b) => {
+      if (a === b || a < 0 || b < 0 || a >= chronoCards.length || b >= chronoCards.length) return;
+      const copy = [...chronoCards];
+      [copy[a], copy[b]] = [copy[b], copy[a]];
+      chronoCards = copy;
+      chronoSelectedIdx = null;
+      if (audio) audio.playClick();
+      renderChronoStage();
+    };
+
+    chronoStageEl.querySelectorAll('.chrono-move-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (chronoChecked) return;
+        const idx = Number(btn.dataset.chronoIdx);
+        const dir = btn.dataset.chronoMove === 'up' ? -1 : 1;
+        swapCards(idx, idx + dir);
+      });
+    });
+
+    chronoStageEl.querySelectorAll('.chrono-card').forEach((card) => {
+      const idx = Number(card.dataset.chronoIdx);
+      card.addEventListener('click', () => {
+        if (chronoChecked) {
+          const ev = chronoCards[idx];
+          if (ev && onJumpToEvent) {
+            close();
+            onJumpToEvent(ev.id);
+          }
+          return;
+        }
+        if (chronoSelectedIdx === null) {
+          chronoSelectedIdx = idx;
+          if (audio) audio.playClick();
+          renderChronoStage();
+        } else if (chronoSelectedIdx === idx) {
+          chronoSelectedIdx = null;
+          renderChronoStage();
+        } else {
+          swapCards(chronoSelectedIdx, idx);
+        }
+      });
+
+      card.addEventListener('dragstart', () => {
+        if (chronoChecked) return;
+        chronoDragIdx = idx;
+        card.classList.add('is-dragging');
+      });
+      card.addEventListener('dragend', () => {
+        chronoDragIdx = null;
+        card.classList.remove('is-dragging');
+      });
+      card.addEventListener('dragover', (e) => {
+        if (!chronoChecked) e.preventDefault();
+      });
+      card.addEventListener('drop', (e) => {
+        e.preventDefault();
+        if (chronoChecked || chronoDragIdx === null || chronoDragIdx === idx) return;
+        swapCards(chronoDragIdx, idx);
+      });
+    });
+
+    const checkBtn = chronoStageEl.querySelector('#chrono-check-btn');
+    if (checkBtn) {
+      checkBtn.addEventListener('click', () => {
+        if (chronoChecked) return;
+        chronoChecked = true;
+        chronoSelectedIdx = null;
+        chronoResults = evaluateChronoSortOrder(chronoCards);
+        const exactCount = chronoResults.slotResults.filter((r) => r.isCorrect).length;
+
+        if (chronoResults.isAllCorrect) {
+          currentStreak += 1;
+          if (currentStreak > stats.bestStreak) stats.bestStreak = currentStreak;
+          if (currentStreak >= 5) stats.owlUnlocked = true;
+          saveStats();
+          if (audio) audio.playQuizCorrect();
+          if (feedbackEl) {
+            feedbackEl.innerHTML = `&#10024; Perfect timeline! All 4 milestones sorted oldest-to-newest!${currentStreak === 5 ? ' — &#129417; Golden Kurzgesagt Owl Unlocked!' : ''}`;
+            feedbackEl.className = 'quiz-feedback is-good';
+          }
+        } else {
+          currentStreak = 0;
+          if (audio) audio.playQuizWrong();
+          if (feedbackEl) {
+            feedbackEl.innerHTML = `You got <strong>${exactCount}/4</strong> in the right spot. Dates revealed — click any card to visit its diorama!`;
+            feedbackEl.className = 'quiz-feedback is-bad';
+          }
+        }
+
+        updateStreakUI();
+        if (nextBtn) {
+          nextBtn.textContent = 'Next Round →';
+          nextBtn.hidden = false;
+        }
+        renderChronoStage();
+      });
+    }
+  }
+
+  function startChronoRound() {
+    chronoChecked = false;
+    chronoSelectedIdx = null;
+    chronoDragIdx = null;
+    chronoResults = null;
+    chronoCards = pickChronoSortRound(allEvents, 4);
+    syncModeVisibility();
+    updateStreakUI();
+    if (feedbackEl) {
+      feedbackEl.textContent = 'Sort these 4 milestones from oldest (top) to newest (bottom), then check!';
+      feedbackEl.className = 'quiz-feedback';
+    }
+    if (nextBtn) {
+      nextBtn.textContent = 'Next Round →';
+      nextBtn.hidden = true;
+    }
+    renderChronoStage();
+  }
+
   function pickQuestion() {
+    syncModeVisibility();
     answered = false;
     currentEvent = allEvents[Math.floor(Math.random() * allEvents.length)];
     const correctEra = eras.find((e) => e.id === currentEvent.era) || eras[0];
@@ -233,23 +706,17 @@ export function createTimelineQuiz({ modalEl, eras, allEvents, renderEventSVG, a
       .slice(0, 3);
     const options = [correctEra, ...distractors].sort(() => Math.random() - 0.5);
 
-    const artEl = modalEl.querySelector('#quiz-art');
-    const clueEl = modalEl.querySelector('#quiz-clue');
-    const optsEl = modalEl.querySelector('#quiz-options');
-    const feedbackEl = modalEl.querySelector('#quiz-feedback');
-    const nextBtn = modalEl.querySelector('#quiz-next-btn');
-    const streakEl = modalEl.querySelector('#quiz-streak');
-    const owlBadge = modalEl.querySelector('#quiz-owl-badge');
-
     if (artEl) artEl.innerHTML = renderEventSVG(currentEvent, 'hero');
     if (clueEl) clueEl.textContent = currentEvent.brief;
     if (feedbackEl) {
       feedbackEl.textContent = 'Which historical era does this diorama belong to?';
       feedbackEl.className = 'quiz-feedback';
     }
-    if (nextBtn) nextBtn.hidden = true;
-    if (streakEl) streakEl.textContent = `Streak: ${currentStreak}  •  Best: ${stats.bestStreak}`;
-    if (owlBadge) owlBadge.hidden = !stats.owlUnlocked;
+    if (nextBtn) {
+      nextBtn.textContent = 'Next Diorama →';
+      nextBtn.hidden = true;
+    }
+    updateStreakUI();
 
     if (optsEl) {
       optsEl.innerHTML = options.map((era) => `
@@ -291,17 +758,31 @@ export function createTimelineQuiz({ modalEl, eras, allEvents, renderEventSVG, a
             }
           }
 
-          if (streakEl) streakEl.textContent = `Streak: ${currentStreak}  •  Best: ${stats.bestStreak}`;
-          if (owlBadge) owlBadge.hidden = !stats.owlUnlocked;
+          updateStreakUI();
           if (nextBtn) nextBtn.hidden = false;
         });
       });
     }
   }
 
+  function setMode(nextMode) {
+    mode = nextMode === 'chrono' ? 'chrono' : 'era';
+    if (mode === 'chrono') startChronoRound();
+    else pickQuestion();
+  }
+
+  if (modeTabsEl) {
+    modeTabsEl.querySelectorAll('.quiz-mode-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const nextMode = tab.dataset.quizMode;
+        if (nextMode === mode) return;
+        if (audio) audio.playClick();
+        setMode(nextMode);
+      });
+    });
+  }
+
   const closeBtn = modalEl.querySelector('#quiz-close');
-  const nextBtn = modalEl.querySelector('#quiz-next-btn');
-  const jumpBtn = modalEl.querySelector('#quiz-jump-btn');
 
   const close = () => {
     modalEl.hidden = true;
@@ -315,7 +796,8 @@ export function createTimelineQuiz({ modalEl, eras, allEvents, renderEventSVG, a
   });
   if (nextBtn) nextBtn.addEventListener('click', () => {
     if (audio) audio.playClick();
-    pickQuestion();
+    if (mode === 'chrono') startChronoRound();
+    else pickQuestion();
   });
   if (jumpBtn) jumpBtn.addEventListener('click', () => {
     if (!currentEvent) return;
@@ -329,9 +811,11 @@ export function createTimelineQuiz({ modalEl, eras, allEvents, renderEventSVG, a
       modalEl.hidden = false;
       document.body.style.overflow = 'hidden';
       if (audio) audio.playModalOpen();
-      pickQuestion();
+      if (mode === 'chrono') startChronoRound();
+      else pickQuestion();
     },
-    close
+    close,
+    setMode
   };
 }
 
