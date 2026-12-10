@@ -19,7 +19,12 @@ import {
   createPosterOverview,
   createCompareModal,
   createCommandPalette
-} from './extras.js?v=1';
+} from './extras.js?v=2';
+import {
+  bindTalkingBirds,
+  createNarrator,
+  createAchievements
+} from './delight.js?v=1';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
 const EGGS_STORAGE_KEY = 'history_of_life_eggs_v1';
@@ -188,12 +193,31 @@ const els = {
   compareModal: document.getElementById('compare-modal'),
   cmdOpenBtn: document.getElementById('cmd-open-btn'),
   cmdModal: document.getElementById('cmd-modal'),
-  installAppBtn: document.getElementById('install-app-btn')
+  installAppBtn: document.getElementById('install-app-btn'),
+  badgesOpenBtn: document.getElementById('badges-open-btn'),
+  badgesModal: document.getElementById('badges-modal'),
+  modalListenBtn: document.getElementById('modal-listen-btn'),
+  moodRow: document.getElementById('kz-mood-row')
 };
 
 const cosmicFx = createCosmicEffects(els.fxCanvas);
 const birdAI = createBirdAI(els.viewport);
 const kzAudio = createKurzgesagtAudio();
+const narrator = createNarrator({ buttonEl: els.modalListenBtn });
+const achievements = createAchievements({
+  modalEl: els.badgesModal,
+  badgeBtnEl: els.badgesOpenBtn,
+  audio: kzAudio
+});
+
+function checkAchievements() {
+  achievements.evaluate({
+    exploredCount: state.explored.size,
+    eggsCount: state.foundEggs.size,
+    favoritesCount: state.favorites.size,
+    totalEvents: ALL_EVENTS.length
+  });
+}
 
 // Expose deterministic visual engine API for inspection & frame seeking
 if (typeof window !== 'undefined') {
@@ -536,6 +560,8 @@ function updateMinimapAndVisibleEra() {
       cosmicFx.setEra(era.id);
       kzAudio.setEra(era.id);
       applyEraSky(era.id);
+      achievements.recordEra(era.id);
+      checkAchievements();
       highlightActiveEraPill(era.id);
     }
   }
@@ -647,6 +673,7 @@ function openEventModal(eventId) {
       }
       saveFavorites();
       updateProgressUI();
+      checkAchievements();
       kzAudio.playClick();
       const nowFav = state.favorites.has(ev.id);
       els.modalFavBtn.setAttribute('aria-pressed', String(nowFav));
@@ -726,6 +753,8 @@ function openEventModal(eventId) {
   }
 
   kzAudio.playModalOpen();
+  narrator.bindEvent(ev);
+  checkAchievements();
   const modalCard = els.modal.querySelector('.modal-card');
   if (modalCard) {
     const pal = ev.palette || [era.color, era.accent || '#4DC7EB'];
@@ -738,6 +767,7 @@ function openEventModal(eventId) {
 }
 
 function closeEventModal() {
+  narrator.stop();
   if (!els.modal.hidden) kzAudio.playModalClose();
   els.modal.hidden = true;
   document.body.style.overflow = '';
@@ -1429,6 +1459,7 @@ function bindNewKurzgesagtFeatures() {
     onSelectEra: (eraId) => glideToEra(eraId),
     actions: [
       { icon: '🗺️', label: 'Open Wall-Poster Overview (All 110 Milestones)', keywords: 'poster grid map overview', run: () => poster.open() },
+      { icon: '🏆', label: 'Open Explorer Trophy Shelf (Badges)', keywords: 'badges trophy achievements', run: () => achievements.open() },
       { icon: '⚖️', label: 'Compare Two Moments in History', keywords: 'compare vs split diff time', run: () => compare.open(1) },
       { icon: '🎮', label: 'Play Guess the Era Quiz', keywords: 'quiz game trivia owl', run: () => quiz.open() },
       { icon: '▶', label: 'Toggle Cinema Auto-Glide', keywords: 'play auto glide cinema tour', run: () => els.cinemaToggleBtn && els.cinemaToggleBtn.click() },
@@ -1462,6 +1493,7 @@ function bindNewKurzgesagtFeatures() {
       if (els.posterModal && !els.posterModal.hidden) poster.close();
       if (els.compareModal && !els.compareModal.hidden) compare.close();
       if (els.quizModal && !els.quizModal.hidden) quiz.close();
+      if (els.badgesModal && !els.badgesModal.hidden) achievements.close();
       return;
     }
 
@@ -1537,6 +1569,50 @@ function bindNewKurzgesagtFeatures() {
       } else {
         showInstallToast('&#128242; Open your browser menu (<strong>&#8942;</strong>) &rarr; <strong>Add to Home screen</strong>!');
       }
+    });
+  }
+  // 10. Talking Kurzgesagt Birds, Achievements Trophy Shelf & Visual Mood Presets
+  bindTalkingBirds({
+    timelineRoot: els.timelineRoot,
+    audio: kzAudio,
+    onBirdChat: () => {
+      achievements.recordBirdChat();
+      checkAchievements();
+    }
+  });
+
+  if (els.badgesOpenBtn) {
+    els.badgesOpenBtn.addEventListener('click', () => {
+      checkAchievements();
+      achievements.open();
+    });
+  }
+
+  const MOOD_PRESETS = {
+    classic: { angle: 325, bloom: 100, grain: 5, filter: '' },
+    sunset:  { angle: 22,  bloom: 135, grain: 6, filter: 'sepia(0.14) saturate(1.18)' },
+    biolum:  { angle: 215, bloom: 145, grain: 4, filter: 'hue-rotate(-10deg) saturate(1.25)' },
+    minimal: { angle: 325, bloom: 25,  grain: 0, filter: '' }
+  };
+
+  if (els.moodRow) {
+    els.moodRow.querySelectorAll('.kz-mood-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = MOOD_PRESETS[btn.dataset.mood];
+        if (!preset) return;
+        kzAudio.playClick();
+        els.moodRow.querySelectorAll('.kz-mood-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+        cosmicFx.setLightAngle(preset.angle);
+        cosmicFx.setBloom(preset.bloom / 100);
+        document.documentElement.style.setProperty('--kz-grain-opacity', String(preset.grain / 100));
+        if (els.fxCanvas) els.fxCanvas.style.filter = preset.filter;
+        if (els.engineLightSlider) els.engineLightSlider.value = String(preset.angle);
+        if (els.engineLightOut) els.engineLightOut.textContent = `${preset.angle}\u00B0`;
+        if (els.engineBloomSlider) els.engineBloomSlider.value = String(preset.bloom);
+        if (els.engineBloomOut) els.engineBloomOut.textContent = `${preset.bloom}%`;
+        if (els.engineGrainSlider) els.engineGrainSlider.value = String(preset.grain);
+        if (els.engineGrainOut) els.engineGrainOut.textContent = `${preset.grain}%`;
+      });
     });
   }
 }
