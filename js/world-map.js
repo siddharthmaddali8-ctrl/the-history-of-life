@@ -222,6 +222,20 @@ function renderWorldMapArtSVG() {
         <stop offset="55%" stop-color="#240475"/>
         <stop offset="100%" stop-color="#1B025C"/>
       </linearGradient>
+      <mask id="kzwm-land-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="520">
+        <g filter="url(#kzwm-soft)" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round">
+          ${landShapes}
+        </g>
+      </mask>
+      <linearGradient id="kzwm-light" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFF3A0" stop-opacity="0.34"/>
+        <stop offset="45%" stop-color="#FFF3A0" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#1A0B4A" stop-opacity="0.36"/>
+      </linearGradient>
+      <radialGradient id="kzwm-ocean-glow" cx="50%" cy="48%" r="62%">
+        <stop offset="0%" stop-color="#6A45F0" stop-opacity="0.34"/>
+        <stop offset="100%" stop-color="#6A45F0" stop-opacity="0"/>
+      </radialGradient>
       <clipPath id="kzwm-land-clip">
         ${landShapes}
       </clipPath>
@@ -262,6 +276,7 @@ function renderWorldMapArtSVG() {
 
     <!-- 1. Deep Kurzgesagt Royal Purple-Indigo Ocean -->
     <rect width="1000" height="520" rx="22" fill="url(#kzwm-ocean)"/>
+    <rect width="1000" height="520" rx="22" fill="url(#kzwm-ocean-glow)"/>
 
     <!-- Subtle Kurzgesagt Ocean Wave Ripples -->
     <g opacity="0.32" stroke="#4720CF" stroke-width="2.4" fill="none" stroke-linecap="round">
@@ -293,7 +308,7 @@ function renderWorldMapArtSVG() {
 
     </g>
     <!-- 3A. Arctic Ice Islands & Greenland (Icy Cyan Rim + Layered Snow Shelves, No Green Rim) -->
-    <g fill="#BCEBFF" stroke="#79CEFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <g filter="url(#kzwm-soft)" fill="#BCEBFF" stroke="#79CEFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
       ${arcticIceShapes}
     </g>
     <g clip-path="url(#kzwm-ice-clip)">
@@ -305,11 +320,11 @@ function renderWorldMapArtSVG() {
     </g>
 
     <!-- 3B. Bright Chartreuse-Lime Shoreline Rim on Continents (+ Warm Golden Sand Rim on Desert Coasts) -->
-    <g fill="#5AC426" stroke="#A8F53B" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <g filter="url(#kzwm-soft)" fill="#5AC426" stroke="#A8F53B" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
       ${landShapes}
     </g>
     <!-- Warm Golden-Yellow Sandy Shoreline Rim on Sahara, Mediterranean Africa, Red Sea, Arabia, Madagascar & Outback -->
-    <g fill="none" stroke="#FFE03D" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <g filter="url(#kzwm-soft)" fill="none" stroke="#FFE03D" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
       <path d="M432 260 L446 226 L474 216 L526 216 L546 224 L566 226 L582 252 L598 276 L618 282 L608 310 L590 336"/>
       <path d="M576 230 L588 256 L602 282 L628 270 L636 250 L654 248"/>
       <rect x="602" y="366" width="16" height="40" rx="8" transform="rotate(10 610 386)"/>
@@ -318,7 +333,7 @@ function renderWorldMapArtSVG() {
     </g>
 
     <!-- 4. Rich Kurzgesagt Biomes Clipped Cleanly Inside Green/Desert Landmasses -->
-    <g clip-path="url(#kzwm-land-clip)">
+    <g mask="url(#kzwm-land-mask)">
       <!-- Lush Kurzgesagt Meadow Base -->
       <rect width="1000" height="520" fill="#5AC426"/>
 
@@ -447,6 +462,13 @@ function renderWorldMapArtSVG() {
       ${berryCluster(244, 356, 0.92)}
       ${berryCluster(298, 414, 1.18)}
       ${berryCluster(276, 464, 0.88)}
+
+      <!-- Kurzgesagt cel shading: lit from top-left, hard shadow band on bottom-right coasts + smooth light gradient -->
+      <g fill="none" stroke-linejoin="round">
+        <g transform="translate(-5 -6)" stroke="#1F5E12" stroke-width="11" opacity="0.32">${landShapes}</g>
+        <g transform="translate(4 5)" stroke="#C8FF6A" stroke-width="6" opacity="0.4">${landShapes}</g>
+      </g>
+      <rect width="1000" height="520" fill="url(#kzwm-light)"/>
 
       <!-- Isometric 3D Dual-Shaded Mountain Chains -->
       <!-- Andes Spine -->
