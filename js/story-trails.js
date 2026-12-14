@@ -55,13 +55,13 @@ function injectStoryTrailsStyles() {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      padding: 5px 12px;
+      padding: 6px 14px;
       border-radius: 16px;
-      background: rgba(8, 24, 48, 0.72);
-      border: 1px solid rgba(77, 199, 235, 0.16);
+      background: linear-gradient(180deg, rgba(16, 26, 62, 0.42) 0%, rgba(9, 17, 42, 0.28) 100%);
+      border: none;
       color: #F1F8FF;
       font-family: var(--font-body, 'Nunito', system-ui, sans-serif);
-      box-shadow: 0 8px 22px rgba(4, 12, 28, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 247, 220, 0.12), inset 0 -1px 0 rgba(4, 10, 28, 0.35), 0 8px 20px rgba(4, 10, 28, 0.22);
     }
     .kz-trails-header {
       display: flex;
@@ -91,12 +91,13 @@ function injectStoryTrailsStyles() {
       border: none;
       border-radius: 999px;
       padding: 6px 13px;
-      background: rgba(6, 20, 40, 0.78);
-      color: #D7E6FF;
+      background: linear-gradient(180deg, rgba(36, 46, 94, 0.72) 0%, rgba(16, 24, 56, 0.82) 100%);
+      color: #F1F8FF;
       font-family: var(--font-display, 'Fredoka', system-ui, sans-serif);
       font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 247, 220, 0.18), inset 0 -2px 0 rgba(4, 10, 28, 0.48), 0 4px 12px rgba(4, 10, 28, 0.28);
       transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
     }
     .kz-trail-pill:hover {
