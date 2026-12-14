@@ -77,6 +77,9 @@
           </button>
           <div id="hud-more-popover" class="hud-more-popover" hidden>
             <a href="./birds.html" class="more-menu-item">&#128038; Bird Collection &amp; Studio</a>
+            <button id="movie-mode-btn" class="more-menu-item" type="button">&#127916; 60s History Movie</button>
+            <button id="passport-open-btn" class="more-menu-item" type="button">&#128706; Time-Traveler's Passport</button>
+            <button id="custom-milestone-btn" class="more-menu-item" type="button">&#10024; Add Your Milestone</button>
             <button id="badges-open-btn" class="more-menu-item" type="button">&#127942; Achievements (<strong>0</strong>/8)</button>
             <button id="meteor-burst-btn" class="more-menu-item" type="button">&#9732;&#65039; Meteor Shower</button>
             <button id="random-event-btn" class="more-menu-item" type="button">&#10024; Random Milestone</button>
@@ -196,6 +199,9 @@
           <button id="cinema-toggle-btn" class="minimap-tool-btn" type="button" aria-pressed="false" title="Auto-glide documentary cinema mode">
             &#9654; Auto-Glide
           </button>
+          <button id="minimap-movie-btn" class="minimap-tool-btn" type="button" title="Watch the 60-Second Cinematic History Movie">
+            &#127916; 60s Movie
+          </button>
           <button id="timescale-toggle-btn" class="minimap-tool-btn" type="button" aria-expanded="false" title="Compare Story Scale vs True 1.5M-Year Time Scale">
             &#9203; Time Scale
           </button>
@@ -254,6 +260,12 @@
           <button id="modal-share-btn" class="modal-anim-btn" type="button" title="Copy direct shareable link to this milestone">
             &#128279; Share
           </button>
+          <button id="modal-whatif-btn" class="modal-anim-btn" type="button" title="Simulate what happens if this milestone never occurred">
+            &#129419; What If?
+          </button>
+          <button id="modal-drop-here-btn" class="modal-anim-btn" type="button" title="See if you would survive in this era and stamp your passport">
+            &#128706; Drop Me Here
+          </button>
         </div>
       </div>
 
@@ -290,6 +302,7 @@
 
         <!-- Butterfly-Effect Causal Connections -->
         <section id="modal-connections" class="modal-connections" aria-label="Connected milestones"></section>
+        <div id="modal-whatif-drawer" class="kz-whatif-drawer" hidden></div>
 
         <div class="modal-nav">
           <button id="modal-prev" class="modal-nav-btn" type="button">
@@ -428,6 +441,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=50"></script>
+  <script type="module" src="./js/app.js?v=51"></script>
 </body>
 </html>
