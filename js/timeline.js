@@ -2,7 +2,7 @@
 // Zero boxes, zero hard edges — overlapping feathered dioramas flowing atop a
 // continuous full-era landscape backdrop and a bumpy, terrain-adapted era ribbon.
 
-import { renderEventSVG } from './illustrations.js?v=31';
+import { renderEventSVG } from './illustrations.js?v=33';
 import { getEraForEvent } from './data/events.js?v=6';
 import { ERAS, CIVILIZATION_BARS } from './data/eras.js?v=6';
 import { buildEventPinSpec } from './pin-styles.js?v=6';
@@ -320,8 +320,9 @@ function renderEraRibbonSVG(era, nextEra, widthPx, segIdx) {
   }
   botPath += ' Z';
 
-  // Inner darker geological strata ribbon along the lower half
-  const strataPath = `M 0 42 Q ${Math.round(widthPx * 0.25)} 36, ${Math.round(widthPx * 0.5)} 43 T ${widthPx} 42 L ${widthPx} ${BASE_BOT} L 0 ${BASE_BOT} Z`;
+  // Inner darker geological strata ribbons along the lower half + subtle pebble stipples
+  const strataPath = `M 0 38 Q ${Math.round(widthPx * 0.25)} 32, ${Math.round(widthPx * 0.5)} 39 T ${widthPx} 38 L ${widthPx} ${BASE_BOT} L 0 ${BASE_BOT} Z`;
+  const deepStrataPath = `M 0 50 Q ${Math.round(widthPx * 0.3)} 45, ${Math.round(widthPx * 0.6)} 51 T ${widthPx} 49 L ${widthPx} ${BASE_BOT} L 0 ${BASE_BOT} Z`;
 
   return `
     <svg class="era-ribbon-svg" viewBox="0 0 ${widthPx} ${H}" width="${widthPx}" height="${H}" preserveAspectRatio="none" aria-hidden="true">
@@ -331,25 +332,40 @@ function renderEraRibbonSVG(era, nextEra, widthPx, segIdx) {
           <stop offset="80%" stop-color="${era.color}"/>
           <stop offset="100%" stop-color="${nextColor}"/>
         </linearGradient>
+        <linearGradient id="${uid}-vert" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFF7DC" stop-opacity="0.22"/>
+          <stop offset="32%" stop-color="#FFF7DC" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#050D26" stop-opacity="0.34"/>
+        </linearGradient>
         <linearGradient id="${uid}-hi" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stop-color="${accent}"/>
-          <stop offset="80%" stop-color="#FFFFFF"/>
+          <stop offset="80%" stop-color="#FFF7DC"/>
           <stop offset="100%" stop-color="${nextColor}"/>
         </linearGradient>
+        <pattern id="${uid}-grain" width="44" height="22" patternUnits="userSpaceOnUse">
+          <circle cx="8" cy="7" r="1.4" fill="#FFF7DC" opacity="0.16"/>
+          <circle cx="24" cy="14" r="1.8" fill="#050D26" opacity="0.16"/>
+          <ellipse cx="36" cy="10" rx="3.2" ry="1.3" fill="#050D26" opacity="0.12"/>
+        </pattern>
         <clipPath id="${uid}-clip">
           <path d="${topPath} ${botPath}"/>
         </clipPath>
       </defs>
       <!-- Main bumpy terrain-adapted ribbon body -->
       <path d="${topPath} ${botPath}" fill="url(#${uid}-fill)"/>
-      <!-- Subtle lower geological strata band -->
+      <!-- Vertical cel-shading depth gradient (sunlit top crust -> deep shaded underside) -->
+      <path d="${topPath} ${botPath}" fill="url(#${uid}-vert)"/>
+      <!-- Tactile Kurzgesagt geological pebble/grain texture -->
+      <rect x="0" y="0" width="${widthPx}" height="${H}" fill="url(#${uid}-grain)" clip-path="url(#${uid}-clip)"/>
+      <!-- Two layered geological strata bands -->
       <path d="${strataPath}" fill="#071021" opacity="0.18" clip-path="url(#${uid}-clip)"/>
+      <path d="${deepStrataPath}" fill="#040A1A" opacity="0.24" clip-path="url(#${uid}-clip)"/>
       <!-- Era-specific surface micro-details -->
       <g clip-path="url(#${uid}-clip)">
         ${details.join('')}
       </g>
       <!-- Luminous top rim highlight following every bump -->
-      <path d="${highlightPath}" fill="none" stroke="url(#${uid}-hi)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+      <path d="${highlightPath}" fill="none" stroke="url(#${uid}-hi)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
     </svg>
   `;
 }
