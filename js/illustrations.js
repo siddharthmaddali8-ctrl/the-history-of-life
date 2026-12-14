@@ -88,34 +88,34 @@ export function renderEventSVG(event, variant = 'panorama') {
   const shCx = +(170 + signedJitter(event.id * 29, 6)).toFixed(1);
   const shRx = +(108 + signedJitter(event.id * 31, 8)).toFixed(1);
 
-  // Zero-blur GPU-fast Kurzgesagt 3-Light Volumetric Cel-Shading Rig for ALL 110 dioramas:
+  // Zero-blur GPU-fast Kurzgesagt 3-Light Volumetric Cel-Shading Rig for ALL 115 dioramas:
   // 1) Warm top-left sunlit solar rim (#FFF7DC)
-  // 2) Cool deep-indigo right/bottom inner terminator (#051232)
-  // 3) Subtle era-colored lower bounce-light reflection (c1) so every subject blends physically into its glowing terrain!
+  // 2) Cool deep-indigo right/bottom inner terminator (#050E2C)
+  // 3) Warm era-tinted lower bounce-light reflection (c1) so every subject blends physically into its glowing terrain
   // 4) Crisp zero-blur 3D directional depth offset shadow (0 Gaussian blur on panorama = 60fps!)
   const celFilterDef = `
         <filter id="${uid}-depth" x="-8%" y="-8%" width="116%" height="120%" color-interpolation-filters="sRGB">
           <!-- 1. Sunlit upper-left warm Kurzgesagt rim highlight -->
-          <feOffset in="SourceAlpha" dx="1.8" dy="2.6" result="shiftDown"/>
+          <feOffset in="SourceAlpha" dx="2.1" dy="2.8" result="shiftDown"/>
           <feComposite in="SourceAlpha" in2="shiftDown" operator="out" result="upperRim"/>
-          <feFlood flood-color="#FFF7DC" flood-opacity="0.30" result="rimColor"/>
+          <feFlood flood-color="#FFF7DC" flood-opacity="0.38" result="rimColor"/>
           <feComposite in="rimColor" in2="upperRim" operator="in" result="celRim"/>
 
           <!-- 2. Cool deep-indigo right/bottom terminator shade (strictly inside silhouette, zero dark outline!) -->
-          <feOffset in="SourceAlpha" dx="-2.8" dy="-2.2" result="shiftUp"/>
+          <feOffset in="SourceAlpha" dx="-3.2" dy="-2.5" result="shiftUp"/>
           <feComposite in="SourceAlpha" in2="shiftUp" operator="out" result="lowerShade"/>
-          <feFlood flood-color="#051232" flood-opacity="0.28" result="shadeColor"/>
+          <feFlood flood-color="#050E2C" flood-opacity="0.34" result="shadeColor"/>
           <feComposite in="shadeColor" in2="lowerShade" operator="in" result="celShade"/>
 
-          <!-- 3. Subtle era-tinted reflected bounce light along the lower edge -->
-          <feOffset in="SourceAlpha" dx="0" dy="-1.8" result="shiftBounce"/>
+          <!-- 3. Era-tinted reflected bounce light along the lower edge -->
+          <feOffset in="SourceAlpha" dx="0" dy="-2.0" result="shiftBounce"/>
           <feComposite in="SourceAlpha" in2="shiftBounce" operator="out" result="lowerEdge"/>
-          <feFlood flood-color="${c1}" flood-opacity="0.16" result="bounceColor"/>
+          <feFlood flood-color="${c1}" flood-opacity="0.22" result="bounceColor"/>
           <feComposite in="bounceColor" in2="lowerEdge" operator="in" result="celBounce"/>
 
           <!-- 4. Crisp zero-blur 3D directional depth offset shadow behind subject -->
-          <feOffset in="SourceAlpha" dx="2.8" dy="4.8" result="offShadow"/>
-          <feFlood flood-color="#040A18" flood-opacity="0.38" result="shadowTint"/>
+          <feOffset in="SourceAlpha" dx="3.0" dy="5.0" result="offShadow"/>
+          <feFlood flood-color="#030816" flood-opacity="0.42" result="shadowTint"/>
           <feComposite in="shadowTint" in2="offShadow" operator="in" result="crispShadow"/>
 
           <feMerge${isHero ? ' result="shaded"' : ''}>
@@ -125,7 +125,7 @@ export function renderEventSVG(event, variant = 'panorama') {
             <feMergeNode in="celBounce"/>
             <feMergeNode in="celRim"/>
           </feMerge>
-          ${isHero ? '<feDropShadow in="shaded" dx="2" dy="5" stdDeviation="3.6" flood-color="#040A18" flood-opacity="0.4"/>' : ''}
+          ${isHero ? '<feDropShadow in="shaded" dx="2" dy="5" stdDeviation="3.6" flood-color="#040A18" flood-opacity="0.44"/>' : ''}
         </filter>`;
 
   return `
@@ -157,18 +157,25 @@ export function renderEventSVG(event, variant = 'panorama') {
         </radialGradient>
         <!-- Grounded ambient-occlusion + era bounce-light shadow gradient -->
         <radialGradient id="${uid}-ao" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#030816" stop-opacity="0.62"/>
-          <stop offset="56%" stop-color="#061436" stop-opacity="0.28"/>
+          <stop offset="0%" stop-color="#030816" stop-opacity="0.68"/>
+          <stop offset="56%" stop-color="#061436" stop-opacity="0.30"/>
           <stop offset="100%" stop-color="#061436" stop-opacity="0"/>
         </radialGradient>
+        <!-- Soft top-left directional solar atmospheric glaze -->
+        <linearGradient id="${uid}-sunbeam" x1="0%" y1="0%" x2="88%" y2="100%">
+          <stop offset="0%" stop-color="#FFF7DC" stop-opacity="0.11"/>
+          <stop offset="45%" stop-color="${c2}" stop-opacity="0.04"/>
+          <stop offset="100%" stop-color="#050E2C" stop-opacity="0"/>
+        </linearGradient>
         ${celFilterDef}
       </defs>
       ${isHero ? renderHeroBackdrop(uid, c1, c2) : ''}
-      <!-- Plane 0: Seamless horizon-hugging atmospheric wash -->
+      <!-- Plane 0: Seamless horizon-hugging atmospheric wash + directional solar glaze -->
       <g class="kz-plane kz-plane-far">
         ${isHero
           ? `<circle cx="170" cy="146" r="145" fill="url(#${uid}-hero-halo)"/>`
-          : `<rect x="0" y="92" width="340" height="168" fill="url(#${uid}-horizon-wash)"/>`
+          : `<rect x="0" y="92" width="340" height="168" fill="url(#${uid}-horizon-wash)"/>
+             <polygon points="0,48 250,48 340,248 0,248" fill="url(#${uid}-sunbeam)" opacity="0.72"/>`
         }
         <!-- Plane 1: Celestial accents & stylized Kurzgesagt pill-clouds -->
         ${kzCelestialBackdrop(event.era || 'neolithic', uid, event.id, palette)}
