@@ -4,18 +4,19 @@
 
 const SOUND_STORAGE_KEY = 'history_of_life_sound_enabled_v1';
 
-// Era-specific musical root & harmonic triad frequencies (Hz) for subtle ambient pads
-const ERA_CHORDS = {
-  'fire-dawn':     [130.81, 196.00, 261.63], // C3, G3, C4 (primal warm fifth)
-  'neolithic':     [146.83, 220.00, 293.66], // D3, A3, D4 (earthy open)
-  'bronze-age':    [164.81, 246.94, 329.63], // E3, B3, E4 (golden resonance)
-  'classical':     [174.61, 220.00, 261.63], // F3, A3, C4 (warm Lydian major)
-  'medieval':      [146.83, 174.61, 220.00], // D3, F3, A3 (mystical minor)
-  'renaissance':   [196.00, 246.94, 293.66], // G3, B3, D4 (bright discovery)
-  'industrial':    [130.81, 164.81, 196.00], // C3, E3, G3 (steady mechanical)
-  'atomic-flight': [164.81, 196.00, 246.94], // E3, G3, B3 (ethereal tension)
-  'space-digital': [174.61, 261.63, 329.63], // F3, C4, E4 (cosmic maj7)
-  'hypermodern':   [196.00, 293.66, 369.99]  // G3, D4, F#4 (luminous synth)
+// Era-specific musical profiles: ambient chord, melodic scale, timbre, filter cutoff & step tempo
+const ERA_PROFILES = {
+  'fire-dawn':        { chord: [130.81, 196.00, 261.63], scale: [261.63, 293.66, 329.63, 392.00, 440.00], type: 'sine',     cutoff: 360, stepMs: 780, label: 'Primal Hearth' },
+  'neolithic':        { chord: [146.83, 220.00, 293.66], scale: [293.66, 329.63, 392.00, 440.00, 523.25], type: 'triangle', cutoff: 440, stepMs: 720, label: 'Pastoral Flute' },
+  'bronze-age':       { chord: [164.81, 246.94, 329.63], scale: [329.63, 369.99, 440.00, 493.88, 587.33], type: 'triangle', cutoff: 560, stepMs: 660, label: 'Golden Lyre' },
+  'classical':        { chord: [174.61, 220.00, 261.63], scale: [349.23, 392.00, 440.00, 523.25, 587.33], type: 'triangle', cutoff: 640, stepMs: 600, label: 'Aegean Harp' },
+  'medieval':         { chord: [146.83, 174.61, 220.00], scale: [293.66, 329.63, 349.23, 440.00, 523.25], type: 'triangle', cutoff: 520, stepMs: 680, label: 'Abbey Bells' },
+  'renaissance':      { chord: [196.00, 246.94, 293.66], scale: [392.00, 440.00, 493.88, 587.33, 659.25], type: 'triangle', cutoff: 760, stepMs: 520, label: 'Clockwork Spinet' },
+  'industrial':       { chord: [130.81, 164.81, 196.00], scale: [196.00, 261.63, 329.63, 392.00, 493.88], type: 'sawtooth', cutoff: 480, stepMs: 480, label: 'Steam Pulse' },
+  'atomic-flight':    { chord: [164.81, 196.00, 246.94], scale: [329.63, 392.00, 493.88, 587.33, 659.25], type: 'sine',     cutoff: 680, stepMs: 540, label: 'Jetstream' },
+  'space-digital':    { chord: [174.61, 261.63, 329.63], scale: [349.23, 440.00, 523.25, 659.25, 783.99], type: 'triangle', cutoff: 880, stepMs: 440, label: 'Orbital Synth' },
+  'hypermodern':      { chord: [196.00, 293.66, 369.99], scale: [392.00, 493.88, 587.33, 739.99, 880.00], type: 'triangle', cutoff: 960, stepMs: 400, label: 'Luminous Arp' },
+  'unwritten-future': { chord: [220.00, 329.63, 415.30], scale: [440.00, 554.37, 659.25, 830.61, 987.77], type: 'sine',     cutoff: 1080, stepMs: 420, label: 'Cosmic Horizon' }
 };
 
 export function createKurzgesagtAudio() {
@@ -27,6 +28,8 @@ export function createKurzgesagtAudio() {
   let enabled = false;
   let currentEra = 'fire-dawn';
   let lastHoverMs = 0;
+  let motifTimer = null;
+  let motifStep = 0;
 
   try {
     enabled = localStorage.getItem(SOUND_STORAGE_KEY) === 'true';
@@ -62,8 +65,9 @@ export function createKurzgesagtAudio() {
     padFilter.connect(padGain);
     padGain.connect(masterGain);
 
-    const freqs = ERA_CHORDS[currentEra] || ERA_CHORDS['fire-dawn'];
-    padOscs = freqs.map((f, idx) => {
+    const profile = ERA_PROFILES[currentEra] || ERA_PROFILES['fire-dawn'];
+    padFilter.frequency.value = profile.cutoff;
+    padOscs = profile.chord.map((f, idx) => {
       const osc = c.createOscillator();
       osc.type = idx === 1 ? 'triangle' : 'sine';
       osc.frequency.value = f;
@@ -73,10 +77,38 @@ export function createKurzgesagtAudio() {
       return osc;
     });
 
-    padGain.gain.setTargetAtTime(0.085, c.currentTime, 0.9);
+    padGain.gain.setTargetAtTime(0.08, c.currentTime, 0.9);
+    scheduleNextMotif();
+  }
+
+  function scheduleNextMotif() {
+    if (motifTimer) clearTimeout(motifTimer);
+    if (!enabled) return;
+    const profile = ERA_PROFILES[currentEra] || ERA_PROFILES['fire-dawn'];
+    motifTimer = setTimeout(() => {
+      if (!enabled) return;
+      if (!document.hidden && ctx && ctx.state === 'running') {
+        const pattern = [0, 2, 4, 2, 1, 3, 4, 1];
+        const noteIdx = pattern[motifStep % pattern.length];
+        const freq = profile.scale[noteIdx % profile.scale.length];
+        // Industrial gets a gentle rhythmic pulse; space/future gets an airy octave shimmer
+        const octave = (currentEra === 'space-digital' || currentEra === 'hypermodern' || currentEra === 'unwritten-future') && motifStep % 4 === 2 ? 2 : 1;
+        playTone(freq * octave, {
+          type: profile.type === 'sawtooth' ? 'triangle' : profile.type,
+          duration: profile.stepMs / 1000 * 0.85,
+          gain: currentEra === 'industrial' ? 0.042 : 0.036
+        });
+        motifStep++;
+      }
+      scheduleNextMotif();
+    }, profile.stepMs);
   }
 
   function stopAmbientPad() {
+    if (motifTimer) {
+      clearTimeout(motifTimer);
+      motifTimer = null;
+    }
     if (!ctx || !padGain) return;
     padGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.25);
   }
@@ -124,7 +156,8 @@ export function createKurzgesagtAudio() {
       if (c && masterGain) {
         masterGain.gain.setTargetAtTime(0.32, c.currentTime, 0.08);
         startAmbientPad();
-        if (padGain) padGain.gain.setTargetAtTime(0.085, c.currentTime, 0.6);
+        if (padGain) padGain.gain.setTargetAtTime(0.08, c.currentTime, 0.6);
+        scheduleNextMotif();
         playTone(523.25, { type: 'triangle', duration: 0.18, gain: 0.14 });
         playTone(659.25, { type: 'sine', duration: 0.24, gain: 0.12, delay: 0.07 });
       }
@@ -151,11 +184,29 @@ export function createKurzgesagtAudio() {
       if (!eraId || eraId === currentEra) return;
       currentEra = eraId;
       if (!ctx || !padOscs.length || !enabled) return;
-      const freqs = ERA_CHORDS[eraId] || ERA_CHORDS['fire-dawn'];
+      const profile = ERA_PROFILES[eraId] || ERA_PROFILES['fire-dawn'];
       const now = ctx.currentTime;
       padOscs.forEach((osc, i) => {
-        if (freqs[i]) osc.frequency.setTargetAtTime(freqs[i], now, 0.65);
+        if (profile.chord[i]) osc.frequency.setTargetAtTime(profile.chord[i], now, 0.65);
       });
+      if (padFilter) {
+        padFilter.frequency.setTargetAtTime(profile.cutoff, now, 0.55);
+      }
+      // Subtle 2-note era transition chime
+      playTone(profile.scale[0], { type: 'sine', duration: 0.24, gain: 0.05 });
+      playTone(profile.scale[2], { type: 'triangle', duration: 0.3, gain: 0.045, delay: 0.08 });
+    },
+    getEraMoodLabel(eraId = currentEra) {
+      return (ERA_PROFILES[eraId] || ERA_PROFILES['fire-dawn']).label;
+    },
+    playTimelineGlitch() {
+      playTone(620, { type: 'sawtooth', duration: 0.22, gain: 0.06, slideTo: 180 });
+      playTone(340, { type: 'triangle', duration: 0.26, gain: 0.07, delay: 0.09, slideTo: 110 });
+    },
+    playPassportStamp() {
+      playTone(190, { type: 'triangle', duration: 0.11, gain: 0.16, slideTo: 95 });
+      playTone(587.33, { type: 'sine', duration: 0.24, gain: 0.11, delay: 0.07 });
+      playTone(880.0, { type: 'triangle', duration: 0.3, gain: 0.10, delay: 0.14 });
     },
     playHover() {
       if (!enabled) return;
