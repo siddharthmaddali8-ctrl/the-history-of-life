@@ -1,7 +1,7 @@
 import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
-import { renderEventSVG } from './illustrations.js?v=34';
-import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=35';
+import { renderEventSVG } from './illustrations.js?v=35';
+import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=36';
 import { createCosmicEffects } from './effects.js?v=24';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
@@ -32,7 +32,10 @@ import { init3DTransforms } from './transforms-3d.js?v=1';
 import { createWhatIfSimulator } from './what-if.js?v=1';
 import { createTimeTravelerPassport } from './passport.js?v=1';
 import { createCinematicMovieMode } from './movie-mode.js?v=1';
-import { createCustomMilestoneComposer, loadInitialCustomMilestone } from './custom-milestone.js?v=1';
+import { createCustomMilestoneComposer, loadInitialCustomMilestone } from './custom-milestone.js?v=2';
+import { createBirdRunnerGame } from './bird-runner.js?v=1';
+import { createCosmicZoomModal } from './cosmic-zoom.js?v=1';
+import { createHistoryGroupChat } from './history-chat.js?v=1';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
 const EGGS_STORAGE_KEY = 'history_of_life_eggs_v1';
@@ -1325,10 +1328,17 @@ function bindNewKurzgesagtFeatures() {
     }
   });
 
+  const runnerGame = createBirdRunnerGame({ audio: kzAudio });
+  const cosmicZoom = createCosmicZoomModal({ audio: kzAudio });
+  const historyChat = createHistoryGroupChat({ audio: kzAudio });
+
   document.getElementById('movie-mode-btn')?.addEventListener('click', () => movieCtrl.start());
   document.getElementById('minimap-movie-btn')?.addEventListener('click', () => movieCtrl.start());
   document.getElementById('passport-open-btn')?.addEventListener('click', () => passportCtrl.open(state.currentVisibleEra));
   document.getElementById('custom-milestone-btn')?.addEventListener('click', () => customComposer.open());
+  document.getElementById('bird-runner-btn')?.addEventListener('click', () => runnerGame.open());
+  document.getElementById('cosmic-zoom-btn')?.addEventListener('click', () => cosmicZoom.open());
+  document.getElementById('history-chat-btn')?.addEventListener('click', () => historyChat.open());
 
   const modalWhatIfBtn = document.getElementById('modal-whatif-btn');
   const modalWhatIfDrawer = document.getElementById('modal-whatif-drawer');
