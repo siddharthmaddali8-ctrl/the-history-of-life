@@ -1,274 +1,316 @@
-/* HUD refresh: flat "printed poster" controls instead of glassy pills.
-   Solid fills, hard offset shadows, no blur/gradients/glows. Behaviour untouched. */
+/* ==========================================================================
+   Impeccable x Kurzgesagt Shading, Texture & Surface Polish
+   - Directional cel-shaded controls (warm top-left rim + cool indigo base)
+   - Tactile storybook film-grain & subtle atmospheric vignette across viewport
+   - Seamless cosmic HUD integration (zero hard boxes or neobrutalist shadows)
+   - Richly shaded floating milestone plaques & bottom minimap dock
+   - Themed browser surfaces (selection, caret, focus rings, tabular numerals)
+   ========================================================================== */
 
+/* 1. Themed Browser Surfaces (Impeccable Craft Floor) */
+::selection {
+  background: rgba(255, 94, 126, 0.38);
+  color: #fff7dc;
+}
+
+input,
+textarea {
+  caret-color: #ffc857;
+}
+
+:focus-visible {
+  outline: 2px solid #4dc7eb;
+  outline-offset: 2px;
+}
+
+#explored-count,
+#explored-total,
+#eggs-count,
+#eggs-total,
+#total-events-count,
+#fav-count-badge,
+.pano-num,
+.pano-date {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2. Global Tactile Kurzgesagt Film-Grain & Soft Vignette Texture Overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  opacity: var(--kz-grain-opacity, 0.048);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)' opacity='0.95'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+}
+
+/* 3. Seamless Cosmic Top HUD (melts into starry sky) */
 .top-hud {
-  background: #140a33 !important;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 8, 34, 0.86) 0%,
+    rgba(13, 12, 42, 0.56) 62%,
+    rgba(13, 12, 42, 0) 100%
+  ) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border-bottom: 0 !important;
-  box-shadow: 0 5px 0 #0b0522 !important;
-  position: relative;
+  box-shadow: none !important;
+  padding-bottom: 10px !important;
 }
 
-/* Era-coloured ink strip along the bottom edge of the header */
-.top-hud::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -5px;
-  height: 5px;
-  background: linear-gradient(90deg,
-    #ff7a3d 0 10%, #19c37d 10% 20%, #ffc41f 20% 30%, #ff4f81 30% 40%, #8b5cf6 40% 50%,
-    #22d3ee 50% 60%, #ff9248 60% 70%, #ec4899 70% 80%, #3b82f6 80% 90%, #2dd4bf 90% 100%);
-  pointer-events: none;
+.hud-brand-row {
+  gap: 16px !important;
+  margin-bottom: 6px !important;
+  align-items: center !important;
 }
 
-/* Brand block */
+.hud-title-group {
+  gap: 12px !important;
+}
+
+.hud-actions {
+  gap: 8px !important;
+}
+
+.control-bar {
+  gap: 10px !important;
+  row-gap: 8px !important;
+}
+
+.era-pills {
+  gap: 7px !important;
+}
+
+/* Brand Badge: Softly cel-shaded Kurzgesagt pill (replaces hard yellow neobrutalist sticker) */
 .hero-badge {
-  background: #ffc41f !important;
-  color: #1a0b3f !important;
-  border-radius: 6px !important;
-  box-shadow: 3px 3px 0 #ff4f81 !important;
+  background: linear-gradient(135deg, rgba(255, 196, 31, 0.2), rgba(255, 94, 126, 0.24)) !important;
+  color: #ffe8a3 !important;
+  border: 1px solid rgba(255, 200, 87, 0.32) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 247, 220, 0.22), 0 4px 12px rgba(5, 10, 28, 0.3) !important;
+  font-size: 0.72rem !important;
   letter-spacing: 0.08em !important;
-  text-shadow: none !important;
-  border: 0 !important;
+  padding: 5px 11px !important;
+  white-space: nowrap !important;
+  text-shadow: 0 1px 2px rgba(6, 12, 32, 0.6) !important;
 }
+
+/* Retain the user-approved cream Fredoka title with pink offset shadow, balanced on 1 line on desktop */
 .hero-title {
   background: none !important;
   -webkit-text-fill-color: #fff6df !important;
   color: #fff6df !important;
-  text-shadow: 3px 3px 0 #ff4f81 !important;
-  letter-spacing: 0.01em !important;
+  text-shadow: 2.5px 2.5px 0 #ff4f81, 0 8px 20px rgba(6, 10, 32, 0.5) !important;
+  letter-spacing: 0.02em !important;
+  white-space: nowrap !important;
+  font-size: clamp(1.18rem, 2.05vw, 1.65rem) !important;
   filter: none !important;
 }
+
 .hud-subtitle {
-  color: #a99fd6 !important;
+  color: #b7c6eb !important;
   font-weight: 700 !important;
+  white-space: nowrap !important;
+  font-size: 0.8rem !important;
 }
 
-/* Action buttons: flat stickers with a hard bottom edge */
+@media (max-width: 1520px) {
+  .hud-subtitle {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1360px) {
+  .hero-badge {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-title {
+    white-space: normal !important;
+    font-size: 1.2rem !important;
+  }
+}
+
+/* 4. Cel-Shaded Translucent HUD Controls (warm top-left bevel + shaded underside) */
 .hud-actions .stat-pill,
 .hud-actions button {
+  background: linear-gradient(180deg, rgba(46, 52, 106, 0.54) 0%, rgba(19, 24, 58, 0.72) 100%) !important;
   border: 0 !important;
-  border-radius: 10px !important;
+  border-radius: 11px !important;
+  color: #fff6df !important;
+  font-family: var(--font-display, 'Fredoka', sans-serif) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.015em !important;
+  text-shadow: 0 1px 2px rgba(4, 10, 28, 0.72) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 247, 220, 0.2),
+    inset 0 -2px 0 rgba(4, 10, 28, 0.48),
+    0 5px 14px rgba(4, 10, 28, 0.32) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  text-shadow: none !important;
-  font-weight: 800 !important;
-  color: #1a0b3f !important;
-  transition: transform 0.12s ease-out, box-shadow 0.12s ease-out !important;
-}
-.hud-actions .stat-pill { background: #2dd4bf !important; box-shadow: 0 4px 0 #118477 !important; }
-.hud-actions .btn-eggs { background: #ffc41f !important; box-shadow: 0 4px 0 #b88700 !important; }
-.hud-actions .btn-quiz { background: #7dd3fc !important; box-shadow: 0 4px 0 #2b8bbf !important; }
-.hud-actions .btn-world-map { background: #86e23a !important; box-shadow: 0 4px 0 #4a9a14 !important; }
-.hud-actions .btn-poster { background: #ff8fb1 !important; box-shadow: 0 4px 0 #c24a73 !important; }
-.hud-actions .btn-future-toggle { background: #b794ff !important; box-shadow: 0 4px 0 #6b45c9 !important; }
-.hud-actions .btn-future-toggle[aria-pressed='true'] { background: #fff6df !important; box-shadow: 0 4px 0 #a99fd6 !important; }
-.hud-actions .btn-more,
-.hud-actions .btn-cmd,
-.hud-actions .btn-sound,
-.hud-actions .btn-engine {
-  background: #2a1a63 !important;
-  color: #fff6df !important;
-  box-shadow: 0 4px 0 #0b0522 !important;
-}
-.hud-actions button:hover { transform: translateY(-2px) !important; filter: none !important; }
-.hud-actions button:active {
-  transform: translateY(3px) !important;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5) !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, box-shadow 0.16s ease !important;
 }
 
-/* Search + filters */
+.hud-actions button:hover {
+  background: linear-gradient(180deg, rgba(66, 76, 144, 0.68) 0%, rgba(28, 36, 82, 0.84) 100%) !important;
+  transform: translateY(-1.5px) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 247, 220, 0.32),
+    inset 0 -2px 0 rgba(4, 10, 28, 0.52),
+    0 8px 18px rgba(4, 10, 28, 0.42) !important;
+}
+
+.hud-actions button:active {
+  transform: translateY(1px) !important;
+  box-shadow:
+    inset 0 2px 4px rgba(4, 10, 28, 0.55),
+    0 2px 6px rgba(4, 10, 28, 0.3) !important;
+}
+
+.hud-actions .btn-future-toggle[aria-pressed='true'] {
+  background: linear-gradient(180deg, rgba(168, 128, 255, 0.45) 0%, rgba(92, 56, 184, 0.65) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 247, 220, 0.35),
+    inset 0 -2px 0 rgba(36, 14, 88, 0.65),
+    0 6px 16px rgba(139, 92, 246, 0.32) !important;
+}
+
+/* Search & Mode Filter Track */
 .control-bar .search-box {
-  background: #0b0522 !important;
-  border: 0 !important;
-  border-radius: 10px !important;
-  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.45) !important;
+  background: linear-gradient(180deg, rgba(8, 12, 34, 0.72) 0%, rgba(14, 20, 50, 0.62) 100%) !important;
+  border: 1px solid rgba(160, 195, 255, 0.14) !important;
+  border-radius: 11px !important;
+  box-shadow: inset 0 2px 5px rgba(3, 6, 18, 0.55), 0 1px 0 rgba(255, 247, 220, 0.08) !important;
   backdrop-filter: none !important;
 }
-.control-bar .search-box input { color: #fff6df !important; }
+
+.control-bar .search-box input {
+  color: #fff6df !important;
+}
+
+.control-bar .search-box input::placeholder {
+  color: #8fa6d4 !important;
+}
 
 .filter-mode-pills {
-  background: #0b0522 !important;
-  border: 0 !important;
-  border-radius: 10px !important;
+  background: linear-gradient(180deg, rgba(8, 12, 34, 0.72) 0%, rgba(14, 20, 50, 0.62) 100%) !important;
+  border: 1px solid rgba(160, 195, 255, 0.12) !important;
+  border-radius: 11px !important;
   padding: 3px !important;
   gap: 2px !important;
-  box-shadow: none !important;
+  box-shadow: inset 0 2px 4px rgba(3, 6, 18, 0.5) !important;
 }
+
 .filter-mode-btn {
   border: 0 !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   background: transparent !important;
-  color: #a99fd6 !important;
-  font-weight: 800 !important;
+  color: #b7c8eb !important;
+  font-family: var(--font-display, 'Fredoka', sans-serif) !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
   box-shadow: none !important;
 }
+
 .filter-mode-btn.is-active {
-  background: #ffc41f !important;
-  color: #1a0b3f !important;
+  background: linear-gradient(180deg, #ffd659 0%, #f5b31a 100%) !important;
+  color: #160c36 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 8px rgba(255, 196, 31, 0.28) !important;
 }
 
-/* Era tabs: flat chips with a colour tab, active one is solid */
+/* Era Navigation Pills */
 .era-pill {
-  background: #221350 !important;
+  background: linear-gradient(180deg, rgba(38, 44, 92, 0.52) 0%, rgba(16, 20, 50, 0.68) 100%) !important;
   border: 0 !important;
-  border-radius: 8px !important;
-  color: #cfc6f5 !important;
-  font-weight: 800 !important;
-  box-shadow: 0 3px 0 #0b0522 !important;
+  border-radius: 10px !important;
+  color: #e2ebff !important;
+  font-family: var(--font-display, 'Fredoka', sans-serif) !important;
+  font-weight: 600 !important;
+  text-shadow: 0 1px 2px rgba(4, 10, 28, 0.65) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 247, 220, 0.16),
+    inset 0 -2px 0 rgba(4, 10, 28, 0.42),
+    0 4px 10px rgba(4, 10, 28, 0.24) !important;
   backdrop-filter: none !important;
-  transition: transform 0.12s ease-out, box-shadow 0.12s ease-out !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease !important;
 }
-.era-pill:hover { transform: translateY(-1px) !important; background: #2d1a68 !important; }
+
+.era-pill:hover {
+  background: linear-gradient(180deg, rgba(56, 66, 128, 0.68) 0%, rgba(24, 30, 72, 0.82) 100%) !important;
+  transform: translateY(-1px) !important;
+}
+
 .era-pill.active {
-  background: #fff6df !important;
-  color: #1a0b3f !important;
-  box-shadow: 0 3px 0 #a99fd6 !important;
-  transform: translateY(1px) !important;
+  background: linear-gradient(180deg, #fff9ea 0%, #f0e4c8 100%) !important;
+  color: #160c36 !important;
+  text-shadow: none !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -2px 0 rgba(145, 128, 178, 0.55),
+    0 5px 14px rgba(4, 10, 28, 0.35) !important;
+  transform: none !important;
 }
-.era-pill-dot {
+
+.progress-track {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-radius: 0 !important;
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, #2dd4bf, #4dc7eb, #ffc857) !important;
   box-shadow: none !important;
-  border-radius: 3px !important;
 }
 
-/* Progress rail */
-.progress-track { background: #0b0522 !important; border-radius: 0 !important; }
-.progress-fill { background: #2dd4bf !important; box-shadow: none !important; }
-
-/* Story trails strip */
-.story-trails-bar {
-  background: #1c0f45 !important;
-  border: 0 !important;
-  border-radius: 12px !important;
-  box-shadow: 0 4px 0 #0b0522 !important;
-  backdrop-filter: none !important;
+/* 5. Floating Milestone Plaques (.pano-pin): Rich Kurzgesagt Directional Cel-Shading & Depth */
+.pano-pin {
+  background: linear-gradient(
+    158deg,
+    rgba(26, 44, 88, 0.9) 0%,
+    rgba(11, 22, 48, 0.94) 56%,
+    rgba(6, 13, 30, 0.97) 100%
+  ) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 247, 220, 0.24),
+    inset 0 -3px 0 rgba(3, 8, 22, 0.55),
+    0 14px 30px rgba(3, 8, 22, 0.52),
+    0 4px 10px rgba(3, 8, 22, 0.34) !important;
+  padding: 11px 16px 13px !important;
+  min-height: auto !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease !important;
 }
-.story-trails-bar button,
-.story-trails-bar .trail-btn,
-.story-trails-bar [class*='trail-chip'] {
-  background: #2d1a68 !important;
-  border: 0 !important;
-  border-radius: 8px !important;
-  box-shadow: 0 3px 0 #0b0522 !important;
-  color: #fff6df !important;
-  font-weight: 800 !important;
+
+.pano-node:hover .pano-pin,
+.pano-node:focus-visible .pano-pin {
+  transform: translateY(-4px) rotate(0deg) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 247, 220, 0.36),
+    inset 0 -3px 0 rgba(3, 8, 22, 0.6),
+    0 20px 38px rgba(3, 8, 22, 0.62),
+    0 0 0 1px rgba(255, 247, 220, 0.16) !important;
+}
+
+/* 6. Bottom Minimap Bar: Matching Cel-Shaded Recessed Surface */
+.minimap-bar,
+.minimap-dock,
+.bottom-dock,
+.minimap-wrap {
+  background: linear-gradient(180deg, rgba(16, 26, 58, 0.78) 0%, rgba(8, 15, 36, 0.88) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 247, 220, 0.14),
+    inset 0 -2px 0 rgba(3, 8, 22, 0.5),
+    0 12px 28px rgba(3, 8, 22, 0.45) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hud-actions button, .era-pill { transition: none !important; }
+  .hud-actions button,
+  .era-pill,
+  .pano-pin {
+    transition: none !important;
+  }
 }
-
-/* ---- v2: calmer spacing + header melts into the backdrop ---- */
-.top-hud {
-  background: linear-gradient(180deg,
-    rgba(16, 7, 42, 0.92) 0%,
-    rgba(16, 7, 42, 0.7) 55%,
-    rgba(16, 7, 42, 0) 100%) !important;
-  box-shadow: none !important;
-  padding-bottom: 22px !important;
-}
-.top-hud::after { display: none !important; }
-
-.hud-brand-row { gap: 22px !important; margin-bottom: 14px !important; align-items: center !important; }
-.hud-title-group { gap: 14px !important; }
-.hud-actions { gap: 10px !important; }
-.control-bar { gap: 14px !important; row-gap: 10px !important; }
-.era-pills { gap: 8px !important; }
-
-/* Quieter secondary controls: only the four main actions keep a bright fill */
-.hud-actions .stat-pill,
-.hud-actions .btn-eggs {
-  background: rgba(255, 255, 255, 0.08) !important;
-  color: #fff6df !important;
-  box-shadow: none !important;
-}
-.hud-actions .btn-more,
-.hud-actions .btn-cmd,
-.hud-actions .btn-sound,
-.hud-actions .btn-engine {
-  background: rgba(255, 255, 255, 0.08) !important;
-  box-shadow: none !important;
-}
-.hud-actions .btn-quiz,
-.hud-actions .btn-world-map,
-.hud-actions .btn-poster,
-.hud-actions .btn-future-toggle {
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3) !important;
-}
-.hud-actions button:hover { background-color: rgba(255, 255, 255, 0.16) !important; }
-.hud-actions .btn-quiz:hover { background-color: #7dd3fc !important; }
-.hud-actions .btn-world-map:hover { background-color: #86e23a !important; }
-.hud-actions .btn-poster:hover { background-color: #ff8fb1 !important; }
-.hud-actions .btn-future-toggle:hover { background-color: #b794ff !important; }
-
-.control-bar .search-box { background: rgba(8, 3, 26, 0.55) !important; }
-.filter-mode-pills { background: rgba(8, 3, 26, 0.55) !important; }
-
-.era-pill {
-  background: rgba(255, 255, 255, 0.07) !important;
-  box-shadow: none !important;
-}
-.era-pill:hover { background: rgba(255, 255, 255, 0.14) !important; }
-.era-pill.active { box-shadow: none !important; transform: none !important; }
-
-.progress-track { background: rgba(255, 255, 255, 0.06) !important; }
-
-/* Story trails: no box, just floating labels on the sky */
-.story-trails-bar {
-  background: transparent !important;
-  box-shadow: none !important;
-  padding-top: 4px !important;
-  padding-bottom: 4px !important;
-}
-.story-trails-bar button,
-.story-trails-bar .trail-btn,
-.story-trails-bar [class*='trail-chip'] {
-  background: rgba(255, 255, 255, 0.07) !important;
-  box-shadow: none !important;
-}
-
-/* ---- v3: all buttons translucent, title typeface on every label ---- */
-.hud-actions .btn-quiz,
-.hud-actions .btn-world-map,
-.hud-actions .btn-poster,
-.hud-actions .btn-future-toggle,
-.hud-actions .btn-quiz:hover,
-.hud-actions .btn-world-map:hover,
-.hud-actions .btn-poster:hover,
-.hud-actions .btn-future-toggle:hover {
-  background: rgba(255, 255, 255, 0.08) !important;
-  box-shadow: none !important;
-}
-.hud-actions .btn-quiz:hover,
-.hud-actions .btn-world-map:hover,
-.hud-actions .btn-poster:hover,
-.hud-actions .btn-future-toggle:hover {
-  background: rgba(255, 255, 255, 0.16) !important;
-}
-.hud-actions .btn-future-toggle[aria-pressed='true'] {
-  background: rgba(255, 246, 223, 0.22) !important;
-  box-shadow: none !important;
-}
-
-.hud-actions .stat-pill,
-.hud-actions button,
-.filter-mode-btn,
-.era-pill,
-.story-trails-bar button,
-.story-trails-bar [class*='trail-chip'] {
-  font-family: var(--font-display, 'Fredoka', sans-serif) !important;
-  color: #fff6df !important;
-  text-shadow: 1px 1px 0 #ff4f81 !important;
-  letter-spacing: 0.02em !important;
-  font-weight: 700 !important;
-}
-.filter-mode-btn.is-active,
-.era-pill.active {
-  color: #1a0b3f !important;
-  text-shadow: none !important;
-}
-.filter-mode-btn.is-active { background: rgba(255, 196, 31, 0.9) !important; }
-.era-pill.active { background: #fff6df !important; }
