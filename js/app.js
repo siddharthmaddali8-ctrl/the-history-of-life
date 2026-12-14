@@ -1,12 +1,12 @@
 import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
-import { renderEventSVG } from './illustrations.js?v=33';
-import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=34';
+import { renderEventSVG } from './illustrations.js?v=34';
+import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=35';
 import { createCosmicEffects } from './effects.js?v=24';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
 import { playIntro } from './intro.js?v=7';
-import { createKurzgesagtAudio } from './audio.js?v=1';
+import { createKurzgesagtAudio } from './audio.js?v=2';
 import {
   applyEraSky,
   getCausalConnections,
@@ -29,6 +29,10 @@ import { createWorldMap } from './world-map.js?v=8';
 import { createStoryTrailsController } from './story-trails.js?v=4';
 import { FUTURE_ERA, FUTURE_EVENTS } from './future-era.js?v=1';
 import { init3DTransforms } from './transforms-3d.js?v=1';
+import { createWhatIfSimulator } from './what-if.js?v=1';
+import { createTimeTravelerPassport } from './passport.js?v=1';
+import { createCinematicMovieMode } from './movie-mode.js?v=1';
+import { createCustomMilestoneComposer, loadInitialCustomMilestone } from './custom-milestone.js?v=1';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
 const EGGS_STORAGE_KEY = 'history_of_life_eggs_v1';
@@ -43,6 +47,7 @@ const state = {
   animationsPaused: false,
   cinemaPlaying: false,
   showFutureEra: false,
+  customMilestone: loadInitialCustomMilestone().milestone,
   explored: loadExplored(),
   foundEggs: loadFoundEggs(),
   favorites: loadFavorites()
@@ -53,7 +58,8 @@ function getActiveEras() {
 }
 
 function getActiveEvents() {
-  return state.showFutureEra ? [...ALL_EVENTS, ...FUTURE_EVENTS] : ALL_EVENTS;
+  const base = state.showFutureEra ? [...ALL_EVENTS, ...FUTURE_EVENTS] : ALL_EVENTS;
+  return state.customMilestone ? [...base, state.customMilestone] : base;
 }
 
 function loadFavorites() {
@@ -1288,6 +1294,77 @@ function bindNewKurzgesagtFeatures() {
   }
 
   // 2. Favorites & Unexplored Quick Filter Pills
+  // Also wire the 4 new interactive modules: What-If, Passport, 60s Movie Mode & Custom Milestone
+  const whatIfSim = createWhatIfSimulator({
+    allEvents: [...ALL_EVENTS, ...FUTURE_EVENTS],
+    timelineRoot: els.timelineRoot,
+    getCausalConnections,
+    onCloseModal: closeEventModal,
+    audio: kzAudio
+  });
+  const passportCtrl = createTimeTravelerPassport({
+    eras: [...ERAS, FUTURE_ERA],
+    audio: kzAudio
+  });
+  const movieCtrl = createCinematicMovieMode({
+    timelineRoot: els.timelineRoot,
+    getEvents: getActiveEvents,
+    getEraForEvent,
+    audio: kzAudio,
+    onSyncMinimap: updateMinimapAndVisibleEra
+  });
+  const customComposer = createCustomMilestoneComposer({
+    audio: kzAudio,
+    onSave(milestone) {
+      state.customMilestone = milestone;
+      renderTimeline();
+      setTimeout(() => {
+        const node = els.timelineRoot?.querySelector(`.pano-node[data-event-id="${milestone.id}"]`);
+        if (node) node.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }, 100);
+    }
+  });
+
+  document.getElementById('movie-mode-btn')?.addEventListener('click', () => movieCtrl.start());
+  document.getElementById('minimap-movie-btn')?.addEventListener('click', () => movieCtrl.start());
+  document.getElementById('passport-open-btn')?.addEventListener('click', () => passportCtrl.open(state.currentVisibleEra));
+  document.getElementById('custom-milestone-btn')?.addEventListener('click', () => customComposer.open());
+
+  const modalWhatIfBtn = document.getElementById('modal-whatif-btn');
+  const modalWhatIfDrawer = document.getElementById('modal-whatif-drawer');
+  if (modalWhatIfBtn && modalWhatIfDrawer) {
+    modalWhatIfBtn.addEventListener('click', () => {
+      const ev = getActiveEvents().find((item) => item.id === state.currentEventId);
+      if (!ev) return;
+      if (!modalWhatIfDrawer.hidden) {
+        modalWhatIfDrawer.hidden = true;
+        return;
+      }
+      whatIfSim.renderDrawer(modalWhatIfDrawer, ev);
+      kzAudio.playClick();
+    });
+  }
+
+  document.getElementById('modal-drop-here-btn')?.addEventListener('click', () => {
+    const ev = getActiveEvents().find((item) => item.id === state.currentEventId);
+    const eraId = ev?.era || state.currentVisibleEra;
+    closeEventModal();
+    passportCtrl.open(eraId, true);
+  });
+
+  // Reset inline What-If drawer whenever modal closes or switches
+  const modalObserver = new MutationObserver(() => {
+    if (modalWhatIfDrawer) modalWhatIfDrawer.hidden = true;
+  });
+  if (els.modalTitle) modalObserver.observe(els.modalTitle, { childList: true, characterData: true, subtree: true });
+
+  // Deep-link to shared ?custom= milestone if present
+  if (loadInitialCustomMilestone().fromUrl && state.customMilestone) {
+    setTimeout(() => {
+      const node = els.timelineRoot?.querySelector(`.pano-node[data-event-id="${state.customMilestone.id}"]`);
+      if (node) node.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }, 350);
+  }
   if (els.filterModePills) {
     els.filterModePills.querySelectorAll('.filter-mode-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
