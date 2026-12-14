@@ -1,7 +1,7 @@
 import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
-import { renderEventSVG } from './illustrations.js?v=32';
-import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=33';
+import { renderEventSVG } from './illustrations.js?v=33';
+import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=34';
 import { createCosmicEffects } from './effects.js?v=24';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
@@ -26,7 +26,7 @@ import {
   createAchievements
 } from './delight.js?v=2';
 import { createWorldMap } from './world-map.js?v=8';
-import { createStoryTrailsController } from './story-trails.js?v=3';
+import { createStoryTrailsController } from './story-trails.js?v=4';
 import { FUTURE_ERA, FUTURE_EVENTS } from './future-era.js?v=1';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
