@@ -267,7 +267,16 @@ body::after {
   box-shadow: none !important;
 }
 
-/* 5. Floating Milestone Plaques (.pano-pin): Rich Kurzgesagt Directional Cel-Shading & Depth */
+/* 5. Floating Milestone Plaques (.pano-pin) & Shared-Perspective 3D Depth */
+.panorama-stage {
+  perspective: 1200px;
+  perspective-origin: 50% 48%;
+}
+
+.pano-node {
+  transform-style: preserve-3d;
+}
+
 .pano-pin {
   background: linear-gradient(
     158deg,
@@ -282,17 +291,55 @@ body::after {
     0 4px 10px rgba(3, 8, 22, 0.34) !important;
   padding: 11px 16px 13px !important;
   min-height: auto !important;
+  transform-origin: 50% 60%;
+  transform: translateX(-50%) translateZ(24px) rotateX(var(--rx, 0deg)) rotateY(calc(var(--ry, 0deg) + var(--scroll-lean, 0deg))) rotateZ(var(--pin-tilt, 0deg)) !important;
+  backface-visibility: hidden;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease !important;
+}
+
+.pano-node.is-tilting .pano-pin {
+  transition: transform 0.08s ease-out, box-shadow 0.22s ease !important;
 }
 
 .pano-node:hover .pano-pin,
 .pano-node:focus-visible .pano-pin {
-  transform: translateY(-4px) rotate(0deg) !important;
+  transform: translateX(-50%) translateY(-5px) translateZ(46px) rotateX(var(--rx, 0deg)) rotateY(calc(var(--ry, 0deg) + var(--scroll-lean, 0deg))) rotateZ(0deg) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 247, 220, 0.36),
+    inset 0 1px 0 rgba(255, 247, 220, 0.38),
     inset 0 -3px 0 rgba(3, 8, 22, 0.6),
-    0 20px 38px rgba(3, 8, 22, 0.62),
+    0 22px 42px rgba(3, 8, 22, 0.64),
     0 0 0 1px rgba(255, 247, 220, 0.16) !important;
+}
+
+.pano-art {
+  transform-style: preserve-3d;
+  transform-origin: 50% 82%;
+  transform: translateZ(10px) rotateX(calc(var(--rx, 0deg) * 0.55)) rotateY(calc(var(--ry, 0deg) * 0.7 + var(--scroll-lean, 0deg) * 0.45));
+}
+
+.pano-node.is-tilting .pano-art {
+  transition: transform 0.09s ease-out, filter 0.24s ease;
+}
+
+.pano-node:hover .pano-art,
+.pano-node:focus-visible .pano-art {
+  transform: translateY(-7px) translateZ(34px) rotateX(calc(var(--rx, 0deg) * 0.6)) rotateY(calc(var(--ry, 0deg) * 0.75)) scale(1.05) !important;
+}
+
+/* Detail Modal & Easter Egg 3D Perspective Stage */
+.modal-hero,
+.egg-art-stage {
+  perspective: 950px;
+  perspective-origin: 50% 50%;
+}
+
+.modal-illustration,
+.egg-art-stage > svg {
+  transform-style: preserve-3d;
+  transform-origin: 50% 55%;
+  transform: translateZ(18px) rotateX(var(--m-rx, 0deg)) rotateY(var(--m-ry, 0deg));
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 /* 6. Bottom Minimap Bar: Matching Cel-Shaded Recessed Surface */
@@ -310,7 +357,27 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   .hud-actions button,
   .era-pill,
-  .pano-pin {
+  .pano-pin,
+  .pano-art,
+  .modal-illustration,
+  .egg-art-stage > svg {
     transition: none !important;
+  }
+  .panorama-stage,
+  .modal-hero,
+  .egg-art-stage {
+    perspective: none !important;
+  }
+  .pano-pin {
+    transform: translateX(-50%) rotate(var(--pin-tilt, 0deg)) !important;
+  }
+  .pano-node:hover .pano-pin,
+  .pano-node:focus-visible .pano-pin {
+    transform: translateX(-50%) translateY(-4px) !important;
+  }
+  .pano-art,
+  .modal-illustration,
+  .egg-art-stage > svg {
+    transform: none !important;
   }
 }
