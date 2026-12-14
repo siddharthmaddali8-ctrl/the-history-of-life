@@ -28,6 +28,7 @@ import {
 import { createWorldMap } from './world-map.js?v=8';
 import { createStoryTrailsController } from './story-trails.js?v=4';
 import { FUTURE_ERA, FUTURE_EVENTS } from './future-era.js?v=1';
+import { init3DTransforms } from './transforms-3d.js?v=1';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
 const EGGS_STORAGE_KEY = 'history_of_life_eggs_v1';
@@ -1731,6 +1732,11 @@ function init() {
   renderCivilizationChart(els.civChart);
   bindEvents();
   bind3DDioramaTilt();
+  init3DTransforms({
+    timelineRoot: els.timelineRoot,
+    modalHeroEl: document.querySelector('#event-modal .modal-hero'),
+    eggStageEl: document.getElementById('egg-modal-art')
+  });
   bindNewKurzgesagtFeatures();
 
   // Deep-link support from Bird Collection (?event=<id>): skip intro and glide straight to that diorama!
