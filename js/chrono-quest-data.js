@@ -231,14 +231,15 @@ export const CHRONO_CHAPTERS = [
     portalX: 1520,
     bossConfig: {
       id: 'mammoth',
+      attackStyle: 'icicle_stomp',
       name: 'MAMMOTH-TUSK HARVESTER',
       title: 'Cult Beast-Warden · Frost of the Valley',
       maxHp: 5,
       arenaMinX: 680, arenaMaxX: 1400, spawnX: 1180, spawnY: 235,
       color: '#4DC7EB', accent: '#B7FF9E',
       pylons: [
-        { id: 'n1', x: 845, y: 272, kind: 'solarMirror', label: 'West Sun-Seed Totem' },
-        { id: 'n2', x: 1255, y: 272, kind: 'solarMirror', label: 'East Sun-Seed Totem' }
+        { id: 'n1', x: 860, y: 248, kind: 'solarMirror', label: 'West Sun-Seed Totem' },
+        { id: 'n2', x: 1200, y: 235, kind: 'solarMirror', label: 'High Glacier Totem' }
       ],
       preFightDialogue: [
         { speaker: 'MAMMOTH-TUSK HARVESTER', text: 'Farms build villages, villages build cities, cities build starships! Lord Temporis ordered me to keep the Ice Age eternal!' },
@@ -269,9 +270,12 @@ export const CHRONO_CHAPTERS = [
         after: [{ speaker: 'Flora-Beak', text: 'The wheat grows tall! Head into the eastern Temporal Rift!' }]
       }
     },
+    bouncePads: [{ x: 985, y: 384, power: -700, color: '#B7FF9E' }],
     platforms: [
-      { x: 775, y: 272, w: 145, kind: 'basalt' }, { x: 985, y: 202, w: 140, kind: 'basalt' },
-      { x: 1185, y: 272, w: 145, kind: 'basalt' }
+      { x: 700, y: 316, w: 120, kind: 'basalt' },
+      { x: 800, y: 248, w: 125, kind: 'basalt' },
+      { x: 1090, y: 235, w: 220, kind: 'basalt' },
+      { x: 1280, y: 312, w: 110, kind: 'basalt' }
     ],
     hazards: [],
     landmarks: [
@@ -300,14 +304,15 @@ export const CHRONO_CHAPTERS = [
     portalX: 1520,
     bossConfig: {
       id: 'anubis',
+      attackStyle: 'sand_siphon',
       name: 'ANUBIS-CLAW',
       title: 'Cult Lieutenant · The Sand-Siphon',
       maxHp: 5,
       arenaMinX: 680, arenaMaxX: 1400, spawnX: 1180, spawnY: 225,
       color: '#9B5CFF', accent: '#FFD166',
       pylons: [
-        { id: 'm1', x: 845, y: 270, kind: 'solarMirror', label: 'West Solar Mirror' },
-        { id: 'm2', x: 1255, y: 270, kind: 'solarMirror', label: 'East Solar Mirror' }
+        { id: 'm1', x: 865, y: 252, kind: 'solarMirror', label: 'West Solar Mirror' },
+        { id: 'm2', x: 1230, y: 252, kind: 'solarMirror', label: 'East Solar Mirror' }
       ],
       preFightDialogue: [
         { speaker: 'ANUBIS-CLAW', text: 'So Aurelius’s favorite little cadet crawled out of the Stone Age! I was Dr. Khepri once—I watched ten thousand kingdoms crumble into desert sand.' },
@@ -338,8 +343,11 @@ export const CHRONO_CHAPTERS = [
       }
     },
     platforms: [
-      { x: 775, y: 270, w: 145, kind: 'sandstone' }, { x: 985, y: 200, w: 140, kind: 'sandstone' },
-      { x: 1185, y: 270, w: 145, kind: 'sandstone' }
+      { x: 690, y: 318, w: 115, kind: 'sandstone' },
+      { x: 810, y: 252, w: 115, kind: 'sandstone' },
+      { x: 965, y: 184, w: 170, kind: 'sandstone' },
+      { x: 1175, y: 252, w: 115, kind: 'sandstone' },
+      { x: 1295, y: 318, w: 115, kind: 'sandstone' }
     ],
     hazards: [],
     landmarks: [{ kind: 'palmOasis', x: 250 }, { kind: 'greatPyramid', x: 1050 }, { kind: 'sphinxBird', x: 1410 }]
@@ -448,14 +456,15 @@ export const CHRONO_CHAPTERS = [
     portalX: 1520,
     bossConfig: {
       id: 'centurion',
+      attackStyle: 'gladius_charge',
       name: 'CENTURION CHRONO-REX',
       title: 'Cult Gladiator-General · Shield of Stagnation',
       maxHp: 6,
       arenaMinX: 680, arenaMaxX: 1400, spawnX: 1180, spawnY: 225,
       color: '#FF4D6D', accent: '#FFC857',
       pylons: [
-        { id: 'rm1', x: 845, y: 270, kind: 'teslaSwitch', label: 'West Aqueduct Valve' },
-        { id: 'rm2', x: 1255, y: 270, kind: 'teslaSwitch', label: 'East Aqueduct Valve' }
+        { id: 'rm1', x: 770, y: 214, kind: 'teslaSwitch', label: 'West Balcony Valve' },
+        { id: 'rm2', x: 1325, y: 214, kind: 'teslaSwitch', label: 'East Balcony Valve' }
       ],
       preFightDialogue: [
         { speaker: 'CENTURION CHRONO-REX', text: 'AVE, CADET PIP! Empires rise only to fall—so Lord Temporis appointed me to lock Rome in bronze FOREVER!' },
@@ -485,9 +494,12 @@ export const CHRONO_CHAPTERS = [
         after: [{ speaker: 'Marcus Featherius', text: 'Step into the eastern Rift!' }]
       }
     },
+    bouncePads: [{ x: 1050, y: 384, power: -710, color: '#FFC857' }],
     platforms: [
-      { x: 775, y: 270, w: 145, kind: 'marble' }, { x: 985, y: 198, w: 140, kind: 'marble' },
-      { x: 1185, y: 270, w: 145, kind: 'marble' }
+      { x: 700, y: 300, w: 135, kind: 'marble' },
+      { x: 715, y: 214, w: 115, kind: 'marble' },
+      { x: 1265, y: 300, w: 135, kind: 'marble' },
+      { x: 1270, y: 214, w: 115, kind: 'marble' }
     ],
     hazards: [],
     landmarks: [{ kind: 'amphitheater', x: 255 }, { kind: 'parthenon', x: 1050 }, { kind: 'amphitheater', x: 1420 }]
@@ -514,6 +526,7 @@ export const CHRONO_CHAPTERS = [
     portalX: 1520,
     bossConfig: {
       id: 'corvus',
+      attackStyle: 'alchemy_lob',
       name: 'PLAGUE-ALCHEMIST CORVUS',
       title: 'Cult Apothecary · Summoner of Crows',
       maxHp: 6,
@@ -553,8 +566,9 @@ export const CHRONO_CHAPTERS = [
       }
     },
     platforms: [
-      { x: 770, y: 276, w: 145, kind: 'marble' }, { x: 985, y: 204, w: 145, kind: 'marble' },
-      { x: 1195, y: 276, w: 145, kind: 'marble' }
+      { x: 725, y: 275, w: 120, kind: 'marble', moveY: 36, spd: 1.8, phase: 0 },
+      { x: 925, y: 208, w: 255, kind: 'marble' },
+      { x: 1255, y: 275, w: 120, kind: 'marble', moveY: 36, spd: 1.8, phase: 3.14 }
     ],
     hazards: [],
     landmarks: [{ kind: 'bellTower', x: 255 }, { kind: 'bellTower', x: 1055 }, { kind: 'totemRocks', x: 1420 }]
@@ -581,6 +595,7 @@ export const CHRONO_CHAPTERS = [
     portalX: 1520,
     bossConfig: {
       id: 'inquisitor',
+      attackStyle: 'gear_barrage',
       name: 'CLOCKWORK INQUISITOR',
       title: 'Cult Lieutenant · Breaker of Wings',
       maxHp: 6,
@@ -620,8 +635,9 @@ export const CHRONO_CHAPTERS = [
       }
     },
     platforms: [
-      { x: 760, y: 285, w: 145, kind: 'clockwork' }, { x: 985, y: 215, w: 145, kind: 'clockwork' },
-      { x: 1200, y: 285, w: 145, kind: 'clockwork' }
+      { x: 735, y: 292, w: 130, kind: 'clockwork', moveY: 42, spd: 2.0, phase: 0 },
+      { x: 985, y: 205, w: 145, kind: 'clockwork', moveX: 70, spd: 1.4, phase: 1.2 },
+      { x: 1225, y: 292, w: 130, kind: 'clockwork', moveY: 42, spd: 2.0, phase: 3.14 }
     ],
     hazards: [],
     landmarks: [{ kind: 'easelStudio', x: 265 }, { kind: 'duomoDome', x: 1060 }, { kind: 'bellTower', x: 1420 }]
@@ -648,6 +664,7 @@ export const CHRONO_CHAPTERS = [
     portalX: 1520,
     bossConfig: {
       id: 'voltwraith',
+      attackStyle: 'tesla_storm',
       name: 'BARON VOLT-WRAITH',
       title: 'Cult Lieutenant · The Dynamo Phantom',
       maxHp: 7,
@@ -658,8 +675,8 @@ export const CHRONO_CHAPTERS = [
       summonInterval: 4.3,
       maxMinions: 2,
       pylons: [
-        { id: 't1', x: 840, y: 265, kind: 'teslaSwitch', label: 'West Tesla Switch' },
-        { id: 't2', x: 1265, y: 265, kind: 'teslaSwitch', label: 'East Tesla Switch' }
+        { id: 't1', x: 945, y: 198, kind: 'teslaSwitch', label: 'West Girder Switch' },
+        { id: 't2', x: 1160, y: 198, kind: 'teslaSwitch', label: 'East Girder Switch' }
       ],
       preFightDialogue: [
         { speaker: 'BARON VOLT-WRAITH', text: '1.21 Gigafeathers of stolen current! Rise, my **ARC-SPARK DRONES**—let’s see the Entropy Seed survive alternating current!' }
@@ -688,9 +705,14 @@ export const CHRONO_CHAPTERS = [
         after: [{ speaker: 'Nikola Spark-Wing', text: 'Step into the eastern Rift!' }]
       }
     },
+    bouncePads: [
+      { x: 790, y: 384, power: -740, color: '#00F5D4' },
+      { x: 1315, y: 384, power: -740, color: '#00F5D4' }
+    ],
     platforms: [
-      { x: 770, y: 265, w: 145, kind: 'iron' }, { x: 990, y: 192, w: 140, kind: 'iron' },
-      { x: 1195, y: 265, w: 145, kind: 'iron' }
+      { x: 890, y: 198, w: 325, kind: 'iron' },
+      { x: 710, y: 292, w: 110, kind: 'iron' },
+      { x: 1280, y: 292, w: 110, kind: 'iron' }
     ],
     hazards: [],
     landmarks: [{ kind: 'factoryPipes', x: 255 }, { kind: 'ironBridge', x: 1060 }, { kind: 'zeppelinSky', x: 1380 }]
@@ -717,6 +739,7 @@ export const CHRONO_CHAPTERS = [
     portalX: 1520,
     bossConfig: {
       id: 'fallout',
+      attackStyle: 'missile_strike',
       name: 'GENERAL FALLOUT-KITE',
       title: 'Cult Atomic Warhawk · Ash of Tomorrow',
       maxHp: 7,
@@ -727,8 +750,8 @@ export const CHRONO_CHAPTERS = [
       summonInterval: 4.1,
       maxMinions: 3,
       pylons: [
-        { id: 'at1', x: 840, y: 265, kind: 'teslaSwitch', label: 'West Containment Beam' },
-        { id: 'at2', x: 1265, y: 265, kind: 'teslaSwitch', label: 'East Containment Beam' }
+        { id: 'at1', x: 800, y: 300, kind: 'teslaSwitch', label: 'Bunker Containment Beam' },
+        { id: 'at2', x: 1295, y: 245, kind: 'teslaSwitch', label: 'Radar Containment Beam' }
       ],
       preFightDialogue: [
         { speaker: 'GENERAL FALLOUT-KITE', text: 'Humanity split the atom—so Temporis sent me to freeze the sky in eternal winter! Launch **ISOTOPE DRONES**!' },
@@ -758,9 +781,11 @@ export const CHRONO_CHAPTERS = [
         after: [{ speaker: 'Dr. Marie Wing-Curie', text: 'Head east into the Lunar Rift!' }]
       }
     },
+    bouncePads: [{ x: 1055, y: 384, power: -690, color: '#A3FF6B' }],
     platforms: [
-      { x: 770, y: 265, w: 145, kind: 'iron' }, { x: 990, y: 190, w: 140, kind: 'iron' },
-      { x: 1195, y: 265, w: 145, kind: 'iron' }
+      { x: 720, y: 300, w: 160, kind: 'iron' },
+      { x: 980, y: 174, w: 140, kind: 'iron', moveX: 85, spd: 1.7, phase: 0 },
+      { x: 1215, y: 245, w: 165, kind: 'iron' }
     ],
     hazards: [],
     landmarks: [{ kind: 'factoryPipes', x: 255 }, { kind: 'ironBridge', x: 1060 }, { kind: 'zeppelinSky', x: 1380 }]
@@ -773,6 +798,7 @@ export const CHRONO_CHAPTERS = [
     index: 9,
     id: 'space-digital',
     eraAudio: 'space-digital',
+    gravityScale: 0.62,
     missionType: 'boss',
     chapterLabel: 'Ch X · Boss VIII',
     name: 'Orbital Eclipse-Owl',
@@ -787,6 +813,7 @@ export const CHRONO_CHAPTERS = [
     portalX: 1520,
     bossConfig: {
       id: 'eclipse',
+      attackStyle: 'lunar_beam',
       name: 'ORBITAL ECLIPSE-OWL',
       title: 'Cult Astrogator · Shadow of Tranquility',
       maxHp: 8,
@@ -797,8 +824,8 @@ export const CHRONO_CHAPTERS = [
       summonInterval: 3.9,
       maxMinions: 3,
       pylons: [
-        { id: 'mn1', x: 840, y: 265, kind: 'solarMirror', label: 'West Lunar Dish' },
-        { id: 'mn2', x: 1265, y: 265, kind: 'solarMirror', label: 'East Lunar Dish' }
+        { id: 'mn1', x: 1150, y: 162, kind: 'solarMirror', label: 'High Lunar Dish' },
+        { id: 'mn2', x: 760, y: 384, kind: 'solarMirror', label: 'Crater Relay Dish' }
       ],
       preFightDialogue: [
         { speaker: 'ORBITAL ECLIPSE-OWL', text: 'One small step for birdkind—CANCELLED! Deploy **ECLIPSE SATELLITES**! Humanity stays grounded on Earth forever!' },
@@ -829,8 +856,10 @@ export const CHRONO_CHAPTERS = [
       }
     },
     platforms: [
-      { x: 770, y: 265, w: 145, kind: 'crystal' }, { x: 990, y: 188, w: 145, kind: 'crystal' },
-      { x: 1195, y: 265, w: 145, kind: 'crystal' }
+      { x: 700, y: 305, w: 120, kind: 'crystal', moveY: 28, spd: 1.5, phase: 0 },
+      { x: 875, y: 210, w: 125, kind: 'crystal', moveY: 28, spd: 1.5, phase: 1.6 },
+      { x: 1085, y: 162, w: 130, kind: 'crystal' },
+      { x: 1265, y: 265, w: 125, kind: 'crystal', moveY: 28, spd: 1.5, phase: 3.1 }
     ],
     hazards: [],
     landmarks: [{ kind: 'biodome', x: 260 }, { kind: 'chronoPodRestored', x: 1420 }]
@@ -857,6 +886,7 @@ export const CHRONO_CHAPTERS = [
     portalX: 1520,
     bossConfig: {
       id: 'nullpointer',
+      attackStyle: 'glitch_matrix',
       name: 'NULL-POINTER SERAPH',
       title: 'Cult Glitch-Archon · Eraser of Memory',
       maxHp: 8,
@@ -867,8 +897,8 @@ export const CHRONO_CHAPTERS = [
       summonInterval: 3.7,
       maxMinions: 3,
       pylons: [
-        { id: 'hp1', x: 840, y: 265, kind: 'allyBeacon', label: 'West Firewall Purge' },
-        { id: 'hp2', x: 1265, y: 265, kind: 'allyBeacon', label: 'East Firewall Purge' }
+        { id: 'hp1', x: 770, y: 255, kind: 'allyBeacon', label: 'West Firewall Purge' },
+        { id: 'hp2', x: 1330, y: 255, kind: 'allyBeacon', label: 'East Firewall Purge' }
       ],
       preFightDialogue: [
         { speaker: 'NULL-POINTER SERAPH', text: '0x00_MEMORY_WIPE! If humanity forgets how to build Orbital Nexus, Lord Temporis wins without lifting a claw! Spawn **GLITCH-BITS**!' },
@@ -899,8 +929,10 @@ export const CHRONO_CHAPTERS = [
       }
     },
     platforms: [
-      { x: 770, y: 265, w: 145, kind: 'crystal' }, { x: 990, y: 188, w: 145, kind: 'crystal' },
-      { x: 1195, y: 265, w: 145, kind: 'crystal' }
+      { x: 710, y: 255, w: 125, kind: 'crystal' },
+      { x: 960, y: 300, w: 140, kind: 'crystal', moveX: 85, spd: 2.0, phase: 0 },
+      { x: 960, y: 188, w: 140, kind: 'crystal', moveX: 85, spd: 2.0, phase: 3.14 },
+      { x: 1270, y: 255, w: 125, kind: 'crystal' }
     ],
     hazards: [],
     landmarks: [{ kind: 'biodome', x: 260 }, { kind: 'biodome', x: 1100 }]
@@ -927,6 +959,7 @@ export const CHRONO_CHAPTERS = [
     portalX: 1555,
     bossConfig: {
       id: 'temporis',
+      attackStyle: 'temporis_master',
       name: 'LORD TEMPORIS',
       title: 'Sovereign of the Stolen Hour · FINAL BOSS',
       maxHp: 10,
@@ -938,8 +971,8 @@ export const CHRONO_CHAPTERS = [
       summonInterval: 4.4,
       maxMinions: 3,
       pylons: [
-        { id: 'q1', x: 840, y: 265, kind: 'allyBeacon', label: 'Summon History Strike!' },
-        { id: 'q2', x: 1280, y: 265, kind: 'allyBeacon', label: 'Summon History Strike!' }
+        { id: 'q1', x: 888, y: 172, kind: 'allyBeacon', label: 'West History Spire!' },
+        { id: 'q2', x: 1262, y: 172, kind: 'allyBeacon', label: 'East History Spire!' }
       ],
       preFightDialogue: [
         { speaker: 'LORD TEMPORIS', text: 'You actually defeated all nine of my Lieutenants across 1.5 million years, Pip. You were always my bravest cadet... which is why I exiled you instead of hurting you.' },
@@ -974,9 +1007,16 @@ export const CHRONO_CHAPTERS = [
         after: [{ speaker: 'Commander Astra', text: 'Enter the eastern Starlight Nexus Beacon for the Grand Finale!' }]
       }
     },
+    bouncePads: [
+      { x: 810, y: 384, power: -750, color: '#00F5D4' },
+      { x: 1330, y: 384, power: -750, color: '#00F5D4' }
+    ],
     platforms: [
-      { x: 770, y: 265, w: 145, kind: 'crystal' }, { x: 995, y: 185, w: 150, kind: 'crystal' },
-      { x: 1210, y: 265, w: 145, kind: 'crystal' }
+      { x: 700, y: 280, w: 120, kind: 'crystal', moveY: 38, spd: 1.7, phase: 0 },
+      { x: 830, y: 172, w: 115, kind: 'crystal' },
+      { x: 985, y: 235, w: 170, kind: 'crystal' },
+      { x: 1205, y: 172, w: 115, kind: 'crystal' },
+      { x: 1320, y: 280, w: 120, kind: 'crystal', moveY: 38, spd: 1.7, phase: 3.14 }
     ],
     hazards: [],
     landmarks: [{ kind: 'holoStatues', x: 755 }, { kind: 'biodome', x: 1120 }, { kind: 'chronoPodRestored', x: 1450 }]
