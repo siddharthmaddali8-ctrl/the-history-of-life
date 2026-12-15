@@ -2,7 +2,7 @@
 // 100% outlineless flat-vector aesthetic with directional cel-shading, multi-stop gradients,
 // atmospheric depth haze, additive radial blooms, and subtle cached film grain.
 
-import { CHRONO_CHAPTERS } from './chrono-quest-data.js?v=3';
+import { CHRONO_CHAPTERS } from './chrono-quest-data.js?v=4';
 
 let grainPattern = null;
 function getGrainPattern(ctx) {
@@ -1804,6 +1804,232 @@ export function drawBossEntity(ctx, boss, camX, t, W) {
     ctx.beginPath(); ctx.moveTo(20, -9); ctx.lineTo(36, -1); ctx.lineTo(20, 6); ctx.closePath(); ctx.fill();
 
   // ==========================================================================
+  // NEW BOSS: MAMMOTH-TUSK HARVESTER (10,000 BCE · NEOLITHIC)
+  // ==========================================================================
+  } else if (boss.id === 'mammoth') {
+    // Frost aura icicles hovering beneath
+    ctx.fillStyle = 'rgba(184, 246, 255, 0.42)';
+    for (let ic = -2; ic <= 2; ic++) {
+      ctx.beginPath();
+      ctx.moveTo(ic * 12 - 5, 28); ctx.lineTo(ic * 12, 46 + Math.sin(t * 6 + ic) * 4); ctx.lineTo(ic * 12 + 5, 28); ctx.closePath();
+      ctx.fill();
+    }
+    // Shaggy frost-armored mammoth-hide cloak
+    const mG = ctx.createLinearGradient(-28, -24, 28, 34);
+    mG.addColorStop(0, '#6290C8');
+    mG.addColorStop(0.55, '#2A4C7D');
+    mG.addColorStop(1, '#142447');
+    ctx.fillStyle = mG;
+    ctx.beginPath(); ctx.ellipse(0, 4, 30, 34, 0, 0, Math.PI * 2); ctx.fill();
+    // Glowing cyan glacier frost-core on chest
+    ctx.fillStyle = '#00F5D4';
+    ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(11, 12); ctx.lineTo(0, 26); ctx.lineTo(-11, 12); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#FFF7DC';
+    ctx.beginPath(); ctx.moveTo(0, 3); ctx.lineTo(5, 12); ctx.lineTo(0, 21); ctx.lineTo(-5, 12); ctx.closePath(); ctx.fill();
+    // Sweeping Twin Curved Ivory Mammoth Tusks!
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(side, 1);
+      ctx.fillStyle = '#FFF7DC';
+      ctx.beginPath();
+      ctx.moveTo(14, -4); ctx.quadraticCurveTo(38, -2, 42, -26); ctx.quadraticCurveTo(32, -8, 16, 4); ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    // Woolly crest helm + icy cyan eyes + bone beak
+    ctx.fillStyle = '#90E0EF';
+    ctx.beginPath(); ctx.ellipse(0, -24, 22, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#00F5D4';
+    ctx.beginPath(); ctx.ellipse(9, -12, 6, 3.6, -0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath(); ctx.moveTo(20, -10); ctx.lineTo(34, -2); ctx.lineTo(20, 4); ctx.closePath(); ctx.fill();
+
+  // ==========================================================================
+  // NEW BOSS: CENTURION CHRONO-REX (50 BCE · IMPERIAL ROME)
+  // ==========================================================================
+  } else if (boss.id === 'centurion') {
+    // Flowing Imperial Crimson Cape
+    ctx.fillStyle = '#9E1432';
+    ctx.beginPath();
+    ctx.moveTo(-18, -10); ctx.quadraticCurveTo(-48, 12 + Math.sin(t * 6) * 5, -36, 42);
+    ctx.lineTo(14, 34); ctx.lineTo(14, -10); ctx.closePath(); ctx.fill();
+    // Gleaming Bronze Segmental Roman Breastplate
+    const rG = ctx.createLinearGradient(-24, -20, 24, 34);
+    rG.addColorStop(0, '#FFD166'); rG.addColorStop(0.5, '#C97B22'); rG.addColorStop(1, '#6E3912');
+    ctx.fillStyle = rG;
+    ctx.beginPath(); ctx.ellipse(0, 6, 26, 31, 0, 0, Math.PI * 2); ctx.fill();
+    // Roman armor bands + violet hourglass emblem
+    ctx.fillStyle = '#7A3E14';
+    ctx.fillRect(-22, 6, 44, 3.5); ctx.fillRect(-20, 15, 40, 3.5);
+    ctx.fillStyle = '#9B5CFF';
+    ctx.beginPath(); ctx.arc(2, 10, 7, 0, Math.PI * 2); ctx.fill();
+    // Iconic Tall Crimson Roman Galea Plume Crest!
+    ctx.fillStyle = '#FF3D68';
+    ctx.beginPath();
+    ctx.arc(0, -24, 24, Math.PI * 1.05, Math.PI * 1.95);
+    ctx.lineTo(14, -20); ctx.lineTo(-14, -20); ctx.closePath(); ctx.fill();
+    // Bronze helmet dome + scowling eye + curved beak
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath(); ctx.arc(0, -16, 20, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#180B2E';
+    ctx.fillRect(-14, -18, 32, 10);
+    ctx.fillStyle = '#FF3D68';
+    ctx.beginPath(); ctx.arc(10, -13, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath(); ctx.moveTo(20, -10); ctx.lineTo(36, -2); ctx.lineTo(20, 4); ctx.closePath(); ctx.fill();
+    // Floating Glowing Violet Chrono-Gladius Sword!
+    ctx.save();
+    ctx.translate(34, -4 + Math.sin(t * 5) * 4);
+    ctx.rotate(0.25);
+    ctx.fillStyle = '#E0AAFF';
+    ctx.beginPath(); ctx.moveTo(-3, 8); ctx.lineTo(0, -32); ctx.lineTo(3, 8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#FFC857';
+    ctx.fillRect(-9, 8, 18, 4.5);
+    ctx.restore();
+
+  // ==========================================================================
+  // NEW BOSS: PLAGUE-ALCHEMIST CORVUS (1250 CE · MEDIEVAL CITADEL)
+  // ==========================================================================
+  } else if (boss.id === 'corvus') {
+    // Hooded Emerald & Obsidian Alchemist Robe
+    const pG = ctx.createLinearGradient(0, -28, 0, 44);
+    pG.addColorStop(0, '#1B4332'); pG.addColorStop(0.55, '#0F2928'); pG.addColorStop(1, '#1A0B2E');
+    ctx.fillStyle = pG;
+    ctx.beginPath();
+    ctx.moveTo(-24, -18); ctx.quadraticCurveTo(-34, 18, -28, 42);
+    ctx.quadraticCurveTo(0, 34, 28, 42); ctx.quadraticCurveTo(32, 18, 22, -18); ctx.closePath();
+    ctx.fill();
+    // Pointed Medieval Hood
+    ctx.fillStyle = '#2D6A4F';
+    ctx.beginPath();
+    ctx.moveTo(-26, -12); ctx.quadraticCurveTo(-20, -44, 2, -46);
+    ctx.quadraticCurveTo(22, -38, 24, -12); ctx.closePath(); ctx.fill();
+    // Iconic Long Ivory Venetian Plague-Doctor Mask Beak!
+    ctx.fillStyle = '#FFF7DC';
+    ctx.beginPath();
+    ctx.ellipse(4, -14, 16, 13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(14, -20); ctx.quadraticCurveTo(34, -16, 44, 4);
+    ctx.quadraticCurveTo(28, 4, 14, -4); ctx.closePath(); ctx.fill();
+    // Glowing Violet Alchemist Glass Goggle Eye
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath(); ctx.arc(10, -15, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#C77DFF';
+    ctx.beginPath(); ctx.arc(10, -15, 4.8, 0, Math.PI * 2); ctx.fill();
+    // 3 Orbiting Glowing Alchemy Hourglass Vials!
+    for (let v = 0; v < 3; v++) {
+      const a = t * 2.8 + v * (Math.PI * 2 / 3);
+      const vx = Math.cos(a) * 38;
+      const vy = 8 + Math.sin(a) * 11;
+      ctx.fillStyle = v % 2 === 0 ? '#00F5D4' : '#C77DFF';
+      ctx.beginPath(); ctx.arc(vx, vy, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFF7DC';
+      ctx.beginPath(); ctx.arc(vx - 1.5, vy - 2, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+
+  // ==========================================================================
+  // NEW BOSS: GENERAL FALLOUT-KITE (1945 CE · ATOMIC HORIZON)
+  // ==========================================================================
+  } else if (boss.id === 'fallout') {
+    // Swept Crimson Delta-Jet Wings with Jet Afterburners!
+    for (const side of [-1, 1]) {
+      ctx.save(); ctx.scale(side, 1);
+      ctx.fillStyle = '#33415C';
+      ctx.beginPath(); ctx.moveTo(14, -8); ctx.lineTo(64, 12); ctx.lineTo(44, 24); ctx.lineTo(14, 14); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#FF4D6D';
+      ctx.beginPath(); ctx.moveTo(18, -4); ctx.lineTo(54, 12); ctx.lineTo(44, 16); ctx.closePath(); ctx.fill();
+      // Twin neon-green jet plumes
+      ctx.fillStyle = 'rgba(163, 255, 107, 0.72)';
+      ctx.beginPath(); ctx.ellipse(26, 28 + Math.sin(t * 24) * 3, 5, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    // Brushed Steel Military Flight-Suit Chassis
+    const fG = ctx.createLinearGradient(-24, -22, 24, 30);
+    fG.addColorStop(0, '#64748B'); fG.addColorStop(0.55, '#334155'); fG.addColorStop(1, '#1E293B');
+    ctx.fillStyle = fG;
+    ctx.beginPath(); ctx.ellipse(0, 4, 26, 30, 0, 0, Math.PI * 2); ctx.fill();
+    // Glowing Neon-Green Fission Core Reactor + Hazard Stripes
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath(); ctx.arc(2, 12, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#A3FF6B';
+    ctx.beginPath(); ctx.arc(2, 12, 8.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFF7DC';
+    ctx.beginPath(); ctx.arc(2, 12, 3.8, 0, Math.PI * 2); ctx.fill();
+    // Aviator Flight Helmet + Glowing Hazard-Yellow Visor
+    ctx.fillStyle = '#1E293B';
+    ctx.beginPath(); ctx.arc(0, -16, 20, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath(); ctx.roundRect(-2, -20, 22, 11, 5); ctx.fill();
+    ctx.fillStyle = '#FF4D6D';
+    ctx.beginPath(); ctx.moveTo(20, -10); ctx.lineTo(36, -3); ctx.lineTo(20, 4); ctx.closePath(); ctx.fill();
+
+  // ==========================================================================
+  // NEW BOSS: ORBITAL ECLIPSE-OWL (1969 CE · LUNAR ORBIT)
+  // ==========================================================================
+  } else if (boss.id === 'eclipse') {
+    // Shimmering Golden Solar-Sail Wings!
+    const sBeat = Math.sin(t * 5) * 0.14;
+    for (const side of [-1, 1]) {
+      ctx.save(); ctx.scale(side, 1); ctx.rotate(sBeat);
+      ctx.fillStyle = '#E09F24';
+      ctx.beginPath(); ctx.moveTo(18, -12); ctx.lineTo(66, -24); ctx.lineTo(58, 16); ctx.lineTo(18, 14); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#FFE066';
+      ctx.beginPath(); ctx.moveTo(22, -8); ctx.lineTo(60, -18); ctx.lineTo(54, 8); ctx.lineTo(22, 8); ctx.closePath(); ctx.fill();
+      // Solar panel grid lines
+      ctx.strokeStyle = 'rgba(20, 30, 70, 0.35)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(38, -14); ctx.lineTo(35, 11); ctx.moveTo(50, -17); ctx.lineTo(47, 10); ctx.stroke();
+      ctx.restore();
+    }
+    // Lunar-Silver Astronaut Owl Suit
+    const eG = ctx.createLinearGradient(-26, -24, 26, 32);
+    eG.addColorStop(0, '#EDF2F4'); eG.addColorStop(0.55, '#8D99AE'); eG.addColorStop(1, '#2B2D42');
+    ctx.fillStyle = eG;
+    ctx.beginPath(); ctx.ellipse(0, 4, 27, 32, 0, 0, Math.PI * 2); ctx.fill();
+    // Crescent Eclipse Helmet Dome with Golden Corona!
+    ctx.fillStyle = '#090D24';
+    ctx.beginPath(); ctx.arc(2, -14, 19, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#FFC857'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(2, -14, 19, -Math.PI * 0.65, Math.PI * 0.65); ctx.stroke();
+    // Glowing cyan owl visor eyes inside dome
+    ctx.fillStyle = '#7CF7FF';
+    ctx.beginPath(); ctx.arc(-4, -14, 4.2, 0, Math.PI * 2); ctx.arc(10, -14, 4.2, 0, Math.PI * 2); ctx.fill();
+    // Orbiting mini-moon ring around waist
+    ctx.strokeStyle = 'rgba(124, 247, 255, 0.72)'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(0, 12, 36, 9, -0.15, 0, Math.PI * 2); ctx.stroke();
+
+  // ==========================================================================
+  // NEW BOSS: NULL-POINTER SERAPH (2035 CE · HYPERMODERN NEURAL GRID)
+  // ==========================================================================
+  } else if (boss.id === 'nullpointer') {
+    // Floating Fractal Glitch Wing-Shards (neon magenta & cyan!)
+    for (const side of [-1, 1]) {
+      for (let sh = 0; sh < 3; sh++) {
+        const jx = Math.sin(t * 14 + sh) * 2.5;
+        ctx.fillStyle = sh % 2 === 0 ? '#FF5E7E' : '#00F5D4';
+        ctx.beginPath();
+        ctx.roundRect(side * (26 + sh * 14) - 6 + jx, -22 + sh * 14, 12, 22, 3);
+        ctx.fill();
+      }
+    }
+    // Geometric Holographic Diamond-Seraph Core
+    const nG = ctx.createLinearGradient(0, -34, 0, 38);
+    nG.addColorStop(0, '#FF5E7E'); nG.addColorStop(0.5, '#7C4DFF'); nG.addColorStop(1, '#00F5D4');
+    ctx.fillStyle = nG;
+    ctx.beginPath();
+    ctx.moveTo(0, -36); ctx.lineTo(28, 0); ctx.lineTo(0, 40); ctx.lineTo(-28, 0); ctx.closePath();
+    ctx.fill();
+    // Dark CRT visor face + twin glowing cyan-pink matrix eyes
+    ctx.fillStyle = '#09041C';
+    ctx.beginPath(); ctx.roundRect(-16, -16, 34, 16, 6); ctx.fill();
+    ctx.fillStyle = '#00F5D4';
+    ctx.fillRect(-10, -11, 8, 6);
+    ctx.fillStyle = '#FF5E7E';
+    ctx.fillRect(6, -11, 8, 6);
+    // Spinning binary halo above head
+    ctx.strokeStyle = '#00F5D4'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(0, -44 + Math.sin(t * 5) * 3, 22, 6, 0, 0, Math.PI * 2); ctx.stroke();
+
+  // ==========================================================================
   // FINAL BOSS: LORD TEMPORIS — SOVEREIGN OF THE STOLEN HOUR
   // ==========================================================================
   } else {
@@ -2157,5 +2383,92 @@ export function drawProjectile(ctx, pr, camX, W) {
   ctx.beginPath();
   ctx.arc(sx, pr.y, pr.r * 0.65, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
+}
+
+
+// ============================================================================
+// SUMMONED CULT MINIONS (7 BESPOKE TYPES) & HEALING HEART DROPS
+// ============================================================================
+export function drawMinionEntity(ctx, m, camX, t, W) {
+  const sx = m.x - camX;
+  const sy = m.y;
+  if (sx < -60 || sx > W + 60) return;
+
+  ctx.save();
+  ctx.translate(sx, sy);
+  const f = m.vx >= 0 ? 1 : -1;
+  ctx.scale(f, 1);
+
+  const flap = Math.sin(t * 18 + m.phase) * 7;
+
+  if (m.type === 'crow' || m.type === 'acolyte') {
+    // Hooded Violet-Gold Cult Chrono-Crow / Hourglass Acolyte!
+    ctx.fillStyle = m.type === 'acolyte' ? '#FFC857' : '#9B5CFF';
+    ctx.beginPath();
+    ctx.moveTo(-4, 0); ctx.quadraticCurveTo(-18, -14 - flap, -26, -2 - flap); ctx.lineTo(-10, 8); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#1C0D38';
+    ctx.beginPath(); ctx.ellipse(0, 0, 14, 12, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = m.type === 'acolyte' ? '#00F5D4' : '#FF3D68';
+    ctx.beginPath(); ctx.arc(6, -3, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath(); ctx.moveTo(12, -3); ctx.lineTo(22, 1); ctx.lineTo(12, 4); ctx.closePath(); ctx.fill();
+  } else if (m.type === 'windup') {
+    // Brass Windup Finch with spinning back key!
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath(); ctx.ellipse(0, 0, 13, 10, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#D93654';
+    ctx.beginPath(); ctx.ellipse(-2, -2, 8, 5, flap * 0.05, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#00F5D4';
+    ctx.beginPath(); ctx.arc(6, -3, 3, 0, Math.PI * 2); ctx.fill();
+    // Windup key on tail
+    ctx.strokeStyle = '#FFF7DC'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(-16, -2, 4.5, 0, Math.PI * 2); ctx.stroke();
+  } else if (m.type === 'arcspark' || m.type === 'isotope') {
+    // Crackling Arc-Spark / Neon Isotope Drone
+    const col = m.type === 'isotope' ? '#A3FF6B' : '#00F5D4';
+    const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 20);
+    g.addColorStop(0, '#FFF7DC'); g.addColorStop(0.5, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#FFC857'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(0, 0, 16, 6, t * 5, 0, Math.PI * 2); ctx.stroke();
+  } else if (m.type === 'satellite') {
+    // Eclipse Cult Mini-Satellite with solar panels
+    ctx.fillStyle = '#4DC7EB';
+    ctx.fillRect(-20, -4, 40, 8);
+    ctx.fillStyle = '#1E293B';
+    ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FF3D68';
+    ctx.beginPath(); ctx.arc(3, 0, 3.6, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // Glitch-Bit Pixel Wraith!
+    ctx.fillStyle = '#FF5E7E';
+    ctx.beginPath(); ctx.roundRect(-11, -11, 22, 22, 5); ctx.fill();
+    ctx.fillStyle = '#00F5D4';
+    ctx.fillRect(-6, -5, 5, 5); ctx.fillRect(3, -5, 5, 5);
+  }
+  ctx.restore();
+}
+
+export function drawHeartPickup(ctx, h, camX, t, W) {
+  const sx = h.x - camX;
+  if (sx < -40 || sx > W + 40) return;
+  const sy = h.y + Math.sin(t * 6 + h.x) * 4;
+  ctx.save();
+  const g = ctx.createRadialGradient(sx, sy, 2, sx, sy, 20);
+  g.addColorStop(0, 'rgba(255, 94, 126, 0.72)');
+  g.addColorStop(1, 'rgba(255, 94, 126, 0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(sx, sy, 20, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#FF4D79';
+  ctx.beginPath();
+  ctx.arc(sx - 4.5, sy - 2, 5.5, 0, Math.PI * 2);
+  ctx.arc(sx + 4.5, sy - 2, 5.5, 0, Math.PI * 2);
+  ctx.moveTo(sx - 9.5, sy); ctx.lineTo(sx, sy + 10); ctx.lineTo(sx + 9.5, sy);
+  ctx.fill();
+  ctx.fillStyle = '#FFF7DC';
+  ctx.beginPath(); ctx.arc(sx - 5.5, sy - 3.5, 1.8, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
