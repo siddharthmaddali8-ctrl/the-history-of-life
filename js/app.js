@@ -35,6 +35,7 @@ import { createCinematicMovieMode } from './movie-mode.js?v=1';
 import { createCustomMilestoneComposer, loadInitialCustomMilestone } from './custom-milestone.js?v=2';
 import { createBirdRunnerGame } from './bird-runner.js?v=2';
 import { createHistoryGroupChat } from './history-chat.js?v=1';
+import { createFirebaseAuthSync } from './auth-sync.js?v=1';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
 const EGGS_STORAGE_KEY = 'history_of_life_eggs_v1';
@@ -74,12 +75,15 @@ function loadFavorites() {
   }
 }
 
+let cloudAuthSync = null;
+
 function saveFavorites() {
   try {
     localStorage.setItem(FAVS_STORAGE_KEY, JSON.stringify([...state.favorites]));
   } catch {
     // Ignore storage quota errors
   }
+  cloudAuthSync?.scheduleSync();
 }
 
 function loadFoundEggs() {
@@ -98,6 +102,7 @@ function saveFoundEggs() {
   } catch {
     // Ignore storage quota errors
   }
+  cloudAuthSync?.scheduleSync();
 }
 
 function loadExplored() {
@@ -116,6 +121,7 @@ function saveExplored() {
   } catch {
     // Ignore storage quota errors
   }
+  cloudAuthSync?.scheduleSync();
 }
 
 // DOM Elements
@@ -1329,6 +1335,29 @@ function bindNewKurzgesagtFeatures() {
 
   const runnerGame = createBirdRunnerGame({ audio: kzAudio });
   const historyChat = createHistoryGroupChat({ audio: kzAudio });
+
+  cloudAuthSync = createFirebaseAuthSync({
+    authBtnEl: document.getElementById('auth-open-btn'),
+    audio: kzAudio,
+    getLocalProgress: () => ({
+      explored: state.explored,
+      foundEggs: state.foundEggs,
+      favorites: state.favorites
+    }),
+    applyMergedProgress(merged) {
+      const toNum = (v) => (/^\d+$/.test(String(v)) ? Number(v) : v);
+      state.explored = new Set((merged.explored || []).map(toNum));
+      state.foundEggs = new Set((merged.foundEggs || []).map(toNum));
+      state.favorites = new Set((merged.favorites || []).map(toNum));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.explored]));
+        localStorage.setItem(EGGS_STORAGE_KEY, JSON.stringify([...state.foundEggs]));
+        localStorage.setItem(FAVS_STORAGE_KEY, JSON.stringify([...state.favorites]));
+      } catch {}
+      updateProgressUI();
+      renderTimeline();
+    }
+  });
 
   document.getElementById('movie-mode-btn')?.addEventListener('click', () => movieCtrl.start());
   document.getElementById('minimap-movie-btn')?.addEventListener('click', () => movieCtrl.start());
