@@ -23,7 +23,7 @@ import {
   drawStasisSuspect,
   drawArenaPylon,
   drawProjectile
-} from './chrono-world-art.js?v=2';
+} from './chrono-world-art.js?v=3';
 
 const HIGH_SCORE_KEY = 'history_of_life_runner_best_v2';
 const SAVE_STATE_KEY = 'history_of_life_chrono_save_v1';
