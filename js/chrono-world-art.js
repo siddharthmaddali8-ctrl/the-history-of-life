@@ -2,7 +2,7 @@
 // 100% outlineless flat-vector aesthetic with directional cel-shading, multi-stop gradients,
 // atmospheric depth haze, additive radial blooms, and subtle cached film grain.
 
-import { CHRONO_CHAPTERS } from './chrono-quest-data.js?v=2';
+import { CHRONO_CHAPTERS } from './chrono-quest-data.js?v=3';
 
 let grainPattern = null;
 function getGrainPattern(ctx) {
