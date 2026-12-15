@@ -1,29 +1,106 @@
-// "Chrono-Bird: Odyssey Through Time" — Storyline, Cult of the Stolen Hour Lore,
+// "Chrono-Bird: Odyssey Through Time" — Deep Cult Lore, Codex Dossiers,
 // 6 Completely Distinct Chapter Missions, Interactive Choices, Cutscenes & 4 Boss Fights!
+
+export const CHRONO_LORE_CODEX = [
+  {
+    id: 'lore-origin',
+    unlockChapter: 0,
+    code: 'FILE 00 · CLASSIFIED ORIGIN',
+    title: 'The Fall of Archivist Aurelius',
+    subtitle: 'How the Order of the Stolen Hour was born (Year 3021)',
+    body: [
+      'Five years before the Quantum Crash, Lord Temporis was not a monster—he was Archivist Aurelius, the revered founder of the Chrono-Corps and young Chrono-Pip’s own mentor.',
+      'During the Deep Horizon Survey of 3021, Aurelius tuned the Orbital Observatory past the edge of Year 3026—peering trillions of years forward into the Heat Death of the Universe, when every star cools to ash and every song humanity ever sang fades into absolute silence.',
+      'Grief broke him. "If time devours everything we love," Aurelius whispered to the empty observatory, "then time itself is the tyrant." Using a collapsed pulsar shard, he forged the Hollow Hourglass and founded the Order of the Stolen Hour—a secret cult sworn to drain humanity’s breakthroughs and freeze Earth inside one painless, unchanging Eternal Amber Moment.'
+    ]
+  },
+  {
+    id: 'lore-pip',
+    unlockChapter: 0,
+    code: 'FILE 01 · TARGET DOSSIER',
+    title: 'Why They Hunt Chrono-Pip',
+    subtitle: 'The Entropy Seed & the Betrayal of Mentor and Cadet',
+    body: [
+      'When Aurelius fled the Chrono-Corps as Lord Temporis, only one thing stood between his Cult and freezing all of history: the Entropy Seed—a living quantum stabilizer locked inside Patrol Pod #07 that keeps Earth’s arrow of time flowing forward.',
+      'Cadet Chrono-Pip was the pilot who refused to hand it over. Worse for Temporis, the Seed cannot be destroyed without shattering the Hollow Hourglass itself.',
+      'So Temporis made a ruthless choice: he ambushed his own former student above Orbital Nexus and blasted Pip 1.5 million years into the past—hoping Pip would be marooned forever at the Dawn of Fire while the Cult dismantled civilization era by era.'
+    ]
+  },
+  {
+    id: 'lore-anubis',
+    unlockChapter: 1,
+    code: 'FILE 02 · LIEUTENANT I',
+    title: 'Anubis-Claw: The Grief of Stone',
+    subtitle: 'Why a former Chrono-Historian joined the Cult',
+    body: [
+      'Before he donned the jackal mask, Anubis-Claw was Dr. Khepri—the Chrono-Corps’ lead archaeologist of the Bronze Age. He spent decades watching empires rise in splendor only to crumble into desert dust.',
+      'Temporis promised him an Egypt whose golden noon would never set. Seduced by the dream of permanence, Khepri built the Sand-Siphon atop the Great Pyramid—forgetting that a statue frozen in gold can never laugh, build, or dream of tomorrow.'
+    ]
+  },
+  {
+    id: 'lore-agora',
+    unlockChapter: 2,
+    code: 'FILE 03 · CULT MANIFESTO',
+    title: 'The Stasis Conspiracy of 450 BCE',
+    subtitle: 'Why the Order fears curiosity above all weapons',
+    body: [
+      'Intercepted Cult tablet from the Agora Infiltrator: "Do not fear armies—armies eventually tire. Fear the question ‘Why?’. A single curious bird measuring Earth’s shadow in 450 BCE will one day build starships in 3026."',
+      'To preserve their Eternal Amber Moment, the Order infiltrated the Classical Polis with violet Stasis Anchors—trying to lock philosophy, mathematics, and inquiry behind glass before humanity ever learned to ask what lies beyond the horizon.'
+    ]
+  },
+  {
+    id: 'lore-engineers',
+    unlockChapter: 3,
+    code: 'FILE 04 · LIEUTENANTS II & III',
+    title: 'The Breaker of Wings & The Dynamo Phantom',
+    subtitle: 'Why the Cult fears Flight (1505) and Lightning (1885)',
+    body: [
+      'The Clockwork Inquisitor was once an obsessive Florentine-era horologist who despised how fast the modern world spun—believing mortals lost their soul the day they left the ground. Temporis forged him brass pinion-wings so he could clip every wing after his own.',
+      'Baron Volt-Wraith, an industrial-age physicist who lost his laboratory to a tragic arc-fire, joined the Cult believing he could invert alternating current to rewind entropy itself—turning 1.21 Gigafeathers of human ingenuity into a Time-Bomb meant to erase the 20th century.'
+    ]
+  },
+  {
+    id: 'lore-paradox',
+    unlockChapter: 5,
+    code: 'FILE 05 · FINAL TRANSCRIPT',
+    title: 'The Relay of Life',
+    subtitle: 'The truth Lord Temporis never saw in his star charts',
+    body: [
+      'Archivist Aurelius looked at the end of the universe and saw only loss. He never realized that the Entropy Seed inside Pip’s pod wasn’t a machine—it was the resonance of every bond Pip forged across 1.5 million years.',
+      'Fire shared in the dark. Sunlight aligned by teamwork. Truth defended in the Agora. Wings built from wonder. Lightning illuminating the night. Time isn’t a thief—it is the canvas that lets finite creatures make something infinite together.'
+    ]
+  }
+];
 
 export const CHRONO_CUTSCENES = {
   intro: {
     id: 'intro',
-    title: 'PROLOGUE · THE STOLEN HOUR',
+    title: 'PROLOGUE · THE ORDER OF THE STOLEN HOUR',
     eraId: 'fire-dawn',
     beats: [
       {
         shot: 'orbit',
-        duration: 5.0,
-        speaker: 'Chrono-Pip (Patrol Log 3026)',
-        text: 'Year 3026. Orbital Nexus alarms just screamed red—masked zealots of the ORDER OF THE STOLEN HOUR are siphoning centuries out of Earth’s timeline!'
+        duration: 5.4,
+        speaker: 'Chrono-Archives (Year 3021)',
+        text: 'Five years ago, Archivist Aurelius peered past Year 3026 and witnessed the Heat Death of the Universe. Terrified of losing everything to time, he forged the Hollow Hourglass and founded the ORDER OF THE STOLEN HOUR.'
+      },
+      {
+        shot: 'orbit',
+        duration: 5.2,
+        speaker: 'Chrono-Pip (Patrol Pod #07)',
+        text: 'Aurelius was my mentor—until he became LORD TEMPORIS. Tonight he ambushed my patrol above Orbital Nexus to steal the Entropy Seed that keeps Earth’s timeline moving forward!'
       },
       {
         shot: 'plunge',
-        duration: 5.2,
+        duration: 5.4,
         speaker: 'Lord Temporis (Transmission)',
-        text: '"Foolish little patrol-bird! My Cult Lieutenants will harvest fire, sun, wisdom, flight, and lightning until time belongs ONLY to me!" *BOOM!*'
+        text: '"I cannot destroy your Entropy Seed, Pip—so I’ll bury you 1.5 million years in the past! While you freeze at the Dawn of Fire, my Cult will drain every era into eternal, painless amber!"'
       },
       {
         shot: 'crater',
-        duration: 5.2,
+        duration: 5.4,
         speaker: 'Chrono-Pip',
-        text: '*Cough* Temporis blasted my Chrono-Pod back to 1,500,000 BCE! Look—a Cult Siphon just snuffed out this tribe’s sacred fire. Time to fight back!'
+        text: '*Cough* My pod is wrecked in 1,500,000 BCE... and a Cult siphon just snuffed out this tribe’s First Flame! Sorry, Mentor—I’m climbing back through every century to stop you!'
       }
     ]
   },
@@ -31,27 +108,27 @@ export const CHRONO_CUTSCENES = {
     {
       title: 'TEMPORAL JUMP · 1,500,000 BCE → 2,500 BCE',
       speaker: 'Chrono-Pod Scanner',
-      text: 'The First Flame burned away the Cult’s frost! Tracking Cult Lieutenant #1 — ANUBIS-CLAW — draining the Nile Kingdom in 2,500 BCE...'
+      text: 'The First Flame burned away the Cult’s frost! Intercepted Cult transmission: former historian ANUBIS-CLAW is trying to freeze Egypt’s Golden Age in amber...'
     },
     {
       title: 'TEMPORAL JUMP · 2,500 BCE → 450 BCE',
       speaker: 'Chrono-Pod Scanner',
-      text: 'Anubis-Claw defeated! Stolen decades returned to Egypt! Next Cult signal: a Stasis-Lock freezing philosophers in Classical Greece, 450 BCE...'
+      text: 'Anubis-Claw’s Sand-Siphon shattered! Next Cult target: the Classical Agora of 450 BCE, where an infiltrator is freezing humanity’s first scientists in violet stasis...'
     },
     {
       title: 'TEMPORAL JUMP · 450 BCE → 1505 CE',
       speaker: 'Chrono-Pod Scanner',
-      text: 'The Cult Spy in the Agora unmasked! Detecting massive brass wingbeats over Renaissance Florence — Cult Lieutenant #2: THE CLOCKWORK INQUISITOR!'
+      text: 'The Cult Spy is unmasked! Urgent resonance in Renaissance Florence: Cult Lieutenant #2—THE CLOCKWORK INQUISITOR—has descended to crush human flight before it begins!'
     },
     {
       title: 'TEMPORAL JUMP · 1505 CE → 1885 CE',
       speaker: 'Chrono-Pod Scanner',
-      text: 'Clockwork Inquisitor grounded! Aether Wing-Pack online! Urgent spike in 1885 CE: Cult Lieutenant #3 — BARON VOLT-WRAITH — is arming a Time-Bomb!'
+      text: 'The Inquisitor has fallen and Aether Wings are online! Warning: Cult Lieutenant #3—BARON VOLT-WRAITH—is wiring a 1.21-Gigafeather Time-Bomb in 1885 CE!'
     },
     {
       title: 'FINAL LEAP · 1885 CE → 3026 CE',
       speaker: 'Chrono-Pod Scanner',
-      text: '1.21 GIGAFEATHERS ENGAGED! All three Cult Lieutenants have fallen—breaking into Orbital Nexus 3026 to confront LORD TEMPORIS himself!'
+      text: 'ALL THREE LIEUTENANTS DEFEATED! Riding Nikola’s lightning wormhole back to Year 3026—time to confront my former mentor, LORD TEMPORIS, at Orbital Nexus!'
     }
   ],
   finale: {
@@ -61,21 +138,21 @@ export const CHRONO_CUTSCENES = {
     beats: [
       {
         shot: 'citadel',
-        duration: 5.2,
+        duration: 5.4,
         speaker: 'Commander Astra',
-        text: 'Lord Temporis’s Hollow Hourglass shattered! Billions of stolen hours are flooding back across 1.5 million years of human history!'
+        text: 'The Hollow Hourglass has shattered! Billions of stolen hours are rushing back into Earth’s timeline—and Aurelius finally lowered his mask, weeping at the light he almost froze.'
       },
       {
         shot: 'constellations',
         duration: 5.8,
         speaker: 'Commander Astra',
-        text: 'Ignis’s flame, Nefer-Cheep’s solar mirrors, Owl-crates’ scholars, Leo’s wings, Nikola’s lightning... the Order of the Stolen Hour forgot that time belongs to EVERYONE.'
+        text: 'Ignis’s hearth, Nefer-Cheep’s sun, Owl-crates’ academy, Leo’s wings, Nikola’s lightning... Temporis feared that fleeting things don’t matter. You proved they matter BECAUSE they are shared.'
       },
       {
         shot: 'celebration',
         duration: 5.5,
         speaker: 'Chrono-Pip',
-        text: 'My Chrono-Pod is whole, the Cult is history, and every era shines brighter than ever. Mission accomplished, Commander!'
+        text: 'The stars will shine for billions of years yet, Commander—and every era we saved just added a new chapter. Chrono-Pod #07, reporting home!'
       }
     ]
   }
@@ -109,7 +186,6 @@ export const CHRONO_CHAPTERS = [
     },
     shrineMeta: { x: 545, name: 'Tribal Stone Hearth', kind: 'hearth', actionVerb: 'Ignite the First Flame' },
     portalX: 2110,
-    // 3 Ancient Signal Braziers to ignite with Pip's Live Ember Torch!
     braziers: [
       { id: 'br1', x: 945, y: 248, label: 'West Ridge Brazier' },
       { id: 'br2', x: 1392, y: 226, label: 'Caldera Brazier' },
@@ -123,13 +199,13 @@ export const CHRONO_CHAPTERS = [
       outfit: 'elder',
       dialogues: {
         intro: [
-          { speaker: 'Ignis', text: 'SKY-BIRD! Purple-masked ravens swooped out of a cracked hourglass in the sky and STOLE our tribe’s flame—leaving freezing Chrono-Fog over the valley!' },
-          { speaker: 'Chrono-Pip', text: 'The Order of the Stolen Hour! If they extinguish humanity’s First Fire here in 1,500,000 BCE, civilization never even begins!' },
-          { speaker: 'Ignis', text: 'Wait—one tiny spark still glows on my staff! Take this **Live Ember Torch**, climb the volcanic ridges, and **ignite all 3 Signal Braziers** (`[E]` or touch them) to burn away the Cult’s frost!' },
+          { speaker: 'Ignis', text: 'SKY-BIRD! Hooded ravens wearing cracked hourglasses dropped out of a purple rift and STOLE our tribe’s fire—whispering that "nothing should ever change or burn out!"' },
+          { speaker: 'Chrono-Pip', text: 'That’s the Order of the Stolen Hour! My own former mentor, Lord Temporis, exiled me here so I couldn’t stop them from freezing humanity before we even master fire!' },
+          { speaker: 'Ignis', text: 'A world without fire doesn’t stay safe—it just freezes in the dark! One last ember still glows on my staff. Carry this **Live Ember Torch** east and **ignite all 3 Signal Braziers** to shatter their Chrono-Fog!' },
           { speaker: 'Ignis', text: 'Choose my tribal blessing before you run, little warrior:' }
         ],
         choices: [
-          { label: '🔥 Ember-Speed Blessing (+Faster Sprint & Pulse!)', action: 'buff_speed' },
+          { label: '🔥 Ember-Speed Blessing (Rapid Chrono-Pulse!)', action: 'buff_speed' },
           { label: '🛡️ Obsidian Heart Blessing (+2 Bonus Hearts!)', action: 'buff_hearts' }
         ],
         buffReplies: {
@@ -137,12 +213,12 @@ export const CHRONO_CHAPTERS = [
           buff_hearts: [{ speaker: 'Ignis', text: 'May volcanic stone guard your feathers (+2 Hearts)! Go ignite all 3 Signal Braziers and burn back the Cult’s frost!' }]
         },
         active: [
-          { speaker: 'Ignis', text: 'Carry the Live Ember Torch east and ignite all 3 Signal Braziers! Blast any Cult drones in your way with `[F]` Chrono-Pulse!' }
+          { speaker: 'Ignis', text: 'Carry the Live Ember Torch east and ignite all 3 Signal Braziers! Blast Cult drones with `[F]` Chrono-Pulse!' }
         ],
         deliver: [
-          { speaker: 'Chrono-Pip', text: 'All three Signal Braziers are roaring! The Cult’s purple Chrono-Fog just evaporated!' },
-          { speaker: 'Ignis', text: 'THE FIRST FLAME LIVES! Our hearth is blazing again, and the Cult’s siphon fled east through time!' },
-          { speaker: 'Ignis', text: 'Go, Sky-Bird! Leap into the glowing eastern Rift and stop whoever leads those time-thieves!' }
+          { speaker: 'Chrono-Pip', text: 'All three Signal Braziers are roaring! The Cult’s Chrono-Fog just shattered!' },
+          { speaker: 'Ignis', text: 'THE FIRST FLAME LIVES! Our hearth burns warm—and your pod’s Entropy Seed is glowing brighter from our fire!' },
+          { speaker: 'Ignis', text: 'Leap into the eastern Temporal Rift, Sky-Bird! Show your lost mentor that a spark shared is never wasted!' }
         ],
         after: [
           { speaker: 'Ignis', text: 'Our valley burns warm and free! Chase the Order of the Stolen Hour through the eastern Temporal Rift!' }
@@ -213,8 +289,13 @@ export const CHRONO_CHAPTERS = [
         { id: 'm1', x: 845, y: 270, kind: 'solarMirror', label: 'West Solar Mirror' },
         { id: 'm2', x: 1255, y: 270, kind: 'solarMirror', label: 'East Solar Mirror' }
       ],
-      taunt: '"Your centuries taste like desert honey, Chrono-Pip! Kneel before the Order of the Stolen Hour!"',
-      defeatLine: '"No—my Sand-Siphon is cracking! Lord Temporis will erase your entire future for this!"'
+      preFightDialogue: [
+        { speaker: 'ANUBIS-CLAW', text: 'So Aurelius’s favorite little cadet crawled out of the Stone Age! I was Dr. Khepri once—I watched ten thousand kingdoms crumble into desert sand.' },
+        { speaker: 'Chrono-Pip', text: 'Dr. Khepri?! You’re draining the builders’ lifespans into a Cult hourglass! That’s not preserving Egypt—that’s caging it!' },
+        { speaker: 'ANUBIS-CLAW', text: 'Better eternal golden amber than watching Ra’s greatest monument decay! Give me that Entropy Seed, Pip!' }
+      ],
+      taunt: '"Better eternal golden amber than dust! Hand over the Entropy Seed!"',
+      defeatLine: '"My Sand-Siphon—cracking! Perhaps... even pyramids were meant to see tomorrow. Warn the Agora, Pip—our Spy is already inside!"'
     },
     npc: {
       x: 455,
@@ -224,28 +305,27 @@ export const CHRONO_CHAPTERS = [
       outfit: 'pharaoh',
       dialogues: {
         intro: [
-          { speaker: 'Nefer-Cheep', text: 'Praise the sun—another sky-warrior! A jackal-masked Cult tyrant named **ANUBIS-CLAW** just seized the Great Pyramid and is draining decades from our builders!' },
-          { speaker: 'Chrono-Pip', text: 'Cult Lieutenant #1! I’m not letting him turn Egypt into an empty hourglass. How do we break his Sand-Siphon shield?' },
-          { speaker: 'Nefer-Cheep', text: 'Blast him with your **`[F]` Chrono-Pulse** or **jump-stomp his head**—AND trigger my **Golden Solar Mirrors** (`[E]`) on the arena ledges to fire a searing sun-beam straight through his armor!' },
-          { speaker: 'Nefer-Cheep', text: 'Pick your royal battle prep, Chrono-Pip:' }
+          { speaker: 'Nefer-Cheep', text: 'By Ra’s wings! A jackal-masked Cult tyrant named **ANUBIS-CLAW** seized our Great Pyramid—he claims he’s "saving Egypt from ever growing old" by draining our decades!' },
+          { speaker: 'Chrono-Pip', text: 'He used to be one of our Chrono-Corps historians before Lord Temporis twisted his grief! I have to shatter his Sand-Siphon!' },
+          { speaker: 'Nefer-Cheep', text: 'Blast him with **`[F]` Chrono-Pulse** or **jump-stomp his head**—and trigger my **Golden Solar Mirrors (`[E]`)** on the arena ledges to fire a searing sun-beam through his armor!' }
         ],
         choices: [
           { label: '⚡ Overcharge Chrono-Pulse (Rapid Fire!)', action: 'buff_speed' },
           { label: '❤️ Drink Golden Nile Elixir (+2 Bonus Hearts!)', action: 'buff_hearts' }
         ],
         buffReplies: {
-          buff_speed: [{ speaker: 'Nefer-Cheep', text: 'Your Chrono-Pulse is blazing with Ra’s sunlight! Head east into the Pyramid Arena and take down Anubis-Claw!' }],
+          buff_speed: [{ speaker: 'Nefer-Cheep', text: 'Your Chrono-Pulse blazes with Ra’s noon sun! Step east into the Pyramid Arena and confront Anubis-Claw!' }],
           buff_hearts: [{ speaker: 'Nefer-Cheep', text: 'Vitality restored (+2 Hearts)! Step east past the Obelisk to confront Anubis-Claw!' }]
         },
         active: [
-          { speaker: 'Nefer-Cheep', text: 'Anubis-Claw is hovering east of the Obelisk! Blast him with `[F]`, stomp him, or fire my Solar Mirrors (`[E]`)!' }
+          { speaker: 'Nefer-Cheep', text: 'Anubis-Claw hovers east of the Obelisk! Blast him with `[F]`, stomp him, or fire my Solar Mirrors (`[E]`)!' }
         ],
         deliver: [
-          { speaker: 'Nefer-Cheep', text: 'YOU DID IT!! Anubis-Claw’s siphon shattered—golden years are pouring back into the Nile Valley!' },
-          { speaker: 'Chrono-Pip', text: 'One Cult Lieutenant down! My scanner just locked onto a massive Stasis Anomaly in Classical Greece—450 BCE!' }
+          { speaker: 'Nefer-Cheep', text: 'VICTORY!! Anubis-Claw’s hourglass shattered—stolen decades are flooding back to the Nile! 📖 (New Cult Dossier unlocked in Lore Codex!)' },
+          { speaker: 'Chrono-Pip', text: 'He warned me a Cult Spy already infiltrated Classical Greece—450 BCE! I’m jumping in!' }
         ],
         after: [
-          { speaker: 'Nefer-Cheep', text: 'Egypt owes you eternity, friend! Leap into the eastern Temporal Rift!' }
+          { speaker: 'Nefer-Cheep', text: 'Egypt owes you tomorrow, friend! Leap into the eastern Temporal Rift!' }
         ]
       }
     },
@@ -289,7 +369,6 @@ export const CHRONO_CHAPTERS = [
     },
     shrineMeta: { x: 555, name: 'Astrolabe Pedestal', kind: 'astrolabe', actionVerb: 'Break Agora Stasis' },
     portalX: 2110,
-    // 3 Interactive Stasis-Trapped Citizens (2 real scholars + 1 disguised Cult Spy to unmask!)
     suspects: [
       {
         id: 's1',
@@ -302,7 +381,7 @@ export const CHRONO_CHAPTERS = [
         isSpy: false,
         prompt: 'Pythagoras-Finch blinks out of violet stasis: "Thank Zeus! To prove I’m no Cult impostor, ask me my theorem—what connects the sides of a right triangle?"',
         options: [
-          { label: '📐 a² + b² = c² (Free him!)', correct: true, reply: '"Exactamundo! By the way, I saw one of our scholars hiding a purple cracked hourglass under their toga!"' },
+          { label: '📐 a² + b² = c² (Free him!)', correct: true, reply: '"Exactamundo! Listen closely—one scholar eastward was whispering about ‘Lord Temporis’s Eternal Amber.’ He’s hiding a purple hourglass under his toga!"' },
           { label: '⏳ Steal time = infinite triangles', correct: false, reply: '"Nonsense! That sounds like Cult propaganda—try the real math!"' }
         ]
       },
@@ -317,7 +396,7 @@ export const CHRONO_CHAPTERS = [
         isSpy: false,
         prompt: 'Archimedes-Crow shakes off stasis frost: "Eureka! Quick—what did I shout when water overflowed my bathtub and proved buoyancy?"',
         options: [
-          { label: '🛁 EUREKA! (Free him!)', correct: true, reply: '"YES! Careful eastward—someone near the Olive Grove didn’t freeze when the Cult struck. They’re a SPY!"' },
+          { label: '🛁 EUREKA! (Free him!)', correct: true, reply: '"YES! The Cult fears curiosity more than spears—because one question in 450 BCE builds starships in 3026! Unmask the spy near the Olive Grove!"' },
           { label: '🐊 CROCODILE!', correct: false, reply: '"Wrong river, little bird! Think Greek for ‘I found it!’"' }
         ]
       },
@@ -330,10 +409,10 @@ export const CHRONO_CHAPTERS = [
         colors: { body: '#7209B7', shadow: '#3A0CA3', belly: '#E0AAFF', wing: '#560BAD', accent: '#FF4D79' },
         outfit: 'elder',
         isSpy: true,
-        prompt: '“Socrates-Raven” hides a glowing violet hourglass behind his wing: "Oh, uh, hello fellow philosopher! Don’t mind my ticking cloak—history is overrated anyway, right?"',
+        prompt: '“Socrates-Raven” clutches a ticking violet hourglass: "Ah, Cadet Pip! Lord Temporis told us about you—why fight for a fleeting world when Eternal Amber hurts no one?"',
         options: [
-          { label: '🕵️ UNMASK HIM! You’re a Cult Infiltrator!', correct: true, reply: '"CURSES! Exposed by a time-traveling pigeon! My Stasis Anchor is shattering—Lord Temporis will hear of this!"' },
-          { label: '🤝 Seems totally legit to me.', correct: false, reply: 'Wait—his cloak is literally leaking purple Cult hourglass sand! Look closer and UNMASK him!' }
+          { label: '🕵️ UNMASK HIM! Curiosity can’t be caged!', correct: true, reply: '"CURSES! My Stasis Anchor is shattering! Wait till the Clockwork Inquisitor clips humanity’s wings in Florence, 1505!"' },
+          { label: '🤝 Wait, Eternal Amber sounds peaceful...', correct: false, reply: 'Pip shakes his head: "No! A world where nobody learns or asks ‘Why?’ isn’t peace—it’s a museum! Unmask him!"' }
         ]
       }
     ],
@@ -345,9 +424,9 @@ export const CHRONO_CHAPTERS = [
       outfit: 'philosopher',
       dialogues: {
         intro: [
-          { speaker: 'Owl-crates', text: 'Chrono-Pip! The Order of the Stolen Hour froze our entire Academy in violet Stasis Bubbles—AND slipped a **disguised Cult Spy** among my scholars!' },
-          { speaker: 'Chrono-Pip', text: 'A Cult Spy?! If they keep the Agora frozen, geometry, medicine, and astronomy get erased from human memory!' },
-          { speaker: 'Owl-crates', text: 'Platform across the temple roofs to **interrogate & unfreeze all 3 figures** (`[E]`). Free the true thinkers and **UNMASK the Cult Infiltrator** to shatter the Stasis Seal!' }
+          { speaker: 'Owl-crates', text: 'Chrono-Pip! The Order of the Stolen Hour locked our Academy in violet Stasis—their manifesto claims curiosity is the root of all sorrow!' },
+          { speaker: 'Chrono-Pip', text: 'If they freeze Greek science and philosophy here, humanity never learns to measure the stars! And Anubis-Claw warned me a **Cult Spy** is disguised among your scholars!' },
+          { speaker: 'Owl-crates', text: 'Traverse the marble colonnades to **interrogate all 3 figures (`[E]`)**—free my true thinkers and **UNMASK the Cult Infiltrator** to break the Stasis Seal!' }
         ],
         choices: [
           { label: '🕵️ Detective Pip is on the case!', action: 'accept' },
@@ -360,8 +439,8 @@ export const CHRONO_CHAPTERS = [
           { speaker: 'Owl-crates', text: 'Inspect all 3 figures across the marble temples (`[E]`), free the scholars, and unmask the disguised Cult Spy!' }
         ],
         deliver: [
-          { speaker: 'Chrono-Pip', text: 'The Cult Spy fled and every scholar in the Agora is unfrozen! Logic and science live on!' },
-          { speaker: 'Owl-crates', text: 'Magnificent deduction! My Astrolabe just aligned a Temporal Rift straight to Renaissance Florence—1505 CE!' }
+          { speaker: 'Chrono-Pip', text: 'The Cult Spy fled and every scholar in the Agora is unfrozen! 📖 (Cult Manifesto unlocked in Lore Codex!)' },
+          { speaker: 'Owl-crates', text: 'Brilliant deduction! My Astrolabe just locked onto the next Cult ambush: Renaissance Florence, 1505 CE!' }
         ],
         after: [
           { speaker: 'Owl-crates', text: 'Truth always outlasts tyranny! Step through the eastern Rift, Detective Pip!' }
@@ -427,8 +506,13 @@ export const CHRONO_CHAPTERS = [
       color: '#FF5E7E',
       accent: '#FFC857',
       pylons: [],
-      taunt: '"Mortals were never meant to fly! My brass gears will shred your dreams and steal the Renaissance!"',
-      defeatLine: '"Impossible! My clockwork mainspring—shattered by a tiny feathered rebel?!"'
+      preFightDialogue: [
+        { speaker: 'CLOCKWORK INQUISITOR', text: 'Look at them—rushing toward airplanes, rockets, and a hurried future that forgets the craft of a single second! Lord Temporis gave me brass wings to end flight forever!' },
+        { speaker: 'Chrono-Pip', text: 'You’re using wings to stop everyone ELSE from flying?! Leo’s dream isn’t about rushing—it’s about wonder!' },
+        { speaker: 'CLOCKWORK INQUISITOR', text: 'Wonder ends in ash! Let my twin mainsprings clip your Entropy Seed out of the sky!' }
+      ],
+      taunt: '"Mortals were never meant to leave the ground! Taste brass gears!"',
+      defeatLine: '"My mainsprings... unwinding! Go then, little bird—fly straight into Baron Volt-Wraith’s lightning trap in 1885!"'
     },
     npc: {
       x: 455,
@@ -438,12 +522,12 @@ export const CHRONO_CHAPTERS = [
       outfit: 'renaissance',
       dialogues: {
         intro: [
-          { speaker: 'Leo da Finchi', text: 'Mamma mia! Just as I unveiled my Ornithopter, a monstrous brass dreadnought—the **CLOCKWORK INQUISITOR**—descended to forbid human flight!' },
-          { speaker: 'Chrono-Pip', text: 'Cult Lieutenant #2! If they crush aviation here, humanity never reaches the stars in Year 3026!' },
-          { speaker: 'Leo da Finchi', text: 'Take my **Aether Wing-Pack upgrade** RIGHT NOW (hold Jump mid-air to glide)! Leap onto the clocktower ledges, dodge his brass saw-gears, and blast him with `[F]` Chrono-Pulse or head-stomps!' }
+          { speaker: 'Leo da Finchi', text: 'Mamma mia! A monstrous brass Cult dreadnought—the **CLOCKWORK INQUISITOR**—descended over Florence swearing to forbid human flight forever!' },
+          { speaker: 'Chrono-Pip', text: 'Cult Lieutenant #2! Temporis knows if humanity never takes to the skies here, we never build Orbital Nexus in 3026!' },
+          { speaker: 'Leo da Finchi', text: 'Take my **Aether Wing-Pack upgrade** RIGHT NOW (hold Jump mid-air to glide)! Leap onto the clocktower ledges and shatter his mainsprings with `[F]` Chrono-Pulse or head-stomps!' }
         ],
         choices: [
-          { label: '⚡ Supercharge Aether Pulse! (Faster Shots)', action: 'buff_speed' },
+          { label: '⚡ Supercharge Aether Pulse! (Rapid Shots)', action: 'buff_speed' },
           { label: '🪶 Reinforce Wing Armor (+2 Bonus Hearts!)', action: 'buff_hearts' }
         ],
         buffReplies: {
@@ -454,8 +538,8 @@ export const CHRONO_CHAPTERS = [
           { speaker: 'Leo da Finchi', text: 'Use Aether Glide (hold Jump) and `[F]` Chrono-Pulse to shatter the Clockwork Inquisitor east of my Ornithopter!' }
         ],
         deliver: [
-          { speaker: 'Leo da Finchi', text: 'MAGNIFICO!! Look at my Ornithopter soaring freely across the Florentine sky! Flight belongs to the future!' },
-          { speaker: 'Chrono-Pip', text: 'Two Cult Lieutenants down—one left! My chrono-radar is screaming high-voltage alerts in 1885 CE!' }
+          { speaker: 'Leo da Finchi', text: 'MAGNIFICO!! Look at my Ornithopter soaring freely across Florence! 📖 (Lieutenants Dossier unlocked in Lore Codex!)' },
+          { speaker: 'Chrono-Pip', text: 'Two Cult Lieutenants down—one left! Baron Volt-Wraith is waiting in 1885 CE!' }
         ],
         after: [
           { speaker: 'Leo da Finchi', text: 'Fly high, mio amico! The eastern Rift leads straight to the Age of Steam & Lightning!' }
@@ -517,8 +601,13 @@ export const CHRONO_CHAPTERS = [
         { id: 't1', x: 840, y: 265, kind: 'teslaSwitch', label: 'West Tesla Switch' },
         { id: 't2', x: 1265, y: 265, kind: 'teslaSwitch', label: 'East Tesla Switch' }
       ],
-      taunt: '"1.21 Gigafeathers of stolen electricity—enough to detonate a Time-Bomb and erase the 20th century!"',
-      defeatLine: '"ZAP—GAAAH! My Faraday exosuit overloaded! Lord Temporis awaits you in 3026, little pest!"'
+      preFightDialogue: [
+        { speaker: 'BARON VOLT-WRAITH', text: 'Ah, the Entropy Seed delivers itself! When my lab burned in 1885, I swore I would reverse entropy with alternating current—and Lord Temporis showed me how!' },
+        { speaker: 'Chrono-Pip', text: 'Detonating a Time-Bomb won’t undo your grief—it’ll erase every hospital, song, and starship of the next eleven centuries!' },
+        { speaker: 'BARON VOLT-WRAITH', text: '1.21 GIGAFEATHERS OF PURE VOLTAGE! Let’s see your tiny feathers survive the storm!' }
+      ],
+      taunt: '"1.21 Gigafeathers of stolen voltage—enough to erase the 20th century!"',
+      defeatLine: '"ZAP—GAAAH! My Faraday coils overloaded! Look at that wormhole... Aurelius awaits you at Orbital Nexus, Pip!"'
     },
     npc: {
       x: 455,
@@ -528,9 +617,9 @@ export const CHRONO_CHAPTERS = [
       outfit: 'industrial',
       dialogues: {
         intro: [
-          { speaker: 'Nikola Spark-Wing', text: 'Emergency, Chrono-Pip! **BARON VOLT-WRAITH**, the Cult’s third Lieutenant, is draining our entire power grid to detonate a Time-Bomb!' },
-          { speaker: 'Chrono-Pip', text: 'Not on my watch! If we overload his suit, can we redirect that 1.21 Gigafeather surge to punch straight back to Year 3026?' },
-          { speaker: 'Nikola Spark-Wing', text: 'Precisely! Dodge his arc-lightning, blast him with `[F]` Chrono-Pulse, AND flip my **2 Tesla Overcharge Switches (`[E]`)** on the iron girders to fry his suit!' }
+          { speaker: 'Nikola Spark-Wing', text: 'Emergency, Chrono-Pip! **BARON VOLT-WRAITH**, the Cult’s third Lieutenant, is draining our entire power grid to detonate an Entropy Time-Bomb!' },
+          { speaker: 'Chrono-Pip', text: 'If we overload his suit, we can channel all 1.21 Gigafeathers into a wormhole straight back to Year 3026—where Lord Temporis is waiting!' },
+          { speaker: 'Nikola Spark-Wing', text: 'Precisely! Dodge his arc-lightning, blast him with `[F]` Chrono-Pulse, AND flip my **2 Tesla Overcharge Switches (`[E]`)** on the iron girders!' }
         ],
         choices: [
           { label: '⚡ High-Voltage Rapid Pulse!', action: 'buff_speed' },
@@ -545,7 +634,7 @@ export const CHRONO_CHAPTERS = [
         ],
         deliver: [
           { speaker: 'Nikola Spark-Wing', text: 'ELECTRIFYING VICTORY!! Volt-Wraith’s stolen power just opened a gleaming wormhole straight to **YEAR 3026**!' },
-          { speaker: 'Chrono-Pip', text: 'Every Cult Lieutenant has fallen. Now it’s just me and **Lord Temporis** at Orbital Nexus!' }
+          { speaker: 'Chrono-Pip', text: 'All three Lieutenants have fallen. Time to face my former mentor—**Lord Temporis**—at Orbital Nexus!' }
         ],
         after: [
           { speaker: 'Nikola Spark-Wing', text: 'Give Lord Temporis a shock from 1885! Leap into the eastern Wormhole to Year 3026!' }
@@ -608,10 +697,17 @@ export const CHRONO_CHAPTERS = [
         { id: 'q1', x: 840, y: 265, kind: 'allyBeacon', label: 'Summon History Strike!' },
         { id: 'q2', x: 1280, y: 265, kind: 'allyBeacon', label: 'Summon History Strike!' }
       ],
-      taunt: '"Welcome home, Chrono-Pip—just in time to watch me pour ALL 1.5 MILLION YEARS into my Hollow Hourglass!"',
-      phase2Line: '"ENOUGH! Feel the weight of frozen millennia! ...Wait—WHO ARE THOSE HOLOGRAMS?!"',
-      phase3Line: '"IMPOSSIBLE! Fire, Pyramids, Philosophy, Wings, Lightning—the entire timeline is fighting back?!"',
-      defeatLine: '"NOOO! MY HOURGLASS IS SHATTERING! TIME... CANNOT BE OWNED!!"'
+      preFightDialogue: [
+        { speaker: 'LORD TEMPORIS', text: 'You actually climbed back across 1.5 million years, Pip. You were always my bravest cadet... which is why I exiled you instead of hurting you.' },
+        { speaker: 'Chrono-Pip', text: 'Archivist Aurelius—STOP! I read the 3021 star charts. I know you saw the stars die at the end of time. Freezing Earth in glass won’t save anyone!' },
+        { speaker: 'LORD TEMPORIS', text: 'In my Eternal Amber, no flame ever goes out and no friend ever says goodbye! Why do you still fight for a fleeting world, Pip?!' }
+      ],
+      preFightChoices: [
+        { label: '🔥 "Because a spark matters EVEN IF it fades—we pass it on!"', reply: '"Sentimental fool! Then let us see if 1.5 million years of fragile sparks can survive my Hollow Hourglass!"' },
+        { label: '🌌 "You can’t save life by turning it into a statue, Mentor!"', reply: '"Then I will freeze this Nexus myself and carry the burden alone! Defend yourself, Cadet Pip!"' }
+      ],
+      taunt: '"Let us see if 1.5 million years of fleeting sparks can shatter my Hollow Hourglass!"',
+      defeatLine: '"MY HOURGLASS... SHATTERING! Look at those holograms—Ignis, Nefer-Cheep, Owl-crates, Leo, Nikola... I was so afraid of the dark, Pip, I forgot how bright the relay was..."'
     },
     npc: {
       x: 455,
@@ -621,23 +717,23 @@ export const CHRONO_CHAPTERS = [
       outfit: 'future',
       dialogues: {
         intro: [
-          { speaker: 'Commander Astra', text: 'CHRONO-PIP!! You actually fought your way across 1.5 million years! **LORD TEMPORIS** himself is hovering over the Citadel Plaza right now!' },
-          { speaker: 'Chrono-Pip', text: 'I’m ending the Order of the Stolen Hour once and for all! Wait—look at the Hall of Ancestors... Ignis, Nefer-Cheep, Owl-crates, Leo, and Nikola are glowing!' },
-          { speaker: 'Commander Astra', text: 'Your friendships across history created a Quantum Echo! Trigger the **History Beacons (`[E]`)** during the battle to summon your allies’ combined strike—and blast Temporis with `[F]` Chrono-Pulse!' }
+          { speaker: 'Commander Astra', text: 'CHRONO-PIP!! You actually made it home! **LORD TEMPORIS**—Archivist Aurelius—is hovering over the Citadel Plaza preparing to seal the Hollow Hourglass!' },
+          { speaker: 'Chrono-Pip', text: 'Wait—look at the Hall of Ancestors! The Entropy Seed inside my pod is resonating with Ignis, Nefer-Cheep, Owl-crates, Leo, and Nikola!' },
+          { speaker: 'Commander Astra', text: 'Every bond you forged across history is alive in the Nexus! Trigger the **History Beacons (`[E]`)** during the battle to summon their combined strike—and end the Order of the Stolen Hour!' }
         ],
         choices: [
           { label: '🌟 Chrono-Overdrive! (Hyper Pulse + Full Heal)', action: 'buff_speed' },
           { label: '🛡️ Starlight Aegis! (+3 Bonus Hearts!)', action: 'buff_hearts' }
         ],
         buffReplies: {
-          buff_speed: [{ speaker: 'Commander Astra', text: 'Chrono-Overdrive engaged! All of history stands behind you—go defeat Lord Temporis!' }],
+          buff_speed: [{ speaker: 'Commander Astra', text: 'Chrono-Overdrive engaged! All of history stands behind you—go confront Lord Temporis!' }],
           buff_hearts: [{ speaker: 'Commander Astra', text: 'Starlight Aegis online (+3 Hearts)! Step east and shatter Lord Temporis’s Hollow Hourglass!' }]
         },
         active: [
           { speaker: 'Commander Astra', text: 'Lord Temporis awaits east of the Citadel Core! Blast him with `[F]`, stomp his crown, and fire the History Beacons (`[E]`)!' }
         ],
         deliver: [
-          { speaker: 'Commander Astra', text: 'LORD TEMPORIS HAS FALLEN!! The stolen centuries are streaming back across Earth’s history—you saved every era, Captain Pip!' }
+          { speaker: 'Commander Astra', text: 'LORD TEMPORIS HAS FALLEN!! The stolen centuries are streaming back across Earth’s history—and 📖 Final Transcript unlocked in Lore Codex!' }
         ],
         after: [
           { speaker: 'Commander Astra', text: 'Step into the Starlight Nexus Beacon to the east for the Grand Finale celebration!' }
