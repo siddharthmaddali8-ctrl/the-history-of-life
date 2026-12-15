@@ -6,7 +6,7 @@
 // - 6 fully voiced/illustrated side characters with RPG dialogue boxes, portraits, lore choices & riddles
 // - Handcrafted 2260px side-scrolling era dioramas, landmarks, shrines, hazards & mission trackers
 
-import { CHRONO_CUTSCENES, CHRONO_CHAPTERS } from './chrono-quest-data.js?v=2';
+import { CHRONO_LORE_CODEX, CHRONO_CUTSCENES, CHRONO_CHAPTERS } from './chrono-quest-data.js?v=3';
 import {
   drawFilmGrain,
   drawChronoPodVehicle,
@@ -23,7 +23,7 @@ import {
   drawStasisSuspect,
   drawArenaPylon,
   drawProjectile
-} from './chrono-world-art.js?v=3';
+} from './chrono-world-art.js?v=4';
 
 const HIGH_SCORE_KEY = 'history_of_life_runner_best_v2';
 const SAVE_STATE_KEY = 'history_of_life_chrono_save_v1';
@@ -367,7 +367,92 @@ function injectChronoStyles() {
       color: #fff6df;
       font-family: var(--font-display, 'Fredoka', sans-serif);
     }
+    /* Lore Codex Overlay Drawer */
+    .kz-codex-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      display: flex;
+      gap: 14px;
+      padding: 16px;
+      background: linear-gradient(158deg, rgba(9, 12, 34, 0.96), rgba(18, 12, 46, 0.97));
+      backdrop-filter: blur(10px);
+    }
+    .kz-codex-overlay[hidden] { display: none; }
+    .kz-codex-list {
+      width: 255px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .kz-codex-tab {
+      border: 0;
+      border-radius: 12px;
+      padding: 9px 11px;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.06);
+      color: #c5d7f5;
+      font-family: var(--font-display, 'Fredoka', sans-serif);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.14s ease;
+    }
+    .kz-codex-tab:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.13);
+      transform: translateX(2px);
+    }
+    .kz-codex-tab.is-active {
+      background: linear-gradient(135deg, rgba(155, 92, 255, 0.36), rgba(0, 245, 212, 0.22));
+      color: #fff7dc;
+      box-shadow: inset 0 0 0 1px rgba(124, 247, 255, 0.4);
+    }
+    .kz-codex-tab:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .kz-codex-reader {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      box-shadow: inset 0 0 0 1px rgba(255, 247, 220, 0.1);
+      overflow-y: auto;
+    }
+    .kz-codex-code {
+      font-family: var(--font-display, 'Fredoka', sans-serif);
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      color: #00f5d4;
+      text-transform: uppercase;
+    }
+    .kz-codex-h3 {
+      margin: 4px 0 2px;
+      font-family: var(--font-display, 'Fredoka', sans-serif);
+      font-size: 1.25rem;
+      color: #ffc857;
+    }
+    .kz-codex-sub {
+      margin: 0 0 12px;
+      font-size: 0.82rem;
+      color: #9eb9e6;
+    }
+    .kz-codex-p {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #eef5ff;
+    }
     @media (max-width: 700px) {
+      .kz-codex-overlay { flex-direction: column; padding: 10px; }
+      .kz-codex-list { width: 100%; max-height: 115px; flex-direction: row; overflow-x: auto; }
+      .kz-codex-tab { min-width: 165px; }
       .kz-dlg-box { padding: 10px 12px; gap: 10px; left: 8px; right: 8px; bottom: 8px; }
       .kz-dlg-portrait { width: 56px; height: 56px; }
       .kz-dlg-text { font-size: 0.83rem; }
@@ -1014,6 +1099,7 @@ export function createBirdRunnerGame({ audio = null } = {}) {
           <p class="kz-chrono-sub">Stranded in 1,500,000 BCE! Befriend history’s pioneers, complete era missions &amp; rebuild your Chrono-Pod back to Year 3026.</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-shrink:0">
+          <button type="button" class="kz-chap-btn" id="kz-chrono-codex-btn" title="Read Classified Order of the Stolen Hour Dossiers" style="background:rgba(155,92,255,0.28);color:#e9d5ff">📖 Lore Codex</button>
           <button type="button" class="kz-chap-btn" id="kz-chrono-replay-intro" title="Replay Prologue Crash Cutscene">🎬 Prologue</button>
           <button type="button" class="kz-chrono-close" id="kz-run-close">✕ Close</button>
         </div>
@@ -1058,6 +1144,8 @@ export function createBirdRunnerGame({ audio = null } = {}) {
             <button type="button" class="kz-dlg-btn is-secondary" id="kz-cut-skip">Skip ⏭</button>
           </div>
         </div>
+
+        <div class="kz-codex-overlay" id="kz-codex-overlay" hidden></div>
       </div>
 
       <div class="kz-chrono-controls">
@@ -1103,6 +1191,47 @@ export function createBirdRunnerGame({ audio = null } = {}) {
   const cutSpeaker = modal.querySelector('#kz-cut-speaker');
   const cutText = modal.querySelector('#kz-cut-text');
   const actBtn = modal.querySelector('#kz-btn-act');
+  const codexOverlay = modal.querySelector('#kz-codex-overlay');
+  let activeCodexId = CHRONO_LORE_CODEX[0].id;
+
+  function renderLoreCodex() {
+    const selected = CHRONO_LORE_CODEX.find((f) => f.id === activeCodexId) || CHRONO_LORE_CODEX[0];
+    codexOverlay.innerHTML = `
+      <div class="kz-codex-list">
+        ${CHRONO_LORE_CODEX.map((f) => {
+          const unlocked = f.unlockChapter <= save.unlockedChapter || save.completedChapters.length >= f.unlockChapter;
+          return `
+            <button type="button" class="kz-codex-tab ${f.id === selected.id ? 'is-active' : ''}" data-codex-id="${f.id}" ${unlocked ? '' : 'disabled'}>
+              <div style="font-size:0.68rem;opacity:0.78">${unlocked ? f.code : '🔒 CLASSIFIED'}</div>
+              <div style="font-weight:700;margin-top:2px">${unlocked ? f.title : `Unlock in Chapter ${f.unlockChapter + 1}`}</div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+      <div class="kz-codex-reader">
+        <div>
+          <div class="kz-codex-code">${selected.code}</div>
+          <h3 class="kz-codex-h3">${selected.title}</h3>
+          <p class="kz-codex-sub">${selected.subtitle}</p>
+          ${selected.body.map((p) => `<p class="kz-codex-p">${p}</p>`).join('')}
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:10px">
+          <button type="button" class="kz-dlg-btn" id="kz-codex-close">✕ Return to Mission</button>
+        </div>
+      </div>
+    `;
+    codexOverlay.querySelectorAll('[data-codex-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCodexId = btn.getAttribute('data-codex-id');
+        if (audio?.playClick) audio.playClick();
+        renderLoreCodex();
+      });
+    });
+    codexOverlay.querySelector('#kz-codex-close')?.addEventListener('click', () => {
+      codexOverlay.hidden = true;
+      if (audio?.playClick) audio.playClick();
+    });
+  }
 
   // Input state
   const keys = { left: false, right: false, jumpHeld: false };
@@ -2167,15 +2296,40 @@ export function createBirdRunnerGame({ audio = null } = {}) {
         }
       }
 
-      // Boss Activation & Multi-Phase AI!
+      // Boss Activation & Pre-Fight Story Confrontation + Multi-Phase AI!
       if (boss && !boss.defeated) {
         if (!boss.active && player.x > boss.arenaMinX - 40) {
           boss.active = true;
           if (questStage === 'talk_npc') questStage = 'mission_active';
-          bannerText = `⚔️ ${boss.name}: ${boss.taunt}`;
-          bannerTimer = 3.8;
           if (audio?.playTimelineGlitch) audio.playTimelineGlitch();
           updateHUD();
+
+          if (Array.isArray(boss.preFightDialogue) && !boss._confronted) {
+            boss._confronted = true;
+            const choices = Array.isArray(boss.preFightChoices)
+              ? boss.preFightChoices.map((ch) => ({
+                  label: ch.label,
+                  onSelect: () => {
+                    openDialogue([{ speaker: boss.name, text: ch.reply }], {
+                      onFinish: () => {
+                        bannerText = `⚔️ ${boss.name}: ${boss.taunt}`;
+                        bannerTimer = 3.6;
+                      }
+                    });
+                  }
+                }))
+              : null;
+            openDialogue(boss.preFightDialogue, {
+              choices,
+              onFinish: () => {
+                bannerText = `⚔️ ${boss.name}: ${boss.taunt}`;
+                bannerTimer = 3.6;
+              }
+            });
+          } else {
+            bannerText = `⚔️ ${boss.name}: ${boss.taunt}`;
+            bannerTimer = 3.8;
+          }
         }
         if (boss.active) {
           if (boss.hitFlash > 0) boss.hitFlash = Math.max(0, boss.hitFlash - dt);
@@ -2637,7 +2791,18 @@ export function createBirdRunnerGame({ audio = null } = {}) {
     if (done) done();
   });
 
+  modal.querySelector('#kz-chrono-codex-btn').addEventListener('click', () => {
+    if (codexOverlay.hidden) {
+      renderLoreCodex();
+      codexOverlay.hidden = false;
+    } else {
+      codexOverlay.hidden = true;
+    }
+    if (audio?.playClick) audio.playClick();
+  });
+
   modal.querySelector('#kz-chrono-replay-intro').addEventListener('click', () => {
+    codexOverlay.hidden = true;
     startCutscene(CHRONO_CUTSCENES.intro, () => loadChapter(0));
   });
 
