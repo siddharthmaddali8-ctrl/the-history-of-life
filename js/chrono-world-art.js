@@ -2,7 +2,7 @@
 // 100% outlineless flat-vector aesthetic with directional cel-shading, multi-stop gradients,
 // atmospheric depth haze, additive radial blooms, and subtle cached film grain.
 
-import { CHRONO_CHAPTERS } from './chrono-quest-data.js?v=4';
+import { CHRONO_CHAPTERS } from './chrono-quest-data.js?v=5';
 
 let grainPattern = null;
 function getGrainPattern(ctx) {
@@ -2366,26 +2366,146 @@ export function drawArenaPylon(ctx, py, camX, t, W) {
   ctx.restore();
 }
 
-export function drawProjectile(ctx, pr, camX, W) {
-  const sx = pr.x - camX;
-  if (sx < -40 || sx > W + 40) return;
+export function drawBouncePad(ctx, bp, camX, t, W) {
+  const sx = bp.x - camX;
+  if (sx < -60 || sx > W + 60) return;
+  const sy = bp.y;
+  const pulse = Math.sin(t * 7) * 2.5;
   ctx.save();
-  const g = ctx.createRadialGradient(sx, pr.y, 2, sx, pr.y, pr.r * 2.4);
-  g.addColorStop(0, '#FFF7DC');
-  g.addColorStop(0.45, pr.color);
+  // Glowing upward launch aura
+  const g = ctx.createLinearGradient(sx, sy - 6, sx, sy - 38);
+  g.addColorStop(0, `${bp.color || '#00F5D4'}66`);
   g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(sx, pr.y, pr.r * 2.4, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillRect(sx - 20, sy - 38, 40, 32);
 
-  ctx.fillStyle = '#FFF7DC';
+  // Base housing + springy glowing pad cap
+  ctx.fillStyle = '#1B284F';
+  ctx.beginPath(); ctx.roundRect(sx - 24, sy - 8, 48, 8, [4, 4, 0, 0]); ctx.fill();
+  ctx.fillStyle = bp.color || '#00F5D4';
+  ctx.beginPath(); ctx.roundRect(sx - 20, sy - 13 - pulse * 0.4, 40, 6, 3); ctx.fill();
+  // Upward chevrons
+  ctx.strokeStyle = '#FFF7DC';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.arc(sx, pr.y, pr.r * 0.65, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.moveTo(sx - 7, sy - 20 - pulse); ctx.lineTo(sx, sy - 26 - pulse); ctx.lineTo(sx + 7, sy - 20 - pulse);
+  ctx.stroke();
   ctx.restore();
 }
 
+export function drawProjectile(ctx, pr, camX, W, t = 0) {
+  const sx = pr.x - camX;
+  if (sx < -60 || sx > W + 60) return;
+  ctx.save();
+  ctx.translate(sx, pr.y);
+  const shape = pr.shape || 'orb';
+  const ang = Math.atan2(pr.vy || 0, pr.vx || 1);
+
+  if (shape === 'shockwave') {
+    // Tall jagged Glacier Frost / Sand Shockwave racing along the ground!
+    const dir = (pr.vx || 1) >= 0 ? 1 : -1;
+    ctx.scale(dir, 1);
+    ctx.fillStyle = pr.color || '#7CF7FF';
+    ctx.beginPath();
+    ctx.moveTo(-18, 12); ctx.lineTo(-6, -18); ctx.lineTo(4, -6); ctx.lineTo(14, -22); ctx.lineTo(22, 12);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#FFF7DC';
+    ctx.beginPath();
+    ctx.moveTo(-8, 12); ctx.lineTo(0, -10); ctx.lineTo(10, -14); ctx.lineTo(14, 12);
+    ctx.closePath(); ctx.fill();
+  } else if (shape === 'icicle') {
+    // Sharp falling cyan Ice Spear / Cosmic Shard
+    ctx.rotate(ang - Math.PI / 2);
+    ctx.fillStyle = pr.color || '#7CF7FF';
+    ctx.beginPath(); ctx.moveTo(-7, -14); ctx.lineTo(7, -14); ctx.lineTo(0, 18); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#FFF7DC';
+    ctx.beginPath(); ctx.moveTo(-3, -12); ctx.lineTo(1, -12); ctx.lineTo(0, 12); ctx.closePath(); ctx.fill();
+  } else if (shape === 'boomerang') {
+    // Spinning Golden Egyptian Khopesh Boomerang!
+    ctx.rotate(t * 14);
+    ctx.strokeStyle = '#FFC857'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0, 0, 14, -0.4, Math.PI * 0.95); ctx.stroke();
+    ctx.strokeStyle = '#FFF7DC'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 14, -0.2, Math.PI * 0.7); ctx.stroke();
+  } else if (shape === 'javelin') {
+    // Fast horizontal Roman Bronze & Violet Pilum Spear!
+    ctx.rotate(ang);
+    ctx.fillStyle = '#FFC857';
+    ctx.fillRect(-20, -2, 30, 4);
+    ctx.fillStyle = '#E0AAFF';
+    ctx.beginPath(); ctx.moveTo(8, -6); ctx.lineTo(22, 0); ctx.lineTo(8, 6); ctx.closePath(); ctx.fill();
+  } else if (shape === 'vial') {
+    // Arcing bubbling Emerald-Violet Alchemy Flask!
+    ctx.rotate(t * 7);
+    ctx.fillStyle = '#C77DFF';
+    ctx.beginPath(); ctx.arc(0, 2, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#00F5D4';
+    ctx.beginPath(); ctx.arc(0, 4, 6.5, 0, Math.PI); ctx.fill();
+    ctx.fillStyle = '#FFF7DC';
+    ctx.fillRect(-3.5, -12, 7, 6);
+  } else if (shape === 'sawgear') {
+    // Bouncing Toothed Brass Saw-Gear!
+    ctx.rotate(t * 12);
+    ctx.fillStyle = '#FFC857';
+    for (let i = 0; i < 8; i++) {
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-3, -15, 6, 30);
+    }
+    ctx.fillStyle = '#FF4D6D';
+    ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#18102E';
+    ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+  } else if (shape === 'lightning') {
+    // Jagged crackling Cyan Tesla Bolt!
+    ctx.rotate(ang);
+    ctx.strokeStyle = '#00F5D4'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(-5, -7); ctx.lineTo(5, 7); ctx.lineTo(16, 0); ctx.stroke();
+    ctx.strokeStyle = '#FFF7DC'; ctx.lineWidth = 2; ctx.stroke();
+  } else if (shape === 'missile') {
+    // Sleek Homing Crimson-Steel Rocket Missile with exhaust!
+    ctx.rotate(ang);
+    ctx.fillStyle = '#A3FF6B';
+    ctx.beginPath(); ctx.moveTo(-14, -4); ctx.lineTo(-26, 0); ctx.lineTo(-14, 4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#E2ECE9';
+    ctx.beginPath(); ctx.roundRect(-14, -5.5, 22, 11, 4); ctx.fill();
+    ctx.fillStyle = '#FF4D6D';
+    ctx.beginPath(); ctx.moveTo(6, -5.5); ctx.lineTo(17, 0); ctx.lineTo(6, 5.5); ctx.closePath(); ctx.fill();
+  } else if (shape === 'crescent') {
+    // Sweeping Golden Solar Crescent Blade!
+    ctx.rotate(ang);
+    ctx.fillStyle = pr.color || '#FFC857';
+    ctx.beginPath(); ctx.arc(0, 0, 16, -Math.PI * 0.55, Math.PI * 0.55);
+    ctx.quadraticCurveTo(4, 0, 0, -15); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#FFF7DC'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(0, 0, 15, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
+  } else if (shape === 'laser_bar') {
+    // Neon Magenta-Cyan Glitch Data-Beam!
+    ctx.rotate(ang);
+    ctx.fillStyle = '#FF5E7E';
+    ctx.beginPath(); ctx.roundRect(-20, -5, 40, 10, 5); ctx.fill();
+    ctx.fillStyle = '#FFF7DC';
+    ctx.beginPath(); ctx.roundRect(-16, -2, 32, 4, 2); ctx.fill();
+  } else if (shape === 'scythe') {
+    // Giant Spinning Golden-Cyan Chrono-Scythe!
+    ctx.rotate(t * 15);
+    ctx.strokeStyle = '#00F5D4'; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0, 0, 17, -Math.PI * 0.7, Math.PI * 0.65); ctx.stroke();
+    ctx.strokeStyle = '#FFC857'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.arc(0, 0, 17, -Math.PI * 0.6, Math.PI * 0.55); ctx.stroke();
+  } else {
+    // Player Chrono-Pulse / Default glowing orb
+    const g = ctx.createRadialGradient(0, 0, 2, 0, 0, pr.r * 2.4);
+    g.addColorStop(0, '#FFF7DC');
+    g.addColorStop(0.45, pr.color);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, pr.r * 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFF7DC';
+    ctx.beginPath(); ctx.arc(0, 0, pr.r * 0.65, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
 
 // ============================================================================
 // SUMMONED CULT MINIONS (7 BESPOKE TYPES) & HEALING HEART DROPS
