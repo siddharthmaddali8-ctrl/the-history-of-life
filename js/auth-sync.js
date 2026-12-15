@@ -1,7 +1,7 @@
 // Kurzgesagt Firebase Authentication (Google, Email/Password, Phone SMS OTP)
 // + Automatic Cross-Device Cloud Firestore Progress Sync ("users/{uid}")
 
-import { FIREBASE_CONFIG, isFirebaseConfigured } from './firebase-config.js?v=1';
+import { FIREBASE_CONFIG, isFirebaseConfigured } from './firebase-config.js?v=2';
 
 const FB_VERSION = '11.6.0';
 const PASSPORT_KEY = 'history_of_life_passport_stamps_v1';
