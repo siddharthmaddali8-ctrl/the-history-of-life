@@ -2389,6 +2389,7 @@ export function createBirdRunnerGame({ audio = null } = {}) {
       // Update Projectiles (Player Chrono-Pulses & Boss Orbs)
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const pr = projectiles[i];
+        if (!pr) continue;
         pr.life -= dt;
         pr.x += pr.vx * dt;
         pr.y += pr.vy * dt;
@@ -2401,6 +2402,7 @@ export function createBirdRunnerGame({ audio = null } = {}) {
           if (boss && boss.active && !boss.defeated && Math.hypot(pr.x - boss.x, pr.y - boss.y) < 42) {
             damageBoss(1, '⚡ CHRONO-PULSE!');
             hit = true;
+            if (!projectiles.length || boss.defeated) break;
           }
           if (!hit) {
             for (const hz of hazards) {
@@ -2415,11 +2417,12 @@ export function createBirdRunnerGame({ audio = null } = {}) {
               }
             }
           }
-          if (hit) projectiles.splice(i, 1);
+          if (hit && projectiles[i] === pr) projectiles.splice(i, 1);
         } else if (pr.from === 'boss') {
           if (Math.hypot(pr.x - player.x, pr.y - player.y) < 25) {
             hurtPlayer(player.x < pr.x ? -1 : 1);
-            projectiles.splice(i, 1);
+            if (!projectiles.length) break;
+            if (projectiles[i] === pr) projectiles.splice(i, 1);
           }
         }
       }
