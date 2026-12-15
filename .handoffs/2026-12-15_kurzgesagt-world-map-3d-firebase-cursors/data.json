@@ -1,0 +1,171 @@
+{
+  "$schema_version": "1.0",
+  "metadata": {
+    "date": "2026-12-15",
+    "timestamp": "2026-12-15T15:28:59+05:30",
+    "keywords": [
+      "kurzgesagt-world-map",
+      "impeccable-3d-cel-shading",
+      "firebase-auth-cloud-sync",
+      "native-svg-cursors"
+    ],
+    "project_name": "The History of Life",
+    "workspace_root": "c:/Users/siddh/Downloads/the history of life",
+    "git_branch": "main",
+    "git_commit": "995201d"
+  },
+  "critical_values": {
+    "ports": [5505],
+    "urls": [
+      "http://127.0.0.1:5505",
+      "https://the-history-of-life.vercel.app",
+      "https://the-history-of-life.vercel.app/og-preview.jpg",
+      "https://console.firebase.google.com/project/history-of-life-70dc1/overview"
+    ],
+    "versions": {
+      "app_js": "v57",
+      "hud_refresh_css": "v7",
+      "world_map_js": "v8",
+      "illustrations_js": "v35",
+      "timeline_js": "v36",
+      "cursor_js": "v2",
+      "auth_sync_js": "v2",
+      "firebase_sdk": "11.6.0"
+    },
+    "targets_and_quotas": {
+      "world_map_viewbox": "1000x520",
+      "og_preview_dimensions": "1344x756",
+      "runner_canvas": "860x360",
+      "firestore_list_max_items": 250,
+      "firestore_custom_token_max_chars": 1500
+    },
+    "environment_flags": {
+      "firebase_project_id": "history-of-life-70dc1",
+      "vercel_project_id": "prj_CoZ4HF7pAf4LvFrliFLqfh0N0MCU",
+      "github_remote": "git@github.com:siddharthmaddali8-ctrl/the-history-of-life.git"
+    }
+  },
+  "entities_and_definitions": {
+    "functions_created": [
+      {
+        "name": "init3DTransforms",
+        "file": "js/transforms-3d.js",
+        "description": "Applies scroll-velocity 3D lean on panorama timeline and pointer-driven 3D tilt on modal hero and egg stages"
+      },
+      {
+        "name": "createWhatIfSimulator",
+        "file": "js/what-if.js",
+        "description": "Simulates alternate timelines and highlights collapsed downstream milestones on the panorama"
+      },
+      {
+        "name": "createTimeTravelerPassport",
+        "file": "js/passport.js",
+        "description": "Displays era survival readouts, manages visited era stamps, and exports a 1200x680 PNG passport"
+      },
+      {
+        "name": "createCinematicMovieMode",
+        "file": "js/movie-mode.js",
+        "description": "Runs 60-second auto-glide documentary mode with turning-point speed-ramps and captions"
+      },
+      {
+        "name": "createCustomMilestoneComposer",
+        "file": "js/custom-milestone.js",
+        "description": "Interactive diorama studio supporting 12 landmarks, 6 skies, 6 terrains, 6 birds, props, and ?custom= URL sharing"
+      },
+      {
+        "name": "createBirdRunnerGame",
+        "file": "js/bird-runner.js",
+        "description": "8-era parallax Kurzgesagt arcade runner with double-jump, dive, shields, and 2x Knowledge Fever"
+      },
+      {
+        "name": "createHistoryGroupChat",
+        "file": "js/history-chat.js",
+        "description": "Floating cross-era banter drawer with emoji reactions"
+      },
+      {
+        "name": "createFirebaseAuthSync",
+        "file": "js/auth-sync.js",
+        "description": "Handles Google, Email/Password, and Phone SMS OTP sign-in plus auto-merging Firestore sync"
+      },
+      {
+        "name": "initCustomCursor",
+        "file": "js/cursor.js",
+        "description": "Applies native 32x32 SVG CSS cursors and renders the More-menu Cursor Style picker"
+      }
+    ],
+    "classes": [],
+    "storage_keys": {
+      "EXPLORED": "history_of_life_explored_v1",
+      "EGGS": "history_of_life_eggs_v1",
+      "FAVORITES": "history_of_life_favorites_v1",
+      "SOUND": "history_of_life_sound_enabled_v1",
+      "PASSPORT": "history_of_life_passport_stamps_v1",
+      "CUSTOM_MILESTONE": "history_of_life_custom_milestone_v2",
+      "RUNNER_BEST": "history_of_life_runner_best_v2",
+      "CURSOR_STYLE": "history_of_life_cursor_style_v1"
+    },
+    "databases": [
+      {
+        "name": "Cloud Firestore (history-of-life-70dc1)",
+        "stores": ["users/{userId}"]
+      }
+    ],
+    "routes_or_endpoints": [
+      "index.html",
+      "index.html?event=1",
+      "index.html?custom=<base64url>",
+      "birds.html"
+    ]
+  },
+  "files_audit": {
+    "created": [
+      "css/hud-refresh.css",
+      "js/transforms-3d.js",
+      "js/what-if.js",
+      "js/passport.js",
+      "js/movie-mode.js",
+      "js/custom-milestone.js",
+      "js/bird-runner.js",
+      "js/history-chat.js",
+      "js/firebase-config.js",
+      "js/auth-sync.js",
+      "js/cursor.js",
+      "firestore.rules",
+      "og-preview.jpg"
+    ],
+    "modified": [
+      "js/world-map.js",
+      "js/illustrations.js",
+      "js/timeline.js",
+      "js/story-trails.js",
+      "js/audio.js",
+      "js/app.js",
+      "index.html"
+    ],
+    "deleted": [
+      "js/cosmic-zoom.js"
+    ]
+  },
+  "state_and_tasks": {
+    "active_task": "Session handoff created; ready for live user verification on Vercel",
+    "completed_tasks": [
+      "Rebuilt Kurzgesagt World Map with uncropped 1000x520 stage, rounded coastlines, and cel-shading",
+      "Applied Impeccable shading, film-grain, strata textures, and 3D perspective transforms",
+      "Generated og-preview.jpg share poster with Nano Banana and wired OG/Twitter meta tags",
+      "Built 11-era adaptive audio, What-If Simulator, Passport, 60s Movie, Custom Studio, Bird Runner v2, and History Chat",
+      "Integrated Firebase Auth (Google, Email, Phone OTP), Firestore cloud sync, and firestore.rules",
+      "Replaced trailing cursor with 5 selectable native 32x32 SVG Kurzgesagt cursors"
+    ],
+    "pending_tasks": [
+      "Verify live Firebase Sign-In and cross-device sync on https://the-history-of-life.vercel.app",
+      "Refresh LinkedIn Post Inspector cache for og-preview.jpg before posting"
+    ],
+    "blocking_issues": []
+  },
+  "immutable_rules": [
+    "Preserve zero-build vanilla HTML/CSS/JS/SVG architecture and 100% outlineless Kurzgesagt flat-vector style",
+    "Commit one file per commit with descriptive conventional messages and push to origin main",
+    "Respect prefers-reduced-motion: reduce and keep animations GPU-composited",
+    "Never expose secrets; keep firestore.rules owner-only (request.auth.uid == userId)"
+  ]
+}
