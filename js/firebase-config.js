@@ -4,12 +4,13 @@
 // (Note: Firebase web config keys are public identifiers; data security is enforced by firestore.rules)
 
 export const FIREBASE_CONFIG = {
-  apiKey: 'REPLACE_WITH_YOUR_API_KEY',
-  authDomain: 'REPLACE_WITH_YOUR_PROJECT.firebaseapp.com',
-  projectId: 'REPLACE_WITH_YOUR_PROJECT_ID',
-  storageBucket: 'REPLACE_WITH_YOUR_PROJECT.firebasestorage.app',
-  messagingSenderId: 'REPLACE_WITH_YOUR_SENDER_ID',
-  appId: 'REPLACE_WITH_YOUR_APP_ID'
+  apiKey: 'AIzaSyDHfjQDQwty-MDveq_NrDLIfOl-yPif9Ac',
+  authDomain: 'history-of-life-70dc1.firebaseapp.com',
+  projectId: 'history-of-life-70dc1',
+  storageBucket: 'history-of-life-70dc1.firebasestorage.app',
+  messagingSenderId: '755106397872',
+  appId: '1:755106397872:web:8c19dbf43ce4672b31c575',
+  measurementId: 'G-X2LEWBELP8'
 };
 
 export function isFirebaseConfigured() {
