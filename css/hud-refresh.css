@@ -118,13 +118,8 @@ body::after {
   font-size: 0.8rem !important;
 }
 
-@media (max-width: 1520px) {
-  .hud-subtitle {
-    display: none !important;
-  }
-}
-
-@media (max-width: 1360px) {
+@media (max-width: 1560px) {
+  .hud-subtitle,
   .hero-badge {
     display: none !important;
   }
