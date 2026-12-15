@@ -6,7 +6,7 @@
 // - 6 fully voiced/illustrated side characters with RPG dialogue boxes, portraits, lore choices & riddles
 // - Handcrafted 2260px side-scrolling era dioramas, landmarks, shrines, hazards & mission trackers
 
-import { CHRONO_LORE_CODEX, CHRONO_CUTSCENES, CHRONO_CHAPTERS } from './chrono-quest-data.js?v=4';
+import { CHRONO_LORE_CODEX, CHRONO_CUTSCENES, CHRONO_CHAPTERS } from './chrono-quest-data.js?v=5';
 import {
   drawFilmGrain,
   drawChronoPodVehicle,
@@ -23,9 +23,10 @@ import {
   drawStasisSuspect,
   drawArenaPylon,
   drawProjectile,
+  drawBouncePad,
   drawMinionEntity,
   drawHeartPickup
-} from './chrono-world-art.js?v=5';
+} from './chrono-world-art.js?v=6';
 
 const HIGH_SCORE_KEY = 'history_of_life_runner_best_v2';
 const SAVE_STATE_KEY = 'history_of_life_chrono_save_v1';
@@ -1257,6 +1258,8 @@ export function createBirdRunnerGame({ audio = null } = {}) {
   // Active Chapter World State
   let chapter = CHRONO_CHAPTERS[0];
   let questStage = 'talk_npc'; // 'talk_npc' | 'mission_active' | 'activate_shrine' | 'enter_portal'
+  let platforms = [];
+  let bouncePads = [];
   let braziers = [];
   let suspects = [];
   let boss = null;
@@ -1432,6 +1435,8 @@ export function createBirdRunnerGame({ audio = null } = {}) {
     resetScarf();
 
     cameraX = 0;
+    platforms = (chapter.platforms || []).map((pf) => ({ ...pf, baseX: pf.x, baseY: pf.y, dx: 0 }));
+    bouncePads = (chapter.bouncePads || []).map((bp) => ({ ...bp }));
     braziers = (chapter.braziers || []).map((b) => ({ ...b, lit: false }));
     suspects = (chapter.suspects || []).map((s) => ({ ...s, resolved: false }));
     pylons = (chapter.bossConfig?.pylons || []).map((p) => ({ ...p, cooldown: 0 }));
@@ -1450,6 +1455,8 @@ export function createBirdRunnerGame({ audio = null } = {}) {
           stunTimer: 0,
           attackCd: 1.5,
           summonCd: 2.8,
+          attackStep: 0,
+          chargeTimer: 0,
           swoopTimer: 0,
           phaseTriggered: 1
         }
@@ -2278,9 +2285,18 @@ export function createBirdRunnerGame({ audio = null } = {}) {
       if (Math.abs(player.vx) < 2) player.vx = 0;
       if (moveDir !== 0) player.facing = moveDir;
 
-      // Gravity + Aether Glide when holding jump while descending
+      // Animate Moving Platforms (horizontal & vertical)
+      for (const pf of platforms) {
+        const prevX = pf.x;
+        if (pf.moveX) pf.x = pf.baseX + Math.sin(t * (pf.spd || 1.5) + (pf.phase || 0)) * pf.moveX;
+        if (pf.moveY) pf.y = pf.baseY + Math.sin(t * (pf.spd || 1.5) + (pf.phase || 0)) * pf.moveY;
+        pf.dx = pf.x - prevX;
+      }
+
+      // Gravity (supports Lunar Low-Gravity!) + Aether Glide
+      const gScale = chapter.gravityScale || 1;
       player.gliding = keys.jumpHeld && !player.onGround && player.vy > 0;
-      const grav = player.gliding ? (save.aetherGlide ? 340 : 680) : 1380;
+      const grav = (player.gliding ? (save.aetherGlide ? 340 : 680) : 1380) * gScale;
       player.vy += grav * dt;
       if (player.gliding) {
         player.vy = Math.min(player.vy, save.aetherGlide ? 95 : 175);
@@ -2290,18 +2306,30 @@ export function createBirdRunnerGame({ audio = null } = {}) {
       player.x = Math.max(40, Math.min(chapter.worldWidth - 40, player.x + player.vx * dt));
       player.y += player.vy * dt;
 
-      // Platform & Ground one-way collisions
+      // Platform & Ground one-way collisions (carries Pip on moving platforms!)
       let landed = false;
       if (player.vy >= 0) {
-        for (const pf of chapter.platforms) {
+        for (const pf of platforms) {
           if (player.x + 12 > pf.x && player.x - 12 < pf.x + pf.w) {
-            if (prevBottom <= pf.y + 10 && player.y + 26 >= pf.y) {
+            if (prevBottom <= pf.y + 14 && player.y + 26 >= pf.y - 2) {
               player.y = pf.y - 26;
+              player.x = Math.max(40, Math.min(chapter.worldWidth - 40, player.x + (pf.dx || 0)));
               player.vy = 0;
               landed = true;
               break;
             }
           }
+        }
+      }
+
+      // Bounce Jump-Pads & Steam Launchers!
+      for (const bp of bouncePads) {
+        if (player.vy >= -40 && Math.abs(player.x - bp.x) < 28 && Math.abs((player.y + 26) - bp.y) < 18) {
+          player.vy = bp.power || -710;
+          player.onGround = false;
+          player.jumps = 1;
+          spawnParticles(bp.x, bp.y - 10, bp.color || '#00F5D4', 12, 160);
+          if (audio?.playEggFound) audio.playEggFound();
         }
       }
       if (player.y >= GROUND_Y - 26) {
@@ -2377,28 +2405,132 @@ export function createBirdRunnerGame({ audio = null } = {}) {
             if (boss.x > boss.arenaMaxX - 45) { boss.x = boss.arenaMaxX - 45; boss.vx = -Math.abs(moveSpd); }
             boss.y = boss.spawnY + Math.sin(t * (enraged ? 3.2 : 2.1)) * 46;
 
-            // Boss Projectile Volleys
+            // 10 Bespoke Boss Weapon & Attack Styles!
+            if (boss.chargeTimer > 0) {
+              boss.chargeTimer -= dt;
+              boss.x += boss.chargeDir * 390 * dt;
+              boss.y += (GROUND_Y - 46 - boss.y) * Math.min(1, dt * 8);
+              if (boss.x < boss.arenaMinX + 40 || boss.x > boss.arenaMaxX - 40) boss.chargeTimer = 0;
+            }
             boss.attackCd -= dt;
-            if (boss.attackCd <= 0) {
+            if (boss.attackCd <= 0 && boss.chargeTimer <= 0) {
+              boss.attackStep = (boss.attackStep || 0) + 1;
               const dx = player.x - boss.x;
               const dy = player.y - boss.y;
-              const d = Math.hypot(dx, dy) || 1;
-              const spd = enraged ? 310 : 250;
-              const spread = boss.isFinalBoss && boss.hp <= 4 ? [-0.26, 0, 0.26] : (enraged ? [-0.18, 0.18] : [0]);
               const baseAng = Math.atan2(dy, dx);
-              for (const off of spread) {
-                projectiles.push({
-                  from: 'boss',
-                  x: boss.x,
-                  y: boss.y + 8,
-                  vx: Math.cos(baseAng + off) * spd,
-                  vy: Math.sin(baseAng + off) * spd,
-                  r: 9,
-                  color: boss.accent || '#FF4D79',
-                  life: 2.6
-                });
+              const dir = dx >= 0 ? 1 : -1;
+              const style = boss.attackStyle || 'sand_siphon';
+
+              if (style === 'icicle_stomp') {
+                if (boss.attackStep % 2 === 1) {
+                  // Ground Frost Shockwave racing across the valley floor!
+                  projectiles.push({ from: 'boss', shape: 'shockwave', x: boss.x, y: GROUND_Y - 12, vx: dir * (enraged ? 340 : 275), vy: 0, r: 16, color: '#7CF7FF', life: 2.8 });
+                } else {
+                  // Falling Sky Icicle Spears!
+                  for (let k = -1; k <= 1; k++) {
+                    projectiles.push({ from: 'boss', shape: 'icicle', x: Math.max(boss.arenaMinX, Math.min(boss.arenaMaxX, player.x + k * 95)), y: 24, vx: 0, vy: enraged ? 310 : 255, r: 11, color: '#B7FF9E', life: 2.2 });
+                  }
+                }
+                boss.attackCd = enraged ? 1.45 : 1.95;
+              } else if (style === 'sand_siphon') {
+                if (boss.attackStep % 2 === 1) {
+                  // Returning Golden Egyptian Khopesh Boomerang!
+                  projectiles.push({ from: 'boss', shape: 'boomerang', x: boss.x, y: boss.y, vx: dir * 350, vy: (dy / (Math.abs(dx) + 1)) * 70, boomerangAx: -dir * 290, r: 13, color: '#FFC857', life: 2.5 });
+                } else {
+                  // Golden-Violet Desert Sand Shockwave!
+                  projectiles.push({ from: 'boss', shape: 'shockwave', x: boss.x, y: GROUND_Y - 12, vx: dir * 310, vy: 0, r: 15, color: '#FFD166', life: 2.6 });
+                }
+                boss.attackCd = enraged ? 1.35 : 1.85;
+              } else if (style === 'gladius_charge') {
+                if (boss.attackStep % 2 === 1) {
+                  // Fast horizontal Roman Pilum Javelins!
+                  projectiles.push({ from: 'boss', shape: 'javelin', x: boss.x, y: player.y - 6, vx: dir * (enraged ? 430 : 360), vy: 0, r: 11, color: '#FFC857', life: 2.2 });
+                } else {
+                  // Roman Shield Bull-Rush Charge across the Colosseum!
+                  boss.chargeDir = dir;
+                  boss.chargeTimer = 0.85;
+                  addFloatText(boss.x, boss.y - 46, '⚔️ SHIELD CHARGE!', '#FF4D6D');
+                }
+                boss.attackCd = enraged ? 1.4 : 1.9;
+              } else if (style === 'alchemy_lob') {
+                // Arcing Gravity Alchemy Vials in parabolic volleys!
+                const cnt = enraged ? 3 : 2;
+                for (let k = 0; k < cnt; k++) {
+                  projectiles.push({ from: 'boss', shape: 'vial', x: boss.x, y: boss.y - 8, vx: dir * (160 + k * 95), vy: -330 - k * 40, gravity: 640, r: 11, color: '#C77DFF', life: 2.6 });
+                }
+                boss.attackCd = enraged ? 1.5 : 1.95;
+              } else if (style === 'gear_barrage') {
+                // Bouncing Toothed Brass Saw-Gears!
+                const cnt = enraged ? 2 : 1;
+                for (let k = 0; k < cnt; k++) {
+                  projectiles.push({ from: 'boss', shape: 'sawgear', x: boss.x, y: boss.y, vx: dir * (220 + k * 85), vy: -140, gravity: 580, bounces: 2, r: 13, color: '#FFC857', life: 3.2 });
+                }
+                boss.attackCd = enraged ? 1.45 : 1.95;
+              } else if (style === 'tesla_storm') {
+                if (boss.attackStep % 2 === 1) {
+                  // Vertical Sky Lightning Strikes over Pip!
+                  for (const off of (enraged ? [-55, 55] : [0])) {
+                    projectiles.push({ from: 'boss', shape: 'lightning', x: player.x + off, y: 20, vx: 0, vy: 360, r: 11, color: '#00F5D4', life: 1.8 });
+                  }
+                } else {
+                  // Weaving Sine-Wave Tesla Bolt!
+                  projectiles.push({ from: 'boss', shape: 'lightning', x: boss.x, y: boss.y, vx: dir * 290, vy: 0, waveAmp: 170, wavePhase: t * 4, r: 11, color: '#00F5D4', life: 2.5 });
+                }
+                boss.attackCd = enraged ? 1.3 : 1.8;
+              } else if (style === 'missile_strike') {
+                if (boss.attackStep % 2 === 1) {
+                  // Homing Micro-Missile (shootable with [F]!)
+                  projectiles.push({ from: 'boss', shape: 'missile', x: boss.x, y: boss.y + 6, vx: Math.cos(baseAng) * 210, vy: Math.sin(baseAng) * 210, homing: true, destructible: true, r: 12, color: '#FF4D6D', life: 3.1 });
+                } else {
+                  // Carpet Bomb Drop (arcing green fission bombs)
+                  for (const vxOff of [-90, 90]) {
+                    projectiles.push({ from: 'boss', shape: 'vial', x: boss.x, y: boss.y + 14, vx: vxOff, vy: -80, gravity: 520, r: 11, color: '#A3FF6B', life: 2.4 });
+                  }
+                }
+                boss.attackCd = enraged ? 1.4 : 1.9;
+              } else if (style === 'lunar_beam') {
+                if (boss.attackStep % 2 === 1) {
+                  // Sweeping Golden Solar Crescent Blades!
+                  for (const off of (enraged ? [-0.22, 0.22] : [0])) {
+                    projectiles.push({ from: 'boss', shape: 'crescent', x: boss.x, y: boss.y, vx: Math.cos(baseAng + off) * 300, vy: Math.sin(baseAng + off) * 300, r: 14, color: '#FFC857', life: 2.5 });
+                  }
+                } else {
+                  // 5-Way Radial Lunar Starburst!
+                  for (let a = 0; a < 5; a++) {
+                    const ang = (a / 5) * Math.PI * 2 + t;
+                    projectiles.push({ from: 'boss', shape: 'icicle', x: boss.x, y: boss.y, vx: Math.cos(ang) * 230, vy: Math.sin(ang) * 230, r: 10, color: '#7CF7FF', life: 2.3 });
+                  }
+                }
+                boss.attackCd = enraged ? 1.4 : 1.9;
+              } else if (style === 'glitch_matrix') {
+                // Teleport Blink across the Neural Grid + Neon Data-Beams!
+                if (boss.attackStep % 2 === 0) {
+                  spawnParticles(boss.x, boss.y, '#FF5E7E', 14, 150);
+                  boss.x = player.x < (boss.arenaMinX + boss.arenaMaxX) / 2 ? boss.arenaMaxX - 95 : boss.arenaMinX + 95;
+                  spawnParticles(boss.x, boss.y, '#00F5D4', 14, 150);
+                }
+                for (const off of (enraged ? [-0.2, 0, 0.2] : [-0.12, 0.12])) {
+                  projectiles.push({ from: 'boss', shape: 'laser_bar', x: boss.x, y: boss.y, vx: Math.cos(baseAng + off) * 355, vy: Math.sin(baseAng + off) * 355, r: 11, color: '#FF5E7E', life: 2.2 });
+                }
+                boss.attackCd = enraged ? 1.3 : 1.75;
+              } else {
+                // FINAL BOSS: LORD TEMPORIS — Multi-Phase Chrono-Scythes, Cosmic Shards & Clock-Hand Nova!
+                if (boss.hp > 6) {
+                  // Phase I: Twin Returning Chrono-Scythes!
+                  projectiles.push({ from: 'boss', shape: 'scythe', x: boss.x, y: boss.y, vx: dir * 360, vy: 25, boomerangAx: -dir * 290, r: 15, color: '#00F5D4', life: 2.6 });
+                } else if (boss.hp > 3) {
+                  // Phase II: Scythe + Falling Cosmic Shards!
+                  projectiles.push({ from: 'boss', shape: 'scythe', x: boss.x, y: boss.y, vx: dir * 360, vy: 0, boomerangAx: -dir * 270, r: 15, color: '#FFC857', life: 2.5 });
+                  projectiles.push({ from: 'boss', shape: 'icicle', x: player.x, y: 20, vx: 0, vy: 320, r: 11, color: '#9B5CFF', life: 2.0 });
+                } else {
+                  // Phase III: 8-Way Clock-Hand Temporal Nova!
+                  for (let h = 0; h < 8; h++) {
+                    const ang = (h / 8) * Math.PI * 2 + t * 0.6;
+                    projectiles.push({ from: 'boss', shape: 'crescent', x: boss.x, y: boss.y, vx: Math.cos(ang) * 245, vy: Math.sin(ang) * 245, r: 12, color: h % 2 === 0 ? '#FFC857' : '#00F5D4', life: 2.4 });
+                  }
+                }
+                boss.attackCd = boss.hp <= 3 ? 1.55 : 1.7;
               }
-              boss.attackCd = enraged ? 1.35 : 1.85;
             }
 
             // Boss Minion Summoning (Chapters VI - XII)!
@@ -2480,14 +2612,29 @@ export function createBirdRunnerGame({ audio = null } = {}) {
         }
       }
 
-      // Update Projectiles (Player Chrono-Pulses & Boss Orbs)
+      // Update Projectiles (Player Chrono-Pulses & 10 Bespoke Boss Weapons!)
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const pr = projectiles[i];
         if (!pr) continue;
         pr.life -= dt;
+        if (pr.gravity) pr.vy += pr.gravity * dt;
+        if (pr.boomerangAx) pr.vx += pr.boomerangAx * dt;
+        if (pr.waveAmp) pr.vy = Math.sin(t * 10 + (pr.wavePhase || 0)) * pr.waveAmp;
+        if (pr.homing) {
+          const desired = Math.atan2(player.y - pr.y, player.x - pr.x);
+          const curSpd = Math.hypot(pr.vx, pr.vy) || 210;
+          pr.vx += (Math.cos(desired) * curSpd - pr.vx) * Math.min(1, dt * 2.2);
+          pr.vy += (Math.sin(desired) * curSpd - pr.vy) * Math.min(1, dt * 2.2);
+        }
         pr.x += pr.vx * dt;
         pr.y += pr.vy * dt;
-        if (pr.life <= 0 || pr.y > GROUND_Y + 8) {
+        if (pr.bounces > 0 && pr.y > GROUND_Y - pr.r) {
+          pr.y = GROUND_Y - pr.r;
+          pr.vy = -Math.abs(pr.vy) * 0.78;
+          pr.bounces--;
+          spawnParticles(pr.x, GROUND_Y, '#FFC857', 5, 90);
+        }
+        if (pr.life <= 0 || (pr.y > GROUND_Y + 12 && !pr.bounces)) {
           projectiles.splice(i, 1);
           continue;
         }
@@ -2503,6 +2650,18 @@ export function createBirdRunnerGame({ audio = null } = {}) {
               const m = minions[mi];
               if (m && Math.hypot(pr.x - m.x, pr.y - m.y) < 28) {
                 destroyMinion(mi);
+                hit = true;
+                break;
+              }
+            }
+          }
+          if (!hit) {
+            for (let mi = projectiles.length - 1; mi >= 0; mi--) {
+              const other = projectiles[mi];
+              if (other && other.from === 'boss' && other.destructible && Math.hypot(pr.x - other.x, pr.y - other.y) < 26) {
+                spawnParticles(other.x, other.y, '#FFC857', 12, 140);
+                addFloatText(other.x, other.y - 14, '💥 MISSILE SHOT DOWN!', '#00F5D4');
+                projectiles.splice(mi, 1);
                 hit = true;
                 break;
               }
@@ -2597,8 +2756,9 @@ export function createBirdRunnerGame({ audio = null } = {}) {
     // Era Landmarks
     chapter.landmarks.forEach((lm) => drawLandmark(lm, cameraX, t));
 
-    // Platforms
-    chapter.platforms.forEach((pf) => drawPlatform(pf, cameraX));
+    // Moving & Static Platforms + Bounce Jump-Pads
+    platforms.forEach((pf) => drawPlatform(pf, cameraX));
+    bouncePads.forEach((bp) => drawBouncePad(ctx, bp, cameraX, t, W));
 
     // Shrine & Temporal Rift Portal
     drawShrine(chapter, chapter.shrineMeta.x - cameraX, questStage === 'enter_portal', t);
@@ -2654,7 +2814,7 @@ export function createBirdRunnerGame({ audio = null } = {}) {
     if (boss && !boss.defeated) drawBossEntity(ctx, boss, cameraX, t, W);
     minions.forEach((m) => drawMinionEntity(ctx, m, cameraX, t, W));
     heartPickups.forEach((h) => drawHeartPickup(ctx, h, cameraX, t, W));
-    projectiles.forEach((pr) => drawProjectile(ctx, pr, cameraX, W));
+    projectiles.forEach((pr) => drawProjectile(ctx, pr, cameraX, W, t));
 
     // Side Character NPC
     const npcScreenX = chapter.npc.x - cameraX;
