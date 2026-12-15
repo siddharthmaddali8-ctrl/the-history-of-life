@@ -36,6 +36,7 @@ import { createCustomMilestoneComposer, loadInitialCustomMilestone } from './cus
 import { createBirdRunnerGame } from './bird-runner.js?v=2';
 import { createHistoryGroupChat } from './history-chat.js?v=1';
 import { createFirebaseAuthSync } from './auth-sync.js?v=2';
+import { initCustomCursor } from './cursor.js?v=1';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
 const EGGS_STORAGE_KEY = 'history_of_life_eggs_v1';
@@ -1845,6 +1846,7 @@ function init() {
   renderCivilizationChart(els.civChart);
   bindEvents();
   bind3DDioramaTilt();
+  initCustomCursor();
   init3DTransforms({
     timelineRoot: els.timelineRoot,
     modalHeroEl: document.querySelector('#event-modal .modal-hero'),
