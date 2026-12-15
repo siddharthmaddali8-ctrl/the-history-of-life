@@ -1418,25 +1418,25 @@ export function drawBossEntity(ctx, boss, camX, t, W) {
   if (!boss || boss.defeated) return;
   const sx = boss.x - camX;
   const sy = boss.y;
-  if (sx < -160 || sx > W + 160) return;
+  if (sx < -220 || sx > W + 220) return;
 
   ctx.save();
   ctx.translate(sx, sy);
 
-  // Flash bright when hit
   if (boss.hitFlash > 0 && Math.floor(t * 28) % 2 === 0) {
     ctx.globalAlpha = 0.72;
   }
 
-  // Boss ominous radial aura (turns golden-cyan when stunned!)
-  const auraR = boss.id === 'temporis' ? 88 : 66;
-  const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, auraR);
+  // Dramatic multi-stop radial boss aura (shifts golden when stunned!)
+  const auraR = boss.id === 'temporis' ? 115 : 88;
+  const aura = ctx.createRadialGradient(0, 0, 14, 0, 0, auraR);
   if (boss.stunTimer > 0) {
-    aura.addColorStop(0, 'rgba(255, 224, 102, 0.62)');
+    aura.addColorStop(0, 'rgba(255, 224, 102, 0.68)');
+    aura.addColorStop(0.55, 'rgba(255, 143, 74, 0.22)');
     aura.addColorStop(1, 'rgba(255, 224, 102, 0)');
   } else {
     aura.addColorStop(0, `${boss.color}66`);
-    aura.addColorStop(0.6, `${boss.color}22`);
+    aura.addColorStop(0.55, `${boss.color}24`);
     aura.addColorStop(1, 'rgba(0,0,0,0)');
   }
   ctx.fillStyle = aura;
@@ -1445,264 +1445,513 @@ export function drawBossEntity(ctx, boss, camX, t, W) {
   ctx.fill();
 
   const facing = boss.facing || -1;
-  ctx.scale(facing, 1);
+  ctx.scale(facing * 1.15, 1.15);
 
+  // ==========================================================================
+  // BOSS 1: ANUBIS-CLAW — CULT LIEUTENANT I · THE SAND-SIPHON
+  // ==========================================================================
   if (boss.id === 'anubis') {
-    // 1. ANUBIS-CLAW: Obsidian & Gold Jackal-Masked Cult Siphon-Lord
-    // Swirling desert-violet cloak
-    ctx.fillStyle = '#3C1466';
+    // 1. Swirling golden-violet Sandstorm Vortex Funnel beneath hovering robes
+    for (let r = 0; r < 4; r++) {
+      const ry = 26 + r * 9;
+      const rw = 30 - r * 5 + Math.sin(t * 7 + r) * 3;
+      ctx.fillStyle = r % 2 === 0 ? 'rgba(255, 200, 87, 0.36)' : 'rgba(155, 92, 255, 0.38)';
+      ctx.beginPath();
+      ctx.ellipse(0, ry, rw, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. Flowing 3-layered Obsidian & Violet Cult Cloak with Gold Trim
+    const sway = Math.sin(t * 5) * 5;
+    ctx.fillStyle = '#240B47';
     ctx.beginPath();
-    ctx.moveTo(-26, -8);
-    ctx.quadraticCurveTo(-48, 22 + Math.sin(t * 6) * 5, -34, 44);
-    ctx.lineTo(24, 40);
-    ctx.lineTo(24, -8);
+    ctx.moveTo(-18, -14);
+    ctx.quadraticCurveTo(-50, 8 + sway, -38, 42);
+    ctx.quadraticCurveTo(-10, 34, 18, 36);
+    ctx.lineTo(18, -12);
     ctx.closePath();
     ctx.fill();
 
-    // Tall pointed Anubis jackal ears
-    ctx.fillStyle = '#1D1838';
+    ctx.fillStyle = '#4B1D8C';
     ctx.beginPath();
-    ctx.moveTo(-16, -24); ctx.lineTo(-22, -56); ctx.lineTo(-4, -28); ctx.closePath();
-    ctx.moveTo(4, -26); ctx.lineTo(14, -56); ctx.lineTo(18, -22); ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#FFC857';
-    ctx.beginPath();
-    ctx.moveTo(-14, -27); ctx.lineTo(-18, -46); ctx.lineTo(-8, -29); ctx.closePath();
-    ctx.moveTo(7, -27); ctx.lineTo(13, -46); ctx.lineTo(15, -25); ctx.closePath();
+    ctx.moveTo(-14, -10);
+    ctx.quadraticCurveTo(-40, 10 + sway * 0.7, -30, 36);
+    ctx.quadraticCurveTo(-8, 30, 12, 32);
+    ctx.closePath();
     ctx.fill();
 
-    // Sculpted obsidian-gold cel-shaded torso
-    ctx.fillStyle = '#1E1A3D';
-    ctx.beginPath();
-    ctx.ellipse(0, 4, 28, 34, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#352C6B';
-    ctx.beginPath();
-    ctx.ellipse(-6, -2, 18, 26, -0.1, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Gold Pharaoh collar + Cracked Violet Hourglass Chest Sigil
-    ctx.fillStyle = '#FFC857';
-    ctx.beginPath();
-    ctx.ellipse(0, 2, 26, 10, 0, 0.05, Math.PI - 0.05);
-    ctx.fill();
-    // Hourglass crystal
-    ctx.fillStyle = '#C77DFF';
-    ctx.beginPath();
-    ctx.moveTo(-8, 8); ctx.lineTo(8, 8); ctx.lineTo(0, 18); ctx.lineTo(8, 28); ctx.lineTo(-8, 28); ctx.lineTo(0, 18); ctx.closePath();
-    ctx.fill();
-
-    // Glowing violet jackal eyes & gold beak-snout
-    ctx.fillStyle = '#FF5E7E';
-    ctx.beginPath();
-    ctx.ellipse(10, -10, 6.5, 4.2, -0.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#FFF7DC';
-    ctx.beginPath();
-    ctx.arc(11.5, -10, 2.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#FFC857';
-    ctx.beginPath();
-    ctx.moveTo(22, -8); ctx.lineTo(39, -2); ctx.lineTo(22, 6); ctx.closePath();
-    ctx.fill();
-
-    // Floating Golden Crook-Staff
-    ctx.strokeStyle = '#FFC857';
-    ctx.lineWidth = 4.5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(32, -26 + Math.sin(t * 5) * 4);
-    ctx.lineTo(32, 34 + Math.sin(t * 5) * 4);
-    ctx.stroke();
-    ctx.fillStyle = '#9B5CFF';
-    ctx.beginPath();
-    ctx.arc(32, -30 + Math.sin(t * 5) * 4, 8, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (boss.id === 'inquisitor') {
-    // 2. CLOCKWORK INQUISITOR: Winged Brass & Obsidian Renaissance Dreadnought Bird
-    const flap = Math.sin(t * 10) * 16;
-    // Giant articulated brass-gear wings
-    for (const dir of [-1, 1]) {
-      ctx.save();
-      ctx.scale(dir, 1);
-      ctx.fillStyle = '#B86B24';
+    // 3. Tall Razor-Sculpted Anubis Jackal Ears (with sunlit gold filigree)
+    for (const [ex, tipX, tipY] of [[-12, -23, -58], [6, 15, -58]]) {
+      ctx.fillStyle = '#15122E';
       ctx.beginPath();
-      ctx.moveTo(14, -4);
-      ctx.quadraticCurveTo(46, -34 - flap, 68, -8 - flap * 0.6);
-      ctx.lineTo(42, 16);
+      ctx.moveTo(ex - 7, -20);
+      ctx.quadraticCurveTo((ex + tipX) * 0.5 - 3, -40, tipX, tipY);
+      ctx.quadraticCurveTo((ex + tipX) * 0.5 + 4, -38, ex + 7, -20);
       ctx.closePath();
       ctx.fill();
       ctx.fillStyle = '#FFC857';
       ctx.beginPath();
-      ctx.moveTo(16, -2);
-      ctx.quadraticCurveTo(42, -24 - flap, 58, -6 - flap * 0.6);
-      ctx.lineTo(34, 8);
+      ctx.moveTo(ex - 3, -24);
+      ctx.lineTo(tipX * 0.9, tipY + 10);
+      ctx.lineTo(ex + 3, -24);
       ctx.closePath();
       ctx.fill();
-      ctx.restore();
     }
-    // Armored obsidian-crimson hull
-    ctx.fillStyle = '#2A183B';
+
+    // 4. Striped Lapis & Gold Nemes Hood + Sculpted Obsidian Torso
+    ctx.fillStyle = '#192252';
     ctx.beginPath();
-    ctx.ellipse(0, 4, 30, 34, 0, 0, Math.PI * 2);
+    ctx.moveTo(-24, -12);
+    ctx.quadraticCurveTo(-24, -32, 0, -32);
+    ctx.quadraticCurveTo(22, -32, 22, -12);
+    ctx.lineTo(26, 12);
+    ctx.lineTo(-28, 12);
+    ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#D93654';
-    ctx.beginPath();
-    ctx.ellipse(2, -2, 23, 27, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Spinning exposed golden mainspring gear on chest
-    ctx.save();
-    ctx.translate(2, 12);
-    ctx.rotate(t * 4.5);
     ctx.fillStyle = '#FFC857';
-    for (let g = 0; g < 6; g++) {
-      ctx.rotate(Math.PI / 3);
-      ctx.fillRect(-3.5, -15, 7, 30);
-    }
-    ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#00F5D4';
-    ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    // Brass inquisitor helm + glowing crimson monocle-visor
-    ctx.fillStyle = '#FFC857';
+    ctx.fillRect(-24, -22, 46, 3);
+    ctx.fillRect(-25, -14, 48, 3);
+    ctx.fillRect(-26, -6, 50, 3);
+
+    // Armored cel-shaded torso
+    const bodyG = ctx.createLinearGradient(-22, -20, 24, 34);
+    bodyG.addColorStop(0, '#362B6E');
+    bodyG.addColorStop(0.55, '#1D173D');
+    bodyG.addColorStop(1, '#0F0B24');
+    ctx.fillStyle = bodyG;
     ctx.beginPath();
-    ctx.arc(0, -20, 22, Math.PI, 0);
+    ctx.ellipse(0, 6, 24, 30, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Layered Golden Pectoral Collar + Live Animated Violet Hourglass Chest Core
+    ctx.fillStyle = '#E09A22';
+    ctx.beginPath();
+    ctx.ellipse(0, 1, 24, 11, 0, 0.05, Math.PI - 0.05);
+    ctx.fill();
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 21, 7.5, 0, 0.08, Math.PI - 0.08);
+    ctx.fill();
+
+    // Recessed Chest Hourglass Siphon
+    ctx.fillStyle = '#130926';
+    ctx.beginPath();
+    ctx.roundRect(-10, 8, 20, 22, 6);
+    ctx.fill();
+    ctx.fillStyle = '#C77DFF';
+    ctx.beginPath();
+    ctx.moveTo(-7, 10); ctx.lineTo(7, 10); ctx.lineTo(0, 19); ctx.lineTo(7, 28); ctx.lineTo(-7, 28); ctx.lineTo(0, 19); ctx.closePath();
+    ctx.fill();
+    // Falling violet sand stream inside hourglass
     ctx.fillStyle = '#FFF7DC';
+    ctx.fillRect(-1, 16, 2, 9);
+
+    // 5. Predatory Jackal-Bird Mask: Sharp Scowling Glowing Eyes & Curved Gold Beak
+    ctx.fillStyle = '#1B163A';
     ctx.beginPath();
-    ctx.arc(10, -10, 6.5, 0, Math.PI * 2);
+    ctx.ellipse(3, -12, 18, 15, 0, 0, Math.PI * 2);
     ctx.fill();
+    // Glowing magenta-gold predatory eye + angry golden brow ridge
     ctx.fillStyle = '#FF3D68';
     ctx.beginPath();
-    ctx.arc(11.5, -10, 3.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#FFC857';
-    ctx.beginPath();
-    ctx.moveTo(22, -6); ctx.lineTo(38, 1); ctx.lineTo(22, 8); ctx.closePath();
-    ctx.fill();
-  } else if (boss.id === 'voltwraith') {
-    // 3. BARON VOLT-WRAITH: Electrified Victorian Cult Phantom in Tesla Exosuit
-    // Crackling copper shoulder coils
-    for (const dx of [-32, 32]) {
-      ctx.fillStyle = '#C9662B';
-      ctx.beginPath();
-      ctx.roundRect(dx - 7, -14, 14, 24, 5);
-      ctx.fill();
-      ctx.fillStyle = '#00F5D4';
-      ctx.beginPath();
-      ctx.arc(dx, -18, 8, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    // Spectral iron-violet torso
-    ctx.fillStyle = '#1D294D';
-    ctx.beginPath();
-    ctx.ellipse(0, 4, 28, 34, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#334C8A';
-    ctx.beginPath();
-    ctx.ellipse(-5, 0, 20, 26, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Glowing cyan AC reactor core
-    ctx.fillStyle = '#00F5D4';
-    ctx.beginPath();
-    ctx.arc(4, 12, 11, 0, Math.PI * 2);
+    ctx.ellipse(10, -13, 6.8, 3.8, -0.25, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#FFF7DC';
     ctx.beginPath();
-    ctx.arc(4, 12, 5.5, 0, Math.PI * 2);
+    ctx.arc(11.5, -13.5, 2.2, 0, Math.PI * 2);
     ctx.fill();
-    // Tall Tesla-Coil Victorian Top Hat!
-    ctx.fillStyle = '#14122B';
+    ctx.fillStyle = '#FFC857';
     ctx.beginPath();
-    ctx.roundRect(-24, -28, 48, 6, 3);
-    ctx.roundRect(-16, -56, 32, 30, [5, 5, 0, 0]);
+    ctx.moveTo(2, -19); ctx.lineTo(17, -15); ctx.lineTo(16, -18); ctx.closePath();
     ctx.fill();
+
+    // Sculpted Dual-Tone Falcon-Jackal Beak
+    ctx.fillStyle = '#FFD166';
+    ctx.beginPath();
+    ctx.moveTo(19, -12);
+    ctx.quadraticCurveTo(32, -10, 38, -2);
+    ctx.lineTo(19, 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#C77D16';
+    ctx.beginPath();
+    ctx.moveTo(19, 1); ctx.lineTo(31, 1); ctx.quadraticCurveTo(26, 6, 19, 5); ctx.closePath();
+    ctx.fill();
+
+    // 6. Floating Ornate Ankh-Hourglass Scepter + Orbiting Violet Ring
+    const sY = Math.sin(t * 4.5) * 4;
+    ctx.save();
+    ctx.translate(34, sY);
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath();
+    ctx.roundRect(-2.5, -24, 5, 58, 2.5);
+    ctx.roundRect(-11, -14, 22, 4.5, 2);
+    ctx.fill();
+    // Glowing orb head + orbiting rune ring
+    const og = ctx.createRadialGradient(0, -30, 2, 0, -30, 16);
+    og.addColorStop(0, '#FFF7DC');
+    og.addColorStop(0.45, '#9B5CFF');
+    og.addColorStop(1, 'rgba(155, 92, 255, 0)');
+    ctx.fillStyle = og;
+    ctx.beginPath(); ctx.arc(0, -30, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#FFE066';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, -30, 13, 4.5, t * 2.2, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+  // ==========================================================================
+  // BOSS 2: CLOCKWORK INQUISITOR — CULT LIEUTENANT II · BREAKER OF WINGS
+  // ==========================================================================
+  } else if (boss.id === 'inquisitor') {
+    const flap = Math.sin(t * 9.5) * 0.24;
+
+    // 1. Massive Multi-Blade Articulated Da Vinci Brass & Crimson Mechanical Wings
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(side, 1);
+      ctx.translate(16, -6);
+      ctx.rotate(flap);
+      // 4 layered articulated feather-blades
+      for (let f = 0; f < 4; f++) {
+        ctx.save();
+        ctx.rotate(-0.45 + f * 0.24);
+        const bladeLen = 58 - f * 7;
+        ctx.fillStyle = f % 2 === 0 ? '#9E4B1E' : '#C96F28';
+        ctx.beginPath();
+        ctx.moveTo(0, -4);
+        ctx.quadraticCurveTo(bladeLen * 0.55, -10, bladeLen, 0);
+        ctx.quadraticCurveTo(bladeLen * 0.55, 7, 0, 5);
+        ctx.closePath();
+        ctx.fill();
+        // Sunlit brass leading edge
+        ctx.fillStyle = '#FFE066';
+        ctx.beginPath();
+        ctx.moveTo(4, -3);
+        ctx.quadraticCurveTo(bladeLen * 0.5, -8, bladeLen - 2, -1);
+        ctx.lineTo(bladeLen * 0.5, -3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      // Spinning brass elbow gear at wing root
+      ctx.save();
+      ctx.rotate(-t * 5 * side);
+      ctx.fillStyle = '#FFC857';
+      ctx.beginPath(); ctx.arc(2, 0, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2B1538';
+      ctx.beginPath(); ctx.arc(2, 0, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // 2. Dangling Mechanical Razor Talons
+    ctx.fillStyle = '#E09A22';
+    for (const tx of [-12, 12]) {
+      ctx.beginPath();
+      ctx.moveTo(tx - 4, 30); ctx.lineTo(tx - 8, 42); ctx.lineTo(tx, 36);
+      ctx.lineTo(tx + 8, 42); ctx.lineTo(tx + 4, 30); ctx.closePath();
+      ctx.fill();
+    }
+
+    // 3. Burnished Crimson-Lacquer & Obsidian Armored Chassis
+    const chG = ctx.createLinearGradient(-26, -24, 28, 34);
+    chG.addColorStop(0, '#FF5E7E');
+    chG.addColorStop(0.45, '#B81D42');
+    chG.addColorStop(1, '#36102B');
+    ctx.fillStyle = chG;
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 28, 33, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Brass shoulder pauldrons
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath();
+    ctx.ellipse(-22, -6, 10, 14, -0.35, 0, Math.PI * 2);
+    ctx.ellipse(22, -6, 10, 14, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4. Glass-Domed Clockwork Chest Reactor with 2 Counter-Rotating Gears!
+    ctx.fillStyle = '#18102E';
+    ctx.beginPath(); ctx.arc(2, 12, 15.5, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.translate(-3, 12); ctx.rotate(t * 4.5);
+    ctx.fillStyle = '#FFC857';
+    for (let g = 0; g < 6; g++) { ctx.rotate(Math.PI / 3); ctx.fillRect(-2.2, -9.5, 4.4, 19); }
+    ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(9, 14); ctx.rotate(-t * 6.5);
     ctx.fillStyle = '#00F5D4';
-    ctx.fillRect(-16, -34, 32, 4);
+    for (let g = 0; g < 6; g++) { ctx.rotate(Math.PI / 3); ctx.fillRect(-1.8, -7, 3.6, 14); }
+    ctx.beginPath(); ctx.arc(0, 0, 4.8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // Curved glass reflection over chest reactor
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.beginPath(); ctx.ellipse(-3, 6, 7, 3.5, -0.5, 0, Math.PI * 2); ctx.fill();
+
+    // 5. Swept Brass Inquisitor Crest Helm + Targeting Monocle + Armored Beak
+    ctx.fillStyle = '#E09A22';
     ctx.beginPath();
-    ctx.arc(0, -60, 6.5, 0, Math.PI * 2);
+    ctx.arc(0, -18, 22, Math.PI, 0);
     ctx.fill();
-    // Glowing cyan visor eye + iron beak
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath();
+    ctx.moveTo(-14, -34); ctx.quadraticCurveTo(0, -52, 18, -32); ctx.lineTo(6, -24); ctx.closePath();
+    ctx.fill();
+    // Targeting crimson monocle lens
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath(); ctx.arc(10, -11, 8.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FF2A5F';
+    ctx.beginPath(); ctx.arc(10, -11, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFF7DC';
+    ctx.beginPath(); ctx.arc(11.5, -12.5, 2.2, 0, Math.PI * 2); ctx.fill();
+    // Armored bronze eagle beak
+    ctx.fillStyle = '#FFD166';
+    ctx.beginPath();
+    ctx.moveTo(20, -10); ctx.quadraticCurveTo(34, -8, 39, 1); ctx.lineTo(20, 4); ctx.closePath();
+    ctx.fill();
+
+  // ==========================================================================
+  // BOSS 3: BARON VOLT-WRAITH — CULT LIEUTENANT III · THE DYNAMO PHANTOM
+  // ==========================================================================
+  } else if (boss.id === 'voltwraith') {
+    // 1. Floating Spectral Plasma Coat-Tails (fading electric wraith wisps!)
+    const wisp = Math.sin(t * 7) * 5;
+    const wG = ctx.createLinearGradient(0, 14, 0, 52);
+    wG.addColorStop(0, '#1D2D5E');
+    wG.addColorStop(0.65, 'rgba(0, 245, 212, 0.55)');
+    wG.addColorStop(1, 'rgba(0, 245, 212, 0)');
+    ctx.fillStyle = wG;
+    ctx.beginPath();
+    ctx.moveTo(-24, 14);
+    ctx.quadraticCurveTo(-28, 38, -16 + wisp, 52);
+    ctx.lineTo(-4, 38);
+    ctx.lineTo(4 - wisp, 54);
+    ctx.lineTo(14, 38);
+    ctx.quadraticCurveTo(26, 36, 24, 14);
+    ctx.closePath();
+    ctx.fill();
+
+    // 2. Twin Ribbed Copper Shoulder Tesla Towers + Live Crackling Arcs!
+    for (const dx of [-31, 31]) {
+      ctx.fillStyle = '#A84B20';
+      ctx.beginPath(); ctx.roundRect(dx - 8, -18, 16, 28, 5); ctx.fill();
+      ctx.fillStyle = '#FF9F5A';
+      for (let r = 0; r < 3; r++) ctx.fillRect(dx - 10, -14 + r * 7, 20, 3);
+      // Gleaming cyan torus sphere
+      ctx.fillStyle = '#00F5D4';
+      ctx.beginPath(); ctx.arc(dx, -24, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(dx - 2.5, -26.5, 3, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Live crackling cyan lightning jumping from shoulder coils to top hat spire!
+    ctx.strokeStyle = '#7CF7FF';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-31, -24);
+    ctx.lineTo(-16, -44 + Math.sin(t * 36) * 5);
+    ctx.lineTo(0, -64);
+    ctx.lineTo(16, -44 + Math.cos(t * 34) * 5);
+    ctx.lineTo(31, -24);
+    ctx.stroke();
+
+    // 3. Riveted Cast-Iron & Copper Boiler Breastplate + 3 Glowing Vacuum Tubes!
+    const boG = ctx.createLinearGradient(-24, -18, 26, 28);
+    boG.addColorStop(0, '#3D5A99');
+    boG.addColorStop(0.55, '#1D2B54');
+    boG.addColorStop(1, '#0E1633');
+    ctx.fillStyle = boG;
+    ctx.beginPath(); ctx.ellipse(0, 4, 26, 30, 0, 0, Math.PI * 2); ctx.fill();
+
+    // 3 Glowing Cyan Vacuum-Tube Filament Ribs on chest
+    for (const tx of [-9, 0, 9]) {
+      ctx.fillStyle = '#09122B';
+      ctx.beginPath(); ctx.roundRect(tx - 3.2, 2, 6.4, 20, 3.2); ctx.fill();
+      ctx.fillStyle = '#00F5D4';
+      ctx.beginPath(); ctx.roundRect(tx - 1.8, 4, 3.6, 16, 1.8); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(tx - 0.8, 6, 1.6, 10);
+    }
+
+    // 4. Steampunk Victorian Stovepipe Top Hat + Copper Lightning Rod
+    ctx.fillStyle = '#121029';
+    ctx.beginPath();
+    ctx.roundRect(-25, -26, 50, 7, 3.5);
+    ctx.roundRect(-17, -56, 34, 32, [6, 6, 0, 0]);
+    ctx.fill();
+    ctx.fillStyle = '#FF8F4A';
+    ctx.fillRect(-17, -33, 34, 5);
+    // Lightning rod spire
+    ctx.fillStyle = '#FFC857';
+    ctx.fillRect(-2, -66, 4, 12);
     ctx.fillStyle = '#00F5D4';
-    ctx.beginPath();
-    ctx.arc(10, -10, 6, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -67, 5.5, 0, Math.PI * 2); ctx.fill();
+
+    // 5. Glowing Dual-Lens Cyan Brass Goggles + Copper Mechanical Beak
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath(); ctx.arc(8, -12, 8.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#00F5D4';
+    ctx.beginPath(); ctx.arc(8, -12, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(6.5, -13.5, 2.2, 0, Math.PI * 2); ctx.fill();
+    // Angry copper brow plate
+    ctx.fillStyle = '#D97736';
+    ctx.beginPath(); ctx.moveTo(0, -19); ctx.lineTo(17, -15); ctx.lineTo(15, -21); ctx.closePath(); ctx.fill();
+    // Mechanical beak
     ctx.fillStyle = '#FF9F5A';
-    ctx.beginPath();
-    ctx.moveTo(22, -6); ctx.lineTo(36, 1); ctx.lineTo(22, 8); ctx.closePath();
-    ctx.fill();
+    ctx.beginPath(); ctx.moveTo(20, -9); ctx.lineTo(36, -1); ctx.lineTo(20, 6); ctx.closePath(); ctx.fill();
+
+  // ==========================================================================
+  // FINAL BOSS: LORD TEMPORIS — SOVEREIGN OF THE STOLEN HOUR
+  // ==========================================================================
   } else {
-    // 4. FINAL BOSS — LORD TEMPORIS, THE HOLLOW HOURGLASS!
-    const wingBeat = Math.sin(t * 7) * 14;
-    // 6 Seraphic Glowing Cosmic Time-Wings
+    // 1. Massive Rotating Golden Astrolabe Clock-Face Halo behind Temporis!
+    ctx.save();
+    ctx.rotate(-t * 0.35);
+    ctx.strokeStyle = 'rgba(255, 200, 87, 0.38)';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0, 245, 212, 0.32)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(0, 0, 58, 0, Math.PI * 2); ctx.stroke();
+    // 12 Golden Hour Ticks
+    ctx.fillStyle = 'rgba(255, 224, 102, 0.65)';
+    for (let h = 0; h < 12; h++) {
+      ctx.rotate(Math.PI / 6);
+      ctx.fillRect(-1.5, -68, 3, 9);
+    }
+    ctx.restore();
+
+    // 2. Six Layered Seraphic Cosmic Time-Wings (3 glowing pairs!)
+    const wingPulse = Math.sin(t * 6) * 0.12;
     for (let w = 0; w < 3; w++) {
-      const ang = -0.55 + w * 0.45;
+      const baseAng = -0.62 + w * 0.48;
       for (const side of [-1, 1]) {
         ctx.save();
         ctx.scale(side, 1);
-        ctx.rotate(ang + wingBeat * 0.012);
-        ctx.fillStyle = w === 1 ? '#FFC857' : '#7C4DFF';
+        ctx.rotate(baseAng + wingPulse * (w === 1 ? 1.2 : 0.8));
+        const wLen = w === 1 ? 66 : 54;
+        // Deep violet outer pinion
+        ctx.fillStyle = w === 1 ? '#FF8F4A' : '#5B2CC9';
         ctx.beginPath();
-        ctx.ellipse(46, -4 + w * 8, 34, 9, 0.1, 0, Math.PI * 2);
+        ctx.moveTo(14, 0);
+        ctx.quadraticCurveTo(wLen * 0.6, -15, wLen, -2);
+        ctx.quadraticCurveTo(wLen * 0.55, 12, 14, 6);
+        ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = 'rgba(255, 247, 220, 0.55)';
+        // Luminous gold/cyan inner feather sheen
+        ctx.fillStyle = w === 1 ? '#FFE066' : '#00F5D4';
         ctx.beginPath();
-        ctx.ellipse(48, -6 + w * 8, 22, 4, 0.1, 0, Math.PI * 2);
+        ctx.moveTo(18, 0);
+        ctx.quadraticCurveTo(wLen * 0.55, -8, wLen - 6, -2);
+        ctx.quadraticCurveTo(wLen * 0.5, 5, 18, 3);
+        ctx.closePath();
         ctx.fill();
         ctx.restore();
       }
     }
 
-    // Cosmic Sovereign Cloak & Starry Void Body
-    ctx.fillStyle = '#18093B';
-    ctx.beginPath();
-    ctx.ellipse(0, 6, 34, 42, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#4B1D9E';
-    ctx.beginPath();
-    ctx.ellipse(-6, 0, 24, 32, -0.08, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Giant Floating Cracked Golden Hourglass Crown above head!
+    // 3. Starfield-Filled Sovereign Void Cloak (clipped starlight cosmos inside!)
     ctx.save();
-    ctx.translate(0, -54 + Math.sin(t * 4) * 4);
-    ctx.fillStyle = '#FFC857';
     ctx.beginPath();
-    ctx.roundRect(-16, -18, 32, 5, 2.5);
-    ctx.roundRect(-16, 13, 32, 5, 2.5);
+    ctx.moveTo(-26, -14);
+    ctx.quadraticCurveTo(-38, 22, -26, 48);
+    ctx.quadraticCurveTo(0, 38, 26, 48);
+    ctx.quadraticCurveTo(38, 22, 26, -14);
+    ctx.closePath();
+    const cloakG = ctx.createLinearGradient(0, -18, 0, 48);
+    cloakG.addColorStop(0, '#2E1065');
+    cloakG.addColorStop(0.55, '#12062E');
+    cloakG.addColorStop(1, '#070317');
+    ctx.fillStyle = cloakG;
     ctx.fill();
-    ctx.fillStyle = '#00F5D4';
-    ctx.beginPath();
-    ctx.moveTo(-12, -13); ctx.lineTo(12, -13); ctx.lineTo(0, 0); ctx.lineTo(12, 13); ctx.lineTo(-12, 13); ctx.lineTo(0, 0); ctx.closePath();
-    ctx.fill();
+    ctx.clip();
+    // Twinkling stars drifting inside Temporis's void cloak
+    ctx.fillStyle = '#FFF7DC';
+    for (let st = 0; st < 14; st++) {
+      const stx = ((st * 19) % 52) - 26;
+      const sty = ((st * 23 - t * 14) % 62 + 62) % 62 - 14;
+      ctx.beginPath(); ctx.arc(stx, sty, 1.3 + (st % 2) * 0.7, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.restore();
 
-    // Golden Owl-Sovereign Mask & Glowing Twin Eyes
+    // Burnished Gold High Sovereign Collar & Chest Hourglass Core
     ctx.fillStyle = '#FFC857';
     ctx.beginPath();
-    ctx.ellipse(4, -12, 22, 15, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#14082E';
-    ctx.beginPath();
-    ctx.ellipse(6, -12, 17, 10, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#FF3D68';
-    ctx.beginPath();
-    ctx.arc(0, -12, 4.5, 0, Math.PI * 2);
-    ctx.arc(14, -12, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#FFF7DC';
-    ctx.beginPath();
-    ctx.arc(1, -13, 1.8, 0, Math.PI * 2);
-    ctx.arc(15, -13, 1.8, 0, Math.PI * 2);
+    ctx.moveTo(-26, -14); ctx.lineTo(-18, 6); ctx.lineTo(0, 14); ctx.lineTo(18, 6); ctx.lineTo(26, -14);
+    ctx.lineTo(16, -2); ctx.lineTo(0, 4); ctx.lineTo(-16, -2); ctx.closePath();
     ctx.fill();
 
-    // Swirling Golden Chrono-Scythe in front
-    ctx.strokeStyle = '#FFC857';
-    ctx.lineWidth = 4.5;
+    // 4. Giant Shattered Floating Golden Hourglass Crown (sand flowing UPWARD!)
+    ctx.save();
+    ctx.translate(0, -56 + Math.sin(t * 4) * 4);
+    ctx.fillStyle = '#FFC857';
     ctx.beginPath();
-    ctx.arc(36, 4, 24, -Math.PI * 0.7, Math.PI * 0.55);
-    ctx.stroke();
+    ctx.roundRect(-18, -20, 36, 5.5, 2.8);
+    ctx.roundRect(-18, 14.5, 36, 5.5, 2.8);
+    ctx.fill();
+    // Glowing cyan-gold shattered glass bulbs
+    const hg = ctx.createLinearGradient(0, -15, 0, 15);
+    hg.addColorStop(0, '#00F5D4');
+    hg.addColorStop(0.5, '#FFF7DC');
+    hg.addColorStop(1, '#FFC857');
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.moveTo(-13, -14); ctx.lineTo(13, -14); ctx.lineTo(0, 0); ctx.lineTo(13, 14); ctx.lineTo(-13, 14); ctx.lineTo(0, 0); ctx.closePath();
+    ctx.fill();
+    // Orbiting fractured gold halo shards
+    for (let sh = 0; sh < 4; sh++) {
+      const a = t * 3 + sh * (Math.PI / 2);
+      ctx.fillStyle = '#FFE066';
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * 26, Math.sin(a) * 7, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 5. Ornate Winged-Brow Golden Owl-God Mask & Blazing Crimson-Gold Eyes
+    ctx.fillStyle = '#E09A22';
+    ctx.beginPath();
+    ctx.ellipse(2, -14, 23, 17, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath();
+    ctx.moveTo(-22, -22); ctx.lineTo(-8, -32); ctx.lineTo(2, -22); ctx.lineTo(12, -32); ctx.lineTo(26, -22);
+    ctx.lineTo(18, -10); ctx.lineTo(-14, -10); ctx.closePath();
+    ctx.fill();
+    // Deep void eye visor
+    ctx.fillStyle = '#0C0524';
+    ctx.beginPath(); ctx.ellipse(4, -14, 17, 9.5, 0, 0, Math.PI * 2); ctx.fill();
+    // Blazing crimson-gold eyes
+    for (const ex of [-3, 12]) {
+      ctx.fillStyle = '#FF2A5F';
+      ctx.beginPath(); ctx.ellipse(ex, -14, 5.2, 3.2, ex < 0 ? 0.25 : -0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFF7DC';
+      ctx.beginPath(); ctx.arc(ex + 0.5, -14.5, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+    // Sovereign curved golden beak
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath();
+    ctx.moveTo(4, -8); ctx.lineTo(14, -2); ctx.lineTo(4, 5); ctx.lineTo(-2, -2); ctx.closePath();
+    ctx.fill();
+
+    // 6. Twin Floating Golden Chrono-Scythes with Plasma-Cyan Crescent Blades!
+    for (const side of [-1, 1]) {
+      const bob = Math.sin(t * 4.2 + side) * 5;
+      ctx.save();
+      ctx.translate(side * 44, 6 + bob);
+      ctx.scale(side, 1);
+      ctx.strokeStyle = '#00F5D4';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, 0, 22, -Math.PI * 0.72, Math.PI * 0.58); ctx.stroke();
+      ctx.strokeStyle = '#FFF7DC';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(0, 0, 22, -Math.PI * 0.72, Math.PI * 0.58); ctx.stroke();
+      ctx.restore();
+    }
   }
 
   // Stunned spinning stars around Boss's head when vulnerable!
@@ -1711,7 +1960,7 @@ export function drawBossEntity(ctx, boss, camX, t, W) {
     for (let s = 0; s < 3; s++) {
       const a = t * 7 + s * (Math.PI * 2 / 3);
       ctx.beginPath();
-      ctx.arc(Math.cos(a) * 26, -42 + Math.sin(a) * 7, 4.5, 0, Math.PI * 2);
+      ctx.arc(Math.cos(a) * 28, -50 + Math.sin(a) * 8, 4.8, 0, Math.PI * 2);
       ctx.fill();
     }
   }
