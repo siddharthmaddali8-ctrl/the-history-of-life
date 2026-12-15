@@ -1,0 +1,134 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structure
+// for "The History of Life" web application:
+//
+// Collection: users
+// Document ID: {userId} (Firebase Auth UID)
+// Fields:
+//   - explored: list of strings (required, max 250 items) - Explored milestone IDs
+//   - foundEggs: list of strings (required, max 250 items) - Discovered Easter egg IDs
+//   - favorites: list of strings (required, max 250 items) - Favorited milestone IDs
+//   - passportStamps: map (required, max 20 entries) - Map of eraId -> date string
+//   - customMilestone: string or null (optional, max 1500 chars) - Encoded custom milestone token
+//   - runnerBest: number (optional, >= 0 and <= 1000000000) - Best score in Bird Runner mini-game
+//   - displayName: string or null (optional, max 80 chars) - User display name
+//   - updatedAt: timestamp (required) - Last synchronization timestamp
+//
+// All other collections and subcollections are denied by default.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is from an authenticated user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the document path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify the document contains only the allowed schema keys
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Verify all required fields exist in the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate a list of string IDs with a maximum item count
+    function isValidIdList(listData, maxSize) {
+      return listData is list &&
+             listData.size() <= maxSize &&
+             (listData.size() == 0 || (
+               listData[0] is string &&
+               listData[0].size() <= 100 &&
+               listData[listData.size() - 1] is string &&
+               listData[listData.size() - 1].size() <= 100
+             ));
+    }
+
+    // Validate the passportStamps map (eraId -> date string, max 20 entries)
+    function isValidPassportStamps(stamps) {
+      return stamps is map && stamps.keys().size() <= 20;
+    }
+
+    // Validate an optional nullable string within a max length
+    function isValidOptionalNullableString(data, field, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // Validate an optional non-negative number within a safe upper bound
+    function isValidOptionalNonNegativeNumber(data, field, maxVal) {
+      return !(field in data) ||
+             (data[field] is number &&
+              data[field] >= 0 &&
+              data[field] <= maxVal);
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update)
+    // ===============================================================
+
+    function isValidUserProgress(data) {
+      return hasOnlyAllowedFields([
+               'explored',
+               'foundEggs',
+               'favorites',
+               'passportStamps',
+               'customMilestone',
+               'runnerBest',
+               'displayName',
+               'updatedAt'
+             ]) &&
+             hasRequiredFields([
+               'explored',
+               'foundEggs',
+               'favorites',
+               'passportStamps',
+               'updatedAt'
+             ]) &&
+             isValidIdList(data.explored, 250) &&
+             isValidIdList(data.foundEggs, 250) &&
+             isValidIdList(data.favorites, 250) &&
+             isValidPassportStamps(data.passportStamps) &&
+             isValidOptionalNullableString(data, 'customMilestone', 1500) &&
+             isValidOptionalNonNegativeNumber(data, 'runnerBest', 1000000000) &&
+             isValidOptionalNullableString(data, 'displayName', 80) &&
+             data.updatedAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Per-user progress document keyed by Firebase Auth UID
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserProgress(request.resource.data);
+      allow update: if isOwner(userId) && isValidUserProgress(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    // Default deny for all other collections and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
