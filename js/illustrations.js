@@ -14,7 +14,7 @@ import { renderModernScene } from './scenes/modern.js?v=17';
 import { renderFutureScene } from './scenes/future.js?v=1';
 import { renderCustomDioramaInner } from './custom-milestone.js?v=2';
 import { seeded, signedJitter, setCurrentBirdContext } from './scenes/helpers.js?v=17';
-import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js?v=6';
+import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js?v=7';
 import { renderDioramaEasterEgg } from './easter-eggs.js?v=6';
 
 let uidCounter = 0;
@@ -98,21 +98,21 @@ export function renderEventSVG(event, variant = 'panorama') {
   const celFilterDef = `
         <filter id="${uid}-depth" x="-8%" y="-8%" width="116%" height="120%" color-interpolation-filters="sRGB">
           <!-- 1. Sunlit upper-left warm Kurzgesagt rim highlight -->
-          <feOffset in="SourceAlpha" dx="2.1" dy="2.8" result="shiftDown"/>
+          <feOffset in="SourceAlpha" dx="2.3" dy="3.0" result="shiftDown"/>
           <feComposite in="SourceAlpha" in2="shiftDown" operator="out" result="upperRim"/>
-          <feFlood flood-color="#FFF7DC" flood-opacity="0.38" result="rimColor"/>
+          <feFlood flood-color="#FFF7DC" flood-opacity="0.44" result="rimColor"/>
           <feComposite in="rimColor" in2="upperRim" operator="in" result="celRim"/>
 
           <!-- 2. Cool deep-indigo right/bottom terminator shade (strictly inside silhouette, zero dark outline!) -->
-          <feOffset in="SourceAlpha" dx="-3.2" dy="-2.5" result="shiftUp"/>
+          <feOffset in="SourceAlpha" dx="-3.6" dy="-2.8" result="shiftUp"/>
           <feComposite in="SourceAlpha" in2="shiftUp" operator="out" result="lowerShade"/>
-          <feFlood flood-color="#050E2C" flood-opacity="0.34" result="shadeColor"/>
+          <feFlood flood-color="#050E2C" flood-opacity="0.38" result="shadeColor"/>
           <feComposite in="shadeColor" in2="lowerShade" operator="in" result="celShade"/>
 
           <!-- 3. Era-tinted reflected bounce light along the lower edge -->
-          <feOffset in="SourceAlpha" dx="0" dy="-2.0" result="shiftBounce"/>
+          <feOffset in="SourceAlpha" dx="0" dy="-2.2" result="shiftBounce"/>
           <feComposite in="SourceAlpha" in2="shiftBounce" operator="out" result="lowerEdge"/>
-          <feFlood flood-color="${c1}" flood-opacity="0.22" result="bounceColor"/>
+          <feFlood flood-color="${c1}" flood-opacity="0.28" result="bounceColor"/>
           <feComposite in="bounceColor" in2="lowerEdge" operator="in" result="celBounce"/>
 
           <!-- 4. Crisp zero-blur 3D directional depth offset shadow behind subject -->
