@@ -6,7 +6,7 @@
 // - 6 fully voiced/illustrated side characters with RPG dialogue boxes, portraits, lore choices & riddles
 // - Handcrafted 2260px side-scrolling era dioramas, landmarks, shrines, hazards & mission trackers
 
-import { CHRONO_LORE_CODEX, CHRONO_CUTSCENES, CHRONO_CHAPTERS } from './chrono-quest-data.js?v=3';
+import { CHRONO_LORE_CODEX, CHRONO_CUTSCENES, CHRONO_CHAPTERS } from './chrono-quest-data.js?v=4';
 import {
   drawFilmGrain,
   drawChronoPodVehicle,
@@ -22,8 +22,10 @@ import {
   drawBrazier,
   drawStasisSuspect,
   drawArenaPylon,
-  drawProjectile
-} from './chrono-world-art.js?v=4';
+  drawProjectile,
+  drawMinionEntity,
+  drawHeartPickup
+} from './chrono-world-art.js?v=5';
 
 const HIGH_SCORE_KEY = 'history_of_life_runner_best_v2';
 const SAVE_STATE_KEY = 'history_of_life_chrono_save_v1';
@@ -119,13 +121,17 @@ function injectChronoStyles() {
     .kz-chrono-chapters {
       display: flex;
       align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: thin;
       margin-top: 8px;
       padding-bottom: 7px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.09);
     }
     .kz-chap-btn {
+      flex-shrink: 0;
+      white-space: nowrap;
       border: 0;
       border-radius: 999px;
       padding: 5px 11px;
@@ -1255,6 +1261,8 @@ export function createBirdRunnerGame({ audio = null } = {}) {
   let suspects = [];
   let boss = null;
   let pylons = [];
+  let minions = [];
+  let heartPickups = [];
   let projectiles = [];
   let laserBeams = [];
   let motes = [];
@@ -1399,7 +1407,7 @@ export function createBirdRunnerGame({ audio = null } = {}) {
   function loadChapter(idx) {
     chapter = CHRONO_CHAPTERS[Math.max(0, Math.min(CHRONO_CHAPTERS.length - 1, idx))];
     save.currentChapter = chapter.index;
-    if (chapter.index >= 3) save.aetherGlide = true;
+    if (chapter.index >= 6) save.aetherGlide = true;
     persistSave();
 
     if (audio?.setEra) audio.setEra(chapter.eraAudio);
@@ -1441,11 +1449,14 @@ export function createBirdRunnerGame({ audio = null } = {}) {
           hitFlash: 0,
           stunTimer: 0,
           attackCd: 1.5,
+          summonCd: 2.8,
           swoopTimer: 0,
           phaseTriggered: 1
         }
       : null;
 
+    minions = [];
+    heartPickups = [];
     projectiles = [];
     laserBeams = [];
     hazards = (chapter.hazards || []).map((hz) => ({
@@ -1695,7 +1706,7 @@ export function createBirdRunnerGame({ audio = null } = {}) {
       });
     } else {
       // Epilogue Finale in Year 3026: Citadel + All 5 Ancestor Constellations!
-      const chF = CHRONO_CHAPTERS[5];
+      const chF = CHRONO_CHAPTERS[CHRONO_CHAPTERS.length - 1];
       drawBackdrop(chF, 260, t);
       // Glowing Constellation Medallions in the sky for all 5 historical friends!
       const friends = CHRONO_CHAPTERS.slice(0, 5);
@@ -1890,6 +1901,23 @@ export function createBirdRunnerGame({ audio = null } = {}) {
     });
   }
 
+  function destroyMinion(idx) {
+    const m = minions[idx];
+    if (!m) return;
+    minions.splice(idx, 1);
+    save.score += 75;
+    persistSave();
+    spawnParticles(m.x, m.y, '#00F5D4', 16, 175);
+    spawnParticles(m.x, m.y, '#E0AAFF', 10, 140);
+    addFloatText(m.x, m.y - 18, '💥 MINION SHATTERED +75', '#00F5D4');
+    if (audio?.playQuizCorrect) audio.playQuizCorrect();
+    // Drop a glowing Healing Heart if Pip is injured or by 40% chance!
+    if ((player.hearts < player.maxHearts && heartPickups.length === 0) || Math.random() < 0.4) {
+      heartPickups.push({ x: m.x, y: Math.min(GROUND_Y - 26, Math.max(180, m.y)) });
+    }
+    scoreEl.textContent = String(Math.floor(save.score));
+  }
+
   function damageBoss(dmg = 1, label = '⚡ DIRECT HIT!') {
     if (!boss || boss.defeated || !boss.active) return;
     boss.hp = Math.max(0, boss.hp - dmg);
@@ -1922,6 +1950,8 @@ export function createBirdRunnerGame({ audio = null } = {}) {
       boss.defeated = true;
       boss.active = false;
       projectiles = [];
+      minions = [];
+      heartPickups = [];
       save.score += 400;
       persistSave();
       spawnParticles(boss.x, boss.y, '#00F5D4', 36, 260);
@@ -2018,7 +2048,7 @@ export function createBirdRunnerGame({ audio = null } = {}) {
       player.rapidPulse = true;
       addFloatText(player.x, player.y - 46, '⚡ RAPID CHRONO-PULSE ARMED!', '#FFC857');
     } else if (action === 'buff_hearts') {
-      const bonus = chapter.index === 5 ? 3 : 2;
+      const bonus = chapter.index >= CHRONO_CHAPTERS.length - 2 ? 3 : 2;
       player.maxHearts = 4 + bonus;
       player.hearts = player.maxHearts;
       addFloatText(player.x, player.y - 46, `❤️ +${bonus} BONUS HEARTS!`, '#FF5E7E');
@@ -2126,7 +2156,7 @@ export function createBirdRunnerGame({ audio = null } = {}) {
     } else {
       // Grand Finale Epilogue Cutscene!
       startCutscene(CHRONO_CUTSCENES.finale, () => {
-        loadChapter(5);
+        loadChapter(CHRONO_CHAPTERS.length - 1);
         questStage = 'enter_portal';
         shrineLaunchAnim = 1;
         bannerText = '🏆 ODYSSEY COMPLETE — TIMELINE RESTORED!';
@@ -2180,6 +2210,7 @@ export function createBirdRunnerGame({ audio = null } = {}) {
       player.vx = 0;
       player.vy = 0;
       projectiles = [];
+      minions = [];
       resetScarf();
       addFloatText(player.x, player.y - 44, '🛡️ Respawned at Camp!', '#4DC7EB');
     }
@@ -2369,6 +2400,26 @@ export function createBirdRunnerGame({ audio = null } = {}) {
               }
               boss.attackCd = enraged ? 1.35 : 1.85;
             }
+
+            // Boss Minion Summoning (Chapters VI - XII)!
+            if (boss.minionType) {
+              boss.summonCd -= dt;
+              if (boss.summonCd <= 0 && minions.length < (boss.maxMinions || 2)) {
+                minions.push({
+                  type: boss.minionType,
+                  x: boss.x + (player.x < boss.x ? -34 : 34),
+                  y: boss.y + 10,
+                  vx: player.x < boss.x ? -135 : 135,
+                  vy: 0,
+                  phase: Math.random() * 6,
+                  shootCd: 2.2 + Math.random() * 1.2
+                });
+                spawnParticles(boss.x, boss.y, boss.color, 14, 150);
+                addFloatText(boss.x, boss.y - 52, `🌀 SUMMONED ${boss.minionLabel || 'MINION'}!`, '#E0AAFF');
+                if (audio?.playTimelineGlitch) audio.playTimelineGlitch();
+                boss.summonCd = (boss.summonInterval || 4.5) * (enraged ? 0.85 : 1);
+              }
+            }
           }
 
           // Mario-style Jump-Stomp on Boss's head OR body collision!
@@ -2383,6 +2434,49 @@ export function createBirdRunnerGame({ audio = null } = {}) {
               hurtPlayer(player.x < boss.x ? -1 : 1);
             }
           }
+        }
+      }
+
+      // Update Summoned Cult Minions (swoop toward Pip; blast with [F] or jump-stomp!)
+      for (let i = minions.length - 1; i >= 0; i--) {
+        const m = minions[i];
+        if (!m) continue;
+        const targetVx = player.x < m.x ? -145 : 145;
+        m.vx += (targetVx - m.vx) * Math.min(1, dt * 2.8);
+        m.x += m.vx * dt;
+        const desiredY = Math.min(GROUND_Y - 36, Math.max(110, player.y - 18 + Math.sin(t * 4 + m.phase) * 34));
+        m.y += (desiredY - m.y) * Math.min(1, dt * 2.6);
+
+        const mDist = Math.hypot(player.x - m.x, player.y - m.y);
+        if (mDist < 30) {
+          if (player.vy > 0 && player.y < m.y - 4) {
+            // Stomp Minion!
+            player.vy = -440;
+            player.jumps = 1;
+            destroyMinion(i);
+            continue;
+          } else {
+            hurtPlayer(player.x < m.x ? -1 : 1);
+            if (!minions.length) break;
+          }
+        }
+      }
+
+      // Collect Dropped Healing Hearts
+      for (let i = heartPickups.length - 1; i >= 0; i--) {
+        const h = heartPickups[i];
+        if (Math.hypot(player.x - h.x, player.y - h.y) < 30) {
+          if (player.hearts < player.maxHearts) {
+            player.hearts++;
+            addFloatText(h.x, h.y - 16, '+1 ❤️ HEALED!', '#FF5E7E');
+          } else {
+            save.score += 50;
+            addFloatText(h.x, h.y - 16, '❤️ +50 BONUS', '#FFC857');
+          }
+          spawnParticles(h.x, h.y, '#FF5E7E', 12, 130);
+          if (audio?.playEggFound) audio.playEggFound();
+          heartPickups.splice(i, 1);
+          updateHUD();
         }
       }
 
@@ -2403,6 +2497,16 @@ export function createBirdRunnerGame({ audio = null } = {}) {
             damageBoss(1, '⚡ CHRONO-PULSE!');
             hit = true;
             if (!projectiles.length || boss.defeated) break;
+          }
+          if (!hit) {
+            for (let mi = minions.length - 1; mi >= 0; mi--) {
+              const m = minions[mi];
+              if (m && Math.hypot(pr.x - m.x, pr.y - m.y) < 28) {
+                destroyMinion(mi);
+                hit = true;
+                break;
+              }
+            }
           }
           if (!hit) {
             for (const hz of hazards) {
@@ -2546,8 +2650,10 @@ export function createBirdRunnerGame({ audio = null } = {}) {
     // Hazards (skip destroyed Cult drones)
     hazards.forEach((hz) => { if (!hz.dead) drawHazardEntity(hz, cameraX, t); });
 
-    // Boss Character & Projectiles
+    // Boss Character, Summoned Minions, Dropped Hearts & Projectiles
     if (boss && !boss.defeated) drawBossEntity(ctx, boss, cameraX, t, W);
+    minions.forEach((m) => drawMinionEntity(ctx, m, cameraX, t, W));
+    heartPickups.forEach((h) => drawHeartPickup(ctx, h, cameraX, t, W));
     projectiles.forEach((pr) => drawProjectile(ctx, pr, cameraX, W));
 
     // Side Character NPC
