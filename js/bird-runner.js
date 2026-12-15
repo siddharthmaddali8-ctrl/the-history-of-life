@@ -6,7 +6,7 @@
 // - 6 fully voiced/illustrated side characters with RPG dialogue boxes, portraits, lore choices & riddles
 // - Handcrafted 2260px side-scrolling era dioramas, landmarks, shrines, hazards & mission trackers
 
-import { CHRONO_CUTSCENES, CHRONO_CHAPTERS } from './chrono-quest-data.js?v=1';
+import { CHRONO_CUTSCENES, CHRONO_CHAPTERS } from './chrono-quest-data.js?v=2';
 import {
   drawFilmGrain,
   drawChronoPodVehicle,
@@ -16,8 +16,14 @@ import {
   drawWorldShrine,
   drawWorldPortal,
   drawWorldMissionItem,
-  drawWorldHazard
-} from './chrono-world-art.js?v=1';
+  drawWorldHazard,
+  drawBossEntity,
+  drawBossHud,
+  drawBrazier,
+  drawStasisSuspect,
+  drawArenaPylon,
+  drawProjectile
+} from './chrono-world-art.js?v=2';
 
 const HIGH_SCORE_KEY = 'history_of_life_runner_best_v2';
 const SAVE_STATE_KEY = 'history_of_life_chrono_save_v1';
@@ -947,6 +953,16 @@ function renderSpeakerPortrait(portraitCanvas, speakerName, chapter, t) {
     return;
   }
 
+  if (chapter.bossConfig && speakerName === chapter.bossConfig.name) {
+    pctx.save();
+    pctx.translate(pw * 0.5, ph * 0.56);
+    pctx.scale(0.62, 0.62);
+    drawBossEntity(pctx, { ...chapter.bossConfig, x: 0, y: 0, facing: 1, hitFlash: 0, stunTimer: 0, defeated: false }, 0, t, 400);
+    pctx.restore();
+    return;
+  }
+
+  const matchedSuspect = (chapter.suspects || []).find((s) => s.name === speakerName);
   const isPip = speakerName.startsWith('Chrono-Pip');
   drawDetailedBird(pctx, {
     x: pw * 0.46,
@@ -959,8 +975,8 @@ function renderSpeakerPortrait(portraitCanvas, speakerName, chapter, t) {
     onGround: true,
     isHero: isPip,
     talking: true,
-    colors: isPip ? null : chapter.npc.colors,
-    outfit: isPip ? 'chrono' : chapter.npc.outfit
+    colors: isPip ? null : (matchedSuspect ? matchedSuspect.colors : chapter.npc.colors),
+    outfit: isPip ? 'chrono' : (matchedSuspect ? matchedSuspect.outfit : chapter.npc.outfit)
   });
 }
 
@@ -1049,12 +1065,14 @@ export function createBirdRunnerGame({ audio = null } = {}) {
           <button type="button" class="kz-ctrl-btn" id="kz-btn-left">◀ Left</button>
           <button type="button" class="kz-ctrl-btn" id="kz-btn-right">Right ▶</button>
           <button type="button" class="kz-ctrl-btn" id="kz-btn-jump">▲ Jump / Jet</button>
+          <button type="button" class="kz-ctrl-btn" id="kz-btn-pulse" style="background:linear-gradient(135deg,#ff5e7e,#ffc857);color:#160c36">⚡ Pulse [F]</button>
           <button type="button" class="kz-ctrl-btn is-action" id="kz-btn-act" disabled>✨ Interact [E]</button>
         </div>
         <div class="kz-runner-keys">
-          <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Move</span>
-          <span><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd> Jump, Double-Jump &amp; Hold to Glide</span>
-          <span><kbd>E</kbd> / <kbd>Enter</kbd> Talk &amp; Interact</span>
+          <span><kbd>A</kbd><kbd>D</kbd> Move</span>
+          <span><kbd>Space</kbd>/<kbd>W</kbd> Jump &amp; Glide</span>
+          <span><kbd>F</kbd> Chrono-Pulse Attack</span>
+          <span><kbd>E</kbd> Talk &amp; Trigger</span>
         </div>
       </div>
     </div>
@@ -1103,8 +1121,13 @@ export function createBirdRunnerGame({ audio = null } = {}) {
 
   // Active Chapter World State
   let chapter = CHRONO_CHAPTERS[0];
-  let questStage = 'talk_npc'; // 'talk_npc' | 'collect' | 'activate_shrine' | 'enter_portal'
-  let items = [];
+  let questStage = 'talk_npc'; // 'talk_npc' | 'mission_active' | 'activate_shrine' | 'enter_portal'
+  let braziers = [];
+  let suspects = [];
+  let boss = null;
+  let pylons = [];
+  let projectiles = [];
+  let laserBeams = [];
   let motes = [];
   let hazards = [];
   let particles = [];
@@ -1128,7 +1151,11 @@ export function createBirdRunnerGame({ audio = null } = {}) {
     jetBurstTimer: 0,
     gliding: false,
     hearts: 4,
+    maxHearts: 4,
     invuln: 0,
+    pulseCd: 0,
+    rapidPulse: false,
+    carryingTorch: false,
     scarf: []
   };
 
@@ -1213,21 +1240,27 @@ export function createBirdRunnerGame({ audio = null } = {}) {
     });
   }
 
-  function getCollectedCount() {
-    return items.filter((it) => it.collected).length;
-  }
-
   function getMissionText() {
-    const got = getCollectedCount();
-    const total = items.length;
     if (questStage === 'talk_npc') return `💬 Talk to ${chapter.npc.name} (${chapter.npc.role})`;
-    if (questStage === 'collect') return `✨ Collect ${chapter.itemMeta.plural} (${got}/${total})`;
+    if (questStage === 'enter_portal') return `🌀 Enter the glowing Temporal Rift to the East →`;
     if (questStage === 'activate_shrine') return `⚡ Return to ${chapter.npc.name} at the ${chapter.shrineMeta.name}`;
-    return `🌀 Enter the glowing Temporal Rift to the East →`;
+    if (chapter.missionType === 'braziers') {
+      const lit = braziers.filter((b) => b.lit).length;
+      return `🔥 Ignite Signal Braziers (${lit}/${braziers.length}) to burn Cult Fog`;
+    }
+    if (chapter.missionType === 'mystery') {
+      const done = suspects.filter((s) => s.resolved).length;
+      return `🕵️ Unfreeze Scholars & Unmask Cult Spy (${done}/${suspects.length})`;
+    }
+    if (chapter.missionType === 'boss' && boss) {
+      return `⚔️ Defeat ${boss.name} (${boss.hp}/${boss.maxHp} HP) — [F] Pulse / Stomp / [E] Pylons`;
+    }
+    return `✨ Explore ${chapter.name}`;
   }
 
   function updateHUD() {
-    heartsEl.textContent = '❤️'.repeat(Math.max(0, player.hearts)) + '🖤'.repeat(Math.max(0, 4 - player.hearts));
+    const maxH = player.maxHearts || 4;
+    heartsEl.textContent = '❤️'.repeat(Math.max(0, player.hearts)) + '🖤'.repeat(Math.max(0, maxH - player.hearts));
     eraEl.textContent = `${chapter.chapterLabel} · ${chapter.name} (${chapter.year})`;
     missionEl.textContent = getMissionText();
     scoreEl.textContent = String(Math.floor(save.score));
@@ -1237,7 +1270,7 @@ export function createBirdRunnerGame({ audio = null } = {}) {
   function loadChapter(idx) {
     chapter = CHRONO_CHAPTERS[Math.max(0, Math.min(CHRONO_CHAPTERS.length - 1, idx))];
     save.currentChapter = chapter.index;
-    if (chapter.index >= 4) save.aetherGlide = true;
+    if (chapter.index >= 3) save.aetherGlide = true;
     persistSave();
 
     if (audio?.setEra) audio.setEra(chapter.eraAudio);
@@ -1253,17 +1286,45 @@ export function createBirdRunnerGame({ audio = null } = {}) {
     player.facing = 1;
     player.onGround = true;
     player.jumps = 0;
+    player.maxHearts = 4;
     player.hearts = 4;
     player.invuln = 0;
+    player.pulseCd = 0;
+    player.rapidPulse = false;
+    player.carryingTorch = false;
     resetScarf();
 
     cameraX = 0;
-    items = chapter.items.map((it) => ({ ...it, collected: false }));
-    hazards = chapter.hazards.map((hz) => ({
+    braziers = (chapter.braziers || []).map((b) => ({ ...b, lit: false }));
+    suspects = (chapter.suspects || []).map((s) => ({ ...s, resolved: false }));
+    pylons = (chapter.bossConfig?.pylons || []).map((p) => ({ ...p, cooldown: 0 }));
+    boss = chapter.bossConfig
+      ? {
+          ...chapter.bossConfig,
+          hp: chapter.bossConfig.maxHp,
+          x: chapter.bossConfig.spawnX,
+          y: chapter.bossConfig.spawnY,
+          vx: -95,
+          vy: 0,
+          facing: -1,
+          active: false,
+          defeated: false,
+          hitFlash: 0,
+          stunTimer: 0,
+          attackCd: 1.5,
+          swoopTimer: 0,
+          phaseTriggered: 1
+        }
+      : null;
+
+    projectiles = [];
+    laserBeams = [];
+    hazards = (chapter.hazards || []).map((hz) => ({
       ...hz,
       curX: hz.x,
       curY: hz.y || hz.baseY || GROUND_Y - 20,
-      dir: 1
+      dir: 1,
+      dead: false
     }));
 
     // Bonus golden Chrono-Motes along platforms for joyful traversal
@@ -1624,13 +1685,173 @@ export function createBirdRunnerGame({ audio = null } = {}) {
   }
 
   // ==========================================================================
-  // NPC, SHRINE & PORTAL INTERACTIONS
+  // COMBAT, BOSS AI, BRAZIERS, STASIS MYSTERY & INTERACTIONS
   // ==========================================================================
+  function fireChronoPulse() {
+    if (mode !== 'play' || player.pulseCd > 0) return;
+    player.pulseCd = player.rapidPulse ? 0.2 : 0.36;
+    const col = player.rapidPulse ? '#FFC857' : '#00F5D4';
+    projectiles.push({
+      from: 'player',
+      x: player.x + player.facing * 20,
+      y: player.y - 4,
+      vx: player.facing * 540,
+      vy: 0,
+      r: 8.5,
+      color: col,
+      life: 1.4
+    });
+    spawnParticles(player.x + player.facing * 18, player.y - 4, col, 6, 90);
+    if (audio?.playClick) audio.playClick();
+  }
+
+  function igniteBrazier(br) {
+    if (br.lit) return;
+    br.lit = true;
+    save.score += 120;
+    persistSave();
+    spawnParticles(br.x, br.y - 34, '#FF7B3A', 22, 190);
+    spawnParticles(br.x, br.y - 34, '#FFE066', 14, 150);
+    const litCount = braziers.filter((b) => b.lit).length;
+    if (litCount >= braziers.length) {
+      questStage = 'activate_shrine';
+      addFloatText(br.x, br.y - 68, '🔥 ALL BRAZIERS LIT! Return to Ignis!', '#00F5D4');
+      if (audio?.playEggFound) audio.playEggFound();
+    } else {
+      if (questStage === 'talk_npc') questStage = 'mission_active';
+      addFloatText(br.x, br.y - 60, `🔥 Brazier Lit (${litCount}/${braziers.length}) +120`, '#FFC857');
+      if (audio?.playQuizCorrect) audio.playQuizCorrect();
+    }
+    updateHUD();
+  }
+
+  function interrogateSuspect(sus) {
+    if (sus.resolved) return;
+    openDialogue([{ speaker: sus.name, text: sus.prompt }], {
+      choices: sus.options.map((opt) => ({
+        label: opt.label,
+        onSelect: () => {
+          if (opt.correct) {
+            sus.resolved = true;
+            save.score += 150;
+            persistSave();
+            spawnParticles(sus.x, sus.y - 26, sus.isSpy ? '#9B5CFF' : '#00F5D4', 24, 200);
+            if (audio?.playEggFound) audio.playEggFound();
+            openDialogue([{ speaker: sus.name, text: opt.reply }], {
+              onFinish: () => {
+                const doneCount = suspects.filter((s) => s.resolved).length;
+                if (doneCount >= suspects.length) {
+                  questStage = 'activate_shrine';
+                  addFloatText(player.x, player.y - 48, '🕵️ CULT SPY UNMASKED! Return to Owl-crates!', '#00F5D4');
+                } else {
+                  if (questStage === 'talk_npc') questStage = 'mission_active';
+                  addFloatText(player.x, player.y - 48, sus.isSpy ? '🕵️ SPY UNMASKED! +150' : `✓ ${sus.name} Freed! +150`, '#FFC857');
+                }
+                updateHUD();
+              }
+            });
+          } else {
+            if (audio?.playQuizWrong) audio.playQuizWrong();
+            openDialogue([{ speaker: sus.name, text: opt.reply }], {
+              onFinish: () => interrogateSuspect(sus)
+            });
+          }
+        }
+      }))
+    });
+  }
+
+  function damageBoss(dmg = 1, label = '⚡ DIRECT HIT!') {
+    if (!boss || boss.defeated || !boss.active) return;
+    boss.hp = Math.max(0, boss.hp - dmg);
+    boss.hitFlash = 0.28;
+    shakeTimer = reducedMotion ? 0 : 0.22;
+    spawnParticles(boss.x, boss.y, '#FFC857', 18, 210);
+    spawnParticles(boss.x, boss.y, boss.color, 14, 180);
+    addFloatText(boss.x, boss.y - 46, `${label} -${dmg}`, '#FFC857');
+    if (audio?.playQuizCorrect) audio.playQuizCorrect();
+
+    // Lord Temporis 3-Phase Finale Escalation & Historical Ally Reinforcements!
+    if (boss.isFinalBoss) {
+      if (boss.hp <= 6 && boss.phaseTriggered < 2) {
+        boss.phaseTriggered = 2;
+        player.hearts = Math.min(player.maxHearts, player.hearts + 2);
+        bannerText = '🔥 PHASE II: IGNIS & NEFER-CHEEP HEAL YOU (+2 ❤️)!';
+        bannerTimer = 3.2;
+        if (audio?.playEggFound) audio.playEggFound();
+      } else if (boss.hp <= 3 && boss.phaseTriggered < 3) {
+        boss.phaseTriggered = 3;
+        player.rapidPulse = true;
+        player.hearts = Math.min(player.maxHearts, player.hearts + 2);
+        bannerText = '🌟 PHASE III: ALL OF HISTORY STRIKES BACK — HYPER PULSE!';
+        bannerTimer = 3.5;
+        if (audio?.playEggFound) audio.playEggFound();
+      }
+    }
+
+    if (boss.hp <= 0) {
+      boss.defeated = true;
+      boss.active = false;
+      projectiles = [];
+      save.score += 400;
+      persistSave();
+      spawnParticles(boss.x, boss.y, '#00F5D4', 36, 260);
+      spawnParticles(boss.x, boss.y, '#FFC857', 30, 240);
+      if (audio?.playEggFound) audio.playEggFound();
+      openDialogue([{ speaker: boss.name, text: boss.defeatLine }], {
+        onFinish: () => {
+          finishShrineDelivery();
+        }
+      });
+    }
+    updateHUD();
+  }
+
+  function activatePylon(py) {
+    if (!py || py.cooldown > 0 || !boss || boss.defeated) return;
+    py.cooldown = 5.5;
+    if (!boss.active) boss.active = true;
+    const beamColor = py.kind === 'solarMirror' ? '#FFC857' : py.kind === 'teslaSwitch' ? '#00F5D4' : '#FF5E7E';
+    laserBeams.push({
+      x1: py.x,
+      y1: py.y - 44,
+      x2: boss.x,
+      y2: boss.y,
+      color: beamColor,
+      life: 0.45
+    });
+    boss.stunTimer = 2.2;
+    damageBoss(1, py.kind === 'allyBeacon' ? '🌟 HISTORY STRIKE!' : '⚡ PYLON BEAM!');
+  }
+
   function getNearbyInteraction() {
     if (mode !== 'play') return null;
     const npcDist = Math.abs(player.x - chapter.npc.x);
     const shrineDist = Math.abs(player.x - chapter.shrineMeta.x);
     const portalDist = Math.abs(player.x - chapter.portalX);
+
+    // 1. Active Boss Arena Tactical Pylons
+    if (boss && !boss.defeated) {
+      for (const py of pylons) {
+        if (py.cooldown <= 0 && Math.hypot(player.x - py.x, player.y - (py.y - 24)) < 68) {
+          return { type: 'pylon', target: py, x: py.x, y: py.y - 76, label: `⚡ [E] ${py.label}` };
+        }
+      }
+    }
+
+    // 2. Unlit Signal Braziers (Chapter I)
+    for (const br of braziers) {
+      if (!br.lit && Math.hypot(player.x - br.x, player.y - (br.y - 20)) < 64) {
+        return { type: 'brazier', target: br, x: br.x, y: br.y - 68, label: `🔥 [E] Ignite ${br.label}` };
+      }
+    }
+
+    // 3. Stasis-Trapped Scholars / Spy (Chapter III)
+    for (const sus of suspects) {
+      if (!sus.resolved && Math.hypot(player.x - sus.x, player.y - (sus.y - 24)) < 72) {
+        return { type: 'suspect', target: sus, x: sus.x, y: sus.y - 84, label: `🕵️ [E] Interrogate ${sus.name}` };
+      }
+    }
 
     if (questStage === 'enter_portal' && portalDist < 78) {
       return {
@@ -1658,15 +1879,27 @@ export function createBirdRunnerGame({ audio = null } = {}) {
         label: `💬 [E] Talk to ${chapter.npc.name}`
       };
     }
-    if (shrineDist < 72 && questStage === 'collect') {
-      return {
-        type: 'shrine_hint',
-        x: chapter.shrineMeta.x,
-        y: GROUND_Y - 110,
-        label: `🔒 Need ${items.length - getCollectedCount()} more ${chapter.itemMeta.plural}`
-      };
-    }
     return null;
+  }
+
+  function applyAllyBlessing(action) {
+    questStage = 'mission_active';
+    if (chapter.missionType === 'braziers') player.carryingTorch = true;
+    if (action === 'buff_speed') {
+      player.rapidPulse = true;
+      addFloatText(player.x, player.y - 46, '⚡ RAPID CHRONO-PULSE ARMED!', '#FFC857');
+    } else if (action === 'buff_hearts') {
+      const bonus = chapter.index === 5 ? 3 : 2;
+      player.maxHearts = 4 + bonus;
+      player.hearts = player.maxHearts;
+      addFloatText(player.x, player.y - 46, `❤️ +${bonus} BONUS HEARTS!`, '#FF5E7E');
+    } else {
+      addFloatText(player.x, player.y - 46, '📜 MISSION STARTED! +50', '#00F5D4');
+    }
+    save.score += 50;
+    persistSave();
+    if (audio?.playQuizCorrect) audio.playQuizCorrect();
+    updateHUD();
   }
 
   function triggerInteraction() {
@@ -1682,75 +1915,40 @@ export function createBirdRunnerGame({ audio = null } = {}) {
     const inter = getNearbyInteraction();
     if (!inter) return;
 
-    if (inter.type === 'npc') {
+    if (inter.type === 'pylon') {
+      activatePylon(inter.target);
+    } else if (inter.type === 'brazier') {
+      igniteBrazier(inter.target);
+    } else if (inter.type === 'suspect') {
+      interrogateSuspect(inter.target);
+    } else if (inter.type === 'npc') {
       const d = chapter.npc.dialogues;
       if (questStage === 'talk_npc') {
         const buildChoices = () => d.choices.map((c) => ({
           label: c.label,
           onSelect: () => {
-            if (c.action === 'lore') {
-              openDialogue(d.loreReply, {
-                onFinish: () => {
-                  questStage = 'collect';
-                  save.score += 50;
-                  persistSave();
-                  addFloatText(player.x, player.y - 44, '📜 MISSION STARTED! +50', '#00F5D4');
-                  if (audio?.playQuizCorrect) audio.playQuizCorrect();
-                  updateHUD();
-                }
-              });
+            const reply = d.buffReplies?.[c.action];
+            if (reply) {
+              openDialogue(reply, { onFinish: () => applyAllyBlessing(c.action) });
             } else {
               closeDialogue();
-              questStage = 'collect';
-              save.score += 50;
-              persistSave();
-              addFloatText(player.x, player.y - 44, '📜 MISSION STARTED! +50', '#00F5D4');
-              if (audio?.playQuizCorrect) audio.playQuizCorrect();
-              updateHUD();
+              applyAllyBlessing(c.action);
             }
           }
         }));
         openDialogue(d.intro, { choices: buildChoices() });
-      } else if (questStage === 'collect') {
+      } else if (questStage === 'mission_active') {
         openDialogue(d.active);
       } else if (questStage === 'activate_shrine') {
-        completeShrineMission();
+        finishShrineDelivery();
       } else {
         openDialogue(d.after);
       }
     } else if (inter.type === 'shrine') {
-      completeShrineMission();
-    } else if (inter.type === 'shrine_hint') {
-      addFloatText(chapter.shrineMeta.x, GROUND_Y - 88, `Collect all 3 ${chapter.itemMeta.plural} first!`, '#FFC857');
+      finishShrineDelivery();
     } else if (inter.type === 'portal') {
       enterTemporalRift();
     }
-  }
-
-  function completeShrineMission() {
-    // Special interactive Riddle check in Chapter III (Owl-crates)!
-    if (chapter.npc.riddle && !chapter._riddleSolved) {
-      const r = chapter.npc.riddle;
-      openDialogue([{ speaker: chapter.npc.name, text: r.prompt }], {
-        choices: r.options.map((opt) => ({
-          label: opt.label,
-          onSelect: () => {
-            if (opt.correct) {
-              chapter._riddleSolved = true;
-              if (audio?.playEggFound) audio.playEggFound();
-              finishShrineDelivery();
-            } else {
-              if (audio?.playQuizWrong) audio.playQuizWrong();
-              openDialogue([{ speaker: chapter.npc.name, text: opt.quip }], {
-                onFinish: () => completeShrineMission()
-              });
-            }
-          }
-        }))
-      });
-      return;
-    }
-    finishShrineDelivery();
   }
 
   function finishShrineDelivery() {
@@ -1846,12 +2044,13 @@ export function createBirdRunnerGame({ audio = null } = {}) {
     if (audio?.playQuizWrong) audio.playQuizWrong();
 
     if (player.hearts <= 0) {
-      // Forgiving checkpoint respawn beside NPC camp (keep collected artifacts!)
-      player.hearts = 4;
+      // Forgiving checkpoint respawn beside NPC camp (keep progress!)
+      player.hearts = player.maxHearts || 4;
       player.x = 240;
       player.y = GROUND_Y - 26;
       player.vx = 0;
       player.vy = 0;
+      projectiles = [];
       resetScarf();
       addFloatText(player.x, player.y - 44, '🛡️ Respawned at Camp!', '#4DC7EB');
     }
@@ -1900,10 +2099,16 @@ export function createBirdRunnerGame({ audio = null } = {}) {
 
     // Update world timers
     if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
+    if (player.pulseCd > 0) player.pulseCd = Math.max(0, player.pulseCd - dt);
     if (player.jetBurstTimer > 0) player.jetBurstTimer = Math.max(0, player.jetBurstTimer - dt);
     if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
     if (bannerTimer > 0) bannerTimer = Math.max(0, bannerTimer - dt);
     if (shrineLaunchAnim > 0) shrineLaunchAnim += dt;
+    for (const py of pylons) if (py.cooldown > 0) py.cooldown = Math.max(0, py.cooldown - dt);
+    for (let i = laserBeams.length - 1; i >= 0; i--) {
+      laserBeams[i].life -= dt;
+      if (laserBeams[i].life <= 0) laserBeams.splice(i, 1);
+    }
 
     if (mode === 'play') {
       // Horizontal movement with crisp acceleration
@@ -1955,27 +2160,113 @@ export function createBirdRunnerGame({ audio = null } = {}) {
         player.coyote = Math.max(0, player.coyote - dt);
       }
 
-      // Collect Primary Mission Artifacts
-      for (const it of items) {
-        if (it.collected) continue;
-        if (Math.hypot(player.x - it.x, player.y - it.y) < 34) {
-          it.collected = true;
-          save.score += 100;
-          persistSave();
-          spawnParticles(it.x, it.y, chapter.itemMeta.color, 18, 170);
-          const got = getCollectedCount();
-          if (got >= items.length) {
-            if (questStage === 'talk_npc' || questStage === 'collect') {
-              questStage = 'activate_shrine';
-            }
-            addFloatText(it.x, it.y - 18, `ALL 3 ${chapter.itemMeta.plural.toUpperCase()}! Return to ${chapter.npc.name}!`, '#00F5D4');
-            if (audio?.playEggFound) audio.playEggFound();
-          } else {
-            if (questStage === 'talk_npc') questStage = 'collect';
-            addFloatText(it.x, it.y - 18, `${chapter.itemMeta.name} (${got}/${items.length}) +100`, '#FFC857');
-            if (audio?.playQuizCorrect) audio.playQuizCorrect();
-          }
+      // Auto-ignite Signal Braziers on touch (Chapter I Torch Relay)
+      for (const br of braziers) {
+        if (!br.lit && Math.hypot(player.x - br.x, player.y - (br.y - 24)) < 42) {
+          igniteBrazier(br);
+        }
+      }
+
+      // Boss Activation & Multi-Phase AI!
+      if (boss && !boss.defeated) {
+        if (!boss.active && player.x > boss.arenaMinX - 40) {
+          boss.active = true;
+          if (questStage === 'talk_npc') questStage = 'mission_active';
+          bannerText = `⚔️ ${boss.name}: ${boss.taunt}`;
+          bannerTimer = 3.8;
+          if (audio?.playTimelineGlitch) audio.playTimelineGlitch();
           updateHUD();
+        }
+        if (boss.active) {
+          if (boss.hitFlash > 0) boss.hitFlash = Math.max(0, boss.hitFlash - dt);
+          boss.facing = player.x < boss.x ? -1 : 1;
+
+          if (boss.stunTimer > 0) {
+            boss.stunTimer = Math.max(0, boss.stunTimer - dt);
+            boss.y += (GROUND_Y - 72 - boss.y) * Math.min(1, dt * 4);
+          } else {
+            const enraged = boss.hp <= Math.ceil(boss.maxHp / 2);
+            const moveSpd = (boss.isFinalBoss ? 145 : 115) * (enraged ? 1.25 : 1);
+            boss.x += boss.vx * (enraged ? 1.2 : 1) * dt;
+            if (boss.x < boss.arenaMinX + 45) { boss.x = boss.arenaMinX + 45; boss.vx = Math.abs(moveSpd); }
+            if (boss.x > boss.arenaMaxX - 45) { boss.x = boss.arenaMaxX - 45; boss.vx = -Math.abs(moveSpd); }
+            boss.y = boss.spawnY + Math.sin(t * (enraged ? 3.2 : 2.1)) * 46;
+
+            // Boss Projectile Volleys
+            boss.attackCd -= dt;
+            if (boss.attackCd <= 0) {
+              const dx = player.x - boss.x;
+              const dy = player.y - boss.y;
+              const d = Math.hypot(dx, dy) || 1;
+              const spd = enraged ? 310 : 250;
+              const spread = boss.isFinalBoss && boss.hp <= 4 ? [-0.26, 0, 0.26] : (enraged ? [-0.18, 0.18] : [0]);
+              const baseAng = Math.atan2(dy, dx);
+              for (const off of spread) {
+                projectiles.push({
+                  from: 'boss',
+                  x: boss.x,
+                  y: boss.y + 8,
+                  vx: Math.cos(baseAng + off) * spd,
+                  vy: Math.sin(baseAng + off) * spd,
+                  r: 9,
+                  color: boss.accent || '#FF4D79',
+                  life: 2.6
+                });
+              }
+              boss.attackCd = enraged ? 1.35 : 1.85;
+            }
+          }
+
+          // Mario-style Jump-Stomp on Boss's head OR body collision!
+          const bDist = Math.hypot(player.x - boss.x, player.y - boss.y);
+          if (bDist < 48) {
+            if (player.vy > 0 && player.y < boss.y - 10) {
+              player.vy = -490;
+              player.jumps = 1;
+              boss.stunTimer = Math.max(boss.stunTimer, 1.0);
+              damageBoss(1, '💥 HEAD STOMP!');
+            } else if (boss.stunTimer <= 0) {
+              hurtPlayer(player.x < boss.x ? -1 : 1);
+            }
+          }
+        }
+      }
+
+      // Update Projectiles (Player Chrono-Pulses & Boss Orbs)
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const pr = projectiles[i];
+        pr.life -= dt;
+        pr.x += pr.vx * dt;
+        pr.y += pr.vy * dt;
+        if (pr.life <= 0 || pr.y > GROUND_Y + 8) {
+          projectiles.splice(i, 1);
+          continue;
+        }
+        if (pr.from === 'player') {
+          let hit = false;
+          if (boss && boss.active && !boss.defeated && Math.hypot(pr.x - boss.x, pr.y - boss.y) < 42) {
+            damageBoss(1, '⚡ CHRONO-PULSE!');
+            hit = true;
+          }
+          if (!hit) {
+            for (const hz of hazards) {
+              if (!hz.dead && hz.destructible && Math.hypot(pr.x - hz.curX, pr.y - hz.curY) < 28) {
+                hz.dead = true;
+                save.score += 60;
+                spawnParticles(hz.curX, hz.curY, '#00F5D4', 16, 170);
+                addFloatText(hz.curX, hz.curY - 18, '💥 DRONE DESTROYED +60', '#00F5D4');
+                if (audio?.playQuizCorrect) audio.playQuizCorrect();
+                hit = true;
+                break;
+              }
+            }
+          }
+          if (hit) projectiles.splice(i, 1);
+        } else if (pr.from === 'boss') {
+          if (Math.hypot(pr.x - player.x, pr.y - player.y) < 25) {
+            hurtPlayer(player.x < pr.x ? -1 : 1);
+            projectiles.splice(i, 1);
+          }
         }
       }
 
@@ -1994,6 +2285,7 @@ export function createBirdRunnerGame({ audio = null } = {}) {
 
       // Update & Check Hazards
       for (const hz of hazards) {
+        if (hz.dead) continue;
         if (hz.kind === 'patrol') {
           hz.curX += hz.dir * hz.spd * dt;
           if (hz.curX > hz.maxX) { hz.curX = hz.maxX; hz.dir = -1; }
@@ -2066,11 +2358,40 @@ export function createBirdRunnerGame({ audio = null } = {}) {
       ctx.fill();
     }
 
-    // Primary Mission Artifacts
-    items.forEach((it) => drawMissionItem(it, cameraX, t));
+    // Chapter I: Signal Braziers + fading purple Cult Chrono-Fog
+    braziers.forEach((br) => drawBrazier(ctx, br, cameraX, t, W));
+    if (chapter.missionType === 'braziers') {
+      const unlitRatio = braziers.filter((b) => !b.lit).length / Math.max(1, braziers.length);
+      if (unlitRatio > 0) {
+        ctx.fillStyle = `rgba(124, 58, 237, ${unlitRatio * 0.14})`;
+        ctx.fillRect(0, 0, W, GROUND_Y);
+      }
+    }
 
-    // Hazards
-    hazards.forEach((hz) => drawHazardEntity(hz, cameraX, t));
+    // Chapter III: Stasis-Trapped Scholars & Cult Spy
+    suspects.forEach((sus) => drawStasisSuspect(ctx, sus, cameraX, t, W, drawDetailedBird));
+
+    // Boss Arena Tactical Pylons & Laser Beams
+    pylons.forEach((py) => drawArenaPylon(ctx, py, cameraX, t, W));
+    for (const lb of laserBeams) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, lb.life * 2.5);
+      ctx.strokeStyle = lb.color;
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(lb.x1 - cameraX, lb.y1); ctx.lineTo(lb.x2 - cameraX, lb.y2); ctx.stroke();
+      ctx.strokeStyle = '#FFF7DC';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Hazards (skip destroyed Cult drones)
+    hazards.forEach((hz) => { if (!hz.dead) drawHazardEntity(hz, cameraX, t); });
+
+    // Boss Character & Projectiles
+    if (boss && !boss.defeated) drawBossEntity(ctx, boss, cameraX, t, W);
+    projectiles.forEach((pr) => drawProjectile(ctx, pr, cameraX, W));
 
     // Side Character NPC
     const npcScreenX = chapter.npc.x - cameraX;
@@ -2119,6 +2440,18 @@ export function createBirdRunnerGame({ audio = null } = {}) {
       hurtFlash: player.invuln > 0,
       scarfNodes: screenScarf
     });
+
+    // Live Floating Ember Torch beside Pip during Chapter I Torch Relay!
+    if (player.carryingTorch && chapter.missionType === 'braziers') {
+      const tx = player.x - cameraX + player.facing * 24;
+      const ty = player.y - 12 + Math.sin(t * 10) * 3;
+      const tg = ctx.createRadialGradient(tx, ty, 2, tx, ty, 22);
+      tg.addColorStop(0, '#FFF7DC');
+      tg.addColorStop(0.5, 'rgba(255, 123, 58, 0.8)');
+      tg.addColorStop(1, 'rgba(255, 123, 58, 0)');
+      ctx.fillStyle = tg;
+      ctx.beginPath(); ctx.arc(tx, ty, 22, 0, Math.PI * 2); ctx.fill();
+    }
 
     // Ambient era atmospheric motes
     ctx.fillStyle = `${chapter.palette.mote}55`;
@@ -2188,9 +2521,17 @@ export function createBirdRunnerGame({ audio = null } = {}) {
     if (mode === 'play') {
       let targetX = chapter.npc.x;
       let targetName = chapter.npc.name;
-      if (questStage === 'collect') {
-        const nextIt = items.find((i) => !i.collected);
-        if (nextIt) { targetX = nextIt.x; targetName = chapter.itemMeta.name; }
+      if (questStage === 'mission_active') {
+        if (chapter.missionType === 'braziers') {
+          const nextBr = braziers.find((b) => !b.lit);
+          if (nextBr) { targetX = nextBr.x; targetName = nextBr.label; }
+        } else if (chapter.missionType === 'mystery') {
+          const nextSus = suspects.find((s) => !s.resolved);
+          if (nextSus) { targetX = nextSus.x; targetName = nextSus.name; }
+        } else if (boss && !boss.defeated) {
+          targetX = boss.x;
+          targetName = `⚔️ ${boss.name}`;
+        }
       } else if (questStage === 'activate_shrine') {
         targetX = chapter.shrineMeta.x;
         targetName = chapter.shrineMeta.name;
@@ -2214,17 +2555,23 @@ export function createBirdRunnerGame({ audio = null } = {}) {
       }
     }
 
+    // Boss Health Bar HUD (when fighting Cult Lieutenants or Lord Temporis!)
+    if (boss && boss.active && !boss.defeated) {
+      drawBossHud(ctx, boss, W);
+    }
+
     // Chapter Title Banner
     if (bannerTimer > 0) {
       ctx.globalAlpha = Math.min(1, bannerTimer * 1.3);
-      ctx.fillStyle = 'rgba(9, 15, 40, 0.88)';
+      const bY = boss && boss.active ? 66 : 18;
+      ctx.fillStyle = 'rgba(9, 15, 40, 0.9)';
       ctx.beginPath();
-      ctx.roundRect(W / 2 - 230, 18, 460, 38, 19);
+      ctx.roundRect(W / 2 - 270, bY, 540, 36, 18);
       ctx.fill();
       ctx.fillStyle = '#FFF7DC';
-      ctx.font = 'bold 14.5px Fredoka, sans-serif';
+      ctx.font = 'bold 13.5px Fredoka, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(bannerText, W / 2, 42);
+      ctx.fillText(bannerText, W / 2, bY + 23);
       ctx.globalAlpha = 1;
     }
 
@@ -2256,6 +2603,10 @@ export function createBirdRunnerGame({ audio = null } = {}) {
   bindHoldButton(modal.querySelector('#kz-btn-left'), 'left');
   bindHoldButton(modal.querySelector('#kz-btn-right'), 'right');
   bindHoldButton(modal.querySelector('#kz-btn-jump'), 'jumpHeld');
+  modal.querySelector('#kz-btn-pulse').addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    fireChronoPulse();
+  });
   actBtn.addEventListener('click', triggerInteraction);
 
   canvas.addEventListener('pointerdown', (e) => {
@@ -2305,6 +2656,10 @@ export function createBirdRunnerGame({ audio = null } = {}) {
       e.preventDefault();
       if (!e.repeat) jumpPress();
       keys.jumpHeld = true;
+    }
+    if ((e.key === 'f' || e.key === 'F') && !e.repeat) {
+      e.preventDefault();
+      fireChronoPulse();
     }
     if ((e.key === 'e' || e.key === 'E' || e.key === 'Enter') && !e.repeat) {
       e.preventDefault();
