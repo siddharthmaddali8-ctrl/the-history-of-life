@@ -35,7 +35,7 @@ import { createCinematicMovieMode } from './movie-mode.js?v=1';
 import { createCustomMilestoneComposer, loadInitialCustomMilestone } from './custom-milestone.js?v=2';
 import { createBirdRunnerGame } from './bird-runner.js?v=2';
 import { createHistoryGroupChat } from './history-chat.js?v=1';
-import { createFirebaseAuthSync } from './auth-sync.js?v=1';
+import { createFirebaseAuthSync } from './auth-sync.js?v=2';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
 const EGGS_STORAGE_KEY = 'history_of_life_eggs_v1';
