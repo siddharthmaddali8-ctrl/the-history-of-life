@@ -2,7 +2,7 @@
 // 100% outlineless flat-vector aesthetic with directional cel-shading, multi-stop gradients,
 // atmospheric depth haze, additive radial blooms, and subtle cached film grain.
 
-import { CHRONO_CHAPTERS } from './chrono-quest-data.js?v=1';
+import { CHRONO_CHAPTERS } from './chrono-quest-data.js?v=2';
 
 let grainPattern = null;
 function getGrainPattern(ctx) {
@@ -1408,5 +1408,505 @@ export function drawWorldHazard(ctx, hz, camX, t, W, GROUND_Y) {
     ctx.stroke();
   }
 
+  ctx.restore();
+}
+
+// ============================================================================
+// KURZGESAGT BOSS CHARACTERS (4 BESPOKE OUTLINELESS CEL-SHADED BOSSES)
+// ============================================================================
+export function drawBossEntity(ctx, boss, camX, t, W) {
+  if (!boss || boss.defeated) return;
+  const sx = boss.x - camX;
+  const sy = boss.y;
+  if (sx < -160 || sx > W + 160) return;
+
+  ctx.save();
+  ctx.translate(sx, sy);
+
+  // Flash bright when hit
+  if (boss.hitFlash > 0 && Math.floor(t * 28) % 2 === 0) {
+    ctx.globalAlpha = 0.72;
+  }
+
+  // Boss ominous radial aura (turns golden-cyan when stunned!)
+  const auraR = boss.id === 'temporis' ? 88 : 66;
+  const aura = ctx.createRadialGradient(0, 0, 12, 0, 0, auraR);
+  if (boss.stunTimer > 0) {
+    aura.addColorStop(0, 'rgba(255, 224, 102, 0.62)');
+    aura.addColorStop(1, 'rgba(255, 224, 102, 0)');
+  } else {
+    aura.addColorStop(0, `${boss.color}66`);
+    aura.addColorStop(0.6, `${boss.color}22`);
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+  }
+  ctx.fillStyle = aura;
+  ctx.beginPath();
+  ctx.arc(0, 0, auraR, 0, Math.PI * 2);
+  ctx.fill();
+
+  const facing = boss.facing || -1;
+  ctx.scale(facing, 1);
+
+  if (boss.id === 'anubis') {
+    // 1. ANUBIS-CLAW: Obsidian & Gold Jackal-Masked Cult Siphon-Lord
+    // Swirling desert-violet cloak
+    ctx.fillStyle = '#3C1466';
+    ctx.beginPath();
+    ctx.moveTo(-26, -8);
+    ctx.quadraticCurveTo(-48, 22 + Math.sin(t * 6) * 5, -34, 44);
+    ctx.lineTo(24, 40);
+    ctx.lineTo(24, -8);
+    ctx.closePath();
+    ctx.fill();
+
+    // Tall pointed Anubis jackal ears
+    ctx.fillStyle = '#1D1838';
+    ctx.beginPath();
+    ctx.moveTo(-16, -24); ctx.lineTo(-22, -56); ctx.lineTo(-4, -28); ctx.closePath();
+    ctx.moveTo(4, -26); ctx.lineTo(14, -56); ctx.lineTo(18, -22); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath();
+    ctx.moveTo(-14, -27); ctx.lineTo(-18, -46); ctx.lineTo(-8, -29); ctx.closePath();
+    ctx.moveTo(7, -27); ctx.lineTo(13, -46); ctx.lineTo(15, -25); ctx.closePath();
+    ctx.fill();
+
+    // Sculpted obsidian-gold cel-shaded torso
+    ctx.fillStyle = '#1E1A3D';
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 28, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#352C6B';
+    ctx.beginPath();
+    ctx.ellipse(-6, -2, 18, 26, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Gold Pharaoh collar + Cracked Violet Hourglass Chest Sigil
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 26, 10, 0, 0.05, Math.PI - 0.05);
+    ctx.fill();
+    // Hourglass crystal
+    ctx.fillStyle = '#C77DFF';
+    ctx.beginPath();
+    ctx.moveTo(-8, 8); ctx.lineTo(8, 8); ctx.lineTo(0, 18); ctx.lineTo(8, 28); ctx.lineTo(-8, 28); ctx.lineTo(0, 18); ctx.closePath();
+    ctx.fill();
+
+    // Glowing violet jackal eyes & gold beak-snout
+    ctx.fillStyle = '#FF5E7E';
+    ctx.beginPath();
+    ctx.ellipse(10, -10, 6.5, 4.2, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFF7DC';
+    ctx.beginPath();
+    ctx.arc(11.5, -10, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath();
+    ctx.moveTo(22, -8); ctx.lineTo(39, -2); ctx.lineTo(22, 6); ctx.closePath();
+    ctx.fill();
+
+    // Floating Golden Crook-Staff
+    ctx.strokeStyle = '#FFC857';
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(32, -26 + Math.sin(t * 5) * 4);
+    ctx.lineTo(32, 34 + Math.sin(t * 5) * 4);
+    ctx.stroke();
+    ctx.fillStyle = '#9B5CFF';
+    ctx.beginPath();
+    ctx.arc(32, -30 + Math.sin(t * 5) * 4, 8, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (boss.id === 'inquisitor') {
+    // 2. CLOCKWORK INQUISITOR: Winged Brass & Obsidian Renaissance Dreadnought Bird
+    const flap = Math.sin(t * 10) * 16;
+    // Giant articulated brass-gear wings
+    for (const dir of [-1, 1]) {
+      ctx.save();
+      ctx.scale(dir, 1);
+      ctx.fillStyle = '#B86B24';
+      ctx.beginPath();
+      ctx.moveTo(14, -4);
+      ctx.quadraticCurveTo(46, -34 - flap, 68, -8 - flap * 0.6);
+      ctx.lineTo(42, 16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#FFC857';
+      ctx.beginPath();
+      ctx.moveTo(16, -2);
+      ctx.quadraticCurveTo(42, -24 - flap, 58, -6 - flap * 0.6);
+      ctx.lineTo(34, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    // Armored obsidian-crimson hull
+    ctx.fillStyle = '#2A183B';
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 30, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#D93654';
+    ctx.beginPath();
+    ctx.ellipse(2, -2, 23, 27, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Spinning exposed golden mainspring gear on chest
+    ctx.save();
+    ctx.translate(2, 12);
+    ctx.rotate(t * 4.5);
+    ctx.fillStyle = '#FFC857';
+    for (let g = 0; g < 6; g++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.fillRect(-3.5, -15, 7, 30);
+    }
+    ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#00F5D4';
+    ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // Brass inquisitor helm + glowing crimson monocle-visor
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath();
+    ctx.arc(0, -20, 22, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = '#FFF7DC';
+    ctx.beginPath();
+    ctx.arc(10, -10, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FF3D68';
+    ctx.beginPath();
+    ctx.arc(11.5, -10, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath();
+    ctx.moveTo(22, -6); ctx.lineTo(38, 1); ctx.lineTo(22, 8); ctx.closePath();
+    ctx.fill();
+  } else if (boss.id === 'voltwraith') {
+    // 3. BARON VOLT-WRAITH: Electrified Victorian Cult Phantom in Tesla Exosuit
+    // Crackling copper shoulder coils
+    for (const dx of [-32, 32]) {
+      ctx.fillStyle = '#C9662B';
+      ctx.beginPath();
+      ctx.roundRect(dx - 7, -14, 14, 24, 5);
+      ctx.fill();
+      ctx.fillStyle = '#00F5D4';
+      ctx.beginPath();
+      ctx.arc(dx, -18, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Spectral iron-violet torso
+    ctx.fillStyle = '#1D294D';
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 28, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#334C8A';
+    ctx.beginPath();
+    ctx.ellipse(-5, 0, 20, 26, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Glowing cyan AC reactor core
+    ctx.fillStyle = '#00F5D4';
+    ctx.beginPath();
+    ctx.arc(4, 12, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFF7DC';
+    ctx.beginPath();
+    ctx.arc(4, 12, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    // Tall Tesla-Coil Victorian Top Hat!
+    ctx.fillStyle = '#14122B';
+    ctx.beginPath();
+    ctx.roundRect(-24, -28, 48, 6, 3);
+    ctx.roundRect(-16, -56, 32, 30, [5, 5, 0, 0]);
+    ctx.fill();
+    ctx.fillStyle = '#00F5D4';
+    ctx.fillRect(-16, -34, 32, 4);
+    ctx.beginPath();
+    ctx.arc(0, -60, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    // Glowing cyan visor eye + iron beak
+    ctx.fillStyle = '#00F5D4';
+    ctx.beginPath();
+    ctx.arc(10, -10, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FF9F5A';
+    ctx.beginPath();
+    ctx.moveTo(22, -6); ctx.lineTo(36, 1); ctx.lineTo(22, 8); ctx.closePath();
+    ctx.fill();
+  } else {
+    // 4. FINAL BOSS — LORD TEMPORIS, THE HOLLOW HOURGLASS!
+    const wingBeat = Math.sin(t * 7) * 14;
+    // 6 Seraphic Glowing Cosmic Time-Wings
+    for (let w = 0; w < 3; w++) {
+      const ang = -0.55 + w * 0.45;
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        ctx.rotate(ang + wingBeat * 0.012);
+        ctx.fillStyle = w === 1 ? '#FFC857' : '#7C4DFF';
+        ctx.beginPath();
+        ctx.ellipse(46, -4 + w * 8, 34, 9, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 247, 220, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(48, -6 + w * 8, 22, 4, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Cosmic Sovereign Cloak & Starry Void Body
+    ctx.fillStyle = '#18093B';
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 34, 42, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#4B1D9E';
+    ctx.beginPath();
+    ctx.ellipse(-6, 0, 24, 32, -0.08, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Giant Floating Cracked Golden Hourglass Crown above head!
+    ctx.save();
+    ctx.translate(0, -54 + Math.sin(t * 4) * 4);
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath();
+    ctx.roundRect(-16, -18, 32, 5, 2.5);
+    ctx.roundRect(-16, 13, 32, 5, 2.5);
+    ctx.fill();
+    ctx.fillStyle = '#00F5D4';
+    ctx.beginPath();
+    ctx.moveTo(-12, -13); ctx.lineTo(12, -13); ctx.lineTo(0, 0); ctx.lineTo(12, 13); ctx.lineTo(-12, 13); ctx.lineTo(0, 0); ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Golden Owl-Sovereign Mask & Glowing Twin Eyes
+    ctx.fillStyle = '#FFC857';
+    ctx.beginPath();
+    ctx.ellipse(4, -12, 22, 15, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#14082E';
+    ctx.beginPath();
+    ctx.ellipse(6, -12, 17, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FF3D68';
+    ctx.beginPath();
+    ctx.arc(0, -12, 4.5, 0, Math.PI * 2);
+    ctx.arc(14, -12, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFF7DC';
+    ctx.beginPath();
+    ctx.arc(1, -13, 1.8, 0, Math.PI * 2);
+    ctx.arc(15, -13, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Swirling Golden Chrono-Scythe in front
+    ctx.strokeStyle = '#FFC857';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.arc(36, 4, 24, -Math.PI * 0.7, Math.PI * 0.55);
+    ctx.stroke();
+  }
+
+  // Stunned spinning stars around Boss's head when vulnerable!
+  if (boss.stunTimer > 0) {
+    ctx.fillStyle = '#FFE066';
+    for (let s = 0; s < 3; s++) {
+      const a = t * 7 + s * (Math.PI * 2 / 3);
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * 26, -42 + Math.sin(a) * 7, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.restore();
+}
+
+export function drawBossHud(ctx, boss, W) {
+  if (!boss || !boss.active || boss.defeated) return;
+  const barW = 420;
+  const x = W / 2 - barW / 2;
+  const y = 16;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(8, 12, 34, 0.88)';
+  ctx.beginPath();
+  ctx.roundRect(x - 16, y - 6, barW + 32, 46, 16);
+  ctx.fill();
+  ctx.strokeStyle = `${boss.accent}88`;
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  const phaseTag = boss.isFinalBoss
+    ? (boss.hp <= 3 ? ' · PHASE III: HISTORY OVERDRIVE' : boss.hp <= 6 ? ' · PHASE II: ECHOES AWAKEN' : ' · PHASE I')
+    : (boss.hp <= Math.ceil(boss.maxHp / 2) ? ' · ENRAGED' : '');
+
+  ctx.fillStyle = '#FFF7DC';
+  ctx.font = 'bold 12px Fredoka, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`⚔️ ${boss.name} — ${boss.title}${phaseTag}`, x, y + 10);
+
+  // Health bar track
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.beginPath();
+  ctx.roundRect(x, y + 17, barW, 13, 6.5);
+  ctx.fill();
+
+  const ratio = Math.max(0, boss.hp / boss.maxHp);
+  const hpGrad = ctx.createLinearGradient(x, 0, x + barW, 0);
+  hpGrad.addColorStop(0, '#FF3D68');
+  hpGrad.addColorStop(0.55, '#FF8F4A');
+  hpGrad.addColorStop(1, '#FFC857');
+  ctx.fillStyle = hpGrad;
+  ctx.beginPath();
+  ctx.roundRect(x, y + 17, barW * ratio, 13, 6.5);
+  ctx.fill();
+
+  // HP segments
+  ctx.fillStyle = 'rgba(8, 12, 34, 0.45)';
+  for (let i = 1; i < boss.maxHp; i++) {
+    ctx.fillRect(x + (barW / boss.maxHp) * i - 1, y + 17, 2, 13);
+  }
+  ctx.restore();
+}
+
+// ============================================================================
+// INTERACTIVE MISSION PROPS: BRAZIERS, STASIS SCHOLARS, PYLONS & PROJECTILES
+// ============================================================================
+export function drawBrazier(ctx, br, camX, t, W) {
+  const sx = br.x - camX;
+  if (sx < -60 || sx > W + 60) return;
+  const sy = br.y;
+
+  ctx.save();
+  // Carved basalt bowl pedestal
+  ctx.fillStyle = '#3B1A2D';
+  ctx.beginPath();
+  ctx.roundRect(sx - 16, sy - 22, 32, 22, [4, 4, 8, 8]);
+  ctx.fill();
+  ctx.fillStyle = '#5E2B42';
+  ctx.beginPath();
+  ctx.roundRect(sx - 20, sy - 28, 40, 9, 4);
+  ctx.fill();
+
+  if (br.lit) {
+    const fl = Math.sin(t * 16 + br.x) * 4;
+    const fg = ctx.createRadialGradient(sx, sy - 42, 4, sx, sy - 42, 46);
+    fg.addColorStop(0, 'rgba(255, 224, 102, 0.72)');
+    fg.addColorStop(1, 'rgba(255, 107, 43, 0)');
+    ctx.fillStyle = fg;
+    ctx.beginPath(); ctx.arc(sx, sy - 42, 46, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#FF5E36';
+    ctx.beginPath();
+    ctx.moveTo(sx - 14, sy - 26); ctx.quadraticCurveTo(sx, sy - 66 - fl, sx + 14, sy - 26); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#FFE066';
+    ctx.beginPath();
+    ctx.moveTo(sx - 8, sy - 26); ctx.quadraticCurveTo(sx, sy - 48 + fl * 0.5, sx + 8, sy - 26); ctx.closePath();
+    ctx.fill();
+  } else {
+    // Purple Cult frost crystal sealing unlit brazier
+    ctx.fillStyle = 'rgba(155, 92, 255, 0.65)';
+    ctx.beginPath();
+    ctx.arc(sx, sy - 34, 10 + Math.sin(t * 5) * 1.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+export function drawStasisSuspect(ctx, sus, camX, t, W, drawDetailedBird) {
+  const sx = sus.x - camX;
+  if (sx < -80 || sx > W + 80) return;
+  const sy = sus.y - 24;
+
+  if (sus.resolved && sus.isSpy) return; // Cult spy fled in a puff of smoke!
+
+  drawDetailedBird(ctx, {
+    x: sx,
+    y: sy,
+    scale: 1.0,
+    facing: -1,
+    t: sus.resolved ? t : 0, // Frozen in time until interrogated!
+    onGround: true,
+    isHero: false,
+    colors: sus.colors,
+    outfit: sus.outfit
+  });
+
+  if (!sus.resolved) {
+    // Glowing Violet Cult Stasis Bubble!
+    ctx.save();
+    const bg = ctx.createRadialGradient(sx - 8, sy - 8, 4, sx, sy, 34);
+    bg.addColorStop(0, 'rgba(224, 170, 255, 0.35)');
+    bg.addColorStop(0.7, 'rgba(124, 77, 255, 0.28)');
+    bg.addColorStop(1, 'rgba(155, 92, 255, 0.65)');
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 32, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#E0AAFF';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Nameplate
+  ctx.fillStyle = 'rgba(10, 16, 44, 0.8)';
+  ctx.beginPath();
+  ctx.roundRect(sx - 54, sy - 54, 108, 17, 8.5);
+  ctx.fill();
+  ctx.fillStyle = sus.resolved ? '#00F5D4' : '#E0AAFF';
+  ctx.font = 'bold 10px Fredoka, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(sus.resolved ? `✓ ${sus.name}` : `❄️ ${sus.name}`, sx, sy - 42);
+}
+
+export function drawArenaPylon(ctx, py, camX, t, W) {
+  const sx = py.x - camX;
+  if (sx < -60 || sx > W + 60) return;
+  const sy = py.y;
+  const ready = py.cooldown <= 0;
+
+  ctx.save();
+  ctx.fillStyle = '#1E2C5E';
+  ctx.beginPath();
+  ctx.roundRect(sx - 12, sy - 36, 24, 36, [6, 6, 0, 0]);
+  ctx.fill();
+
+  const orbColor = py.kind === 'solarMirror' ? '#FFC857' : py.kind === 'teslaSwitch' ? '#00F5D4' : '#FF5E7E';
+  if (ready) {
+    const g = ctx.createRadialGradient(sx, sy - 44, 3, sx, sy - 44, 28);
+    g.addColorStop(0, `${orbColor}AA`);
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(sx, sy - 44, 28, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.fillStyle = ready ? orbColor : '#475569';
+  ctx.beginPath();
+  ctx.arc(sx, sy - 44, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#FFF7DC';
+  ctx.beginPath();
+  ctx.arc(sx - 3, sy - 47, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function drawProjectile(ctx, pr, camX, W) {
+  const sx = pr.x - camX;
+  if (sx < -40 || sx > W + 40) return;
+  ctx.save();
+  const g = ctx.createRadialGradient(sx, pr.y, 2, sx, pr.y, pr.r * 2.4);
+  g.addColorStop(0, '#FFF7DC');
+  g.addColorStop(0.45, pr.color);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(sx, pr.y, pr.r * 2.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#FFF7DC';
+  ctx.beginPath();
+  ctx.arc(sx, pr.y, pr.r * 0.65, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }
