@@ -1,211 +1,216 @@
-// Kurzgesagt Celestial Custom Cursor
-// 60fps GPU-composited pointer core + damped orbital ring + interactive hover morph + click spark
-// Automatically disables on touch devices and respects prefers-reduced-motion.
+// Real Native SVG Custom Cursors + User Cursor Picker
+// Replaces the OS cursor directly using crisp 32x32 Kurzgesagt SVG data-URI cursors
+// (zero lag, zero trailing DOM elements) and lets users switch styles anytime.
 
-function injectCursorStyles() {
-  if (typeof document === 'undefined' || document.getElementById('kz-custom-cursor-styles')) return;
-  const style = document.createElement('style');
-  style.id = 'kz-custom-cursor-styles';
-  style.textContent = `
-    @media (hover: hover) and (pointer: fine) {
-      body.kz-cursor-active,
-      body.kz-cursor-active a,
-      body.kz-cursor-active button,
-      body.kz-cursor-active [role="button"],
-      body.kz-cursor-active .pano-node,
-      body.kz-cursor-active .kz-wm-pin {
-        cursor: none !important;
-      }
-      body.kz-cursor-active input,
-      body.kz-cursor-active textarea,
-      body.kz-cursor-active select {
-        cursor: text !important;
-      }
-    }
+const CURSOR_STORAGE_KEY = 'history_of_life_cursor_style_v1';
 
-    .kz-cur-ring,
-    .kz-cur-core,
-    .kz-cur-pulse {
-      position: fixed;
-      top: 0;
-      left: 0;
-      pointer-events: none;
-      z-index: 99999;
-      opacity: 0;
-      will-change: transform, opacity;
-    }
-
-    .kz-cur-ring {
-      width: 34px;
-      height: 34px;
-      margin-left: -17px;
-      margin-top: -17px;
-      border-radius: 50%;
-      border: 2px solid rgba(77, 199, 235, 0.78);
-      box-shadow: inset 0 0 0 1px rgba(255, 247, 220, 0.16);
-      transition:
-        width 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-        height 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-        margin 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 0.18s ease,
-        background 0.18s ease,
-        opacity 0.2s ease;
-    }
-
-    .kz-cur-core {
-      width: 10px;
-      height: 10px;
-      margin-left: -5px;
-      margin-top: -5px;
-      border-radius: 50%;
-      background: #fff7dc;
-      box-shadow: 0 0 0 2px rgba(255, 200, 87, 0.85), 0 2px 8px rgba(4, 10, 28, 0.55);
-      transition:
-        transform 0.12s ease,
-        background 0.15s ease,
-        opacity 0.2s ease;
-    }
-
-    .kz-cur-pulse {
-      width: 24px;
-      height: 24px;
-      margin-left: -12px;
-      margin-top: -12px;
-      border-radius: 50%;
-      border: 2px solid #ffc857;
-    }
-
-    /* Interactive hover state: orbital ring expands & shifts to Kurzgesagt coral-gold */
-    .kz-cur-ring.is-hover {
-      width: 48px;
-      height: 48px;
-      margin-left: -24px;
-      margin-top: -24px;
-      border-color: #ff5e7e;
-      background: rgba(255, 94, 126, 0.1);
-    }
-
-    .kz-cur-ring.is-diorama {
-      width: 56px;
-      height: 56px;
-      margin-left: -28px;
-      margin-top: -28px;
-      border-color: #ffc857;
-      border-style: dashed;
-      background: rgba(255, 200, 87, 0.08);
-    }
-
-    .kz-cur-ring.is-down {
-      width: 26px;
-      height: 26px;
-      margin-left: -13px;
-      margin-top: -13px;
-      border-color: #00f5d4;
-    }
-
-    .kz-cur-ring.is-text {
-      opacity: 0 !important;
-    }
-
-    @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
-      .kz-cur-ring,
-      .kz-cur-core,
-      .kz-cur-pulse {
-        display: none !important;
-      }
-    }
-  `;
-  document.head.appendChild(style);
+function svgToCursorUrl(svg, hx = 2, hy = 2) {
+  const encoded = encodeURIComponent(svg.trim().replace(/\s+/g, ' '));
+  return `url("data:image/svg+xml,${encoded}") ${hx} ${hy}`;
 }
 
-export function initCustomCursor() {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!finePointer || reduced) return;
+export const CURSOR_THEMES = [
+  {
+    id: 'rocket',
+    label: '🚀 Rocket',
+    defaultCursor: svgToCursorUrl(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+        <path d="M3 3 L24 10 L16 15 L11 23 Z" fill="#FFF7DC" stroke="#140A33" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M3 3 L14 14 L11 23 Z" fill="#4DC7EB" opacity="0.85"/>
+        <circle cx="13" cy="13" r="2.6" fill="#FF5E7E"/>
+        <path d="M18 18 L26 26 L21 27 L17 22 Z" fill="#FFC857"/>
+      </svg>`,
+      3, 3
+    ),
+    pointerCursor: svgToCursorUrl(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+        <path d="M3 3 L25 10 L17 15 L12 24 Z" fill="#FFC857" stroke="#140A33" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M3 3 L14 14 L12 24 Z" fill="#FF5E7E"/>
+        <circle cx="13" cy="13" r="2.6" fill="#FFF7DC"/>
+        <path d="M19 19 L28 28 L22 29 L17 23 Z" fill="#00F5D4"/>
+      </svg>`,
+      3, 3
+    )
+  },
+  {
+    id: 'bird',
+    label: '🐦 Bird',
+    defaultCursor: svgToCursorUrl(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+        <path d="M3 5 L12 8 L9 14 Z" fill="#FFC857" stroke="#140A33" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="17" cy="15" r="9.5" fill="#4DC7EB" stroke="#140A33" stroke-width="2"/>
+        <ellipse cx="20" cy="17" rx="5" ry="3.5" fill="#1896A0"/>
+        <circle cx="14" cy="12" r="2.8" fill="#FFFFFF"/>
+        <circle cx="13.5" cy="12" r="1.4" fill="#081428"/>
+      </svg>`,
+      3, 5
+    ),
+    pointerCursor: svgToCursorUrl(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+        <path d="M3 5 L12 8 L9 14 Z" fill="#FF5E7E" stroke="#140A33" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="17" cy="15" r="9.5" fill="#FFC857" stroke="#140A33" stroke-width="2"/>
+        <ellipse cx="20" cy="17" rx="5" ry="3.5" fill="#FF8F4A"/>
+        <circle cx="14" cy="12" r="2.8" fill="#FFFFFF"/>
+        <circle cx="13.5" cy="12" r="1.4" fill="#081428"/>
+      </svg>`,
+      3, 5
+    )
+  },
+  {
+    id: 'star',
+    label: '✨ Star',
+    defaultCursor: svgToCursorUrl(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+        <path d="M4 4 L15 9 L26 6 L18 16 L24 27 L13 20 L6 26 L10 15 Z" fill="#FFC857" stroke="#140A33" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="14" cy="15" r="3" fill="#FFF7DC"/>
+      </svg>`,
+      4, 4
+    ),
+    pointerCursor: svgToCursorUrl(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+        <path d="M4 4 L15 9 L26 6 L18 16 L24 27 L13 20 L6 26 L10 15 Z" fill="#00F5D4" stroke="#140A33" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="14" cy="15" r="3" fill="#FFF7DC"/>
+      </svg>`,
+      4, 4
+    )
+  },
+  {
+    id: 'orb',
+    label: '🪐 Orbit',
+    defaultCursor: svgToCursorUrl(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+        <path d="M3 3 L19 11 L12 13 L10 20 Z" fill="#FFF7DC" stroke="#140A33" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="20" cy="20" r="6" fill="#9B5CFF" stroke="#140A33" stroke-width="1.6"/>
+        <ellipse cx="20" cy="20" rx="10" ry="3.2" fill="none" stroke="#4DC7EB" stroke-width="1.8" transform="rotate(-20 20 20)"/>
+      </svg>`,
+      3, 3
+    ),
+    pointerCursor: svgToCursorUrl(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+        <path d="M3 3 L19 11 L12 13 L10 20 Z" fill="#FF5E7E" stroke="#140A33" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="20" cy="20" r="6" fill="#FFC857" stroke="#140A33" stroke-width="1.6"/>
+        <ellipse cx="20" cy="20" rx="10" ry="3.2" fill="none" stroke="#00F5D4" stroke-width="1.8" transform="rotate(-20 20 20)"/>
+      </svg>`,
+      3, 3
+    )
+  },
+  {
+    id: 'system',
+    label: '🖱️ Default',
+    defaultCursor: '',
+    pointerCursor: ''
+  }
+];
 
-  injectCursorStyles();
+function applyCursorTheme(themeId) {
+  let styleEl = document.getElementById('kz-native-cursor-style');
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = 'kz-native-cursor-style';
+    document.head.appendChild(styleEl);
+  }
 
-  const ring = document.createElement('div');
-  ring.className = 'kz-cur-ring';
-  const core = document.createElement('div');
-  core.className = 'kz-cur-core';
-  const pulse = document.createElement('div');
-  pulse.className = 'kz-cur-pulse';
+  const theme = CURSOR_THEMES.find((t) => t.id === themeId) || CURSOR_THEMES[0];
+  if (theme.id === 'system') {
+    styleEl.textContent = '';
+    return theme.id;
+  }
 
-  document.body.append(ring, core, pulse);
-  document.body.classList.add('kz-cursor-active');
-
-  let targetX = -100;
-  let targetY = -100;
-  let ringX = -100;
-  let ringY = -100;
-  let visible = false;
-  let rafId = 0;
-
-  const tick = () => {
-    ringX += (targetX - ringX) * 0.24;
-    ringY += (targetY - ringY) * 0.24;
-
-    core.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
-    ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0)`;
-
-    if (Math.abs(targetX - ringX) > 0.2 || Math.abs(targetY - ringY) > 0.2) {
-      rafId = requestAnimationFrame(tick);
-    } else {
-      rafId = 0;
+  styleEl.textContent = `
+    html, body, .panorama-stage, .era-segment, .minimap-hud, .civ-chart-section, .site-footer {
+      cursor: ${theme.defaultCursor}, auto !important;
     }
-  };
+    a, button, [role="button"], .pano-node, .pano-pin, .era-pill, .minimap-scrubber, .kz-wm-pin, .kz-wm-svg, label[for] {
+      cursor: ${theme.pointerCursor}, pointer !important;
+    }
+    input, textarea, select {
+      cursor: text !important;
+    }
+  `;
+  return theme.id;
+}
 
-  window.addEventListener(
-    'pointermove',
-    (e) => {
-      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-      targetX = e.clientX;
-      targetY = e.clientY;
+export function initCustomCursor(pickerHostEl = null) {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return null;
 
-      if (!visible) {
-        visible = true;
-        ringX = targetX;
-        ringY = targetY;
-        core.style.opacity = '1';
-        ring.style.opacity = '1';
+  let activeId = 'rocket';
+  try {
+    const saved = localStorage.getItem(CURSOR_STORAGE_KEY);
+    if (saved && CURSOR_THEMES.some((t) => t.id === saved)) activeId = saved;
+  } catch {}
+
+  applyCursorTheme(activeId);
+
+  function setCursor(id) {
+    activeId = applyCursorTheme(id);
+    try {
+      localStorage.setItem(CURSOR_STORAGE_KEY, activeId);
+    } catch {}
+    if (pickerHostEl) renderPicker();
+  }
+
+  function renderPicker() {
+    if (!pickerHostEl) return;
+    pickerHostEl.innerHTML = `
+      <div class="kz-cur-picker-label">🖱️ Cursor Style</div>
+      <div class="kz-cur-picker-row">
+        ${CURSOR_THEMES.map((t) => `
+          <button type="button" class="kz-cur-opt ${t.id === activeId ? 'is-active' : ''}" data-cursor-id="${t.id}">
+            ${t.label}
+          </button>
+        `).join('')}
+      </div>
+    `;
+    pickerHostEl.querySelectorAll('[data-cursor-id]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setCursor(btn.getAttribute('data-cursor-id'));
+      });
+    });
+  }
+
+  if (pickerHostEl && !document.getElementById('kz-cur-picker-styles')) {
+    const st = document.createElement('style');
+    st.id = 'kz-cur-picker-styles';
+    st.textContent = `
+      .kz-cur-picker-wrap {
+        padding: 8px 10px 4px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        margin-top: 4px;
       }
+      .kz-cur-picker-label {
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #7dd3fc;
+        margin-bottom: 6px;
+      }
+      .kz-cur-picker-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .kz-cur-opt {
+        border: 0;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #e4eeff;
+        font-family: var(--font-display, 'Fredoka', sans-serif);
+        font-size: 0.72rem;
+        font-weight: 600;
+      }
+      .kz-cur-opt:hover { background: rgba(255, 255, 255, 0.18); }
+      .kz-cur-opt.is-active {
+        background: #ffc857;
+        color: #160c36;
+      }
+    `;
+    document.head.appendChild(st);
+  }
 
-      const target = e.target;
-      const isText = Boolean(target?.closest?.('input, textarea, select'));
-      const isDiorama = Boolean(target?.closest?.('.pano-node, .kz-wm-pin'));
-      const isInteractive = Boolean(target?.closest?.('a, button, [role="button"], .era-pill, .minimap-scrubber'));
-
-      ring.classList.toggle('is-text', isText);
-      core.style.opacity = isText ? '0' : '1';
-      ring.classList.toggle('is-diorama', !isText && isDiorama);
-      ring.classList.toggle('is-hover', !isText && !isDiorama && isInteractive);
-
-      if (!rafId) rafId = requestAnimationFrame(tick);
-    },
-    { passive: true }
-  );
-
-  window.addEventListener('pointerdown', (e) => {
-    if (!visible || (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
-    ring.classList.add('is-down');
-    pulse.animate(
-      [
-        { transform: `translate3d(${e.clientX}px, ${e.clientY}px, 0) scale(0.45)`, opacity: 0.9 },
-        { transform: `translate3d(${e.clientX}px, ${e.clientY}px, 0) scale(1.75)`, opacity: 0 }
-      ],
-      { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-    );
-  });
-
-  window.addEventListener('pointerup', () => {
-    ring.classList.remove('is-down');
-  });
-
-  document.addEventListener('mouseleave', () => {
-    visible = false;
-    core.style.opacity = '0';
-    ring.style.opacity = '0';
-  });
+  renderPicker();
+  return { setCursor, getCursor: () => activeId };
 }
