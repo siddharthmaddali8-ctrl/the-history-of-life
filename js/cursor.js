@@ -15,19 +15,39 @@ export const CURSOR_THEMES = [
     label: '🚀 Rocket',
     defaultCursor: svgToCursorUrl(
       `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-        <path d="M3 3 L24 10 L16 15 L11 23 Z" fill="#FFF7DC" stroke="#140A33" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M3 3 L14 14 L11 23 Z" fill="#4DC7EB" opacity="0.85"/>
-        <circle cx="13" cy="13" r="2.6" fill="#FF5E7E"/>
-        <path d="M18 18 L26 26 L21 27 L17 22 Z" fill="#FFC857"/>
+        <g transform="translate(3,3) rotate(-45)">
+          <path d="M-3 24 Q0 33.5 3 24 Z" fill="#FF8F4A"/>
+          <path d="M-1.5 24 Q0 29.5 1.5 24 Z" fill="#FFE066"/>
+          <path d="M-4.2 14.5 C-8.2 17.5 -8.8 21.8 -8.2 24.2 L-3.2 22 Z" fill="#FF5E7E" stroke="#140A33" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M4.2 14.5 C8.2 17.5 8.8 21.8 8.2 24.2 L3.2 22 Z" fill="#D93654" stroke="#140A33" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M-2.8 21.5 L2.8 21.5 L3.6 24.5 L-3.6 24.5 Z" fill="#2B3A67" stroke="#140A33" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M0 0 C4.6 4.8 5.6 13.5 4.1 22 L-4.1 22 C-5.6 13.5 -4.6 4.8 0 0 Z" fill="#FFF7DC" stroke="#140A33" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M0 0.8 C4.2 5.2 5 13.5 3.6 21.4 L0 21.4 Z" fill="#B9D9EB"/>
+          <path d="M0 0.4 C2.5 2.8 3.6 5.2 4.1 7.2 Q0 8.2 -4.1 7.2 C-3.6 5.2 -2.5 2.8 0 0.4 Z" fill="#FF5E7E"/>
+          <path d="M0 0.4 C-2.5 2.8 -3.6 5.2 -4.1 7.2 Q-2 7.7 0 7.7 Z" fill="#FF8FA3"/>
+          <circle cx="0" cy="12.5" r="3" fill="#1E2A5E"/>
+          <circle cx="0" cy="12.5" r="2" fill="#4DC7EB"/>
+          <circle cx="-0.6" cy="11.8" r="0.7" fill="#FFFFFF"/>
+        </g>
       </svg>`,
       3, 3
     ),
     pointerCursor: svgToCursorUrl(
       `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-        <path d="M3 3 L25 10 L17 15 L12 24 Z" fill="#FFC857" stroke="#140A33" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M3 3 L14 14 L12 24 Z" fill="#FF5E7E"/>
-        <circle cx="13" cy="13" r="2.6" fill="#FFF7DC"/>
-        <path d="M19 19 L28 28 L22 29 L17 23 Z" fill="#00F5D4"/>
+        <g transform="translate(3,3) rotate(-45)">
+          <path d="M-3.8 24 Q0 36 3.8 24 Z" fill="#00F5D4"/>
+          <path d="M-1.8 24 Q0 31.2 1.8 24 Z" fill="#FFF7DC"/>
+          <path d="M-4.2 14.5 C-8.2 17.5 -8.8 21.8 -8.2 24.2 L-3.2 22 Z" fill="#FFC857" stroke="#140A33" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M4.2 14.5 C8.2 17.5 8.8 21.8 8.2 24.2 L3.2 22 Z" fill="#FF8F4A" stroke="#140A33" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M-2.8 21.5 L2.8 21.5 L3.6 24.5 L-3.6 24.5 Z" fill="#2B3A67" stroke="#140A33" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M0 0 C4.6 4.8 5.6 13.5 4.1 22 L-4.1 22 C-5.6 13.5 -4.6 4.8 0 0 Z" fill="#FFF7DC" stroke="#140A33" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M0 0.8 C4.2 5.2 5 13.5 3.6 21.4 L0 21.4 Z" fill="#B9D9EB"/>
+          <path d="M0 0.4 C2.5 2.8 3.6 5.2 4.1 7.2 Q0 8.2 -4.1 7.2 C-3.6 5.2 -2.5 2.8 0 0.4 Z" fill="#FFC857"/>
+          <path d="M0 0.4 C-2.5 2.8 -3.6 5.2 -4.1 7.2 Q-2 7.7 0 7.7 Z" fill="#FFE699"/>
+          <circle cx="0" cy="12.5" r="3" fill="#1E2A5E"/>
+          <circle cx="0" cy="12.5" r="2" fill="#00F5D4"/>
+          <circle cx="-0.6" cy="11.8" r="0.7" fill="#FFFFFF"/>
+        </g>
       </svg>`,
       3, 3
     )
