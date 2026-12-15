@@ -33,8 +33,7 @@ import { createWhatIfSimulator } from './what-if.js?v=1';
 import { createTimeTravelerPassport } from './passport.js?v=1';
 import { createCinematicMovieMode } from './movie-mode.js?v=1';
 import { createCustomMilestoneComposer, loadInitialCustomMilestone } from './custom-milestone.js?v=2';
-import { createBirdRunnerGame } from './bird-runner.js?v=1';
-import { createCosmicZoomModal } from './cosmic-zoom.js?v=1';
+import { createBirdRunnerGame } from './bird-runner.js?v=2';
 import { createHistoryGroupChat } from './history-chat.js?v=1';
 
 const STORAGE_KEY = 'history_of_life_explored_v1';
@@ -1329,7 +1328,6 @@ function bindNewKurzgesagtFeatures() {
   });
 
   const runnerGame = createBirdRunnerGame({ audio: kzAudio });
-  const cosmicZoom = createCosmicZoomModal({ audio: kzAudio });
   const historyChat = createHistoryGroupChat({ audio: kzAudio });
 
   document.getElementById('movie-mode-btn')?.addEventListener('click', () => movieCtrl.start());
@@ -1337,7 +1335,6 @@ function bindNewKurzgesagtFeatures() {
   document.getElementById('passport-open-btn')?.addEventListener('click', () => passportCtrl.open(state.currentVisibleEra));
   document.getElementById('custom-milestone-btn')?.addEventListener('click', () => customComposer.open());
   document.getElementById('bird-runner-btn')?.addEventListener('click', () => runnerGame.open());
-  document.getElementById('cosmic-zoom-btn')?.addEventListener('click', () => cosmicZoom.open());
   document.getElementById('history-chat-btn')?.addEventListener('click', () => historyChat.open());
 
   const modalWhatIfBtn = document.getElementById('modal-whatif-btn');
