@@ -10,7 +10,7 @@ import {
   seeded,
   setCurrentBirdContext
 } from './helpers.js?v=17';
-import { kzCelestialBackdrop, kzRichClouds } from './textures.js?v=6';
+import { kzCelestialBackdrop, kzRichClouds } from './textures.js?v=7';
 
 let futureUidCounter = 0;
 
