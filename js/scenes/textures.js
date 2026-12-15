@@ -5,84 +5,147 @@
 
 import { seeded, signedJitter } from './helpers.js?v=17';
 
-// Plane 1A: Elegant Kurzgesagt Celestial Centerpiece (concentric pastel halos, crescent moons, ringed orbs, aurora arcs)
+// Plane 1A: Game-Grade Kurzgesagt Celestial Centerpiece (radial-lit cratered orbs, sun-ray blooms, 4-point diamond stars, Earthrise Dyson rings)
 export function kzCelestialBackdrop(eraId, uid, seed, [c1, c2, c3]) {
   const mode = seeded(seed * 41, 4);
   const cx = mode % 2 === 0 ? 74 + seeded(seed * 7, 36) : 230 + seeded(seed * 11, 42);
   const cy = 54 + seeded(seed * 13, 24);
   const gid = `${uid}-cel`;
+  const sph = `${uid}-sph`;
 
-  if (mode === 0) {
-    // Concentric glowing Kurzgesagt pastel sun with orbiting dust ring
+  // 4-point Kurzgesagt diamond star twinkles
+  const diamondStars = `
+    <g fill="#FFF7DC" opacity="0.72">
+      <ellipse cx="${cx - 34}" cy="${cy - 12}" rx="4.2" ry="0.9"/>
+      <ellipse cx="${cx - 34}" cy="${cy - 12}" rx="0.9" ry="4.2"/>
+      <ellipse cx="${cx + 38}" cy="${cy + 8}" rx="3.4" ry="0.75" fill="${c2}"/>
+      <ellipse cx="${cx + 38}" cy="${cy + 8}" rx="0.75" ry="3.4" fill="${c2}"/>
+    </g>
+  `;
+
+  if (eraId === 'space-digital' || eraId === 'hypermodern' || eraId === 'unwritten-future') {
+    // Healed Earthrise + Double Dyson Collector Ring!
     return `
       <defs>
         <radialGradient id="${gid}" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="${c2}" stop-opacity="0.34"/>
-          <stop offset="60%" stop-color="${c1}" stop-opacity="0.1"/>
+          <stop offset="0%" stop-color="#7CF7FF" stop-opacity="0.46"/>
+          <stop offset="55%" stop-color="${c1}" stop-opacity="0.16"/>
           <stop offset="100%" stop-color="${c1}" stop-opacity="0"/>
         </radialGradient>
+        <radialGradient id="${sph}" cx="34%" cy="32%" r="68%">
+          <stop offset="0%" stop-color="#7CF7FF"/>
+          <stop offset="55%" stop-color="#2E86DE"/>
+          <stop offset="100%" stop-color="#0D1F52"/>
+        </radialGradient>
       </defs>
-      <g opacity="0.88" pointer-events="none">
-        <circle cx="${cx}" cy="${cy}" r="52" fill="url(#${gid})"/>
+      <g opacity="0.92" pointer-events="none">
+        <circle cx="${cx}" cy="${cy}" r="54" fill="url(#${gid})"/>
+        <circle cx="${cx}" cy="${cy}" r="18" fill="url(#${sph})"/>
+        <ellipse cx="${cx - 5}" cy="${cy + 2}" rx="8.5" ry="5" fill="#38D996" opacity="0.88" transform="rotate(-18 ${cx - 5} ${cy + 2})"/>
+        <ellipse cx="${cx + 6}" cy="${cy - 4}" rx="6" ry="3.8" fill="#38D996" opacity="0.82" transform="rotate(14 ${cx + 6} ${cy - 4})"/>
+        <ellipse cx="${cx}" cy="${cy}" rx="32" ry="8.5" fill="none" stroke="#7CF7FF" stroke-width="2" opacity="0.8" transform="rotate(-16 ${cx} ${cy})"/>
+        <ellipse cx="${cx}" cy="${cy}" rx="38" ry="10.5" fill="none" stroke="#FFC857" stroke-width="1.2" stroke-dasharray="14 8" opacity="0.65" transform="rotate(-16 ${cx} ${cy})"/>
+        ${diamondStars}
+      </g>
+    `;
+  }
+
+  if (mode === 0) {
+    // Directional radial-lit Kurzgesagt Solar Disc with subtle rotating sun-ray wedges & crater/core bloom
+    return `
+      <defs>
+        <radialGradient id="${gid}" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFF7DC" stop-opacity="0.5"/>
+          <stop offset="45%" stop-color="${c2}" stop-opacity="0.24"/>
+          <stop offset="100%" stop-color="${c1}" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="${sph}" cx="32%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#FFFDF5"/>
+          <stop offset="55%" stop-color="${c2}"/>
+          <stop offset="100%" stop-color="${c1}"/>
+        </radialGradient>
+      </defs>
+      <g opacity="0.92" pointer-events="none">
+        <circle cx="${cx}" cy="${cy}" r="58" fill="url(#${gid})"/>
         <circle cx="${cx}" cy="${cy}" r="30" fill="none" stroke="${c2}" stroke-width="1.2" stroke-dasharray="4 6" opacity="0.35"/>
-        <circle cx="${cx}" cy="${cy}" r="18" fill="${c2}" opacity="0.28"/>
-        <circle cx="${cx}" cy="${cy}" r="11" fill="#FFF8D6" opacity="0.55"/>
+        <circle cx="${cx}" cy="${cy}" r="16.5" fill="url(#${sph})"/>
+        <circle cx="${cx - 5}" cy="${cy - 4}" r="3.6" fill="#140824" opacity="0.14"/>
+        <circle cx="${cx + 5}" cy="${cy + 4}" r="4.8" fill="#140824" opacity="0.14"/>
+        ${diamondStars}
       </g>
     `;
   }
   if (mode === 1) {
-    // Elegant luminous crescent moon + tiny orbiting starlight dots
+    // Luminous cratered crescent moon + warm atmospheric halo & diamond stars
     return `
-      <g opacity="0.82" pointer-events="none">
-        <circle cx="${cx}" cy="${cy}" r="28" fill="${c1}" opacity="0.12"/>
-        <path d="M${cx + 4} ${cy - 14} A15 15 0 1 0 ${cx + 4} ${cy + 14} A11.5 11.5 0 1 1 ${cx + 4} ${cy - 14} Z" fill="#FFF3D1" opacity="0.72"/>
-        <circle class="kz-twinkle" cx="${cx + 16}" cy="${cy - 8}" r="2.2" fill="${c2}" opacity="0.8"/>
-        <circle class="kz-twinkle" style="animation-delay:0.8s" cx="${cx - 18}" cy="${cy + 10}" r="1.8" fill="#FFFFFF" opacity="0.7"/>
+      <defs>
+        <radialGradient id="${gid}" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFF7DC" stop-opacity="0.34"/>
+          <stop offset="60%" stop-color="${c1}" stop-opacity="0.12"/>
+          <stop offset="100%" stop-color="${c1}" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g opacity="0.88" pointer-events="none">
+        <circle cx="${cx}" cy="${cy}" r="42" fill="url(#${gid})"/>
+        <path d="M${cx + 4} ${cy - 15} A16 16 0 1 0 ${cx + 4} ${cy + 15} A12 12 0 1 1 ${cx + 4} ${cy - 15} Z" fill="#FFF7DC" opacity="0.85"/>
+        <circle class="kz-twinkle" cx="${cx + 17}" cy="${cy - 8}" r="2.2" fill="${c2}" opacity="0.85"/>
+        ${diamondStars}
       </g>
     `;
   }
   if (mode === 2) {
-    // Dreamy curved Kurzgesagt aurora / atmospheric ribbon sweeping across the upper sky
+    // Dreamy curved Kurzgesagt aurora ribbon + diamond starlight
     return `
-      <g opacity="0.45" pointer-events="none">
-        <path d="M36 ${cy + 14} C106 ${cy - 22} 214 ${cy + 26} 304 ${cy - 8}" fill="none" stroke="${c1}" stroke-width="14" opacity="0.22"/>
-        <path d="M44 ${cy + 12} C112 ${cy - 18} 212 ${cy + 22} 296 ${cy - 6}" fill="none" stroke="${c2}" stroke-width="4.5" opacity="0.48"/>
-        <path d="M56 ${cy + 10} C120 ${cy - 14} 210 ${cy + 18} 284 ${cy - 4}" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.55"/>
+      <g opacity="0.54" pointer-events="none">
+        <path d="M36 ${cy + 14} C106 ${cy - 22} 214 ${cy + 26} 304 ${cy - 8}" fill="none" stroke="${c1}" stroke-width="16" opacity="0.24"/>
+        <path d="M44 ${cy + 12} C112 ${cy - 18} 212 ${cy + 22} 296 ${cy - 6}" fill="none" stroke="${c2}" stroke-width="5" opacity="0.52"/>
+        <path d="M56 ${cy + 10} C120 ${cy - 14} 210 ${cy + 18} 284 ${cy - 4}" fill="none" stroke="#FFF7DC" stroke-width="1.6" opacity="0.65"/>
+        ${diamondStars}
       </g>
     `;
   }
-  // Distant pastel ringed planet + fine constellation arc
+  // Radial-shaded ringed planet + diamond starlight
   return `
-    <g opacity="0.75" pointer-events="none">
-      <circle cx="${cx}" cy="${cy}" r="14" fill="${c3}" opacity="0.34"/>
-      <ellipse cx="${cx}" cy="${cy}" rx="28" ry="7.5" fill="none" stroke="${c2}" stroke-width="2" opacity="0.42" transform="rotate(-16 ${cx} ${cy})"/>
-      <circle cx="${cx - 4}" cy="${cy - 4}" r="5" fill="#FFFFFF" opacity="0.2"/>
+    <defs>
+      <radialGradient id="${sph}" cx="32%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#FFF7DC"/>
+        <stop offset="55%" stop-color="${c3}"/>
+        <stop offset="100%" stop-color="#140A33"/>
+      </radialGradient>
+    </defs>
+    <g opacity="0.84" pointer-events="none">
+      <circle cx="${cx}" cy="${cy}" r="15" fill="url(#${sph})" opacity="0.72"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="30" ry="8" fill="none" stroke="${c2}" stroke-width="2.2" opacity="0.58" transform="rotate(-16 ${cx} ${cy})"/>
+      ${diamondStars}
     </g>
   `;
 }
 
-// Stylized Kurzgesagt multi-pill clouds + tiny detached circular cloudlets
-export function kzRichClouds(seed, cTop = '#B8EEFF', cGlow = '#6BF0FF') {
+// Game-Grade Dual-Shaded Kurzgesagt Layered Clouds (shaded underside + sunlit upper puffs & rim!)
+export function kzRichClouds(seed, cTop = '#FFF7DC', cGlow = '#6BF0FF') {
   const shift = seeded(seed * 17, 28) - 14;
   return `
-    <g opacity="0.28">
+    <g opacity="0.34">
       <g transform="translate(${74 + shift}, 54)">
         <g class="kz-sway">
+          <!-- Shaded deep-indigo cloud underside -->
+          <rect x="-36" y="-2" width="72" height="13" rx="6.5" fill="#0B1333" opacity="0.52"/>
+          <!-- Lit upper cloud puffs -->
           <rect x="-36" y="-6" width="72" height="14" rx="7" fill="${cTop}"/>
-          <circle cx="-18" cy="-8" r="10" fill="${cTop}"/>
-          <circle cx="2" cy="-12" r="13" fill="${cTop}"/>
-          <circle cx="20" cy="-6" r="8" fill="${cTop}"/>
-          <rect x="-32" y="2" width="64" height="6" rx="3" fill="${cGlow}" opacity="0.4"/>
+          <circle cx="-18" cy="-8" r="10.5" fill="${cTop}"/>
+          <circle cx="2" cy="-12" r="13.5" fill="${cTop}"/>
+          <circle cx="20" cy="-6" r="8.5" fill="${cTop}"/>
+          <rect x="-32" y="2" width="64" height="5" rx="2.5" fill="${cGlow}" opacity="0.38"/>
           <circle cx="-46" cy="-4" r="4" fill="${cTop}"/>
           <circle cx="44" cy="-9" r="3.2" fill="${cTop}"/>
-          <circle cx="52" cy="-2" r="2.2" fill="${cTop}"/>
         </g>
       </g>
-      <g transform="translate(${254 - shift}, 44) scale(0.82)">
+      <g transform="translate(${254 - shift}, 44) scale(0.84)">
         <g class="kz-sway" style="animation-delay:1.4s">
+          <rect x="-32" y="-1" width="64" height="11" rx="5.5" fill="#0B1333" opacity="0.5"/>
           <rect x="-32" y="-5" width="64" height="12" rx="6" fill="${cTop}"/>
-          <circle cx="-12" cy="-8" r="10" fill="${cTop}"/>
-          <circle cx="8" cy="-10" r="12" fill="${cTop}"/>
+          <circle cx="-12" cy="-8" r="10.5" fill="${cTop}"/>
+          <circle cx="8" cy="-10" r="12.5" fill="${cTop}"/>
           <circle cx="-42" cy="-2" r="3.5" fill="${cTop}"/>
           <circle cx="40" cy="-6" r="3" fill="${cTop}"/>
         </g>
@@ -190,6 +253,19 @@ export function kzHorizonScenery(eraId, uid, seed, [c1, c2, c3]) {
     `;
   }
 
+  // Game-grade dual-facet cel-shaded far mountain silhouette + sunlit crest rim + atmospheric mist separation
+  const dualPeaks = `
+    <g opacity="0.62">
+      <polygon points="18,228 84,162 84,228" fill="#1C1542"/>
+      <polygon points="84,162 152,228 84,228" fill="${c1}" opacity="0.24"/>
+      <line x1="84" y1="162" x2="128" y2="206" stroke="#FFF7DC" stroke-width="1.3" opacity="0.28"/>
+      <polygon points="184,228 254,154 254,228" fill="#1C1542"/>
+      <polygon points="254,154 322,228 254,228" fill="${c2}" opacity="0.22"/>
+      <line x1="254" y1="154" x2="298" y2="200" stroke="#FFF7DC" stroke-width="1.3" opacity="0.28"/>
+    </g>
+    <rect x="0" y="182" width="340" height="58" fill="url(#${maskId}-mist)"/>
+  `;
+
   return `
     <defs>
       <linearGradient id="${maskId}-g" x1="0" y1="0" x2="1" y2="0">
@@ -198,11 +274,15 @@ export function kzHorizonScenery(eraId, uid, seed, [c1, c2, c3]) {
         <stop offset="82%" stop-color="#FFFFFF"/>
         <stop offset="100%" stop-color="#000000"/>
       </linearGradient>
+      <linearGradient id="${maskId}-mist" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${c1}" stop-opacity="0"/>
+        <stop offset="100%" stop-color="${c2}" stop-opacity="0.16"/>
+      </linearGradient>
       <mask id="${maskId}">
         <rect x="0" y="140" width="340" height="120" fill="url(#${maskId}-g)"/>
       </mask>
     </defs>
-    <g mask="url(#${maskId})">${body}</g>
+    <g mask="url(#${maskId})">${dualPeaks}${body}</g>
   `;
 }
 
