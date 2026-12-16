@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css?v=45" />
   <link rel="stylesheet" href="./css/intro.css?v=11" />
-  <link rel="stylesheet" href="./css/hud-refresh.css?v=8" />
+  <link rel="stylesheet" href="./css/hud-refresh.css?v=9" />
 </head>
 <body class="intro-active">
   <!-- Kurzgesagt-style Cosmic Globe Intro Sequence -->
@@ -101,13 +101,16 @@
         &#128263;
       </button>
 
+      <button id="auth-open-btn" class="edge-auth-btn btn-auth" type="button" title="Sign in with Google, Email, or Phone to sync progress across devices">
+        &#128100; Sign In
+      </button>
+
       <div class="hud-more-wrap">
-        <button id="more-menu-btn" class="edge-icon-btn btn-more" type="button" aria-expanded="false" aria-controls="hud-more-popover" title="Menu: Profile, Poster, Future, Visual Engine & Tools" aria-label="Open menu">
+        <button id="more-menu-btn" class="edge-icon-btn btn-more" type="button" aria-expanded="false" aria-controls="hud-more-popover" title="Menu: Poster, Future, Visual Engine & Tools" aria-label="Open menu">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <div id="hud-more-popover" class="hud-more-popover edge-menu-popover" hidden>
           <div class="edge-menu-section">
-            <button id="auth-open-btn" class="more-menu-item btn-auth-menu" type="button">&#128100; Sign In / Sync</button>
             <button id="poster-open-btn" class="more-menu-item" type="button">&#128506;&#65039; 10-Era Wall Poster</button>
             <button id="future-toggle-btn" class="more-menu-item btn-future-toggle" type="button" aria-pressed="false">&#128302; Toggle Unwritten Future Era</button>
             <button id="engine-controls-btn" class="more-menu-item" type="button" aria-expanded="false" aria-controls="kz-engine-popover">&#9881;&#65039; Visual Engine &amp; Lighting</button>
