@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css?v=45" />
   <link rel="stylesheet" href="./css/intro.css?v=11" />
-  <link rel="stylesheet" href="./css/hud-refresh.css?v=10" />
+  <link rel="stylesheet" href="./css/hud-refresh.css?v=11" />
 </head>
 <body class="intro-active">
   <!-- Kurzgesagt-style Cosmic Globe Intro Sequence -->
@@ -223,6 +223,11 @@
       <div class="minimap-info">
         <span class="minimap-era-dot" id="minimap-era-dot"></span>
         <strong id="minimap-era-name">Dawn of Fire &amp; Stone</strong>
+        <div class="edge-scale-switcher" id="atlas-scale-switcher" role="tablist" aria-label="Zoom Cosmic Atlas Scale">
+          <button type="button" class="edge-scale-btn" data-scale="cosmic" role="tab" aria-selected="false" title="Cosmic &amp; Life Scale (13.8B YA – 2M YA)">&#127756; Cosmic</button>
+          <button type="button" class="edge-scale-btn is-active" data-scale="human" role="tab" aria-selected="true" title="Human History Scale (1.5M BCE – Present)">&#127963;&#65039; Human</button>
+          <button type="button" class="edge-scale-btn" data-scale="future" role="tab" aria-selected="false" title="Deep Future Scale (2030 CE – 10^100 YA)">&#128640; Future</button>
+        </div>
         <div class="minimap-tools">
           <button id="hud-filter-btn" class="minimap-tool-btn edge-filter-trigger" type="button" aria-expanded="false" aria-controls="hud-filter-popover" title="Filter milestones &amp; Story Trails">
             &#9776; Filter &amp; Trails
@@ -472,6 +477,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=72"></script>
+  <script type="module" src="./js/app.js?v=73"></script>
 </body>
 </html>
