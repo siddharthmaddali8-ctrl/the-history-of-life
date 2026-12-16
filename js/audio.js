@@ -4,19 +4,20 @@
 
 const SOUND_STORAGE_KEY = 'history_of_life_sound_enabled_v1';
 
-// Era-specific musical profiles: ambient chord, melodic scale, timbre, filter cutoff & step tempo
+// Era-specific musical & procedural foley worldscape profiles:
+// ambient chord, melodic scale, timbre, filter cutoff, step tempo, wind/texture frequency & foley mode
 const ERA_PROFILES = {
-  'fire-dawn':        { chord: [130.81, 196.00, 261.63], scale: [261.63, 293.66, 329.63, 392.00, 440.00], type: 'sine',     cutoff: 360, stepMs: 780, label: 'Primal Hearth' },
-  'neolithic':        { chord: [146.83, 220.00, 293.66], scale: [293.66, 329.63, 392.00, 440.00, 523.25], type: 'triangle', cutoff: 440, stepMs: 720, label: 'Pastoral Flute' },
-  'bronze-age':       { chord: [164.81, 246.94, 329.63], scale: [329.63, 369.99, 440.00, 493.88, 587.33], type: 'triangle', cutoff: 560, stepMs: 660, label: 'Golden Lyre' },
-  'classical':        { chord: [174.61, 220.00, 261.63], scale: [349.23, 392.00, 440.00, 523.25, 587.33], type: 'triangle', cutoff: 640, stepMs: 600, label: 'Aegean Harp' },
-  'medieval':         { chord: [146.83, 174.61, 220.00], scale: [293.66, 329.63, 349.23, 440.00, 523.25], type: 'triangle', cutoff: 520, stepMs: 680, label: 'Abbey Bells' },
-  'renaissance':      { chord: [196.00, 246.94, 293.66], scale: [392.00, 440.00, 493.88, 587.33, 659.25], type: 'triangle', cutoff: 760, stepMs: 520, label: 'Clockwork Spinet' },
-  'industrial':       { chord: [130.81, 164.81, 196.00], scale: [196.00, 261.63, 329.63, 392.00, 493.88], type: 'sawtooth', cutoff: 480, stepMs: 480, label: 'Steam Pulse' },
-  'atomic-flight':    { chord: [164.81, 196.00, 246.94], scale: [329.63, 392.00, 493.88, 587.33, 659.25], type: 'sine',     cutoff: 680, stepMs: 540, label: 'Jetstream' },
-  'space-digital':    { chord: [174.61, 261.63, 329.63], scale: [349.23, 440.00, 523.25, 659.25, 783.99], type: 'triangle', cutoff: 880, stepMs: 440, label: 'Orbital Synth' },
-  'hypermodern':      { chord: [196.00, 293.66, 369.99], scale: [392.00, 493.88, 587.33, 739.99, 880.00], type: 'triangle', cutoff: 960, stepMs: 400, label: 'Luminous Arp' },
-  'unwritten-future': { chord: [220.00, 329.63, 415.30], scale: [440.00, 554.37, 659.25, 830.61, 987.77], type: 'sine',     cutoff: 1080, stepMs: 420, label: 'Cosmic Horizon' }
+  'fire-dawn':        { chord: [130.81, 196.00, 261.63], scale: [261.63, 293.66, 329.63, 392.00, 440.00], type: 'sine',     cutoff: 360, stepMs: 780, windFreq: 260, windQ: 1.4, windGain: 0.045, foley: 'fire',      label: 'Primal Hearth & Fire' },
+  'neolithic':        { chord: [146.83, 220.00, 293.66], scale: [293.66, 329.63, 392.00, 440.00, 523.25], type: 'triangle', cutoff: 440, stepMs: 720, windFreq: 420, windQ: 2.0, windGain: 0.036, foley: 'pastoral',  label: 'Valley Breeze & Flute' },
+  'bronze-age':       { chord: [164.81, 246.94, 329.63], scale: [329.63, 369.99, 440.00, 493.88, 587.33], type: 'triangle', cutoff: 560, stepMs: 660, windFreq: 520, windQ: 2.4, windGain: 0.038, foley: 'lyre',      label: 'Desert Wind & Lyre' },
+  'classical':        { chord: [174.61, 220.00, 261.63], scale: [349.23, 392.00, 440.00, 523.25, 587.33], type: 'triangle', cutoff: 640, stepMs: 600, windFreq: 380, windQ: 1.8, windGain: 0.030, foley: 'harp',      label: 'Aegean Sea & Harp' },
+  'medieval':         { chord: [146.83, 174.61, 220.00], scale: [293.66, 329.63, 349.23, 440.00, 523.25], type: 'triangle', cutoff: 520, stepMs: 680, windFreq: 310, windQ: 2.2, windGain: 0.028, foley: 'bells',     label: 'Abbey Bells & Stone' },
+  'renaissance':      { chord: [196.00, 246.94, 293.66], scale: [392.00, 440.00, 493.88, 587.33, 659.25], type: 'triangle', cutoff: 760, stepMs: 520, windFreq: 480, windQ: 1.6, windGain: 0.022, foley: 'clockwork', label: 'Clockwork Spinet' },
+  'industrial':       { chord: [130.81, 164.81, 196.00], scale: [196.00, 261.63, 329.63, 392.00, 493.88], type: 'sawtooth', cutoff: 480, stepMs: 440, windFreq: 210, windQ: 1.2, windGain: 0.052, foley: 'steam',     label: 'Steam Pistons & Gears' },
+  'atomic-flight':    { chord: [164.81, 196.00, 246.94], scale: [329.63, 392.00, 493.88, 587.33, 659.25], type: 'sine',     cutoff: 680, stepMs: 520, windFreq: 760, windQ: 2.8, windGain: 0.040, foley: 'radar',     label: 'Jetstream & Radar' },
+  'space-digital':    { chord: [174.61, 261.63, 329.63], scale: [349.23, 440.00, 523.25, 659.25, 783.99], type: 'triangle', cutoff: 880, stepMs: 440, windFreq: 980, windQ: 3.4, windGain: 0.024, foley: 'apollo',    label: 'Apollo Telemetry & Synth' },
+  'hypermodern':      { chord: [196.00, 293.66, 369.99], scale: [392.00, 493.88, 587.33, 739.99, 880.00], type: 'triangle', cutoff: 960, stepMs: 400, windFreq: 1120, windQ: 3.8, windGain: 0.022, foley: 'apollo',   label: 'Quantum Data Pulse' },
+  'unwritten-future': { chord: [220.00, 329.63, 415.30], scale: [440.00, 554.37, 659.25, 830.61, 987.77], type: 'sine',     cutoff: 1080, stepMs: 420, windFreq: 840, windQ: 4.2, windGain: 0.026, foley: 'cosmic',   label: 'Cosmic Horizon Pad' }
 };
 
 export function createKurzgesagtAudio() {
@@ -25,6 +26,11 @@ export function createKurzgesagtAudio() {
   let padGain = null;
   let padOscs = [];
   let padFilter = null;
+  let windNode = null;
+  let windFilter = null;
+  let windGainNode = null;
+  let noiseBuffer = null;
+  let foleyTimer = null;
   let enabled = false;
   let currentEra = 'fire-dawn';
   let lastHoverMs = 0;
@@ -78,7 +84,110 @@ export function createKurzgesagtAudio() {
     });
 
     padGain.gain.setTargetAtTime(0.08, c.currentTime, 0.9);
+    startWorldscapeLayer(c, profile);
     scheduleNextMotif();
+    scheduleNextFoley();
+  }
+
+  function getNoiseBuffer(c) {
+    if (noiseBuffer) return noiseBuffer;
+    const len = c.sampleRate * 2;
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const data = buf.getChannelData(0);
+    let lastOut = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      // Warm pink-ish filtered noise for natural wind/hearth/steam ambience
+      lastOut = (lastOut + 0.06 * white) / 1.06;
+      data[i] = lastOut * 2.8;
+    }
+    noiseBuffer = buf;
+    return buf;
+  }
+
+  function startWorldscapeLayer(c, profile) {
+    if (windNode) return;
+    windNode = c.createBufferSource();
+    windNode.buffer = getNoiseBuffer(c);
+    windNode.loop = true;
+
+    windFilter = c.createBiquadFilter();
+    windFilter.type = 'bandpass';
+    windFilter.frequency.value = profile.windFreq || 360;
+    windFilter.Q.value = profile.windQ || 1.6;
+
+    windGainNode = c.createGain();
+    windGainNode.gain.value = 0.0001;
+    windNode.connect(windFilter);
+    windFilter.connect(windGainNode);
+    windGainNode.connect(masterGain);
+    windNode.start();
+    windGainNode.gain.setTargetAtTime(profile.windGain || 0.032, c.currentTime, 0.9);
+  }
+
+  function playNoiseBurst({ freq = 1800, q = 3.2, duration = 0.045, gain = 0.07 } = {}) {
+    if (!enabled || !ctx || ctx.state !== 'running') return;
+    const src = ctx.createBufferSource();
+    src.buffer = getNoiseBuffer(ctx);
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.value = freq;
+    flt.Q.value = q;
+    const env = ctx.createGain();
+    const now = ctx.currentTime;
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.exponentialRampToValueAtTime(gain, now + 0.006);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    src.connect(flt);
+    flt.connect(env);
+    env.connect(masterGain);
+    src.start(now, Math.random() * 1.4, duration + 0.02);
+  }
+
+  function scheduleNextFoley() {
+    if (foleyTimer) clearTimeout(foleyTimer);
+    if (!enabled) return;
+    const profile = ERA_PROFILES[currentEra] || ERA_PROFILES['fire-dawn'];
+    const delayMs = profile.foley === 'fire' ? 180 + Math.random() * 340
+      : profile.foley === 'steam' ? 440
+      : profile.foley === 'clockwork' ? 500
+      : profile.foley === 'apollo' ? 1400 + Math.random() * 1200
+      : 900 + Math.random() * 900;
+
+    foleyTimer = setTimeout(() => {
+      if (!enabled) return;
+      if (!document.hidden && ctx && ctx.state === 'running') {
+        const mode = (ERA_PROFILES[currentEra] || profile).foley;
+        if (mode === 'fire') {
+          // Crisp campfire crackle pops
+          playNoiseBurst({ freq: 1700 + Math.random() * 2400, q: 4.5, duration: 0.03 + Math.random() * 0.03, gain: 0.045 + Math.random() * 0.04 });
+        } else if (mode === 'steam') {
+          // Rhythmic industrial steam piston puff
+          playNoiseBurst({ freq: 340 + (motifStep % 2) * 140, q: 1.8, duration: 0.14, gain: 0.055 });
+        } else if (mode === 'clockwork') {
+          // Delicate Renaissance escapement tick
+          playNoiseBurst({ freq: 2900, q: 9, duration: 0.018, gain: 0.03 });
+        } else if (mode === 'radar') {
+          // Subtle jetstream radar ping
+          playTone(1320, { type: 'sine', duration: 0.16, gain: 0.028 });
+        } else if (mode === 'apollo') {
+          // Iconic Apollo Quindar radio telemetry bleep
+          playTone(2525, { type: 'sine', duration: 0.08, gain: 0.022 });
+          playTone(2475, { type: 'sine', duration: 0.08, gain: 0.018, delay: 0.18 });
+        } else if (mode === 'lyre' || mode === 'harp') {
+          // Delicate plucked harmonic shimmer
+          const n = profile.scale[Math.floor(Math.random() * profile.scale.length)] * 2;
+          playTone(n, { type: 'triangle', duration: 0.36, gain: 0.022 });
+        } else if (mode === 'bells') {
+          // Distant medieval abbey bell overtone
+          playTone(profile.chord[1] * 2, { type: 'sine', duration: 0.65, gain: 0.024 });
+        } else if (mode === 'cosmic') {
+          // Ethereal cosmic horizon shimmer
+          playTone(profile.scale[4] * 2, { type: 'sine', duration: 0.8, gain: 0.02 });
+        }
+      }
+      scheduleNextFoley();
+    }, delayMs);
   }
 
   function scheduleNextMotif() {
@@ -109,8 +218,13 @@ export function createKurzgesagtAudio() {
       clearTimeout(motifTimer);
       motifTimer = null;
     }
-    if (!ctx || !padGain) return;
-    padGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.25);
+    if (foleyTimer) {
+      clearTimeout(foleyTimer);
+      foleyTimer = null;
+    }
+    if (!ctx) return;
+    if (padGain) padGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.25);
+    if (windGainNode) windGainNode.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.25);
   }
 
   function playTone(freq, {
@@ -156,8 +270,11 @@ export function createKurzgesagtAudio() {
       if (c && masterGain) {
         masterGain.gain.setTargetAtTime(0.32, c.currentTime, 0.08);
         startAmbientPad();
+        const profile = ERA_PROFILES[currentEra] || ERA_PROFILES['fire-dawn'];
         if (padGain) padGain.gain.setTargetAtTime(0.08, c.currentTime, 0.6);
+        if (windGainNode) windGainNode.gain.setTargetAtTime(profile.windGain || 0.032, c.currentTime, 0.7);
         scheduleNextMotif();
+        scheduleNextFoley();
         playTone(523.25, { type: 'triangle', duration: 0.18, gain: 0.14 });
         playTone(659.25, { type: 'sine', duration: 0.24, gain: 0.12, delay: 0.07 });
       }
@@ -192,6 +309,14 @@ export function createKurzgesagtAudio() {
       if (padFilter) {
         padFilter.frequency.setTargetAtTime(profile.cutoff, now, 0.55);
       }
+      if (windFilter) {
+        windFilter.frequency.setTargetAtTime(profile.windFreq || 360, now, 0.75);
+        windFilter.Q.setTargetAtTime(profile.windQ || 1.6, now, 0.75);
+      }
+      if (windGainNode) {
+        windGainNode.gain.setTargetAtTime(profile.windGain || 0.032, now, 0.75);
+      }
+      scheduleNextFoley();
       // Subtle 2-note era transition chime
       playTone(profile.scale[0], { type: 'sine', duration: 0.24, gain: 0.05 });
       playTone(profile.scale[2], { type: 'triangle', duration: 0.3, gain: 0.045, delay: 0.08 });
