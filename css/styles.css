@@ -1725,6 +1725,16 @@ body {
   animation: kzDash 2.2s linear infinite;
 }
 
+@keyframes kzGodray {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+.kz-godray {
+  animation: kzGodray 6.4s ease-in-out infinite;
+  will-change: opacity;
+}
+
 /* ==========================================================================
    Organic Kurzgesagt Bird AI Limb & Wing Micro-Animations
    Position, hops, pecks, glances & flight paths are driven live by js/bird-ai.js.
@@ -1900,7 +1910,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kz-horse-leg, .kz-horse-head, .kz-horse-mane, .kz-horse-tail,
+  .kz-godray, .kz-horse-leg, .kz-horse-head, .kz-horse-mane, .kz-horse-tail,
   .kz-horse-bob, .kz-horse-shadow, .kz-horse-dust { animation: none; }
 }
 
