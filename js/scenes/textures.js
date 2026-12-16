@@ -3,7 +3,7 @@
 // rich distant miniature valleys/villages/rivers, cel-shaded stratified rocks,
 // and lush deep-toned foreground framing flora) to all 108 dioramas!
 
-import { seeded, signedJitter } from './helpers.js?v=18';
+import { seeded, signedJitter } from './helpers.js?v=19';
 
 // Plane 1A: Game-Grade Kurzgesagt Celestial Centerpiece (radial-lit cratered orbs, sun-ray blooms, 4-point diamond stars, Earthrise Dyson rings)
 export function kzCelestialBackdrop(eraId, uid, seed, [c1, c2, c3]) {
@@ -253,17 +253,21 @@ export function kzHorizonScenery(eraId, uid, seed, [c1, c2, c3]) {
     `;
   }
 
-  // Game-grade dual-facet cel-shaded far mountain silhouette + sunlit crest rim + atmospheric mist separation
+  // Game-grade dual-facet cel-shaded far mountain silhouette + sunlit crest rim + layered cinema mist separation
   const dualPeaks = `
-    <g opacity="0.62">
-      <polygon points="18,228 84,162 84,228" fill="#1C1542"/>
-      <polygon points="84,162 152,228 84,228" fill="${c1}" opacity="0.24"/>
-      <line x1="84" y1="162" x2="128" y2="206" stroke="#FFF7DC" stroke-width="1.3" opacity="0.28"/>
-      <polygon points="184,228 254,154 254,228" fill="#1C1542"/>
-      <polygon points="254,154 322,228 254,228" fill="${c2}" opacity="0.22"/>
-      <line x1="254" y1="154" x2="298" y2="200" stroke="#FFF7DC" stroke-width="1.3" opacity="0.28"/>
+    <g opacity="0.68">
+      <polygon points="18,228 84,160 84,228" fill="#1C1542"/>
+      <polygon points="84,160 152,228 84,228" fill="${c1}" opacity="0.28"/>
+      <path d="M72 173 L84 160 L96 173 Q89 169 84 172 Q78 168 72 173 Z" fill="#FFF7DC" opacity="0.34"/>
+      <line x1="84" y1="160" x2="128" y2="204" stroke="#FFF7DC" stroke-width="1.5" stroke-linecap="round" opacity="0.36"/>
+      <polygon points="184,228 254,152 254,228" fill="#1C1542"/>
+      <polygon points="254,152 322,228 254,228" fill="${c2}" opacity="0.26"/>
+      <path d="M242 165 L254 152 L266 165 Q259 161 254 164 Q248 160 242 165 Z" fill="#FFF7DC" opacity="0.34"/>
+      <line x1="254" y1="152" x2="298" y2="198" stroke="#FFF7DC" stroke-width="1.5" stroke-linecap="round" opacity="0.36"/>
     </g>
-    <rect x="0" y="182" width="340" height="58" fill="url(#${maskId}-mist)"/>
+    <!-- Soft layered atmospheric depth mist separating midground from focal hero -->
+    <rect x="0" y="178" width="340" height="62" fill="url(#${maskId}-mist)"/>
+    <ellipse cx="170" cy="218" rx="142" ry="18" fill="${c2}" opacity="0.09"/>
   `;
 
   return `
@@ -306,24 +310,28 @@ export function kzForegroundFlora(eraId, seed, [c1, c2, c3]) {
   const R = `translate(${rx}, ${ry}) rotate(${rr}) scale(${rsx}, ${rsy})`;
 
   if (eraId === 'fire-dawn' || eraId === 'bronze-age') {
-    // Deep violet/crimson foreground rocks + glowing amber/coral desert/savanna plants
+    // Deep violet/crimson foreground rocks + glowing amber/coral desert/savanna plants with sunlit rims
     return `
       <g pointer-events="none">
         <!-- Left foreground layered rock & warm fern cluster -->
         <g transform="${L}">
-          <circle cx="0" cy="6" r="18" fill="#2A1238"/>
-          <circle cx="18" cy="10" r="14" fill="#3F1A4B"/>
-          <path d="M-12 2 Q-18 -14 -4 -20 Q-2 -6 2 4 Z" fill="#FF6B2B"/>
-          <path d="M4 4 Q10 -14 22 -16 Q16 -2 10 8 Z" fill="#FFB800" opacity="0.9"/>
-          <circle cx="-6" cy="-16" r="3.2" fill="#FFE066"/>
+          <circle cx="0" cy="6" r="19" fill="#2A1238"/>
+          <circle cx="18" cy="10" r="15" fill="#3F1A4B"/>
+          <path d="M-10 -4 Q2 -12 14 -2" stroke="#FFF7DC" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.32"/>
+          <path d="M-12 2 Q-20 -16 -4 -22 Q-1 -6 2 4 Z" fill="#FF6B2B"/>
+          <path d="M-10 -4 Q-12 -14 -4 -20" stroke="#FFF7DC" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.55"/>
+          <path d="M4 4 Q10 -15 24 -18 Q17 -2 10 8 Z" fill="#FFB800" opacity="0.92"/>
+          <circle cx="-6" cy="-17" r="3.4" fill="#FFE066"/>
+          <circle cx="-6.8" cy="-17.8" r="1.2" fill="#FFFFFF" opacity="0.9"/>
         </g>
         <!-- Right foreground dark-purple mossy boulder & glowing bud -->
         <g transform="${R}">
-          <circle cx="0" cy="6" r="17" fill="#2A1238"/>
-          <circle cx="-18" cy="10" r="13" fill="#4D1E54"/>
-          <path d="M-10 4 Q-20 -12 -6 -18 Q-2 -4 0 6 Z" fill="${c1}" opacity="0.9"/>
-          <circle cx="-8" cy="-14" r="3.8" fill="${c2}"/>
-          <circle cx="-8" cy="-14" r="1.6" fill="#FFFFFF" opacity="0.8"/>
+          <circle cx="0" cy="6" r="18" fill="#2A1238"/>
+          <circle cx="-18" cy="10" r="14" fill="#4D1E54"/>
+          <path d="M-10 4 Q-22 -14 -6 -20 Q-1 -4 0 6 Z" fill="${c1}" opacity="0.94"/>
+          <path d="M-12 -2 Q-14 -12 -6 -18" stroke="#FFF7DC" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.5"/>
+          <circle cx="-8" cy="-15" r="4.0" fill="${c2}"/>
+          <circle cx="-8.8" cy="-15.8" r="1.6" fill="#FFFFFF" opacity="0.88"/>
         </g>
       </g>
     `;
@@ -404,22 +412,25 @@ export function kzForegroundFlora(eraId, seed, [c1, c2, c3]) {
     `;
   }
 
-  // Space & 21st Century: Deep cosmic-indigo boulders + softly rounded glowing neon crystal pods!
+  // Space & 21st Century: Deep cosmic-indigo boulders + softly rounded glowing neon crystal pods with specular edges!
   return `
     <g pointer-events="none">
       <g transform="${L}">
-        <circle cx="-4" cy="8" r="18" fill="#0D1938"/>
-        <circle cx="16" cy="11" r="14" fill="#182C5C"/>
-        <path d="M-2 6 C-1 -4 2 -17 6 -18 C10 -17 13 -4 14 6 Z" fill="#00F5D4" opacity="0.9"/>
-        <path d="M6 -18 C10 -17 13 -4 14 6 L6 6 Z" fill="#00A896" opacity="0.7"/>
-        <path d="M10 8 C12 -2 15 -10 18 -11 C21 -10 24 -1 25 8 Z" fill="#3A86FF" opacity="0.85"/>
+        <circle cx="-4" cy="8" r="19" fill="#0D1938"/>
+        <circle cx="16" cy="11" r="15" fill="#182C5C"/>
+        <path d="M-2 6 C-1 -5 2 -19 6 -20 C10 -19 13 -5 14 6 Z" fill="#00F5D4" opacity="0.92"/>
+        <path d="M6 -20 C10 -19 13 -5 14 6 L6 6 Z" fill="#00A896" opacity="0.72"/>
+        <line x1="3.5" y1="-15" x2="2" y2="2" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
+        <path d="M10 8 C12 -2 15 -11 18 -12 C21 -11 24 -1 25 8 Z" fill="#3A86FF" opacity="0.88"/>
+        <circle cx="6" cy="-18" r="2.2" fill="#FFFFFF" opacity="0.88"/>
       </g>
       <g transform="${R}">
-        <circle cx="4" cy="8" r="18" fill="#0D1938"/>
-        <circle cx="-16" cy="11" r="14" fill="#182C5C"/>
-        <path d="M-14 6 C-13 -4 -10 -17 -6 -18 C-2 -17 1 -4 2 6 Z" fill="#F15BB5" opacity="0.9"/>
-        <path d="M-6 -18 C-2 -17 1 -4 2 6 L-6 6 Z" fill="#9B5CFF" opacity="0.7"/>
-        <circle cx="-6" cy="-16" r="2.4" fill="#FFFFFF" opacity="0.85"/>
+        <circle cx="4" cy="8" r="19" fill="#0D1938"/>
+        <circle cx="-16" cy="11" r="15" fill="#182C5C"/>
+        <path d="M-14 6 C-13 -5 -10 -19 -6 -20 C-2 -19 1 -5 2 6 Z" fill="#F15BB5" opacity="0.92"/>
+        <path d="M-6 -20 C-2 -19 1 -5 2 6 L-6 6 Z" fill="#9B5CFF" opacity="0.72"/>
+        <line x1="-8.5" y1="-15" x2="-10" y2="2" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" opacity="0.62"/>
+        <circle cx="-6" cy="-18" r="2.6" fill="#FFFFFF" opacity="0.9"/>
       </g>
     </g>
   `;
