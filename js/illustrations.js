@@ -2,19 +2,19 @@
 // Checks dedicated event-specific monument & landmark scenes first, then routes to modular era renderers.
 // Wraps all 108 dioramas in a global Kurzgesagt directional depth, rim-light, grounded-shadow & ambient-mote pipeline.
 
-import { renderMonumentScene } from './scenes/monuments.js?v=19';
-import { renderLandmarkScene } from './scenes/landmarks.js?v=19';
-import { renderUniqueEarlyScene } from './scenes/unique-early.js?v=19';
-import { renderUniqueMidScene } from './scenes/unique-mid.js?v=19';
-import { renderUniqueModernScene } from './scenes/unique-modern.js?v=19';
-import { renderPrehistoryScene } from './scenes/prehistory.js?v=19';
-import { renderAncientScene } from './scenes/ancient.js?v=19';
-import { renderMedievalScene } from './scenes/medieval.js?v=19';
-import { renderModernScene } from './scenes/modern.js?v=19';
-import { renderFutureScene } from './scenes/future.js?v=3';
+import { renderMonumentScene } from './scenes/monuments.js?v=20';
+import { renderLandmarkScene } from './scenes/landmarks.js?v=20';
+import { renderUniqueEarlyScene } from './scenes/unique-early.js?v=20';
+import { renderUniqueMidScene } from './scenes/unique-mid.js?v=20';
+import { renderUniqueModernScene } from './scenes/unique-modern.js?v=20';
+import { renderPrehistoryScene } from './scenes/prehistory.js?v=20';
+import { renderAncientScene } from './scenes/ancient.js?v=20';
+import { renderMedievalScene } from './scenes/medieval.js?v=20';
+import { renderModernScene } from './scenes/modern.js?v=20';
+import { renderFutureScene } from './scenes/future.js?v=4';
 import { renderCustomDioramaInner } from './custom-milestone.js?v=2';
-import { seeded, signedJitter, setCurrentBirdContext } from './scenes/helpers.js?v=18';
-import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js?v=7';
+import { seeded, signedJitter, setCurrentBirdContext } from './scenes/helpers.js?v=19';
+import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js?v=8';
 import { renderDioramaEasterEgg } from './easter-eggs.js?v=6';
 
 let uidCounter = 0;
@@ -41,20 +41,29 @@ function renderHeroBackdrop(uid, c1, c2) {
   `;
 }
 
-// Delicate atmospheric drifting motes (fireflies / pollen / dust / starlight) for all 108 dioramas
+// Delicate atmospheric drifting motes & 4-point Kurzgesagt diamond sparkles for all 110+ dioramas
 function renderAmbientMotes(seed, c1, c2) {
   const spots = [
-    [68, 198, 2.2],
-    [136, 174, 1.8],
-    [206, 188, 2.4],
-    [272, 172, 1.7]
+    [62, 196, 2.3],
+    [122, 168, 2.0],
+    [176, 152, 2.4],
+    [224, 182, 2.2],
+    [276, 168, 1.9],
+    [94, 134, 1.8]
   ];
   return spots.map(([bx, by, r], i) => {
-    const x = bx + (seeded(seed * 13 + i * 19, 28) - 14);
-    const y = by + (seeded(seed * 29 + i * 11, 24) - 12);
+    const x = +(bx + (seeded(seed * 13 + i * 19, 28) - 14)).toFixed(1);
+    const y = +(by + (seeded(seed * 29 + i * 11, 24) - 12)).toFixed(1);
     const col = i % 2 === 0 ? c2 : c1;
     const delay = ((seeded(seed + i * 7, 30) / 10)).toFixed(2);
-    return `<circle class="kz-float-up" style="animation-delay:${delay}s" cx="${x}" cy="${y}" r="${r}" fill="${col}" opacity="0.68"/>`;
+    if (i % 2 === 0) {
+      const s = +(r * 2.1).toFixed(1);
+      return `<g class="kz-float-up" style="animation-delay:${delay}s">
+        <path d="M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s} Z" fill="${col}" opacity="0.82"/>
+        <circle cx="${x}" cy="${y}" r="${(r * 0.42).toFixed(2)}" fill="#FFFFFF" opacity="0.9"/>
+      </g>`;
+    }
+    return `<circle class="kz-float-up" style="animation-delay:${delay}s" cx="${x}" cy="${y}" r="${r}" fill="${col}" opacity="0.72"/>`;
   }).join('');
 }
 
@@ -182,22 +191,32 @@ export function renderEventSVG(event, variant = 'panorama') {
           <stop offset="56%" stop-color="#061436" stop-opacity="0.30"/>
           <stop offset="100%" stop-color="#061436" stop-opacity="0"/>
         </radialGradient>
-        <!-- Soft top-left directional solar atmospheric glaze -->
+        <!-- Soft top-left directional solar atmospheric glaze & cinema god-ray shafts -->
         <linearGradient id="${uid}-sunbeam" x1="0%" y1="0%" x2="88%" y2="100%">
-          <stop offset="0%" stop-color="#FFF7DC" stop-opacity="0.11"/>
-          <stop offset="45%" stop-color="${c2}" stop-opacity="0.04"/>
+          <stop offset="0%" stop-color="#FFF7DC" stop-opacity="0.14"/>
+          <stop offset="45%" stop-color="${c2}" stop-opacity="0.06"/>
           <stop offset="100%" stop-color="#050E2C" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="${uid}-godray" x1="15%" y1="0%" x2="72%" y2="100%">
+          <stop offset="0%" stop-color="#FFF7DC" stop-opacity="0.16"/>
+          <stop offset="55%" stop-color="${c2}" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="${c1}" stop-opacity="0"/>
         </linearGradient>
         ${celFilterDef}
       </defs>
       ${isHero ? renderHeroBackdrop(uid, c1, c2) : ''}
-      <!-- Plane 0: Seamless horizon-hugging atmospheric wash + directional solar glaze -->
+      <!-- Plane 0: Seamless horizon-hugging atmospheric wash + volumetric cinema god-rays -->
       <g class="kz-plane kz-plane-far">
         ${isHero
           ? `<circle cx="170" cy="146" r="145" fill="url(#${uid}-hero-halo)"/>`
           : `<rect x="0" y="92" width="340" height="168" fill="url(#${uid}-horizon-wash)"/>
              <polygon points="0,48 250,48 340,248 0,248" fill="url(#${uid}-sunbeam)" opacity="0.72"/>`
         }
+        <!-- Subtle angled volumetric light shafts illuminating the focal centerpiece -->
+        <g class="kz-godray" pointer-events="none">
+          <polygon points="36,0 106,0 218,248 124,248" fill="url(#${uid}-godray)"/>
+          <polygon points="132,0 176,0 278,248 224,248" fill="url(#${uid}-godray)" opacity="0.68"/>
+        </g>
         <!-- Plane 1: Celestial accents & stylized Kurzgesagt pill-clouds -->
         ${kzCelestialBackdrop(event.era || 'neolithic', uid, event.id, palette)}
         ${kzRichClouds(event.id, '#D8F3FF', c1)}
@@ -206,11 +225,12 @@ export function renderEventSVG(event, variant = 'panorama') {
       <g class="kz-plane kz-plane-mid">
         ${kzHorizonScenery(event.era || 'neolithic', uid, event.id, palette)}
       </g>
-      <!-- Grounded 3D ambient-occlusion contact shadow + subtle era bounce glow -->
+      <!-- Grounded 3D ambient-occlusion contact shadow + luminous era bounce-light pool -->
       <g class="kz-plane kz-plane-shadow">
         <ellipse cx="${shCx}" cy="248" rx="${(shRx * 1.24).toFixed(1)}" ry="13" fill="url(#${uid}-ao)"/>
-        <ellipse cx="${shCx}" cy="248" rx="${(shRx * 0.72).toFixed(1)}" ry="6.5" fill="#030816" opacity="0.42"/>
-        <ellipse cx="${(shCx - 12).toFixed(1)}" cy="246" rx="${(shRx * 0.56).toFixed(1)}" ry="4.2" fill="${c1}" opacity="0.22"/>
+        <ellipse cx="${shCx}" cy="248" rx="${(shRx * 0.72).toFixed(1)}" ry="6.5" fill="#030816" opacity="0.44"/>
+        <ellipse cx="${(shCx - 8).toFixed(1)}" cy="246" rx="${(shRx * 0.62).toFixed(1)}" ry="4.6" fill="${c1}" opacity="0.28"/>
+        <ellipse cx="${(shCx + 6).toFixed(1)}" cy="246.5" rx="${(shRx * 0.42).toFixed(1)}" ry="3.2" fill="${c2}" opacity="0.22"/>
       </g>
       <!-- Plane 3: Main 3-light cel-shaded 3D hero diorama (warm rim + cool terminator + era bounce-light) -->
       <g class="kz-plane kz-plane-hero" filter="url(#${uid}-depth)">
