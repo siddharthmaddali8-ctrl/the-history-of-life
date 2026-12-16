@@ -1,6 +1,6 @@
 import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
-import { renderEventSVG } from './illustrations.js?v=39';
+import { renderEventSVG } from './illustrations.js?v=40';
 import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=36';
 import { createCosmicEffects } from './effects.js?v=24';
 import { createBirdAI } from './bird-ai.js?v=23';
@@ -28,6 +28,13 @@ import {
 import { createWorldMap } from './world-map.js?v=8';
 import { createStoryTrailsController } from './story-trails.js?v=4';
 import { FUTURE_ERA, FUTURE_EVENTS } from './future-era.js?v=1';
+import {
+  COSMIC_ERAS,
+  COSMIC_EVENTS,
+  DEEP_FUTURE_ERA,
+  DEEP_FUTURE_EVENTS,
+  COSMIC_SKY_PALETTES
+} from './cosmic-atlas-data.js?v=1';
 import { init3DTransforms } from './transforms-3d.js?v=1';
 import { createWhatIfSimulator } from './what-if.js?v=1';
 import { createTimeTravelerPassport } from './passport.js?v=1';
@@ -51,6 +58,7 @@ const state = {
   animationsPaused: false,
   cinemaPlaying: false,
   showFutureEra: false,
+  activeScale: 'human', // 'cosmic' | 'human' | 'future'
   customMilestone: loadInitialCustomMilestone().milestone,
   explored: loadExplored(),
   foundEggs: loadFoundEggs(),
@@ -58,10 +66,14 @@ const state = {
 };
 
 function getActiveEras() {
+  if (state.activeScale === 'cosmic') return COSMIC_ERAS;
+  if (state.activeScale === 'future') return [FUTURE_ERA, DEEP_FUTURE_ERA];
   return state.showFutureEra ? [...ERAS, FUTURE_ERA] : ERAS;
 }
 
 function getActiveEvents() {
+  if (state.activeScale === 'cosmic') return COSMIC_EVENTS;
+  if (state.activeScale === 'future') return [...FUTURE_EVENTS, ...DEEP_FUTURE_EVENTS];
   const base = state.showFutureEra ? [...ALL_EVENTS, ...FUTURE_EVENTS] : ALL_EVENTS;
   return state.customMilestone ? [...base, state.customMilestone] : base;
 }
@@ -639,14 +651,21 @@ function renderTimeline() {
   syncFoundEggStyles();
 
   els.viewport.scrollLeft = 0;
-  const firstEra = filtered.length ? getEraForEvent(filtered[0]) : ERAS[0];
+  const firstEra = filtered.length ? getEraForEvent(filtered[0]) : getActiveEras()[0];
   state.currentVisibleEra = firstEra.id;
   els.minimapEraName.textContent = `${firstEra.name} (${firstEra.range})`;
   els.minimapEraDot.style.background = firstEra.color;
   syncEdgeMastheadEra(firstEra);
   cosmicFx.setEra(firstEra.id);
   kzAudio.setEra(firstEra.id);
-  applyEraSky(firstEra.id);
+  if (COSMIC_SKY_PALETTES[firstEra.id]) {
+    const p = COSMIC_SKY_PALETTES[firstEra.id];
+    document.documentElement.style.setProperty('--sky-top', p.top);
+    document.documentElement.style.setProperty('--sky-mid', p.mid);
+    document.documentElement.style.setProperty('--sky-bot', p.bot);
+  } else {
+    applyEraSky(firstEra.id);
+  }
   requestAnimationFrame(() => {
     refreshScrollMetrics();
     updateMinimapAndVisibleEra();
@@ -1274,6 +1293,31 @@ function bindNewKurzgesagtFeatures() {
     els.soundToggleBtn.innerHTML = on ? '&#128266;' : '&#128263;';
   };
   syncSoundUI();
+
+  // 3-Scale Cosmic Atlas Switcher (Cosmic & Life | Human History | Deep Future)
+  const scaleSwitcher = document.getElementById('atlas-scale-switcher');
+  if (scaleSwitcher) {
+    scaleSwitcher.addEventListener('click', (e) => {
+      const btn = e.target.closest('.edge-scale-btn');
+      if (!btn) return;
+      const nextScale = btn.dataset.scale;
+      if (!nextScale || nextScale === state.activeScale) return;
+      state.activeScale = nextScale;
+      state.searchQuery = '';
+      state.filterMode = 'all';
+      if (els.searchInput) els.searchInput.value = '';
+      scaleSwitcher.querySelectorAll('.edge-scale-btn').forEach((b) => {
+        const active = b.dataset.scale === nextScale;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      if (els.totalCount) els.totalCount.textContent = String(getActiveEvents().length);
+      if (els.exploredTotal) els.exploredTotal.textContent = String(getActiveEvents().length);
+      renderEraPills();
+      renderTimeline();
+      kzAudio.playPassportStamp?.();
+    });
+  }
 
   // Edge HUD: Live Era Masthead + Era Switcher Popover + Filter/Trails Popover
   const eraTriggerBtn = document.getElementById('hud-era-trigger');
