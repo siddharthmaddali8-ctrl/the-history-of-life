@@ -257,17 +257,23 @@ export function kzBird(x, y, scale = 0.85, bodyColor = '#00D4E6', wingColor = '#
   `;
 }
 
-// Low-profile localized ground accent that blends invisibly into the continuous full-era landscape backdrop!
+// Studio-Grade Multi-Strata Kurzgesagt Ground Stage (gradient-lit slope, sunlit top crust, cast shadow & sculpted pebbles/tufts!)
 export function seamlessGround(uid, c1, c2, style = 'hills', seed = 1) {
   const s = seeded(seed, 30);
   const maskId = `${uid}-edge-fade`;
+  const grId = `${uid}-gr-grad`;
   const fadeDefs = `
     <defs>
       <linearGradient id="${maskId}-grad" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0%" stop-color="#000000"/>
-        <stop offset="22%" stop-color="#FFFFFF"/>
-        <stop offset="78%" stop-color="#FFFFFF"/>
+        <stop offset="16%" stop-color="#FFFFFF"/>
+        <stop offset="84%" stop-color="#FFFFFF"/>
         <stop offset="100%" stop-color="#000000"/>
+      </linearGradient>
+      <linearGradient id="${grId}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${c1}"/>
+        <stop offset="68%" stop-color="${c2}"/>
+        <stop offset="100%" stop-color="#09071A"/>
       </linearGradient>
       <mask id="${maskId}">
         <rect x="0" y="190" width="340" height="75" fill="url(#${maskId}-grad)"/>
@@ -275,47 +281,71 @@ export function seamlessGround(uid, c1, c2, style = 'hills', seed = 1) {
     </defs>
   `;
 
+  // Sculpted cel-shaded pebbles / surface details
+  const pebbles = `
+    <ellipse cx="${92 + (s % 14)}" cy="252" rx="8" ry="2.6" fill="#070B1E" opacity="0.34"/>
+    <ellipse cx="${91 + (s % 14)}" cy="250.5" rx="7" ry="2.1" fill="#FFF7DC" opacity="0.28"/>
+    <ellipse cx="${238 - (s % 12)}" cy="254" rx="9" ry="2.8" fill="#070B1E" opacity="0.34"/>
+    <ellipse cx="${237 - (s % 12)}" cy="252.5" rx="7.6" ry="2.2" fill="#FFF7DC" opacity="0.26"/>
+    <ellipse cx="${164 + (s % 10)}" cy="256" rx="6.5" ry="2" fill="#FFF7DC" opacity="0.22"/>
+  `;
+
   let shapes = '';
   if (style === 'ocean') {
     shapes = `
-      <path d="M12 260 C68 238 128 242 178 248 C228 254 276 238 328 260 Z" fill="${c1}" opacity="0.58"/>
-      <path d="M68 250 Q94 244 120 250" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.4"/>
-      <path d="M214 250 Q242 244 270 250" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.36"/>
+      <path d="M10 260 C68 234 128 240 178 246 C228 252 276 234 330 260 Z" fill="url(#${grId})" opacity="0.82"/>
+      <path d="M18 258 C72 238 130 242 178 248 C226 254 274 238 322 258" stroke="#B8F6FF" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.55"/>
+      <path d="M68 250 Q94 243 120 250" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.52"/>
+      <path d="M214 250 Q242 243 270 250" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.46"/>
     `;
   } else if (style === 'desert') {
-    const peak = 232 + (s % 10);
+    const peak = 230 + (s % 10);
     shapes = `
-      <path d="M16 260 C82 ${peak} 152 238 214 244 C264 248 296 244 324 260 Z" fill="${c1}" opacity="0.52"/>
-      <path d="M76 254 Q168 242 260 254" stroke="#FFF3B0" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.28"/>
+      <path d="M14 260 C82 ${peak} 152 236 214 242 C264 246 296 242 326 260 Z" fill="url(#${grId})" opacity="0.85"/>
+      <path d="M26 256 C86 ${peak + 3} 152 238 214 244 C264 248 292 245 318 256" stroke="#FFF1AD" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.55"/>
+      <path d="M74 254 Q168 242 262 254" stroke="#FFF3B0" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.34"/>
+      ${pebbles}
     `;
   } else if (style === 'volcanic') {
     shapes = `
-      <path d="M20 260 C50 242 84 240 128 234 C168 228 202 244 248 236 C282 232 302 244 320 260 Z" fill="${c2}" opacity="0.55"/>
-      <path d="M84 254 Q156 246 232 255" stroke="${c1}" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.65"/>
+      <path d="M16 260 C50 238 84 236 128 232 C168 226 202 242 248 234 C282 230 302 242 324 260 Z" fill="url(#${grId})" opacity="0.88"/>
+      <path d="M28 256 C56 240 88 238 128 234 C168 228 202 244 248 236 C278 232 298 242 316 256" stroke="#FF8F4A" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.58"/>
+      <path d="M84 254 Q156 246 232 255" stroke="${c1}" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.72"/>
+      ${pebbles}
     `;
   } else if (style === 'city') {
     shapes = `
-      <g opacity="0.45" fill="#182F5E">
-        <rect x="44" y="216" width="22" height="44" rx="2"/>
-        <rect x="70" y="204" width="24" height="56" rx="2"/>
-        <rect x="248" y="208" width="24" height="52" rx="2"/>
-        <rect x="276" y="220" width="20" height="40" rx="2"/>
+      <g opacity="0.58">
+        <rect x="44" y="216" width="22" height="44" rx="3" fill="#1E376E"/>
+        <rect x="56" y="216" width="10" height="44" rx="2" fill="#101E42"/>
+        <rect x="70" y="204" width="24" height="56" rx="3" fill="#254482"/>
+        <rect x="84" y="204" width="10" height="56" rx="2" fill="#101E42"/>
+        <rect x="248" y="208" width="24" height="52" rx="3" fill="#254482"/>
+        <rect x="262" y="208" width="10" height="52" rx="2" fill="#101E42"/>
+        <rect x="276" y="220" width="20" height="40" rx="3" fill="#1E376E"/>
       </g>
-      <path d="M20 260 Q170 242 320 260 Z" fill="${c2}" opacity="0.5"/>
+      <path d="M16 260 Q170 238 324 260 Z" fill="url(#${grId})" opacity="0.85"/>
+      <path d="M30 256 Q170 240 310 256" stroke="#FFF7DC" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.38"/>
+      ${pebbles}
     `;
   } else if (style === 'cosmic') {
     shapes = `
-      <ellipse cx="170" cy="256" rx="124" ry="9" fill="${c1}" opacity="0.26"/>
-      <path d="M24 260 C96 242 244 242 316 260 Z" fill="${c2}" opacity="0.45"/>
+      <ellipse cx="170" cy="256" rx="128" ry="10" fill="${c1}" opacity="0.32"/>
+      <path d="M20 260 C96 238 244 238 320 260 Z" fill="url(#${grId})" opacity="0.82"/>
+      <path d="M36 256 C104 240 236 240 304 256" stroke="#7CF7FF" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.65"/>
+      <rect x="118" y="251" width="26" height="3" rx="1.5" fill="#00F5D4" opacity="0.5"/>
+      <rect x="196" y="251" width="26" height="3" rx="1.5" fill="#00F5D4" opacity="0.5"/>
     `;
   } else {
-    const h1 = 234 + (s % 10);
+    const h1 = 232 + (s % 10);
     shapes = `
-      <path d="M18 260 C84 ${h1} 158 238 220 244 C268 248 298 246 322 260 Z" fill="${c1}" opacity="0.48"/>
-      <circle cx="84" cy="252" r="7" fill="${c2}" opacity="0.55"/>
-      <circle cx="94" cy="255" r="5" fill="${c1}" opacity="0.7"/>
-      <circle cx="252" cy="252" r="8" fill="${c2}" opacity="0.55"/>
-      <circle cx="263" cy="255" r="5" fill="${c1}" opacity="0.7"/>
+      <path d="M14 260 C84 ${h1} 158 236 220 242 C268 246 298 244 326 260 Z" fill="url(#${grId})" opacity="0.84"/>
+      <path d="M26 256 C86 ${h1 + 3} 158 238 220 244 C268 248 294 246 318 256" stroke="#FFF7DC" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.42"/>
+      <circle cx="84" cy="250" r="8" fill="${c2}" opacity="0.72"/>
+      <circle cx="94" cy="253" r="5.5" fill="${c1}" opacity="0.85"/>
+      <circle cx="252" cy="250" r="9" fill="${c2}" opacity="0.72"/>
+      <circle cx="263" cy="253" r="5.5" fill="${c1}" opacity="0.85"/>
+      ${pebbles}
     `;
   }
 
@@ -329,14 +359,16 @@ export function kzMountainRange(x, y, cBack = '#1C3564', cFront = '#274885', sno
   const sk = signedJitter(s + 13, 3.2);
   return `
     <g transform="translate(${x}, ${y}) skewX(${sk}) scale(${sx}, ${sy})">
-      <!-- Back peak: softly rounded, slightly asymmetric organic ridge -->
+      <!-- Back peak: dual-facet cel-shaded organic ridge + sunlit rim -->
       <path d="M0 78 C16 46 36 8 51 2 C64 4 86 44 104 78 Z" fill="${cBack}"/>
-      <path d="M51 2 C64 4 86 44 104 78 L52 78 C54 48 52 22 51 2 Z" fill="#071021" opacity="0.26"/>
-      <path d="M40 19 C45 9 48 3 51 2 C56 3 60 11 64 19 Q57 14 52 17 Q46 13 40 19 Z" fill="${snow}" opacity="0.88"/>
-      <!-- Front peak: organic rolling summit with rounded snow cap -->
+      <path d="M51 2 C64 4 86 44 104 78 L52 78 C54 48 52 22 51 2 Z" fill="#071021" opacity="0.36"/>
+      <path d="M12 64 C24 38 38 12 51 2" stroke="#FFF7DC" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.32"/>
+      <path d="M40 19 C45 9 48 3 51 2 C56 3 60 11 64 19 Q57 14 52 17 Q46 13 40 19 Z" fill="${snow}" opacity="0.92"/>
+      <!-- Front peak: organic rolling summit with dual-tone snow cap & sunlit rim -->
       <path d="M56 78 C74 52 98 18 117 13 C134 15 158 48 178 78 Z" fill="${cFront}"/>
-      <path d="M117 13 C134 15 158 48 178 78 L118 78 C120 52 119 30 117 13 Z" fill="#071021" opacity="0.3"/>
-      <path d="M104 31 C109 21 113 14 117 13 C122 14 127 22 132 31 Q124 25 118 28 Q111 24 104 31 Z" fill="${snow}" opacity="0.92"/>
+      <path d="M117 13 C134 15 158 48 178 78 L118 78 C120 52 119 30 117 13 Z" fill="#071021" opacity="0.38"/>
+      <path d="M68 64 C84 42 102 18 117 13" stroke="#FFF7DC" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.38"/>
+      <path d="M104 31 C109 21 113 14 117 13 C122 14 127 22 132 31 Q124 25 118 28 Q111 24 104 31 Z" fill="${snow}" opacity="0.95"/>
     </g>
   `;
 }
