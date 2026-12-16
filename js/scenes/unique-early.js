@@ -1,6 +1,6 @@
 // 18 Bespoke Kurzgesagt Dioramas — Prehistory, Neolithic, Bronze Age & Classical (#003–#047)
 // Eliminates all shared-template clones so every single event has its own one-of-a-kind scene!
-import { kzBird, kzCloud, kzGlow, kzMountainRange, kzSparkles, kzTree, seamlessGround } from './helpers.js?v=18';
+import { kzBird, kzCloud, kzGlow, kzMountainRange, kzSparkles, kzTree, seamlessGround } from './helpers.js?v=19';
 import { kzHorse } from './horse.js?v=6';
 
 export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
