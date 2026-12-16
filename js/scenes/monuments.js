@@ -8,7 +8,7 @@ import {
   kzSparkles,
   kzTree,
   seamlessGround
-} from './helpers.js?v=17';
+} from './helpers.js?v=18';
 
 export function renderMonumentScene(event, uid, [c1, c2, c3]) {
   const id = event.id;
@@ -82,19 +82,33 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         <rect x="128" y="96" width="84" height="14" rx="3" fill="#D4B896"/>
         <rect x="163" y="138" width="14" height="28" rx="7" fill="#2A1D1A"/>
         <rect x="158" y="206" width="24" height="38" rx="12" fill="#2A1D1A"/>
-        <!-- Massive Stone Defensive Perimeter Wall flanking both sides -->
-        <rect x="34" y="178" width="94" height="68" rx="3" fill="#A6896A"/>
-        <rect x="212" y="178" width="94" height="68" rx="3" fill="#8C7154"/>
-        <!-- Stone battlements along wall -->
+        <!-- Massive Stone Defensive Perimeter Wall flanking both sides with cel-shaded masonry courses & parapet bevels -->
+        <rect x="34" y="178" width="94" height="68" rx="4" fill="#A6896A"/>
+        <rect x="34" y="178" width="94" height="6" rx="2" fill="#E3C7A3" opacity="0.65"/>
+        <rect x="34" y="226" width="94" height="20" fill="#6E553D" opacity="0.45"/>
+        <rect x="212" y="178" width="94" height="68" rx="4" fill="#8C7154"/>
+        <rect x="212" y="178" width="94" height="6" rx="2" fill="#C9AD8D" opacity="0.55"/>
+        <rect x="212" y="226" width="94" height="20" fill="#543F2C" opacity="0.5"/>
+        <g stroke="#6E543D" stroke-width="1.5" stroke-linecap="round" opacity="0.4">
+          <line x1="42" y1="198" x2="118" y2="198"/>
+          <line x1="46" y1="214" x2="114" y2="214"/>
+          <line x1="220" y1="198" x2="296" y2="198"/>
+          <line x1="224" y1="214" x2="292" y2="214"/>
+        </g>
+        <!-- Stone battlements with sunlit top caps & shadow flanks -->
         ${[40, 64, 88, 110, 218, 242, 266, 288].map((bx) => `
-          <rect x="${bx}" y="166" width="16" height="14" rx="2" fill="#C9AD8D"/>
+          <rect x="${bx}" y="166" width="16" height="14" rx="3" fill="#C9AD8D"/>
+          <rect x="${bx + 10}" y="166" width="6" height="14" rx="2" fill="#8C7154" opacity="0.55"/>
+          <rect x="${bx + 1}" y="166" width="14" height="3" rx="1.5" fill="#FFF1D6" opacity="0.6"/>
         `).join('')}
         <!-- Desert Oasis Spring & Palms -->
         ${kzTree(46, 240, 0.9, '#6B3423', '#00E07A', '#009E60', 'palm')}
         ${kzTree(296, 240, 0.85, '#6B3423', '#00E07A', '#009E60', 'palm')}
         ${seamlessGround(uid, '#D9A760', '#8C5E3C', 'desert', id)}
-        <!-- Shimmering Jericho spring water pool -->
-        <ellipse cx="170" cy="252" rx="48" ry="6" fill="#00D4E6" opacity="0.85"/>
+        <!-- Shimmering Jericho spring water pool with concentric ripples -->
+        <ellipse cx="170" cy="252" rx="52" ry="7" fill="#0096C7" opacity="0.88"/>
+        <ellipse cx="168" cy="251" rx="34" ry="4.4" fill="#48CAE4" opacity="0.9"/>
+        <ellipse cx="162" cy="250" rx="14" ry="1.8" fill="#FFF7DC" opacity="0.72"/>
         ${kzBird(94, 216, 0.84, '#00D4E6', '#3A86FF', '#FFB800', false, 'helmet', 'pigeon')}
         ${kzBird(248, 216, 0.84, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none', 'parrot')}
       `;
