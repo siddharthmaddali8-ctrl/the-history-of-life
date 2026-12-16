@@ -2,18 +2,18 @@
 // Checks dedicated event-specific monument & landmark scenes first, then routes to modular era renderers.
 // Wraps all 108 dioramas in a global Kurzgesagt directional depth, rim-light, grounded-shadow & ambient-mote pipeline.
 
-import { renderMonumentScene } from './scenes/monuments.js?v=17';
-import { renderLandmarkScene } from './scenes/landmarks.js?v=17';
-import { renderUniqueEarlyScene } from './scenes/unique-early.js?v=17';
-import { renderUniqueMidScene } from './scenes/unique-mid.js?v=17';
-import { renderUniqueModernScene } from './scenes/unique-modern.js?v=17';
-import { renderPrehistoryScene } from './scenes/prehistory.js?v=17';
-import { renderAncientScene } from './scenes/ancient.js?v=17';
-import { renderMedievalScene } from './scenes/medieval.js?v=17';
-import { renderModernScene } from './scenes/modern.js?v=17';
-import { renderFutureScene } from './scenes/future.js?v=1';
+import { renderMonumentScene } from './scenes/monuments.js?v=18';
+import { renderLandmarkScene } from './scenes/landmarks.js?v=18';
+import { renderUniqueEarlyScene } from './scenes/unique-early.js?v=18';
+import { renderUniqueMidScene } from './scenes/unique-mid.js?v=18';
+import { renderUniqueModernScene } from './scenes/unique-modern.js?v=18';
+import { renderPrehistoryScene } from './scenes/prehistory.js?v=18';
+import { renderAncientScene } from './scenes/ancient.js?v=18';
+import { renderMedievalScene } from './scenes/medieval.js?v=18';
+import { renderModernScene } from './scenes/modern.js?v=18';
+import { renderFutureScene } from './scenes/future.js?v=2';
 import { renderCustomDioramaInner } from './custom-milestone.js?v=2';
-import { seeded, signedJitter, setCurrentBirdContext } from './scenes/helpers.js?v=17';
+import { seeded, signedJitter, setCurrentBirdContext } from './scenes/helpers.js?v=18';
 import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js?v=7';
 import { renderDioramaEasterEgg } from './easter-eggs.js?v=6';
 
@@ -90,44 +90,63 @@ export function renderEventSVG(event, variant = 'panorama') {
   const shCx = +(170 + signedJitter(event.id * 29, 6)).toFixed(1);
   const shRx = +(108 + signedJitter(event.id * 31, 8)).toFixed(1);
 
-  // Zero-blur GPU-fast Kurzgesagt 3-Light Volumetric Cel-Shading Rig for ALL 115 dioramas:
-  // 1) Warm top-left sunlit solar rim (#FFF7DC)
-  // 2) Cool deep-indigo right/bottom inner terminator (#050E2C)
-  // 3) Warm era-tinted lower bounce-light reflection (c1) so every subject blends physically into its glowing terrain
-  // 4) Crisp zero-blur 3D directional depth offset shadow (0 Gaussian blur on panorama = 60fps!)
+  // Studio-Grade Kurzgesagt Volumetric Cel-Shading, 3D Specular Bevel & Tactile Grain Rig for ALL 115+ Dioramas:
+  // Preserves 100% vibrant Kurzgesagt color saturation (zero color bleaching!) while adding:
+  // 1) Crisp tactile paper/stone micro-grain clipped strictly to model silhouettes
+  // 2) Subtle 3D top-left specular edge bevel lighting (highlights curved edges without washing out fills)
+  // 3) Warm top-left sunlit solar rim (#FFF7DC) + cool deep-indigo terminator (#050E2C) + era bounce light (c1)
+  // 4) Crisp directional 3D depth shadow behind every diorama
   const celFilterDef = `
-        <filter id="${uid}-depth" x="-8%" y="-8%" width="116%" height="120%" color-interpolation-filters="sRGB">
-          <!-- 1. Sunlit upper-left warm Kurzgesagt rim highlight -->
-          <feOffset in="SourceAlpha" dx="2.3" dy="3.0" result="shiftDown"/>
+        <filter id="${uid}-depth" x="-10%" y="-10%" width="120%" height="124%" color-interpolation-filters="sRGB">
+          <!-- 1. Tactile Kurzgesagt paper/stone grain (neutral dark/light speckles, zero washout!) -->
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="${(event.id || 1) % 97}" result="rawNoise"/>
+          <feColorMatrix in="rawNoise" type="matrix"
+            values="0.25 0 0 0 0.05
+                    0 0.25 0 0 0.05
+                    0 0 0.25 0 0.08
+                    0 0 0 0.09 0" result="softGrain"/>
+          <feComposite in="softGrain" in2="SourceAlpha" operator="in" result="clippedGrain"/>
+
+          <!-- 2. Crisp 3D top-left specular bevel highlight (sculpts edges while keeping 100% rich Kurzgesagt colors!) -->
+          <feGaussianBlur in="SourceAlpha" stdDeviation="${isHero ? '2.2' : '1.4'}" result="bumpMap"/>
+          <feSpecularLighting in="bumpMap" surfaceScale="${isHero ? '3.4' : '2.2'}" specularConstant="0.34" specularExponent="22" lighting-color="#FFF7DC" result="rawSpec">
+            <feDistantLight azimuth="225" elevation="48"/>
+          </feSpecularLighting>
+          <feComposite in="rawSpec" in2="SourceAlpha" operator="in" result="clippedSpec"/>
+
+          <!-- 3. Sunlit upper-left warm Kurzgesagt rim highlight -->
+          <feOffset in="SourceAlpha" dx="2.4" dy="3.1" result="shiftDown"/>
           <feComposite in="SourceAlpha" in2="shiftDown" operator="out" result="upperRim"/>
-          <feFlood flood-color="#FFF7DC" flood-opacity="0.44" result="rimColor"/>
+          <feFlood flood-color="#FFF7DC" flood-opacity="0.46" result="rimColor"/>
           <feComposite in="rimColor" in2="upperRim" operator="in" result="celRim"/>
 
-          <!-- 2. Cool deep-indigo right/bottom terminator shade (strictly inside silhouette, zero dark outline!) -->
-          <feOffset in="SourceAlpha" dx="-3.6" dy="-2.8" result="shiftUp"/>
+          <!-- 4. Cool deep-indigo right/bottom terminator shade (strictly inside silhouette, zero dark outline!) -->
+          <feOffset in="SourceAlpha" dx="-3.8" dy="-3.0" result="shiftUp"/>
           <feComposite in="SourceAlpha" in2="shiftUp" operator="out" result="lowerShade"/>
-          <feFlood flood-color="#050E2C" flood-opacity="0.38" result="shadeColor"/>
+          <feFlood flood-color="#050E2C" flood-opacity="0.40" result="shadeColor"/>
           <feComposite in="shadeColor" in2="lowerShade" operator="in" result="celShade"/>
 
-          <!-- 3. Era-tinted reflected bounce light along the lower edge -->
-          <feOffset in="SourceAlpha" dx="0" dy="-2.2" result="shiftBounce"/>
+          <!-- 5. Era-tinted reflected bounce light along the lower edge -->
+          <feOffset in="SourceAlpha" dx="0" dy="-2.4" result="shiftBounce"/>
           <feComposite in="SourceAlpha" in2="shiftBounce" operator="out" result="lowerEdge"/>
           <feFlood flood-color="${c1}" flood-opacity="0.28" result="bounceColor"/>
           <feComposite in="bounceColor" in2="lowerEdge" operator="in" result="celBounce"/>
 
-          <!-- 4. Crisp zero-blur 3D directional depth offset shadow behind subject -->
-          <feOffset in="SourceAlpha" dx="3.0" dy="5.0" result="offShadow"/>
-          <feFlood flood-color="#030816" flood-opacity="0.42" result="shadowTint"/>
+          <!-- 6. Crisp directional depth shadow behind subject -->
+          <feOffset in="SourceAlpha" dx="3.2" dy="5.4" result="offShadow"/>
+          <feFlood flood-color="#030816" flood-opacity="0.46" result="shadowTint"/>
           <feComposite in="shadowTint" in2="offShadow" operator="in" result="crispShadow"/>
 
           <feMerge${isHero ? ' result="shaded"' : ''}>
             <feMergeNode in="crispShadow"/>
             <feMergeNode in="SourceGraphic"/>
+            <feMergeNode in="clippedGrain"/>
+            <feMergeNode in="clippedSpec"/>
             <feMergeNode in="celShade"/>
             <feMergeNode in="celBounce"/>
             <feMergeNode in="celRim"/>
           </feMerge>
-          ${isHero ? '<feDropShadow in="shaded" dx="2" dy="5" stdDeviation="3.6" flood-color="#040A18" flood-opacity="0.44"/>' : ''}
+          ${isHero ? '<feDropShadow in="shaded" dx="2" dy="5" stdDeviation="3.8" flood-color="#040A18" flood-opacity="0.48"/>' : ''}
         </filter>`;
 
   return `
