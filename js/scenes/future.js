@@ -9,8 +9,8 @@ import {
   seamlessGround,
   seeded,
   setCurrentBirdContext
-} from './helpers.js?v=18';
-import { kzCelestialBackdrop, kzRichClouds } from './textures.js?v=7';
+} from './helpers.js?v=19';
+import { kzCelestialBackdrop, kzRichClouds } from './textures.js?v=8';
 
 let futureUidCounter = 0;
 
