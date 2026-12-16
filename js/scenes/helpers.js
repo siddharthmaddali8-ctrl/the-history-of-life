@@ -104,18 +104,21 @@ export function kzGlow() {
 
 export function kzSparkles(seed, c1, c2) {
   const pts = [
-    [46, 56, 3.0], [96, 36, 2.2], [174, 28, 3.2], [244, 42, 2.4],
-    [296, 64, 2.8], [128, 72, 1.9], [218, 66, 2.1]
+    [44, 54, 3.2], [96, 34, 2.3], [174, 26, 3.4], [244, 40, 2.5],
+    [296, 62, 3.0], [126, 70, 2.0], [218, 64, 2.2], [68, 92, 1.8], [274, 94, 1.8]
   ];
   return pts.map(([x, y, r], i) => {
     const ox = x + ((seeded(seed + i * 7, 24)) - 12);
     const oy = y + ((seeded(seed + i * 13, 18)) - 9);
     const col = i % 2 === 0 ? c1 : c2;
     const delay = ((i * 0.37) % 2.4).toFixed(2);
-    if (i % 3 === 0) {
-      return `<path class="kz-twinkle" style="animation-delay:${delay}s" d="M${ox} ${oy - r * 1.8} Q${ox} ${oy} ${ox + r * 1.8} ${oy} Q${ox} ${oy} ${ox} ${oy + r * 1.8} Q${ox} ${oy} ${ox - r * 1.8} ${oy} Q${ox} ${oy} ${ox} ${oy - r * 1.8} Z" fill="${col}" opacity="0.9"/>`;
+    if (i % 2 === 0) {
+      return `<g class="kz-twinkle" style="animation-delay:${delay}s">
+        <path d="M${ox} ${oy - r * 2.1} Q${ox} ${oy} ${ox + r * 2.1} ${oy} Q${ox} ${oy} ${ox} ${oy + r * 2.1} Q${ox} ${oy} ${ox - r * 2.1} ${oy} Q${ox} ${oy} ${ox} ${oy - r * 2.1} Z" fill="${col}" opacity="0.92"/>
+        <circle cx="${ox}" cy="${oy}" r="${(r * 0.45).toFixed(2)}" fill="#FFFFFF" opacity="0.9"/>
+      </g>`;
     }
-    return `<circle class="kz-twinkle" style="animation-delay:${delay}s" cx="${ox}" cy="${oy}" r="${r}" fill="${col}" opacity="0.8"/>`;
+    return `<circle class="kz-twinkle" style="animation-delay:${delay}s" cx="${ox}" cy="${oy}" r="${r}" fill="${col}" opacity="0.78"/>`;
   }).join('');
 }
 
@@ -144,69 +147,96 @@ export function kzTree(x, y, scale = 1, trunk = '#6B3423', leaf1 = '#00E07A', le
   let inner = '';
   if (type === 'pine') {
     inner = `
-      <ellipse cx="0" cy="4" rx="18" ry="4" fill="#050B18" opacity="0.34"/>
-      <rect x="-4" y="-16" width="8" height="20" rx="4" fill="${trunk}"/>
-      <rect x="0" y="-16" width="4" height="20" rx="2" fill="#071021" opacity="0.32"/>
-      <!-- Softly curved, organically asymmetric Kurzgesagt pine boughs (zero sharp points!) -->
-      <path d="M-23 -20 C-21 -34 -9 -56 -1 -60 C8 -56 20 -33 23 -19 C12 -15 -11 -16 -23 -20 Z" fill="${leaf2}"/>
-      <path d="M-1 -60 C8 -56 20 -33 23 -19 C13 -16 4 -16 0 -17 Z" fill="#071021" opacity="0.26"/>
-      <path d="M-18 -40 C-15 -54 -7 -73 0 -77 C8 -73 16 -53 18 -39 C8 -35 -8 -36 -18 -40 Z" fill="${leaf1}"/>
-      <path d="M0 -77 C8 -73 16 -53 18 -39 C10 -36 4 -36 0 -37 Z" fill="#071021" opacity="0.22"/>
-      <path d="M-12 -59 C-9 -72 -4 -90 1 -93 C6 -89 11 -71 12 -58 C5 -55 -5 -56 -12 -59 Z" fill="#7CFF6B"/>
-      <path d="M1 -93 C6 -89 11 -71 12 -58 C7 -56 3 -56 1 -57 Z" fill="#00A878" opacity="0.32"/>
-      <path d="M-13 -41 Q0 -45 11 -40" stroke="#B7FF9E" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.5"/>
+      <ellipse cx="0" cy="4" rx="20" ry="4.4" fill="#050B18" opacity="0.38"/>
+      <!-- Sculpted flared trunk with warm left rim & dark right terminator -->
+      <path d="M-5.5 4 L-3.8 -18 L3.8 -18 L5.5 4 Z" fill="${trunk}"/>
+      <path d="M0 -18 L3.8 -18 L5.5 4 L0.5 4 Z" fill="#071021" opacity="0.36"/>
+      <line x1="-2.2" y1="-16" x2="-3.4" y2="2" stroke="#FFF7DC" stroke-width="1.2" stroke-linecap="round" opacity="0.32"/>
+      <!-- 3-tier sculpted Kurzgesagt pine boughs with sunlit top-left rims, underside shadows & warm berry accents -->
+      <path d="M-24 -19 C-22 -34 -10 -56 -1 -60 C9 -56 21 -33 24 -18 C13 -13 -12 -14 -24 -19 Z" fill="${leaf2}"/>
+      <path d="M-1 -60 C9 -56 21 -33 24 -18 C13 -14 4 -14 0 -15 Z" fill="#071021" opacity="0.3"/>
+      <path d="M-21 -22 C-17 -35 -9 -50 -2 -57" stroke="#FFF7DC" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.45"/>
+      <path d="M-19 -39 C-16 -54 -7 -74 0 -78 C9 -74 17 -53 19 -38 C9 -33 -9 -34 -19 -39 Z" fill="${leaf1}"/>
+      <path d="M0 -78 C9 -74 17 -53 19 -38 C10 -34 4 -34 0 -35 Z" fill="#071021" opacity="0.24"/>
+      <path d="M-16 -42 C-13 -54 -7 -68 -1 -75" stroke="#FFF7DC" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.52"/>
+      <path d="M-13 -58 C-10 -72 -4 -91 1 -95 C7 -90 12 -71 13 -57 C6 -53 -6 -54 -13 -58 Z" fill="#7CFF6B"/>
+      <path d="M1 -95 C7 -90 12 -71 13 -57 C7 -54 3 -54 1 -55 Z" fill="#00A878" opacity="0.34"/>
+      <path d="M-10 -61 C-7 -73 -3 -86 0 -92" stroke="#FFF7DC" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.62"/>
+      <!-- Glowing pinecone/berry details -->
+      <circle cx="-8" cy="-27" r="2.2" fill="#FFE066" opacity="0.88"/>
+      <circle cx="9" cy="-46" r="2.0" fill="#FF6B9D" opacity="0.85"/>
+      <circle cx="-5" cy="-64" r="1.8" fill="#FFF7DC" opacity="0.9"/>
     `;
   } else if (type === 'palm') {
     inner = `
-      <ellipse cx="2" cy="4" rx="16" ry="3.8" fill="#050B18" opacity="0.32"/>
-      <path d="M-3.5 4 Q-9 -24 2 -54 L8.5 -52 Q0 -22 4.5 4 Z" fill="${trunk}"/>
-      <path d="M2 4 Q-2 -22 5.5 -52 L8.5 -52 Q0 -22 4.5 4 Z" fill="#071021" opacity="0.3"/>
-      <!-- Bark notch rings -->
-      <line x1="-2" y1="-12" x2="3" y2="-11" stroke="#3B180E" stroke-width="1.6" opacity="0.55"/>
-      <line x1="-2" y1="-24" x2="4" y2="-23" stroke="#3B180E" stroke-width="1.6" opacity="0.55"/>
-      <line x1="0" y1="-36" x2="5" y2="-35" stroke="#3B180E" stroke-width="1.6" opacity="0.55"/>
-      <!-- Layered lush palm fronds with sunlit rims -->
-      <path d="M4 -51 Q-20 -66 -36 -45 Q-15 -50 4 -47 Z" fill="${leaf2}"/>
-      <path d="M4 -51 Q-16 -78 3 -76 Q5 -61 6 -49 Z" fill="${leaf1}"/>
-      <path d="M6 -51 Q28 -70 40 -48 Q20 -51 6 -47 Z" fill="${leaf1}"/>
-      <path d="M6 -49 Q24 -51 30 -29 Q14 -38 4 -45 Z" fill="${leaf2}"/>
-      <path d="M-12 -58 Q0 -70 16 -60" stroke="#B7FF9E" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.55"/>
-      <circle cx="2" cy="-46" r="3.2" fill="#5C2D1E"/>
-      <circle cx="7" cy="-45" r="2.8" fill="#8C4227"/>
+      <ellipse cx="2" cy="4" rx="18" ry="4" fill="#050B18" opacity="0.36"/>
+      <path d="M-4.5 4 Q-10 -24 2 -55 L9 -52 Q0 -22 5.5 4 Z" fill="${trunk}"/>
+      <path d="M2 4 Q-2 -22 5.5 -52 L9 -52 Q0 -22 5.5 4 Z" fill="#071021" opacity="0.34"/>
+      <path d="M-2.5 2 Q-7 -24 2.5 -52" stroke="#FFF7DC" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="0.3"/>
+      <!-- Sculpted bark segments -->
+      <path d="M-3 -10 Q1 -12 4 -9" stroke="#3B180E" stroke-width="1.7" stroke-linecap="round" fill="none" opacity="0.55"/>
+      <path d="M-2.5 -21 Q1.5 -23 4.5 -20" stroke="#3B180E" stroke-width="1.7" stroke-linecap="round" fill="none" opacity="0.55"/>
+      <path d="M-1 -32 Q2.5 -34 5.5 -31" stroke="#3B180E" stroke-width="1.7" stroke-linecap="round" fill="none" opacity="0.55"/>
+      <path d="M0.5 -43 Q3.5 -45 6.5 -42" stroke="#3B180E" stroke-width="1.7" stroke-linecap="round" fill="none" opacity="0.55"/>
+      <!-- Back shaded fronds -->
+      <path d="M4 -51 Q-18 -56 -34 -34 Q-15 -42 4 -46 Z" fill="#084C41" opacity="0.85"/>
+      <path d="M6 -49 Q26 -50 32 -26 Q15 -37 4 -45 Z" fill="${leaf2}"/>
+      <!-- Front sunlit fronds with central midribs -->
+      <path d="M4 -51 Q-22 -68 -38 -45 Q-16 -51 4 -47 Z" fill="${leaf2}"/>
+      <path d="M4 -51 Q-16 -80 4 -78 Q6 -62 6 -49 Z" fill="${leaf1}"/>
+      <path d="M6 -51 Q30 -72 42 -48 Q21 -52 6 -47 Z" fill="${leaf1}"/>
+      <path d="M-30 -49 Q-14 -60 4 -51" stroke="#FFF7DC" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.5"/>
+      <path d="M4 -51 Q18 -64 34 -52" stroke="#B7FF9E" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.65"/>
+      <!-- Cel-shaded coconuts with specular highlight -->
+      <circle cx="1.5" cy="-46" r="3.6" fill="#5C2D1E"/>
+      <circle cx="0.6" cy="-47.2" r="1.1" fill="#FFF7DC" opacity="0.55"/>
+      <circle cx="7.5" cy="-45" r="3.2" fill="#8C4227"/>
+      <circle cx="6.6" cy="-46.1" r="1" fill="#FFF7DC" opacity="0.6"/>
+      <circle cx="4.5" cy="-42.5" r="3" fill="#4A2116"/>
     `;
   } else if (type === 'cyber') {
     inner = `
-      <ellipse cx="0" cy="4" rx="16" ry="3.8" fill="#050B18" opacity="0.34"/>
-      <rect x="-3.5" y="-36" width="7" height="38" rx="3" fill="${trunk}"/>
-      <circle cx="-13" cy="-36" r="13" fill="#0B3B49"/>
-      <circle cx="13" cy="-38" r="12" fill="#0B3B49"/>
-      <circle cx="0" cy="-48" r="19" fill="${leaf2}" opacity="0.92"/>
-      <circle cx="-11" cy="-39" r="12" fill="${leaf1}" opacity="0.94"/>
-      <circle cx="12" cy="-41" r="11" fill="${leaf1}"/>
-      <path d="M-12 -54 A16 16 0 0 1 11 -58" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.55"/>
-      <circle class="kz-twinkle" cx="-6" cy="-48" r="3" fill="#FFF"/>
-      <circle class="kz-twinkle" style="animation-delay:0.6s" cx="7" cy="-39" r="2.5" fill="#FFE066"/>
+      <ellipse cx="0" cy="4" rx="18" ry="4" fill="#050B18" opacity="0.38"/>
+      <rect x="-4" y="-36" width="8" height="38" rx="3.5" fill="${trunk}"/>
+      <rect x="0" y="-36" width="4" height="38" rx="2" fill="#071021" opacity="0.36"/>
+      <line x1="-1.5" y1="-32" x2="-1.5" y2="-4" stroke="#00F5D4" stroke-width="1.4" stroke-linecap="round" opacity="0.72"/>
+      <!-- Orbiting holo-ring -->
+      <ellipse cx="0" cy="-44" rx="26" ry="7" fill="none" stroke="#00F5D4" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.65" transform="rotate(-14 0 -44)"/>
+      <circle cx="-14" cy="-36" r="14" fill="#0B3B49"/>
+      <circle cx="14" cy="-38" r="13" fill="#0B3B49"/>
+      <circle cx="0" cy="-49" r="20" fill="${leaf2}" opacity="0.94"/>
+      <circle cx="-12" cy="-39" r="12.5" fill="${leaf1}" opacity="0.95"/>
+      <circle cx="12" cy="-41" r="11.5" fill="${leaf1}"/>
+      <path d="M-14 -56 A17 17 0 0 1 12 -60" stroke="#FFF7DC" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.62"/>
+      <circle class="kz-twinkle" cx="-6" cy="-49" r="3" fill="#FFFFFF"/>
+      <circle class="kz-twinkle" style="animation-delay:0.6s" cx="8" cy="-40" r="2.5" fill="#FFE066"/>
     `;
   } else {
     inner = `
-      <ellipse cx="0" cy="4" rx="19" ry="4.2" fill="#050B18" opacity="0.34"/>
-      <!-- Rooted trunk with cel-shaded right side & side branch -->
-      <path d="M-6 4 Q-4 -10 -4 -30 L4 -30 Q4 -10 7 4 Z" fill="${trunk}"/>
-      <path d="M0 -30 L4 -30 Q4 -10 7 4 L1 4 Z" fill="#071021" opacity="0.32"/>
-      <path d="M-2 -18 L-12 -28" stroke="${trunk}" stroke-width="3.2" stroke-linecap="round"/>
+      <ellipse cx="0" cy="4" rx="21" ry="4.5" fill="#050B18" opacity="0.38"/>
+      <!-- Sculpted flared trunk with warm rim, cool shadow & dual branches -->
+      <path d="M-7.5 4 Q-4.5 -10 -4.5 -32 L4.5 -32 Q4.5 -10 8 4 Z" fill="${trunk}"/>
+      <path d="M0 -32 L4.5 -32 Q4.5 -10 8 4 L1 4 Z" fill="#071021" opacity="0.36"/>
+      <path d="M-4 2 Q-2.8 -12 -2.8 -28" stroke="#FFF7DC" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="0.3"/>
+      <path d="M-2 -18 L-13 -29" stroke="${trunk}" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M2 -22 L12 -31" stroke="${trunk}" stroke-width="3" stroke-linecap="round"/>
       <!-- Deep shadow back-canopy clusters -->
-      <circle cx="-16" cy="-32" r="15" fill="#084C41"/>
-      <circle cx="16" cy="-31" r="14" fill="#084C41"/>
-      <!-- Midtone foliage clusters -->
-      <circle cx="-13" cy="-37" r="14" fill="${leaf2}"/>
-      <circle cx="13" cy="-35" r="13" fill="${leaf2}"/>
-      <!-- Sunlit upper crown -->
-      <circle cx="0" cy="-48" r="20" fill="${leaf1}"/>
-      <path d="M-16 -40 C-8 -28 10 -28 18 -38 C12 -23 -10 -23 -16 -40 Z" fill="#071021" opacity="0.22"/>
-      <circle cx="-7" cy="-54" r="9" fill="#B7FF9E" opacity="0.46"/>
-      <!-- Tiny glowing Kurzgesagt fruit/blossom accents -->
-      <circle cx="-12" cy="-38" r="2.3" fill="#FFE066" opacity="0.85"/>
-      <circle cx="10" cy="-42" r="2.1" fill="#FF6B9D" opacity="0.85"/>
+      <circle cx="-17" cy="-32" r="15.5" fill="#073D36"/>
+      <circle cx="17" cy="-31" r="14.5" fill="#073D36"/>
+      <!-- Midtone foliage puffs -->
+      <circle cx="-13" cy="-38" r="14.5" fill="${leaf2}"/>
+      <circle cx="13" cy="-36" r="13.5" fill="${leaf2}"/>
+      <!-- Sunlit upper crown with crisp 3-tone shading -->
+      <circle cx="0" cy="-49" r="21" fill="${leaf1}"/>
+      <path d="M-17 -41 C-8 -28 10 -28 19 -39 C13 -22 -11 -22 -17 -41 Z" fill="#071021" opacity="0.26"/>
+      <path d="M-14 -58 A18 18 0 0 1 11 -62" stroke="#FFF7DC" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.58"/>
+      <circle cx="-8" cy="-55" r="9.5" fill="#B7FF9E" opacity="0.44"/>
+      <!-- Glowing Kurzgesagt blossoms/fruit with specular dots -->
+      <circle cx="-12" cy="-38" r="2.6" fill="#FFE066" opacity="0.92"/>
+      <circle cx="-12.7" cy="-38.8" r="0.9" fill="#FFFFFF" opacity="0.9"/>
+      <circle cx="10" cy="-42" r="2.4" fill="#FF6B9D" opacity="0.92"/>
+      <circle cx="9.3" cy="-42.8" r="0.8" fill="#FFFFFF" opacity="0.9"/>
+      <circle cx="1" cy="-56" r="2.1" fill="#FFF7DC" opacity="0.85"/>
     `;
   }
   const s = Math.round(x * 17 + y * 31);
@@ -281,13 +311,16 @@ export function seamlessGround(uid, c1, c2, style = 'hills', seed = 1) {
     </defs>
   `;
 
-  // Sculpted cel-shaded pebbles / surface details
+  // Sculpted cel-shaded pebbles, tufts & central focal bounce-light sheen
   const pebbles = `
-    <ellipse cx="${92 + (s % 14)}" cy="252" rx="8" ry="2.6" fill="#070B1E" opacity="0.34"/>
-    <ellipse cx="${91 + (s % 14)}" cy="250.5" rx="7" ry="2.1" fill="#FFF7DC" opacity="0.28"/>
-    <ellipse cx="${238 - (s % 12)}" cy="254" rx="9" ry="2.8" fill="#070B1E" opacity="0.34"/>
-    <ellipse cx="${237 - (s % 12)}" cy="252.5" rx="7.6" ry="2.2" fill="#FFF7DC" opacity="0.26"/>
-    <ellipse cx="${164 + (s % 10)}" cy="256" rx="6.5" ry="2" fill="#FFF7DC" opacity="0.22"/>
+    <ellipse cx="170" cy="247" rx="58" ry="5.5" fill="#FFF7DC" opacity="0.16"/>
+    <ellipse cx="${92 + (s % 14)}" cy="252" rx="8.5" ry="2.8" fill="#070B1E" opacity="0.38"/>
+    <ellipse cx="${91 + (s % 14)}" cy="250.4" rx="7.2" ry="2.1" fill="#FFF7DC" opacity="0.32"/>
+    <ellipse cx="${238 - (s % 12)}" cy="254" rx="9.5" ry="3" fill="#070B1E" opacity="0.38"/>
+    <ellipse cx="${237 - (s % 12)}" cy="252.4" rx="7.8" ry="2.2" fill="#FFF7DC" opacity="0.3"/>
+    <ellipse cx="${164 + (s % 10)}" cy="256" rx="6.8" ry="2.1" fill="#FFF7DC" opacity="0.26"/>
+    <circle cx="${128 + (s % 16)}" cy="253" r="1.8" fill="#FFF7DC" opacity="0.36"/>
+    <circle cx="${210 - (s % 14)}" cy="251" r="1.6" fill="#FFF7DC" opacity="0.34"/>
   `;
 
   let shapes = '';
