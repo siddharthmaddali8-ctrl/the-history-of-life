@@ -7,7 +7,7 @@ import {
   kzSparkles,
   kzTree,
   seamlessGround
-} from './helpers.js?v=17';
+} from './helpers.js?v=18';
 
 export function renderMedievalScene(scene, event, uid, [c1, c2, c3]) {
   const s = event.id;
