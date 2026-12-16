@@ -556,6 +556,19 @@ function refreshScrollMetrics() {
   }));
 }
 
+function syncEdgeMastheadEra(era) {
+  if (!era) return;
+  const titleEl = document.getElementById('hud-era-title');
+  const rangeEl = document.getElementById('hud-era-range');
+  const dotEl = document.getElementById('hud-era-dot');
+  if (titleEl) titleEl.textContent = era.name;
+  if (rangeEl) rangeEl.textContent = era.range;
+  if (dotEl) {
+    dotEl.style.background = era.color;
+    dotEl.style.color = era.color;
+  }
+}
+
 function updateMinimapAndVisibleEra() {
   const vp = els.viewport;
   if (cachedMaxScroll <= 1 && vp.scrollWidth > vp.clientWidth) refreshScrollMetrics();
@@ -590,6 +603,7 @@ function updateMinimapAndVisibleEra() {
     if (era) {
       els.minimapEraName.textContent = `${era.name} (${era.range})`;
       els.minimapEraDot.style.background = era.color;
+      syncEdgeMastheadEra(era);
       cosmicFx.setEra(era.id);
       kzAudio.setEra(era.id);
       applyEraSky(era.id);
@@ -629,6 +643,7 @@ function renderTimeline() {
   state.currentVisibleEra = firstEra.id;
   els.minimapEraName.textContent = `${firstEra.name} (${firstEra.range})`;
   els.minimapEraDot.style.background = firstEra.color;
+  syncEdgeMastheadEra(firstEra);
   cosmicFx.setEra(firstEra.id);
   kzAudio.setEra(firstEra.id);
   applyEraSky(firstEra.id);
@@ -1260,13 +1275,79 @@ function bindNewKurzgesagtFeatures() {
   };
   syncSoundUI();
 
-  // Clean "More" HUD dropdown popover toggle
+  // Edge HUD: Live Era Masthead + Era Switcher Popover + Filter/Trails Popover
+  const eraTriggerBtn = document.getElementById('hud-era-trigger');
+  const eraPopover = document.getElementById('hud-era-popover');
+  const filterBtn = document.getElementById('hud-filter-btn');
+  const filterPopover = document.getElementById('hud-filter-popover');
   const moreBtn = document.getElementById('more-menu-btn');
   const morePopover = document.getElementById('hud-more-popover');
+
+  const closeAllEdgePopovers = (except = null) => {
+    if (eraPopover && except !== eraPopover) {
+      eraPopover.hidden = true;
+      eraTriggerBtn?.setAttribute('aria-expanded', 'false');
+    }
+    if (filterPopover && except !== filterPopover) {
+      filterPopover.hidden = true;
+      filterBtn?.setAttribute('aria-expanded', 'false');
+    }
+    if (morePopover && except !== morePopover) {
+      morePopover.hidden = true;
+      moreBtn?.setAttribute('aria-expanded', 'false');
+    }
+  };
+
+  if (eraTriggerBtn && eraPopover) {
+    eraTriggerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const opening = eraPopover.hidden;
+      closeAllEdgePopovers(eraPopover);
+      eraPopover.hidden = !opening;
+      eraTriggerBtn.setAttribute('aria-expanded', String(opening));
+      kzAudio.playClick();
+    });
+    eraPopover.addEventListener('click', (e) => {
+      if (e.target.closest('.era-pill')) {
+        eraPopover.hidden = true;
+        eraTriggerBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  if (filterBtn && filterPopover) {
+    filterBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const opening = filterPopover.hidden;
+      closeAllEdgePopovers(filterPopover);
+      filterPopover.hidden = !opening;
+      filterBtn.setAttribute('aria-expanded', String(opening));
+      kzAudio.playClick();
+    });
+    filterPopover.addEventListener('click', (e) => e.stopPropagation());
+  }
+
+  document.addEventListener('click', (e) => {
+    if (eraPopover && !eraPopover.hidden && !eraPopover.contains(e.target) && !eraTriggerBtn?.contains(e.target)) {
+      eraPopover.hidden = true;
+      eraTriggerBtn?.setAttribute('aria-expanded', 'false');
+    }
+    if (filterPopover && !filterPopover.hidden && !filterPopover.contains(e.target) && !filterBtn?.contains(e.target)) {
+      filterPopover.hidden = true;
+      filterBtn?.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAllEdgePopovers();
+  });
+
+  // Clean "More" HUD dropdown popover toggle
   if (moreBtn && morePopover) {
     moreBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const opening = morePopover.hidden;
+      closeAllEdgePopovers(morePopover);
       morePopover.hidden = !opening;
       moreBtn.setAttribute('aria-expanded', String(opening));
       kzAudio.playClick();
