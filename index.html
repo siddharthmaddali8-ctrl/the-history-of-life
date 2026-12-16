@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css?v=45" />
   <link rel="stylesheet" href="./css/intro.css?v=11" />
-  <link rel="stylesheet" href="./css/hud-refresh.css?v=7" />
+  <link rel="stylesheet" href="./css/hud-refresh.css?v=8" />
 </head>
 <body class="intro-active">
   <!-- Kurzgesagt-style Cosmic Globe Intro Sequence -->
@@ -41,66 +41,91 @@
   <!-- Subtle Desktop Kurzgesagt Pointer Aura -->
   <div id="kz-cursor-halo" class="kz-cursor-halo" aria-hidden="true"></div>
 
-  <!-- Compact Top Poster Header & Navigation Bar -->
-  <header class="top-hud">
-    <div class="hud-brand-row">
-      <div class="hud-title-group">
-        <img src="./favicon.svg" alt="The History of Life logo" class="brand-logo" width="38" height="38" />
-        <span class="hero-badge">KURZGESAGT-STYLE PANORAMA</span>
-        <h1 class="hero-title">THE HISTORY OF LIFE</h1>
-        <span class="hud-subtitle">~1,500,000 BCE &rarr; Present &bull; <strong id="total-events-count">110</strong> Milestones</span>
+  <!-- Edge HUD / Cinema Canvas Overlay (Zero full-width pill-soup bars!) -->
+  <div class="progress-track edge-progress-hairline" aria-hidden="true">
+    <div class="progress-fill" id="explored-progress-bar"></div>
+  </div>
+
+  <header class="top-hud edge-hud">
+    <!-- Top-Left Floating Masthead & Live Era Switcher -->
+    <div class="edge-masthead">
+      <div class="edge-brand-strip">
+        <img src="./favicon.svg" alt="The History of Life logo" class="brand-logo" width="30" height="30" />
+        <h1 class="hero-title edge-brand-title">THE HISTORY OF LIFE</h1>
       </div>
 
-      <div class="hud-actions">
-        <div class="stat-pill" title="Explored milestones">
-          <span class="stat-dot" style="background:#00F5D4"></span>
-          <span><strong id="explored-count">0</strong>/<span id="explored-total">110</span></span>
+      <div class="edge-era-wrap">
+        <button id="hud-era-trigger" class="edge-era-trigger" type="button" aria-expanded="false" aria-controls="hud-era-popover" title="Switch historical era">
+          <span class="edge-era-dot" id="hud-era-dot"></span>
+          <span class="edge-era-text">
+            <span class="edge-era-name" id="hud-era-title">Dawn of Fire &amp; Stone</span>
+            <span class="edge-era-range" id="hud-era-range">~1.5M – 10,000 BCE</span>
+          </span>
+          <span class="edge-era-caret" aria-hidden="true">&#9662;</span>
+        </button>
+
+        <div id="hud-era-popover" class="edge-popover edge-era-popover" hidden role="region" aria-label="Jump to historical era">
+          <div class="edge-popover-head">
+            <span class="edge-popover-kicker">JUMP TO CHAPTER</span>
+            <span class="edge-popover-meta"><strong id="total-events-count">110</strong> Milestones</span>
+          </div>
+          <div class="era-pills edge-era-grid" id="era-pills" role="tablist" aria-label="Jump to historical era"></div>
         </div>
-        <button id="eggs-collection-btn" class="btn-eggs" type="button" title="View all 110 hidden Easter eggs & hints!">
-          &#129370; <strong id="eggs-count">0</strong>/<span id="eggs-total">110</span>
+      </div>
+    </div>
+
+    <!-- Top-Right Minimal Floating Icon Dock -->
+    <div class="edge-dock hud-actions" role="toolbar" aria-label="Primary actions">
+      <button id="cmd-open-btn" class="edge-icon-btn btn-cmd" type="button" title="Search & Quick-Jump (Ctrl+K or /)" aria-label="Search milestones">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <button id="world-map-open-btn" class="edge-icon-btn btn-world-map" type="button" title="Interactive World Map" aria-label="Interactive World Map">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>
+      </button>
+      <button id="bird-runner-btn" class="edge-icon-btn edge-icon-accent" type="button" title="Play Chrono-Bird Odyssey (Story Game)" aria-label="Play Chrono-Bird Odyssey">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14M5 20h14M7 4v3a5 5 0 0 0 10 0V4M7 20v-3a5 5 0 0 1 10 0v3"/></svg>
+      </button>
+      <button id="quiz-open-btn" class="edge-icon-btn btn-quiz" type="button" title="Play Timeline Quiz" aria-label="Play Timeline Quiz">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 12h3M9.5 10.5v3M15.5 11.5h.01M17.5 13.5h.01"/></svg>
+      </button>
+
+      <span class="edge-dock-divider" aria-hidden="true"></span>
+
+      <button id="eggs-collection-btn" class="edge-stat-btn btn-eggs" type="button" title="Discovery Progress & 110 Hidden Easter Eggs">
+        <span class="stat-dot" style="background:#00F5D4"></span>
+        <span class="edge-stat-num"><strong id="explored-count">0</strong><span class="edge-stat-sep">/</span><span id="explored-total">110</span></span>
+        <span class="edge-stat-egg" aria-hidden="true">&#129370;<strong id="eggs-count">0</strong><span class="edge-eggs-total-hidden" id="eggs-total">110</span></span>
+      </button>
+
+      <button id="sound-toggle-btn" class="edge-icon-btn btn-sound" type="button" aria-pressed="false" title="Toggle Kurzgesagt synth soundscape" aria-label="Toggle sound">
+        &#128263;
+      </button>
+
+      <div class="hud-more-wrap">
+        <button id="more-menu-btn" class="edge-icon-btn btn-more" type="button" aria-expanded="false" aria-controls="hud-more-popover" title="Menu: Profile, Poster, Future, Visual Engine & Tools" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
-        <button id="quiz-open-btn" class="btn-quiz" type="button" title="Play Guess the Era & Chrono-Sort Quiz">
-          &#127918; Quiz
-        </button>
-        <button id="world-map-open-btn" class="btn-world-map" type="button" title="Interactive World Map">
-          &#127758; Map
-        </button>
-        <button id="poster-open-btn" class="btn-poster" type="button" title="10-Era Wall-Poster Overview Grid">
-          &#128506;&#65039; Poster
-        </button>
-        <button id="future-toggle-btn" class="btn-future-toggle" type="button" aria-pressed="false" title="Toggle bonus 11th era: The Unwritten Future">
-          &#128302; Future
-        </button>
-        <div class="hud-more-wrap">
-          <button id="more-menu-btn" class="btn-more" type="button" aria-expanded="false" aria-controls="hud-more-popover" title="More: Birds, Badges, Meteor Shower, Random & Install">
-            &#10024; More &#9662;
-          </button>
-          <div id="hud-more-popover" class="hud-more-popover" hidden>
+        <div id="hud-more-popover" class="hud-more-popover edge-menu-popover" hidden>
+          <div class="edge-menu-section">
+            <button id="auth-open-btn" class="more-menu-item btn-auth-menu" type="button">&#128100; Sign In / Sync</button>
+            <button id="poster-open-btn" class="more-menu-item" type="button">&#128506;&#65039; 10-Era Wall Poster</button>
+            <button id="future-toggle-btn" class="more-menu-item btn-future-toggle" type="button" aria-pressed="false">&#128302; Toggle Unwritten Future Era</button>
+            <button id="engine-controls-btn" class="more-menu-item" type="button" aria-expanded="false" aria-controls="kz-engine-popover">&#9881;&#65039; Visual Engine &amp; Lighting</button>
+          </div>
+          <div class="edge-menu-divider"></div>
+          <div class="edge-menu-section">
             <a href="./birds.html" class="more-menu-item">&#128038; Bird Collection &amp; Studio</a>
             <button id="movie-mode-btn" class="more-menu-item" type="button">&#127916; 60s History Movie</button>
             <button id="passport-open-btn" class="more-menu-item" type="button">&#128706; Time-Traveler's Passport</button>
             <button id="custom-milestone-btn" class="more-menu-item" type="button">&#10024; Add Your Milestone</button>
-            <button id="bird-runner-btn" class="more-menu-item" type="button">&#9203; Chrono-Bird Odyssey (Story Game)</button>
             <button id="history-chat-btn" class="more-menu-item" type="button">&#128172; History Group Chat</button>
             <button id="badges-open-btn" class="more-menu-item" type="button">&#127942; Achievements (<strong>0</strong>/8)</button>
             <button id="meteor-burst-btn" class="more-menu-item" type="button">&#9732;&#65039; Meteor Shower</button>
-            <button id="random-event-btn" class="more-menu-item" type="button">&#10024; Random Milestone</button>
+            <button id="random-event-btn" class="more-menu-item" type="button">&#127922; Random Milestone</button>
             <button id="install-app-btn" class="more-menu-item" type="button" hidden>&#128242; Install App</button>
-            <div id="cursor-picker-wrap" class="kz-cur-picker-wrap"></div>
           </div>
+          <div id="cursor-picker-wrap" class="kz-cur-picker-wrap"></div>
         </div>
-        <button id="auth-open-btn" class="btn-auth" type="button" title="Sign in with Google, Email, or Phone to sync progress across devices">
-          &#128100; Sign In
-        </button>
-        <button id="cmd-open-btn" class="btn-cmd" type="button" title="Quick-Jump Spotlight (Ctrl+K or /)">
-          &#8984;K
-        </button>
-        <button id="sound-toggle-btn" class="btn-sound" type="button" aria-pressed="false" title="Toggle Kurzgesagt synth soundscape & UI chimes">
-          &#128263;
-        </button>
-        <button id="engine-controls-btn" class="btn-engine" type="button" aria-expanded="false" aria-controls="kz-engine-popover" title="Visual Engine: lighting, bloom, grain & mood presets">
-          &#9881;&#65039;
-        </button>
       </div>
     </div>
 
@@ -140,40 +165,13 @@
         <button id="engine-reset-btn" class="kz-engine-pill" type="button">Reset</button>
       </div>
     </aside>
-
-    <!-- Search & Era Quick-Glide Pills -->
-    <nav class="control-bar" aria-label="Timeline controls">
-      <div class="search-box">
-        <span class="search-icon" aria-hidden="true">&#128269;</span>
-        <input
-          id="search-input"
-          type="search"
-          placeholder="Search 110 events (fire, pyramids, WWI, WWII, Berlin Wall, AI)..."
-          autocomplete="off"
-        />
-        <button id="clear-search-btn" class="clear-search" type="button" hidden aria-label="Clear search">&times;</button>
-      </div>
-      <div class="filter-mode-pills" id="filter-mode-pills" role="group" aria-label="Filter milestones">
-        <button type="button" class="filter-mode-btn is-active" data-filter="all">All</button>
-        <button type="button" class="filter-mode-btn" data-filter="favorites">&#9733; Saved <span id="fav-count-badge">0</span></button>
-        <button type="button" class="filter-mode-btn" data-filter="unexplored">Unexplored</button>
-      </div>
-      <div class="era-pills" id="era-pills" role="tablist" aria-label="Jump to historical era"></div>
-    </nav>
-
-    <div class="progress-track" aria-hidden="true">
-      <div class="progress-fill" id="explored-progress-bar"></div>
-    </div>
   </header>
 
-  <!-- Active Search Banner -->
-  <div class="filter-status" id="filter-status" hidden>
+  <!-- Active Search / Filter Status Pill (Floating) -->
+  <div class="filter-status edge-filter-banner" id="filter-status" hidden>
     <span id="filter-status-text"></span>
-    <button id="reset-filters-btn" class="btn-reset" type="button">Return to Full Seamless Panorama</button>
+    <button id="reset-filters-btn" class="btn-reset" type="button">Reset</button>
   </div>
-
-  <!-- Curated Story Trails Bar -->
-  <div id="story-trails-bar" class="story-trails-bar" aria-label="Curated Story Trails"></div>
 
   <!-- Main Seamless Side-Scrolling Panoramic Timeline Stage -->
   <main class="panorama-stage" id="timeline-stage">
@@ -195,21 +193,45 @@
       <button id="empty-reset-btn" class="btn-surprise" type="button">Reset Search</button>
     </div>
 
-    <!-- Interactive Bottom Rainbow Minimap Scrubber -->
-    <div class="minimap-hud" id="minimap-hud">
+    <!-- Floating Bottom Cinema Scrubber Dock + Upward Filter/Trails Popover -->
+    <div class="minimap-hud edge-bottom-dock" id="minimap-hud">
+      <!-- Upward Popover: Search, Saved/Unexplored Filters & Story Trails -->
+      <div id="hud-filter-popover" class="edge-popover edge-filter-popover" hidden role="region" aria-label="Filter milestones and Story Trails">
+        <div class="edge-filter-row">
+          <div class="search-box edge-search-box">
+            <span class="search-icon" aria-hidden="true">&#128269;</span>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search milestones (fire, pyramids, WWII, AI)..."
+              autocomplete="off"
+            />
+            <button id="clear-search-btn" class="clear-search" type="button" hidden aria-label="Clear search">&times;</button>
+          </div>
+          <div class="filter-mode-pills" id="filter-mode-pills" role="group" aria-label="Filter milestones">
+            <button type="button" class="filter-mode-btn is-active" data-filter="all">All</button>
+            <button type="button" class="filter-mode-btn" data-filter="favorites">&#9733; Saved <span id="fav-count-badge">0</span></button>
+            <button type="button" class="filter-mode-btn" data-filter="unexplored">Unexplored</button>
+          </div>
+        </div>
+        <div id="story-trails-bar" class="story-trails-bar edge-trails-embed" aria-label="Curated Story Trails"></div>
+      </div>
+
       <div class="minimap-info">
         <span class="minimap-era-dot" id="minimap-era-dot"></span>
         <strong id="minimap-era-name">Dawn of Fire &amp; Stone</strong>
-        <span class="minimap-hint">Scroll wheel, drag, or scrub the rainbow bar &larr; &rarr;</span>
         <div class="minimap-tools">
+          <button id="hud-filter-btn" class="minimap-tool-btn edge-filter-trigger" type="button" aria-expanded="false" aria-controls="hud-filter-popover" title="Filter milestones &amp; Story Trails">
+            &#9776; Filter &amp; Trails
+          </button>
           <button id="cinema-toggle-btn" class="minimap-tool-btn" type="button" aria-pressed="false" title="Auto-glide documentary cinema mode">
-            &#9654; Auto-Glide
+            &#9654; Glide
           </button>
           <button id="minimap-movie-btn" class="minimap-tool-btn" type="button" title="Watch the 60-Second Cinematic History Movie">
-            &#127916; 60s Movie
+            &#127916; 60s
           </button>
           <button id="timescale-toggle-btn" class="minimap-tool-btn" type="button" aria-expanded="false" title="Compare Story Scale vs True 1.5M-Year Time Scale">
-            &#9203; Time Scale
+            &#9203; Scale
           </button>
         </div>
       </div>
@@ -447,6 +469,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=70"></script>
+  <script type="module" src="./js/app.js?v=71"></script>
 </body>
 </html>
