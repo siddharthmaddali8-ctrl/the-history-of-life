@@ -6,7 +6,7 @@ import { createCosmicEffects } from './effects.js?v=24';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
 import { playIntro } from './intro.js?v=7';
-import { createKurzgesagtAudio } from './audio.js?v=2';
+import { createKurzgesagtAudio } from './audio.js?v=3';
 import {
   applyEraSky,
   getCausalConnections,
@@ -24,7 +24,7 @@ import {
   bindTalkingBirds,
   createNarrator,
   createAchievements
-} from './delight.js?v=2';
+} from './delight.js?v=3';
 import { createWorldMap } from './world-map.js?v=8';
 import { createStoryTrailsController } from './story-trails.js?v=4';
 import { FUTURE_ERA, FUTURE_EVENTS } from './future-era.js?v=1';
@@ -33,7 +33,7 @@ import { createWhatIfSimulator } from './what-if.js?v=1';
 import { createTimeTravelerPassport } from './passport.js?v=1';
 import { createCinematicMovieMode } from './movie-mode.js?v=1';
 import { createCustomMilestoneComposer, loadInitialCustomMilestone } from './custom-milestone.js?v=2';
-import { createBirdRunnerGame } from './bird-runner.js?v=10';
+import { createBirdRunnerGame } from './bird-runner.js?v=11';
 import { createHistoryGroupChat } from './history-chat.js?v=1';
 import { createFirebaseAuthSync } from './auth-sync.js?v=2';
 import { initCustomCursor } from './cursor.js?v=3';
