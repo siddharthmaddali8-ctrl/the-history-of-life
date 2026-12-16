@@ -2,16 +2,16 @@
 // Checks dedicated event-specific monument & landmark scenes first, then routes to modular era renderers.
 // Wraps all 108 dioramas in a global Kurzgesagt directional depth, rim-light, grounded-shadow & ambient-mote pipeline.
 
-import { renderMonumentScene } from './scenes/monuments.js?v=18';
-import { renderLandmarkScene } from './scenes/landmarks.js?v=18';
-import { renderUniqueEarlyScene } from './scenes/unique-early.js?v=18';
-import { renderUniqueMidScene } from './scenes/unique-mid.js?v=18';
-import { renderUniqueModernScene } from './scenes/unique-modern.js?v=18';
-import { renderPrehistoryScene } from './scenes/prehistory.js?v=18';
-import { renderAncientScene } from './scenes/ancient.js?v=18';
-import { renderMedievalScene } from './scenes/medieval.js?v=18';
-import { renderModernScene } from './scenes/modern.js?v=18';
-import { renderFutureScene } from './scenes/future.js?v=2';
+import { renderMonumentScene } from './scenes/monuments.js?v=19';
+import { renderLandmarkScene } from './scenes/landmarks.js?v=19';
+import { renderUniqueEarlyScene } from './scenes/unique-early.js?v=19';
+import { renderUniqueMidScene } from './scenes/unique-mid.js?v=19';
+import { renderUniqueModernScene } from './scenes/unique-modern.js?v=19';
+import { renderPrehistoryScene } from './scenes/prehistory.js?v=19';
+import { renderAncientScene } from './scenes/ancient.js?v=19';
+import { renderMedievalScene } from './scenes/medieval.js?v=19';
+import { renderModernScene } from './scenes/modern.js?v=19';
+import { renderFutureScene } from './scenes/future.js?v=3';
 import { renderCustomDioramaInner } from './custom-milestone.js?v=2';
 import { seeded, signedJitter, setCurrentBirdContext } from './scenes/helpers.js?v=18';
 import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js?v=7';
@@ -155,7 +155,7 @@ export function renderEventSVG(event, variant = 'panorama') {
       viewBox="0 0 340 260"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
-      aria-label="${event.title} Kurzgesagt-style animated illustration"
+      aria-label="${(event.title || '').replace(/&/g, '&amp;')} Kurzgesagt-style animated illustration"
     >
       <defs>
         <linearGradient id="${uid}-sky" x1="0" y1="0" x2="0" y2="1">
