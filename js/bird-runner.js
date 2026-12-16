@@ -8,6 +8,18 @@
 
 import { CHRONO_LORE_CODEX, CHRONO_CUTSCENES, CHRONO_CHAPTERS } from './chrono-quest-data.js?v=5';
 import {
+  HISTORICAL_BOONS,
+  SANCTUARY_UPGRADES,
+  SANCTUARY_NPCS,
+  pickThreeBoons,
+  getUpgradeCost,
+  getBossPhase2Mode,
+  drawPhase2ArenaOverlay,
+  computePantheonRank,
+  formatSplitTime,
+  drawGhostPip
+} from './chrono-aaa-systems.js?v=1';
+import {
   drawFilmGrain,
   drawChronoPodVehicle,
   drawWorldBackdrop,
@@ -38,7 +50,14 @@ function loadSaveState() {
     completedChapters: [],
     aetherGlide: false,
     seenIntro: false,
-    score: 0
+    score: 0,
+    shards: 120,
+    upgrades: {},
+    activeBoons: [],
+    pantheonBestMs: null,
+    pantheonBestRank: null,
+    pantheonNoHit: false,
+    pantheonGhost: []
   };
   try {
     const raw = localStorage.getItem(SAVE_STATE_KEY);
@@ -50,7 +69,14 @@ function loadSaveState() {
       completedChapters: Array.isArray(parsed.completedChapters) ? parsed.completedChapters : [],
       aetherGlide: Boolean(parsed.aetherGlide),
       seenIntro: Boolean(parsed.seenIntro),
-      score: Math.max(0, Number(parsed.score || 0))
+      score: Math.max(0, Number(parsed.score || 0)),
+      shards: Math.max(0, Number(parsed.shards ?? 120)),
+      upgrades: parsed.upgrades && typeof parsed.upgrades === 'object' ? parsed.upgrades : {},
+      activeBoons: Array.isArray(parsed.activeBoons) ? parsed.activeBoons : [],
+      pantheonBestMs: typeof parsed.pantheonBestMs === 'number' ? parsed.pantheonBestMs : null,
+      pantheonBestRank: parsed.pantheonBestRank || null,
+      pantheonNoHit: Boolean(parsed.pantheonNoHit),
+      pantheonGhost: Array.isArray(parsed.pantheonGhost) ? parsed.pantheonGhost : []
     };
   } catch {
     return fallback;
@@ -119,6 +145,60 @@ function injectChronoStyles() {
       background: rgba(255, 94, 126, 0.35);
       transform: translateY(-1px);
     }
+    .kz-aaa-overlay {
+      position: absolute;
+      inset: 12px;
+      z-index: 12;
+      border-radius: 18px;
+      background: rgba(8, 13, 34, 0.96);
+      border: 1px solid rgba(255, 247, 220, 0.18);
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+    }
+    .kz-aaa-overlay[hidden] { display: none; }
+    .kz-aaa-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .kz-aaa-title { margin: 0; font-family: var(--font-display, 'Fredoka', sans-serif); font-size: 1.12rem; color: #ffe066; }
+    .kz-aaa-sub { margin: 2px 0 0; font-size: 0.78rem; color: #b7ccf2; }
+    .kz-aaa-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .kz-aaa-card {
+      background: rgba(24, 34, 72, 0.78);
+      border: 1px solid rgba(255, 247, 220, 0.14);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+      color: #f1f8ff;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .kz-aaa-card:hover { transform: translateY(-2px); border-color: #00f5d4; background: rgba(34, 48, 98, 0.9); }
+    .kz-aaa-npc-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .kz-aaa-npc-pill {
+      border: 1px solid rgba(255, 247, 220, 0.16);
+      background: rgba(22, 32, 68, 0.8);
+      color: #fff7dc;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: var(--font-display, 'Fredoka', sans-serif);
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .kz-aaa-npc-pill.is-active { background: rgba(255, 200, 87, 0.25); border-color: #ffc857; color: #ffe066; }
+    .kz-aaa-quote {
+      background: rgba(14, 22, 52, 0.86);
+      border-left: 3px solid #ffc857;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: #e6f0ff;
+    }
+    @media (max-width: 720px) { .kz-aaa-grid { grid-template-columns: 1fr; } }
     .kz-chrono-chapters {
       display: flex;
       align-items: center;
@@ -1105,8 +1185,10 @@ export function createBirdRunnerGame({ audio = null } = {}) {
           <h2 class="kz-chrono-title">⏳ Chrono-Bird: Odyssey Through Time</h2>
           <p class="kz-chrono-sub">Stranded in 1,500,000 BCE! Befriend history’s pioneers, complete era missions &amp; rebuild your Chrono-Pod back to Year 3026.</p>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-shrink:0">
-          <button type="button" class="kz-chap-btn" id="kz-chrono-codex-btn" title="Read Classified Order of the Stolen Hour Dossiers" style="background:rgba(155,92,255,0.28);color:#e9d5ff">📖 Lore Codex</button>
+        <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;flex-wrap:wrap">
+          <button type="button" class="kz-chap-btn" id="kz-chrono-sanctuary-btn" title="Visit the Chrono-Pod Sanctuary Campfire & Shard Upgrades" style="background:rgba(255,200,87,0.24);color:#ffe066">🏕️ Sanctuary</button>
+          <button type="button" class="kz-chap-btn" id="kz-chrono-pantheon-btn" title="Pantheon of Time: 10-Boss Rush with Split Timer & PB Ghost" style="background:rgba(255,77,121,0.26);color:#ffd6e0">🏛️ Pantheon</button>
+          <button type="button" class="kz-chap-btn" id="kz-chrono-codex-btn" title="Read Classified Order of the Stolen Hour Dossiers" style="background:rgba(155,92,255,0.28);color:#e9d5ff">📖 Codex</button>
           <button type="button" class="kz-chap-btn" id="kz-chrono-replay-intro" title="Replay Prologue Crash Cutscene">🎬 Prologue</button>
           <button type="button" class="kz-chrono-close" id="kz-run-close">✕ Close</button>
         </div>
@@ -1121,8 +1203,10 @@ export function createBirdRunnerGame({ audio = null } = {}) {
           <span class="kz-runner-pill is-mission" id="kz-run-mission">📜 Talk to Ignis by the Hearth</span>
         </div>
         <div class="kz-runner-pills">
+          <span class="kz-runner-pill" id="kz-run-boons" hidden></span>
+          <span class="kz-runner-pill" id="kz-run-shards" style="color:#7cf7ff">💎 <strong id="kz-run-shards-val">120</strong></span>
           <span class="kz-runner-pill" id="kz-run-glide-badge" hidden>🪶 Aether Glide</span>
-          <span class="kz-runner-pill">Chrono-Score: <strong id="kz-run-score">0</strong></span>
+          <span class="kz-runner-pill">Score: <strong id="kz-run-score">0</strong></span>
         </div>
       </div>
 
@@ -1153,6 +1237,7 @@ export function createBirdRunnerGame({ audio = null } = {}) {
         </div>
 
         <div class="kz-codex-overlay" id="kz-codex-overlay" hidden></div>
+        <div class="kz-aaa-overlay" id="kz-aaa-overlay" hidden></div>
       </div>
 
       <div class="kz-chrono-controls">
@@ -1199,7 +1284,249 @@ export function createBirdRunnerGame({ audio = null } = {}) {
   const cutText = modal.querySelector('#kz-cut-text');
   const actBtn = modal.querySelector('#kz-btn-act');
   const codexOverlay = modal.querySelector('#kz-codex-overlay');
+  const aaaOverlay = modal.querySelector('#kz-aaa-overlay');
+  const boonsEl = modal.querySelector('#kz-run-boons');
+  const shardsValEl = modal.querySelector('#kz-run-shards-val');
   let activeCodexId = CHRONO_LORE_CODEX[0].id;
+  let activeSanctuaryNpcId = SANCTUARY_NPCS[0].id;
+  let bossHitCounter = 0;
+
+  // Pantheon of Time Boss Rush state
+  const BOSS_CHAPTER_INDICES = CHRONO_CHAPTERS.filter((c) => Boolean(c.bossConfig)).map((c) => c.index);
+  const pantheon = {
+    active: false,
+    step: 0,
+    startMs: 0,
+    hitsTaken: 0,
+    recording: [],
+    recordAcc: 0
+  };
+
+  function hasBoon(id) {
+    return Array.isArray(save.activeBoons) && save.activeBoons.includes(id);
+  }
+  function getUpgradeLevel(id) {
+    return Number((save.upgrades && save.upgrades[id]) || 0);
+  }
+  function awardShards(base) {
+    const lensMult = 1 + getUpgradeLevel('shard-lens') * 0.4 + (hasBoon('ada-overclock') ? 0.5 : 0);
+    const gained = Math.round(base * lensMult);
+    save.shards = (save.shards || 0) + gained;
+    if (shardsValEl) shardsValEl.textContent = String(save.shards);
+    return gained;
+  }
+
+  function openBoonDraft(onDone) {
+    const choices = pickThreeBoons(save.activeBoons);
+    aaaOverlay.hidden = false;
+    codexOverlay.hidden = true;
+    aaaOverlay.innerHTML = `
+      <div class="kz-aaa-head">
+        <div>
+          <h3 class="kz-aaa-title">✨ Historical Relic Shrine — Choose 1 of 3 Era Boons</h3>
+          <p class="kz-aaa-sub">Rescued pioneers forge a relic for Chrono-Pip’s build (active across chapters!).</p>
+        </div>
+        <button type="button" class="kz-chrono-close" id="kz-boon-skip">Skip</button>
+      </div>
+      <div class="kz-aaa-grid">
+        ${choices.map((b) => `
+          <button type="button" class="kz-aaa-card" data-boon="${b.id}" style="border-color:${b.color}55">
+            <div style="font-size:1.5rem">${b.icon}</div>
+            <strong style="color:${b.color};font-family:Fredoka,sans-serif;font-size:0.95rem">${b.name}</strong>
+            <span style="font-size:0.72rem;color:#9bb4e0">${b.patron}</span>
+            <p style="margin:4px 0 0;font-size:0.78rem;line-height:1.4;color:#e6f0ff">${b.desc}</p>
+          </button>
+        `).join('')}
+      </div>
+    `;
+    aaaOverlay.querySelectorAll('[data-boon]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.boon;
+        if (!save.activeBoons.includes(id)) save.activeBoons.push(id);
+        persistSave();
+        aaaOverlay.hidden = true;
+        const picked = HISTORICAL_BOONS.find((x) => x.id === id);
+        if (picked) {
+          bannerText = `${picked.icon} RELIC EQUIPPED: ${picked.name.toUpperCase()}!`;
+          bannerTimer = 3.0;
+        }
+        if (audio?.playEggFound) audio.playEggFound();
+        updateHUD();
+        if (onDone) onDone();
+      });
+    });
+    aaaOverlay.querySelector('#kz-boon-skip')?.addEventListener('click', () => {
+      aaaOverlay.hidden = true;
+      if (onDone) onDone();
+    });
+  }
+
+  function openSanctuaryHub() {
+    codexOverlay.hidden = true;
+    aaaOverlay.hidden = false;
+    const cleared = save.completedChapters.length;
+    const npc = SANCTUARY_NPCS.find((n) => n.id === activeSanctuaryNpcId) || SANCTUARY_NPCS[0];
+    const quote = npc.lines[cleared % npc.lines.length];
+
+    aaaOverlay.innerHTML = `
+      <div class="kz-aaa-head">
+        <div>
+          <h3 class="kz-aaa-title">🏕️ Chrono-Pod Sanctuary — Campfire &amp; Shard Forge</h3>
+          <p class="kz-aaa-sub">Spend Time Shards (💎 ${save.shards}) on permanent upgrades &amp; chat with rescued pioneers.</p>
+        </div>
+        <button type="button" class="kz-chrono-close" id="kz-sanc-close">✕ Return to Era</button>
+      </div>
+      <div class="kz-aaa-npc-row">
+        ${SANCTUARY_NPCS.map((n) => {
+          const unlocked = cleared >= n.unlockAt || save.unlockedChapter >= n.unlockAt;
+          return `<button type="button" class="kz-aaa-npc-pill ${n.id === npc.id ? 'is-active' : ''}" data-sanc-npc="${n.id}" ${unlocked ? '' : 'disabled style="opacity:0.45"'}>${unlocked ? n.icon : '🔒'} ${n.name}</button>`;
+        }).join('')}
+      </div>
+      <div class="kz-aaa-quote">
+        <strong style="color:${npc.color}">${npc.icon} ${npc.name} (${npc.era}):</strong> “${quote}”
+      </div>
+      <div class="kz-aaa-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        ${SANCTUARY_UPGRADES.map((u) => {
+          const lvl = getUpgradeLevel(u.id);
+          const cost = getUpgradeCost(u, lvl);
+          const canBuy = cost !== null && save.shards >= cost;
+          return `
+            <button type="button" class="kz-aaa-card" data-upg="${u.id}" ${canBuy ? '' : 'style="opacity:0.72"'}>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong style="color:#fff7dc;font-family:Fredoka,sans-serif">${u.icon} ${u.name}</strong>
+                <span style="font-size:0.74rem;color:#7cf7ff">Lv ${lvl}/${u.maxLevel}</span>
+              </div>
+              <p style="margin:2px 0;font-size:0.76rem;color:#b7ccf2">${u.desc}</p>
+              <span style="font-size:0.76rem;font-weight:700;color:${cost === null ? '#00f5d4' : canBuy ? '#ffe066' : '#ff5e7e'}">
+                ${cost === null ? '✓ MAXED OUT' : `💎 ${cost} Shards`}
+              </span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px">
+        <span style="font-size:0.76rem;color:#b7ccf2">Active Boons (${save.activeBoons.length}): ${save.activeBoons.map((id) => HISTORICAL_BOONS.find((b) => b.id === id)?.icon || '').join(' ') || 'None yet'}</span>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="kz-dlg-btn" id="kz-sanc-boon-btn">✨ Draft Relic Boon</button>
+          ${save.activeBoons.length ? '<button type="button" class="kz-dlg-btn is-secondary" id="kz-sanc-reset-boons">Reset Boons</button>' : ''}
+        </div>
+      </div>
+    `;
+
+    aaaOverlay.querySelector('#kz-sanc-close')?.addEventListener('click', () => { aaaOverlay.hidden = true; });
+    aaaOverlay.querySelectorAll('[data-sanc-npc]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeSanctuaryNpcId = btn.dataset.sancNpc;
+        if (audio?.playClick) audio.playClick();
+        openSanctuaryHub();
+      });
+    });
+    aaaOverlay.querySelectorAll('[data-upg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const upg = SANCTUARY_UPGRADES.find((x) => x.id === btn.dataset.upg);
+        if (!upg) return;
+        const lvl = getUpgradeLevel(upg.id);
+        const cost = getUpgradeCost(upg, lvl);
+        if (cost === null || save.shards < cost) {
+          if (audio?.playQuizWrong) audio.playQuizWrong();
+          return;
+        }
+        save.shards -= cost;
+        save.upgrades[upg.id] = lvl + 1;
+        player.maxHearts = 4 + getUpgradeLevel('extra-heart');
+        player.hearts = player.maxHearts;
+        persistSave();
+        if (audio?.playEggFound) audio.playEggFound();
+        updateHUD();
+        openSanctuaryHub();
+      });
+    });
+    aaaOverlay.querySelector('#kz-sanc-boon-btn')?.addEventListener('click', () => openBoonDraft());
+    aaaOverlay.querySelector('#kz-sanc-reset-boons')?.addEventListener('click', () => {
+      save.activeBoons = [];
+      persistSave();
+      updateHUD();
+      openSanctuaryHub();
+    });
+  }
+
+  function startPantheonRush() {
+    codexOverlay.hidden = true;
+    aaaOverlay.hidden = true;
+    pantheon.active = true;
+    pantheon.step = 0;
+    pantheon.startMs = performance.now();
+    pantheon.hitsTaken = 0;
+    pantheon.recording = [];
+    pantheon.recordAcc = 0;
+    loadPantheonBoss(0);
+  }
+
+  function loadPantheonBoss(stepIdx) {
+    const chIdx = BOSS_CHAPTER_INDICES[stepIdx];
+    loadChapter(chIdx);
+    if (boss) {
+      player.x = Math.max(120, boss.arenaMinX + 40);
+      cameraX = Math.max(0, player.x - 240);
+      boss.active = true;
+      boss._confronted = true;
+      questStage = 'mission_active';
+      bannerText = `🏛️ PANTHEON ${stepIdx + 1}/${BOSS_CHAPTER_INDICES.length}: ${boss.name.toUpperCase()}!`;
+      bannerTimer = 2.6;
+    }
+    updateHUD();
+  }
+
+  function finishPantheonVictory() {
+    const elapsedMs = performance.now() - pantheon.startMs;
+    const rankInfo = computePantheonRank(elapsedMs, pantheon.hitsTaken);
+    const isNewPB = save.pantheonBestMs === null || elapsedMs < save.pantheonBestMs;
+    if (isNewPB) {
+      save.pantheonBestMs = Math.round(elapsedMs);
+      save.pantheonBestRank = rankInfo.rank;
+      save.pantheonGhost = pantheon.recording.slice(0, 900);
+    }
+    if (pantheon.hitsTaken === 0) save.pantheonNoHit = true;
+    const bonusShards = awardShards(300);
+    pantheon.active = false;
+    persistSave();
+    updateHUD();
+
+    aaaOverlay.hidden = false;
+    aaaOverlay.innerHTML = `
+      <div class="kz-aaa-head">
+        <div>
+          <h3 class="kz-aaa-title">${rankInfo.medal} PANTHEON OF TIME CONQUERED — RANK ${rankInfo.rank}!</h3>
+          <p class="kz-aaa-sub">${rankInfo.label} · All 10 Cult Bosses defeated back-to-back!</p>
+        </div>
+        <button type="button" class="kz-chrono-close" id="kz-pan-close">✕ Close</button>
+      </div>
+      <div class="kz-aaa-grid">
+        <div class="kz-aaa-card" style="cursor:default">
+          <span style="font-size:0.74rem;color:#9bb4e0">FINAL TIME</span>
+          <strong style="font-size:1.35rem;color:#00f5d4">${formatSplitTime(elapsedMs)}</strong>
+          <span style="font-size:0.74rem;color:#ffe066">${isNewPB ? '★ NEW PERSONAL BEST GHOST SAVED!' : `PB: ${formatSplitTime(save.pantheonBestMs)}`}</span>
+        </div>
+        <div class="kz-aaa-card" style="cursor:default">
+          <span style="font-size:0.74rem;color:#9bb4e0">HITS TAKEN</span>
+          <strong style="font-size:1.35rem;color:${pantheon.hitsTaken === 0 ? '#ffe066' : '#ff5e7e'}">${pantheon.hitsTaken}</strong>
+          <span style="font-size:0.74rem;color:#b7ccf2">${pantheon.hitsTaken === 0 ? '🪶 No-Hit Golden Feather!' : 'Zero hits unlocks S+ Feather'}</span>
+        </div>
+        <div class="kz-aaa-card" style="cursor:default">
+          <span style="font-size:0.74rem;color:#9bb4e0">REWARD</span>
+          <strong style="font-size:1.35rem;color:#7cf7ff">+${bonusShards} 💎</strong>
+          <span style="font-size:0.74rem;color:#b7ccf2">Total Shards: ${save.shards}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button type="button" class="kz-dlg-btn" id="kz-pan-retry">🏛️ Run Pantheon Again</button>
+        <button type="button" class="kz-dlg-btn is-secondary" id="kz-pan-sanc">🏕️ Visit Sanctuary</button>
+      </div>
+    `;
+    aaaOverlay.querySelector('#kz-pan-close')?.addEventListener('click', () => { aaaOverlay.hidden = true; });
+    aaaOverlay.querySelector('#kz-pan-retry')?.addEventListener('click', startPantheonRush);
+    aaaOverlay.querySelector('#kz-pan-sanc')?.addEventListener('click', openSanctuaryHub);
+  }
 
   function renderLoreCodex() {
     const selected = CHRONO_LORE_CODEX.find((f) => f.id === activeCodexId) || CHRONO_LORE_CODEX[0];
@@ -1404,6 +1731,12 @@ export function createBirdRunnerGame({ audio = null } = {}) {
     eraEl.textContent = `${chapter.chapterLabel} · ${chapter.name} (${chapter.year})`;
     missionEl.textContent = getMissionText();
     scoreEl.textContent = String(Math.floor(save.score));
+    if (shardsValEl) shardsValEl.textContent = String(save.shards || 0);
+    if (boonsEl) {
+      const icons = (save.activeBoons || []).map((id) => HISTORICAL_BOONS.find((b) => b.id === id)?.icon || '').join(' ');
+      boonsEl.hidden = !icons;
+      boonsEl.textContent = icons ? `Relics: ${icons}` : '';
+    }
     glideBadgeEl.hidden = !save.aetherGlide;
   }
 
@@ -1426,12 +1759,14 @@ export function createBirdRunnerGame({ audio = null } = {}) {
     player.facing = 1;
     player.onGround = true;
     player.jumps = 0;
-    player.maxHearts = 4;
-    player.hearts = 4;
+    player.maxHearts = 4 + getUpgradeLevel('extra-heart');
+    player.hearts = player.maxHearts;
     player.invuln = 0;
+    player.mirrorTimer = 0;
     player.pulseCd = 0;
     player.rapidPulse = false;
     player.carryingTorch = false;
+    bossHitCounter = 0;
     resetScarf();
 
     cameraX = 0;
@@ -1836,17 +2171,23 @@ export function createBirdRunnerGame({ audio = null } = {}) {
   // ==========================================================================
   function fireChronoPulse() {
     if (mode !== 'play' || player.pulseCd > 0) return;
-    player.pulseCd = player.rapidPulse ? 0.2 : 0.36;
-    const col = player.rapidPulse ? '#FFC857' : '#00F5D4';
-    projectiles.push({
-      from: 'player',
-      x: player.x + player.facing * 20,
-      y: player.y - 4,
-      vx: player.facing * 540,
-      vy: 0,
-      r: 8.5,
-      color: col,
-      life: 1.4
+    const capLvl = getUpgradeLevel('pulse-amp');
+    const baseCd = player.rapidPulse || hasBoon('ada-overclock') ? 0.18 : Math.max(0.24, 0.36 - capLvl * 0.05);
+    player.pulseCd = baseCd;
+    const col = hasBoon('curie-radiance') ? '#7CFF6B' : (player.rapidPulse || hasBoon('ada-overclock')) ? '#FFC857' : '#00F5D4';
+    const boltR = 8.5 + capLvl * 1.8 + (hasBoon('curie-radiance') ? 1.5 : 0);
+    const angles = hasBoon('curie-radiance') ? [-0.12, 0.12] : [0];
+    angles.forEach((ang) => {
+      projectiles.push({
+        from: 'player',
+        x: player.x + player.facing * 20,
+        y: player.y - 4,
+        vx: player.facing * Math.cos(ang) * 560,
+        vy: Math.sin(ang) * 560,
+        r: boltR,
+        color: col,
+        life: 1.4
+      });
     });
     spawnParticles(player.x + player.facing * 18, player.y - 4, col, 6, 90);
     if (audio?.playClick) audio.playClick();
@@ -1912,7 +2253,8 @@ export function createBirdRunnerGame({ audio = null } = {}) {
     const m = minions[idx];
     if (!m) return;
     minions.splice(idx, 1);
-    save.score += 75;
+    save.score += hasBoon('ada-overclock') ? 115 : 75;
+    awardShards(15);
     persistSave();
     spawnParticles(m.x, m.y, '#00F5D4', 16, 175);
     spawnParticles(m.x, m.y, '#E0AAFF', 10, 140);
@@ -1927,13 +2269,46 @@ export function createBirdRunnerGame({ audio = null } = {}) {
 
   function damageBoss(dmg = 1, label = '⚡ DIRECT HIT!') {
     if (!boss || boss.defeated || !boss.active) return;
-    boss.hp = Math.max(0, boss.hp - dmg);
+    bossHitCounter++;
+    // Tesla's Arc Feather Boon: every 3rd boss hit surges +1 bonus damage & zaps nearest minion!
+    let totalDmg = dmg;
+    let displayLabel = label;
+    if (hasBoon('tesla-arc') && bossHitCounter % 3 === 0) {
+      totalDmg += 1;
+      displayLabel = '⚡ TESLA ARC SURGE!';
+      if (minions.length > 0) {
+        const m = minions[0];
+        laserBeams.push({ x1: boss.x, y1: boss.y, x2: m.x, y2: m.y, color: '#00F5D4', life: 0.3 });
+        destroyMinion(0);
+      }
+    }
+    // Newton's Gravity Stomp Boon: stomping clears nearby enemy bullets & minions!
+    if (hasBoon('newton-stomp') && label.includes('STOMP')) {
+      projectiles = projectiles.filter((p) => p.from === 'player' || Math.hypot(p.x - boss.x, p.y - boss.y) > 220);
+      spawnParticles(boss.x, boss.y + 12, '#FF5E7E', 20, 240);
+    }
+
+    boss.hp = Math.max(0, boss.hp - totalDmg);
     boss.hitFlash = 0.28;
     shakeTimer = reducedMotion ? 0 : 0.22;
     spawnParticles(boss.x, boss.y, '#FFC857', 18, 210);
     spawnParticles(boss.x, boss.y, boss.color, 14, 180);
-    addFloatText(boss.x, boss.y - 46, `${label} -${dmg}`, '#FFC857');
+    addFloatText(boss.x, boss.y - 46, `${displayLabel} -${totalDmg}`, '#FFC857');
     if (audio?.playQuizCorrect) audio.playQuizCorrect();
+
+    // Mid-Fight Phase 2 Arena Transformation at <= 50% HP for ALL bosses!
+    if (boss.hp > 0 && boss.hp <= Math.ceil(boss.maxHp / 2) && !boss.phase2Triggered) {
+      boss.phase2Triggered = true;
+      const p2 = getBossPhase2Mode(boss);
+      if (p2) {
+        boss.phase2 = { ...p2, active: true, hazardTick: 0 };
+        bannerText = p2.title;
+        bannerTimer = 3.2;
+        shakeTimer = reducedMotion ? 0 : 0.42;
+        spawnParticles(boss.x, boss.y, p2.color, 34, 280);
+        if (audio?.playTimelineGlitch) audio.playTimelineGlitch();
+      }
+    }
 
     // Lord Temporis 3-Phase Finale Escalation & Historical Ally Reinforcements!
     if (boss.isFinalBoss) {
@@ -1959,16 +2334,26 @@ export function createBirdRunnerGame({ audio = null } = {}) {
       projectiles = [];
       minions = [];
       heartPickups = [];
-      save.score += 400;
+      save.score += hasBoon('ada-overclock') ? 600 : 400;
+      awardShards(80);
       persistSave();
       spawnParticles(boss.x, boss.y, '#00F5D4', 36, 260);
       spawnParticles(boss.x, boss.y, '#FFC857', 30, 240);
       if (audio?.playEggFound) audio.playEggFound();
-      openDialogue([{ speaker: boss.name, text: boss.defeatLine }], {
-        onFinish: () => {
-          finishShrineDelivery();
+      if (pantheon.active) {
+        if (pantheon.step + 1 < BOSS_CHAPTER_INDICES.length) {
+          pantheon.step++;
+          setTimeout(() => loadPantheonBoss(pantheon.step), 900);
+        } else {
+          setTimeout(() => finishPantheonVictory(), 800);
         }
-      });
+      } else {
+        openDialogue([{ speaker: boss.name, text: boss.defeatLine }], {
+          onFinish: () => {
+            finishShrineDelivery();
+          }
+        });
+      }
     }
     updateHUD();
   }
@@ -2124,6 +2509,7 @@ export function createBirdRunnerGame({ audio = null } = {}) {
         shrineLaunchAnim = 0.01;
         if (chapter.id === 'renaissance') save.aetherGlide = true;
         save.score += 250;
+        awardShards(45);
         if (!save.completedChapters.includes(chapter.id)) {
           save.completedChapters.push(chapter.id);
         }
@@ -2137,6 +2523,8 @@ export function createBirdRunnerGame({ audio = null } = {}) {
         if (audio?.playEggFound) audio.playEggFound();
         renderChaptersBar();
         updateHUD();
+        // Hades-style 1-of-3 Historical Relic Boon Shrine after clearing chapter!
+        openBoonDraft();
       }
     });
   }
@@ -2200,6 +2588,7 @@ export function createBirdRunnerGame({ audio = null } = {}) {
 
   function hurtPlayer(knockDir) {
     if (player.invuln > 0) return;
+    if (pantheon.active) pantheon.hitsTaken++;
     player.hearts--;
     player.invuln = 1.3;
     shakeTimer = reducedMotion ? 0 : 0.28;
@@ -2236,6 +2625,7 @@ export function createBirdRunnerGame({ audio = null } = {}) {
       advanceDialogue();
       return;
     }
+    const maxJumps = hasBoon('davinci-wings') ? 3 : 2;
     if (player.onGround || player.coyote > 0) {
       player.vy = -545;
       player.onGround = false;
@@ -2243,10 +2633,14 @@ export function createBirdRunnerGame({ audio = null } = {}) {
       player.jumps = 1;
       spawnParticles(player.x, player.y + 22, chapter.palette.rim, 7, 100);
       if (audio?.playClick) audio.playClick();
-    } else if (player.jumps < 2) {
+    } else if (player.jumps < maxJumps) {
       player.vy = -495;
-      player.jumps = 2;
+      player.jumps++;
       player.jetBurstTimer = 0.28;
+      if (hasBoon('archimedes-mirror')) {
+        player.mirrorTimer = 0.45;
+        spawnParticles(player.x, player.y, '#FFC857', 10, 140);
+      }
       spawnParticles(player.x - player.facing * 12, player.y + 10, '#00F5D4', 12, 140);
       if (audio?.playClick) audio.playClick();
     }
@@ -2682,20 +3076,98 @@ export function createBirdRunnerGame({ audio = null } = {}) {
           }
           if (hit && projectiles[i] === pr) projectiles.splice(i, 1);
         } else if (pr.from === 'boss') {
-          if (Math.hypot(pr.x - player.x, pr.y - player.y) < 25) {
-            hurtPlayer(player.x < pr.x ? -1 : 1);
-            if (!projectiles.length) break;
-            if (projectiles[i] === pr) projectiles.splice(i, 1);
+          if (Math.hypot(pr.x - player.x, pr.y - player.y) < 30) {
+            if (player.mirrorTimer > 0) {
+              // Archimedes' Mirror Boon: reflect boss projectile back at the boss!
+              pr.from = 'player';
+              pr.vx = -pr.vx * 1.45 || player.facing * 520;
+              pr.vy = -pr.vy * 0.6;
+              pr.color = '#FFC857';
+              pr.life = 1.6;
+              spawnParticles(pr.x, pr.y, '#FFC857', 12, 160);
+              addFloatText(player.x, player.y - 38, '🪞 REFLECTED!', '#FFC857');
+              if (audio?.playQuizCorrect) audio.playQuizCorrect();
+            } else if (Math.hypot(pr.x - player.x, pr.y - player.y) < 25) {
+              hurtPlayer(player.x < pr.x ? -1 : 1);
+              if (!projectiles.length) break;
+              if (projectiles[i] === pr) projectiles.splice(i, 1);
+            }
           }
         }
       }
 
-      // Collect Golden Chrono-Motes
+      if (player.mirrorTimer > 0) player.mirrorTimer = Math.max(0, player.mirrorTimer - dt);
+
+      // Phase 2 Active Arena Hazards (Quicksand, Sweeping Laser, Erupting Magma, Falling Meteors, Gravity Fracture)
+      if (boss && boss.active && !boss.defeated && boss.phase2 && boss.phase2.active) {
+        const p2 = boss.phase2;
+        if (p2.id === 'quicksand' && player.onGround && player.y >= GROUND_Y - 30) {
+          p2.hazardTick = (p2.hazardTick || 0) + dt;
+          if (p2.hazardTick > 1.1) {
+            p2.hazardTick = 0;
+            hurtPlayer(player.facing * -1);
+          }
+        } else if (p2.id === 'laser-sweep') {
+          const beamY = 120 + ((Math.sin(t * 1.45) + 1) * 0.5) * (GROUND_Y - 165);
+          if (Math.abs(player.y - beamY) < 15) hurtPlayer(player.facing * -1);
+        } else if (p2.id === 'magma') {
+          const pxScreen = player.x - cameraX;
+          [180, 480, 780].forEach((vx, idx) => {
+            const cycle = (t * 0.85 + idx * 0.33) % 1;
+            if (cycle > 0.72 && Math.abs(pxScreen - vx) < 22 && player.y > GROUND_Y - 135) {
+              hurtPlayer(pxScreen < vx ? -1 : 1);
+            }
+          });
+        } else if (p2.id === 'meteor-fall') {
+          p2.hazardTick = (p2.hazardTick || 0) + dt;
+          if (p2.hazardTick > 2.2) {
+            p2.hazardTick = 0;
+            projectiles.push({
+              from: 'boss',
+              shape: 'icicle',
+              x: Math.max(boss.arenaMinX, Math.min(boss.arenaMaxX, player.x + (Math.random() - 0.5) * 140)),
+              y: 16,
+              vx: 0,
+              vy: 290,
+              r: 11,
+              color: '#FF8F4A',
+              life: 2.0
+            });
+          }
+        } else if (p2.id === 'gravflip' && !player.onGround && player.vy > 0) {
+          // Low-gravity temporal float during Temporis Phase 2
+          player.vy *= 0.94;
+        }
+      }
+
+      // Pantheon Ghost Pip recording (sampled every 0.15s)
+      if (pantheon.active) {
+        pantheon.recordAcc += dt;
+        if (pantheon.recordAcc >= 0.15) {
+          pantheon.recordAcc = 0;
+          pantheon.recording.push({
+            ms: Math.round(performance.now() - pantheon.startMs),
+            ch: chapter.index,
+            x: Math.round(player.x),
+            y: Math.round(player.y),
+            facing: player.facing
+          });
+        }
+      }
+
+      // Collect Golden Chrono-Motes (with Temporal Magnet Upgrade!)
+      const magRange = getUpgradeLevel('magnet-aura') > 0 ? 115 : 26;
       for (const m of motes) {
         if (m.collected) continue;
-        if (Math.hypot(player.x - m.x, player.y - m.y) < 26) {
+        const dist = Math.hypot(player.x - m.x, player.y - m.y);
+        if (dist < magRange && dist > 26) {
+          m.x += (player.x - m.x) * Math.min(1, dt * 8);
+          m.y += (player.y - m.y) * Math.min(1, dt * 8);
+        }
+        if (dist < 26) {
           m.collected = true;
-          save.score += 20;
+          save.score += hasBoon('ada-overclock') ? 30 : 20;
+          awardShards(3);
           persistSave();
           spawnParticles(m.x, m.y, '#FFC857', 6, 90);
           addFloatText(m.x, m.y - 12, '+20', '#FFE066');
@@ -2978,9 +3450,43 @@ export function createBirdRunnerGame({ audio = null } = {}) {
       }
     }
 
-    // Boss Health Bar HUD (when fighting Cult Lieutenants or Lord Temporis!)
+    // Boss Health Bar HUD + Phase 2 Arena Transformation Overlay + Archimedes Mirror Halo + Pantheon Split Timer & PB Ghost!
     if (boss && boss.active && !boss.defeated) {
+      if (boss.phase2 && boss.phase2.active) {
+        drawPhase2ArenaOverlay(ctx, boss.phase2, t, W, H, GROUND_Y);
+      }
       drawBossHud(ctx, boss, W);
+    }
+    if (player.mirrorTimer > 0) {
+      ctx.save();
+      ctx.strokeStyle = '#FFC857';
+      ctx.lineWidth = 3;
+      ctx.globalAlpha = Math.min(1, player.mirrorTimer * 2.5);
+      ctx.beginPath();
+      ctx.arc(player.x - cameraX, player.y, 29, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (pantheon.active) {
+      const elapsed = performance.now() - pantheon.startMs;
+      // Draw PB Ghost Pip if a personal best ghost exists for this boss chapter
+      if (Array.isArray(save.pantheonGhost) && save.pantheonGhost.length > 0) {
+        const gSample = save.pantheonGhost.find((g) => g.ch === chapter.index && g.ms >= elapsed);
+        if (gSample) drawGhostPip(ctx, gSample, cameraX);
+      }
+      ctx.save();
+      ctx.fillStyle = 'rgba(10, 16, 40, 0.88)';
+      ctx.beginPath();
+      ctx.roundRect(14, 14, 248, 30, 15);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 224, 102, 0.45)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.font = 'bold 12px Fredoka, sans-serif';
+      ctx.fillStyle = '#FFE066';
+      ctx.textAlign = 'left';
+      ctx.fillText(`🏛️ ${pantheon.step + 1}/${BOSS_CHAPTER_INDICES.length}  ⏱ ${formatSplitTime(elapsed)}  Hits: ${pantheon.hitsTaken}`, 26, 33);
+      ctx.restore();
     }
 
     // Chapter Title Banner
@@ -3060,7 +3566,22 @@ export function createBirdRunnerGame({ audio = null } = {}) {
     if (done) done();
   });
 
+  modal.querySelector('#kz-chrono-sanctuary-btn').addEventListener('click', () => {
+    if (aaaOverlay.hidden || !aaaOverlay.innerHTML.includes('Chrono-Pod Sanctuary')) {
+      openSanctuaryHub();
+    } else {
+      aaaOverlay.hidden = true;
+    }
+    if (audio?.playClick) audio.playClick();
+  });
+
+  modal.querySelector('#kz-chrono-pantheon-btn').addEventListener('click', () => {
+    startPantheonRush();
+    if (audio?.playEggFound) audio.playEggFound();
+  });
+
   modal.querySelector('#kz-chrono-codex-btn').addEventListener('click', () => {
+    aaaOverlay.hidden = true;
     if (codexOverlay.hidden) {
       renderLoreCodex();
       codexOverlay.hidden = false;
