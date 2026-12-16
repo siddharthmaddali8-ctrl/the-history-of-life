@@ -1,6 +1,6 @@
 // 20 Bespoke Kurzgesagt Dioramas — Industrial, Atomic, Space Age & 21st Century (#079–#110)
 // Eliminates all shared-template clones so every single event has its own one-of-a-kind scene!
-import { kzBird, kzCloud, kzGlow, kzMountainRange, kzSparkles, kzTree, seamlessGround } from './helpers.js?v=18';
+import { kzBird, kzCloud, kzGlow, kzMountainRange, kzSparkles, kzTree, seamlessGround } from './helpers.js?v=19';
 
 export function renderUniqueModernScene(event, uid, [c1, c2, c3]) {
   const id = event.id;
