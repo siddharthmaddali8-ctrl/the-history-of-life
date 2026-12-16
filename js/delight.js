@@ -106,7 +106,7 @@ export function bindTalkingBirds({ timelineRoot, audio, onBirdChat }) {
   }, true);
 }
 
-// 2. Built-In Documentary Narrator (Web Speech API)
+// 2. Built-In Narrator — Peter Griffin Comedic Cutaway Mode (Web Speech API)
 export function createNarrator({ buttonEl }) {
   const supported = typeof window !== 'undefined' && 'speechSynthesis' in window;
   if (!buttonEl) return { bindEvent: () => {}, stop: () => {} };
@@ -116,15 +116,18 @@ export function createNarrator({ buttonEl }) {
   }
 
   let speaking = false;
+  let speechRunId = 0;
 
   const setUI = (isSpeaking) => {
     speaking = isSpeaking;
     buttonEl.classList.toggle('is-speaking', isSpeaking);
     buttonEl.setAttribute('aria-pressed', String(isSpeaking));
-    buttonEl.innerHTML = isSpeaking ? '&#9209; Stop' : '&#128483;&#65039; Listen';
+    buttonEl.innerHTML = isSpeaking ? '&#9209; Stop Peter' : '&#128483;&#65039; Peter Explains';
+    buttonEl.title = isSpeaking ? 'Stop Peter Griffin narration' : 'Listen to Peter Griffin explain this milestone!';
   };
 
   const stop = () => {
+    speechRunId++;
     try {
       window.speechSynthesis.cancel();
     } catch {
@@ -132,6 +135,53 @@ export function createNarrator({ buttonEl }) {
     }
     setUI(false);
   };
+
+  const pickPeterVoice = () => {
+    const voices = window.speechSynthesis.getVoices() || [];
+    // Prefer expressive US male voices for maximum Quahog/Peter Griffin delivery
+    return (
+      voices.find((v) => /en[-_]US/i.test(v.lang) && /Guy|Christopher|Eric|Roger|Mark|David|Matthew|Fred|Alex/i.test(v.name))
+      || voices.find((v) => /en[-_]US/i.test(v.lang) && /Male|Google US English/i.test(v.name))
+      || voices.find((v) => /^en[-_]US/i.test(v.lang))
+      || voices.find((v) => /^en/i.test(v.lang))
+    );
+  };
+
+  const buildPeterBeats = (event) => {
+    const id = Number(event.id || 1);
+    const title = event.title || 'this crazy history thing';
+    const year = event.year ? ` way back in ${event.year}` : '';
+    const core = (event.details?.whatHappened || event.brief || '').replace(/\s+/g, ' ').trim();
+    const nutshell = (event.details?.kurzgesagtNote || '').replace(/\s+/g, ' ').trim();
+
+    const intros = [
+      `Hehehehehe! Holy crap, Lois! Get a load of this! Today we're talkin' about ${title}${year}!`,
+      `Hehehehe! Hey Lois, remember ${title}${year}? Oh man, this is freakin' sweet!`,
+      `You know what really grinds my gears? Nobody at the Drunken Clam ever talks about ${title}${year}!`,
+      `Alright, alright, settle down Meg, Peter's doin' history now! Check out ${title}${year}! Hehehehe!`,
+      `Whoa, whoa, hold my Pawtucket Patriot Ale! We're diving into ${title}${year}!`
+    ];
+    const cutaways = [
+      `Hehehehehe! This is even crazier than that time me, Quagmire, and Joe tried to recreate ${title} in the backyard and Cleveland lost his bathtub!`,
+      `Man, that reminds me of the time Brian tried to explain ${title} to Stewie and I accidentally set the couch on fire! Hehehehe!`,
+      `Seriously though, ${title} was a huge deal. Almost as huge as the time I fought that giant chicken over a coupon!`,
+      `Hehehehe! Lois, I'm tellin' ya, if I was alive back then, I woulda totally invented ${title} first. Right after my second sandwich!`
+    ];
+    const closers = [
+      `So in a nutshell, Lois: ${nutshell || 'history is pretty wild.'} Freakin' sweet! Hehehehehe!`,
+      `Bottom line? ${nutshell || 'Humans are kinda brilliant sometimes.'} Alright, I'm gonna go watch TV now. Hehehehe!`,
+      `And THAT is why ${title} changed everything! ${nutshell} Bird is the word! Hehehehehe!`
+    ];
+
+    return [
+      { text: intros[id % intros.length], rate: 1.09, pitch: 1.16 },
+      { text: core, rate: 1.03, pitch: 1.04 },
+      { text: cutaways[(id * 3) % cutaways.length], rate: 1.12, pitch: 1.18 },
+      { text: closers[(id * 5) % closers.length], rate: 1.07, pitch: 1.14 }
+    ];
+  };
+
+  setUI(false);
 
   return {
     stop,
@@ -142,18 +192,34 @@ export function createNarrator({ buttonEl }) {
           stop();
           return;
         }
-        const script = `${event.title}. ${event.details?.whatHappened || event.brief} In a nutshell: ${event.details?.kurzgesagtNote || ''}`;
-        const utter = new SpeechSynthesisUtterance(script);
-        utter.rate = 1.02;
-        utter.pitch = 1.0;
-        const voices = window.speechSynthesis.getVoices();
-        const preferred = voices.find((v) => /en[-_](US|GB)/i.test(v.lang) && /Google|Natural|Samantha|Aria|Daniel/i.test(v.name))
-          || voices.find((v) => /^en/i.test(v.lang));
-        if (preferred) utter.voice = preferred;
-        utter.onend = () => setUI(false);
-        utter.onerror = () => setUI(false);
+        const runId = ++speechRunId;
+        const beats = buildPeterBeats(event);
+        const voice = pickPeterVoice();
         setUI(true);
-        window.speechSynthesis.speak(utter);
+
+        const speakBeat = (idx) => {
+          if (runId !== speechRunId) return;
+          if (idx >= beats.length) {
+            setUI(false);
+            return;
+          }
+          const b = beats[idx];
+          if (!b.text) {
+            speakBeat(idx + 1);
+            return;
+          }
+          const utter = new SpeechSynthesisUtterance(b.text);
+          utter.rate = b.rate;
+          utter.pitch = b.pitch;
+          if (voice) utter.voice = voice;
+          utter.onend = () => speakBeat(idx + 1);
+          utter.onerror = () => {
+            if (runId === speechRunId) setUI(false);
+          };
+          window.speechSynthesis.speak(utter);
+        };
+
+        speakBeat(0);
       };
     }
   };
