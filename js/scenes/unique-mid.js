@@ -1,6 +1,6 @@
 // 19 Bespoke Kurzgesagt Dioramas — Medieval, Renaissance & Early Industrial (#048–#078)
 // Eliminates all shared-template clones so every single event has its own one-of-a-kind scene!
-import { kzBird, kzCloud, kzGlow, kzMountainRange, kzSparkles, kzTree, seamlessGround } from './helpers.js?v=18';
+import { kzBird, kzCloud, kzGlow, kzMountainRange, kzSparkles, kzTree, seamlessGround } from './helpers.js?v=19';
 
 export function renderUniqueMidScene(event, uid, [c1, c2, c3]) {
   const id = event.id;
