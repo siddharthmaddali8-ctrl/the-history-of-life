@@ -7,19 +7,19 @@
 
 const QUIZ_STORAGE_KEY = 'history_of_life_quiz_v1';
 
-// Dynamic Era Sky Morph Palettes (keeps deep Kurzgesagt navy base, shifts upper/lower atmosphere smoothly)
+// Distinct Museum-Grade Multi-Stop Era Sky Palettes (rich atmospheric shifts across every era)
 export const ERA_SKY_PALETTES = {
-  'fire-dawn':     { top: '#18132B', mid: '#26183A', bot: '#120C22' },
-  'neolithic':     { top: '#0A212B', mid: '#12313F', bot: '#071722' },
-  'bronze-age':    { top: '#1A1B2F', mid: '#2B243E', bot: '#0E1226' },
-  'classical':     { top: '#161435', mid: '#241B4D', bot: '#0B0E26' },
-  'medieval':      { top: '#131336', mid: '#1E1B52', bot: '#090C24' },
-  'renaissance':   { top: '#081F36', mid: '#103159', bot: '#061529' },
-  'industrial':    { top: '#19192C', mid: '#27233B', bot: '#0D1020' },
-  'atomic-flight': { top: '#1B1330', mid: '#291944', bot: '#0C0D22' },
-  'space-digital':    { top: '#061530', mid: '#0D2657', bot: '#040C20' },
-  'hypermodern':      { top: '#061D2E', mid: '#0C314D', bot: '#041222' },
-  'unwritten-future': { top: '#090D2E', mid: '#17124A', bot: '#06091F' }
+  'fire-dawn':        { top: '#24122B', mid: '#3D1A30', bot: '#160B1E' }, // Warm ember terracotta dusk
+  'neolithic':        { top: '#07242C', mid: '#103D42', bot: '#06181F' }, // Lush emerald valley twilight
+  'bronze-age':       { top: '#1A1C3E', mid: '#3A2844', bot: '#12122A' }, // Lapis & desert gold twilight
+  'classical':        { top: '#08233E', mid: '#123D5E', bot: '#071429' }, // Mediterranean Aegean teal
+  'medieval':         { top: '#16103C', mid: '#2A1B5E', bot: '#0B0924' }, // Royal amethyst abbey night
+  'renaissance':      { top: '#131F3F', mid: '#2D3058', bot: '#0A1229' }, // Warm amber-indigo observatory
+  'industrial':       { top: '#1E1A2B', mid: '#362738', bot: '#100E1C' }, // Smoky copper-slate sky
+  'atomic-flight':    { top: '#221134', mid: '#3D1A4A', bot: '#0E0B22' }, // High-altitude crimson-indigo
+  'space-digital':    { top: '#05112E', mid: '#0C2558', bot: '#03091C' }, // Orbital sapphire cosmos
+  'hypermodern':      { top: '#041A2E', mid: '#0B3554', bot: '#030E1D' }, // Bioluminescent cyan-velvet
+  'unwritten-future': { top: '#0A092E', mid: '#1F1254', bot: '#05061B' }  // Deep violet star-horizon
 };
 
 export function applyEraSky(eraId) {
