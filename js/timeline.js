@@ -2,7 +2,7 @@
 // Zero boxes, zero hard edges — overlapping feathered dioramas flowing atop a
 // continuous full-era landscape backdrop and a bumpy, terrain-adapted era ribbon.
 
-import { renderEventSVG } from './illustrations.js?v=40';
+import { renderEventSVG } from './illustrations.js?v=41';
 import { getEraForEvent } from './data/events.js?v=6';
 import { ERAS, CIVILIZATION_BARS } from './data/eras.js?v=6';
 import { buildEventPinSpec } from './pin-styles.js?v=6';
@@ -481,10 +481,8 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
   startCap.style.setProperty('--era-color', firstEra.color);
   startCap.innerHTML = `
     <div class="cap-stage">
-      <div class="cap-copy">
-        <div class="cap-badge">BEGINNING OF HUMAN HISTORY</div>
-        <div class="cap-year">~1,500,000 BCE</div>
-        <div class="cap-hint">Scroll or drag &rarr;</div>
+      <div class="cap-copy cap-copy-minimal">
+        <div class="cap-hint">SCROLL &rarr;</div>
       </div>
       <div class="era-landscape-backdrop">${renderCapLandscapeSVG(firstEra, 'start', 260)}</div>
     </div>
