@@ -2,7 +2,7 @@ import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
 import { renderEventSVG } from './illustrations.js?v=40';
 import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=36';
-import { createCosmicEffects } from './effects.js?v=24';
+import { createCosmicEffects } from './effects.js?v=25';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
 import { playIntro } from './intro.js?v=7';
@@ -647,6 +647,7 @@ function renderTimeline() {
   els.minimapHud.hidden = filtered.length === 0;
 
   renderPanoramicTimeline(els.timelineRoot, filtered, state.explored, openEventModal);
+  observePanoramaVisibility();
   renderMinimap(els.minimapScrubber, filtered, getActiveEras());
   birdAI.refresh(els.timelineRoot);
   syncFoundEggStyles();
@@ -855,6 +856,7 @@ function resetFilters() {
       b.classList.toggle('is-active', b.dataset.filter === 'all');
     });
   }
+  initCosmicRealityStrip();
   renderEraPills();
   renderTimeline();
 }
@@ -1327,7 +1329,8 @@ function bindNewKurzgesagtFeatures() {
       });
       if (els.totalCount) els.totalCount.textContent = String(getActiveEvents().length);
       if (els.exploredTotal) els.exploredTotal.textContent = String(getActiveEvents().length);
-      renderEraPills();
+      initCosmicRealityStrip();
+  renderEraPills();
       renderTimeline();
       kzAudio.playPassportStamp?.();
     });
@@ -1738,7 +1741,8 @@ function bindNewKurzgesagtFeatures() {
     }
     kzAudio.playClick();
     updateProgressUI();
-    renderEraPills();
+    initCosmicRealityStrip();
+  renderEraPills();
     renderTimeline();
     if (next) {
       requestAnimationFrame(() => jumpToEra(FUTURE_ERA.id));
@@ -1978,8 +1982,78 @@ function bindNewKurzgesagtFeatures() {
   }
 }
 
+let panoVirtObserver = null;
+function observePanoramaVisibility() {
+  if (panoVirtObserver) {
+    panoVirtObserver.disconnect();
+    panoVirtObserver = null;
+  }
+  if (typeof IntersectionObserver === 'undefined' || !els.viewport || !els.timelineRoot) return;
+  const nodes = els.timelineRoot.querySelectorAll('.pano-node');
+  if (!nodes.length) return;
+  // Pre-mark distant nodes offscreen so initial paint skips 100+ offscreen SVG filter chains
+  nodes.forEach((n, idx) => {
+    if (idx > 5) n.classList.add('is-offscreen');
+  });
+  panoVirtObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
+    }
+  }, {
+    root: els.viewport,
+    rootMargin: '0px 420px 0px 420px',
+    threshold: 0.01
+  });
+  nodes.forEach((n) => panoVirtObserver.observe(n));
+}
+
+function initCosmicRealityStrip() {
+  const strip = document.getElementById('cosmic-reality-strip');
+  if (!strip) return;
+  const elapsedEl = document.getElementById('cosmic-reality-elapsed');
+  const earthEl = document.getElementById('cr-earth-km');
+  const voyagerEl = document.getElementById('cr-voyager-km');
+  const galaxyEl = document.getElementById('cr-galaxy-km');
+  const birthsEl = document.getElementById('cr-births');
+  const startMs = performance.now();
+  let visible = false;
+  let timer = null;
+
+  const tick = () => {
+    if (!visible || document.hidden) return;
+    const sec = Math.max(0, (performance.now() - startMs) / 1000);
+    if (elapsedEl) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      elapsedEl.textContent = m > 0 ? `${m}m ${s}s elapsed` : `${s}s elapsed`;
+    }
+    if (earthEl) earthEl.textContent = `${Math.round(sec * 29.78).toLocaleString()} km`;
+    if (voyagerEl) voyagerEl.textContent = `${Math.round(sec * 16.9).toLocaleString()} km`;
+    if (galaxyEl) galaxyEl.textContent = `${Math.round(sec * 230).toLocaleString()} km`;
+    if (birthsEl) birthsEl.textContent = Math.floor(sec * 4.3).toLocaleString();
+  };
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    const io = new IntersectionObserver((entries) => {
+      visible = Boolean(entries[0]?.isIntersecting);
+      if (visible && !timer) {
+        tick();
+        timer = setInterval(tick, 250);
+      } else if (!visible && timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }, { threshold: 0.05 });
+    io.observe(strip);
+  } else {
+    visible = true;
+    timer = setInterval(tick, 500);
+  }
+}
+
 function init() {
   updateProgressUI();
+  initCosmicRealityStrip();
   renderEraPills();
   renderTimeline();
   renderCivilizationChart(els.civChart);
