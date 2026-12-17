@@ -1379,13 +1379,13 @@ body {
 }
 
 .theater-stage .pano-art {
-  transform: scale(1.08);
+  transform: none;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
 }
 
 .theater-stage .pano-node.is-spotlight .pano-art,
 .theater-stage .pano-node:hover .pano-art {
-  transform: translateY(-8px) scale(1.14) !important;
+  transform: translateY(-6px) scale(1.04) !important;
 }
 
 /* Single Borderless Editorial Spotlight Caption Floating in Open Starry Sky */
@@ -1722,7 +1722,7 @@ body {
 .theater-stage .pano-node:focus-visible .pano-art {
   opacity: 1 !important;
   filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.4)) !important;
-  transform: translateY(-7px) scale(1.12) !important;
+  transform: translateY(-6px) scale(1.04) !important;
 }
 
 /* 3. Centered Editorial Story Modal (Reverted from right-side drawer + #7 Editorial Interior Polish!) */
@@ -1823,16 +1823,16 @@ body {
        #14 Unified Editorial Modals (Map, Quiz, Poster)
    ========================================================================== */
 
-/* #4 Scale Up Panorama Artwork (~22% larger to heroically command 100dvh!) */
+/* Restore clean non-overlapping diorama spacing (no scale-up overlap between neighbors) */
 .theater-stage .pano-art {
-  transform: scale(1.22);
+  transform: none;
   transform-origin: bottom center;
 }
 
 .theater-stage .pano-node.is-spotlight .pano-art,
 .theater-stage .pano-node:hover .pano-art,
 .theater-stage .pano-node:focus-visible .pano-art {
-  transform: translateY(-7px) scale(1.27) !important;
+  transform: translateY(-6px) scale(1.04) !important;
 }
 
 /* #3 Subtle Architectural Ground Ticks (001, 002, 003) beneath each diorama */
