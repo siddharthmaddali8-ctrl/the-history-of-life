@@ -1725,32 +1725,29 @@ body {
   transform: translateY(-7px) scale(1.12) !important;
 }
 
-/* 3. Right-Side Slide-Over Editorial Story Sheet (Replaces Centered Blackout Modal!) */
-#event-modal.modal-backdrop {
-  justify-content: flex-end !important;
-  align-items: stretch !important;
-  padding: 14px 14px 56px 0 !important;
-  background: linear-gradient(90deg, rgba(4, 8, 22, 0.08) 0%, rgba(4, 8, 22, 0.48) 58%, rgba(4, 8, 22, 0.72) 100%) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
+/* 3. Centered Editorial Story Modal (Reverted from right-side drawer + #7 Editorial Interior Polish!) */
 #event-modal .modal-card {
-  width: min(500px, calc(100vw - 24px)) !important;
-  max-width: 500px !important;
-  max-height: none !important;
-  height: 100% !important;
-  margin: 0 !important;
-  border-radius: 22px !important;
-  background: linear-gradient(170deg, rgba(14, 21, 52, 0.94) 0%, rgba(8, 14, 34, 0.97) 100%) !important;
-  backdrop-filter: blur(20px) !important;
-  -webkit-backdrop-filter: blur(20px) !important;
   border: 1px solid rgba(255, 247, 220, 0.14) !important;
-  box-shadow: -20px 0 60px rgba(2, 6, 18, 0.65), inset 0 1px 0 rgba(255, 247, 220, 0.16) !important;
+  background: linear-gradient(165deg, rgba(14, 21, 52, 0.96) 0%, rgba(8, 14, 34, 0.98) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 247, 220, 0.16), 0 30px 90px rgba(2, 6, 18, 0.82) !important;
 }
 
-#event-modal .modal-hero {
-  min-height: 220px !important;
+#event-modal .modal-anim-btn {
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  background: rgba(9, 15, 36, 0.78) !important;
+  border: 1px solid rgba(255, 247, 220, 0.14) !important;
+  backdrop-filter: blur(10px);
+}
+
+#event-modal .modal-nutshell,
+#event-modal .kurzgesagt-note {
+  border-left: 3px solid #00f5d4 !important;
+  background: rgba(0, 245, 212, 0.06) !important;
+  font-size: 0.98rem !important;
+  line-height: 1.55 !important;
+  font-style: italic;
 }
 
 /* 4. Quiet Museum Wordmark & 5-Item Top Dock + Menu Quick-Grid */
@@ -1816,4 +1813,211 @@ body {
   letter-spacing: 0.18em !important;
   color: rgba(191, 211, 245, 0.55) !important;
   text-transform: uppercase !important;
+}
+
+/* ==========================================================================
+   13. ALL 14 AESTHETIC UPGRADES POLISH
+       #1 Strata Ribbon | #2 Bridges | #3 Ground Ticks | #4 Monumental Scale
+       #5 Era Archways | #6 Custom SVG Icons | #8 Ruler Scrub Preview
+       #9 Spotlight Thumbnails | #10 Zen Theater Chrome | #13 Water Reflection
+       #14 Unified Editorial Modals (Map, Quiz, Poster)
+   ========================================================================== */
+
+/* #4 Scale Up Panorama Artwork (~22% larger to heroically command 100dvh!) */
+.theater-stage .pano-art {
+  transform: scale(1.22);
+  transform-origin: bottom center;
+}
+
+.theater-stage .pano-node.is-spotlight .pano-art,
+.theater-stage .pano-node:hover .pano-art,
+.theater-stage .pano-node:focus-visible .pano-art {
+  transform: translateY(-7px) scale(1.27) !important;
+}
+
+/* #3 Subtle Architectural Ground Ticks (001, 002, 003) beneath each diorama */
+.pano-ground-tick {
+  position: relative;
+  z-index: 6;
+  margin-top: 6px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+}
+
+.pano-ground-tick::before {
+  content: '';
+  width: 1px;
+  height: 7px;
+  background: rgba(255, 247, 220, 0.28);
+  transition: height 160ms ease, background 160ms ease;
+}
+
+.pano-ground-tick span {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: rgba(255, 247, 220, 0.45);
+  font-variant-numeric: tabular-nums;
+  transition: color 160ms ease;
+}
+
+.pano-node.is-spotlight .pano-ground-tick::before,
+.pano-node:hover .pano-ground-tick::before {
+  height: 11px;
+  background: #ffe066;
+}
+
+.pano-node.is-spotlight .pano-ground-tick span,
+.pano-node:hover .pano-ground-tick span {
+  color: #ffe066;
+  text-shadow: 0 0 10px rgba(255, 224, 102, 0.55);
+}
+
+/* #5 Sculpted Illustrated Era Archways */
+.era-arch-svg {
+  display: block;
+  margin-bottom: -14px;
+  filter: drop-shadow(0 0 12px var(--portal-color, #4dc7eb));
+}
+
+/* #13 Subtle Cosmic Water Reflection Shimmer Beneath Floating Terrain Ribbon */
+.era-ribbon-bar {
+  position: relative;
+}
+
+.era-ribbon-bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 28px;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--era-color, #4dc7eb) 0%, transparent 100%);
+  opacity: 0.16;
+  filter: blur(10px);
+}
+
+/* #6 Uniform Crisp SVG Menu Icons */
+.mi-ic {
+  flex-shrink: 0;
+  opacity: 0.82;
+  margin-right: 4px;
+}
+
+.edge-quick-tile {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 7px !important;
+}
+
+.edge-quick-tile.btn-eggs {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
+  grid-column: 1 / -1;
+}
+
+/* #8 Apple TV-Style Floating Glass Scrub Preview on Bottom Hairline Ruler */
+.ruler-scrub-preview {
+  position: absolute;
+  bottom: 32px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(10, 17, 42, 0.94);
+  border: 1px solid rgba(255, 247, 220, 0.18);
+  box-shadow: 0 10px 28px rgba(2, 6, 18, 0.65);
+  white-space: nowrap;
+  z-index: 95;
+}
+
+.ruler-scrub-preview[hidden] {
+  display: none !important;
+}
+
+.scrub-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.scrub-date {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #ffe066;
+  letter-spacing: 0.04em;
+}
+
+.scrub-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.78rem;
+  color: #fff8e7;
+}
+
+/* #9 Spotlight (Ctrl+K) Live Miniature SVG Thumbnails */
+.cmd-item.has-thumb {
+  display: flex !important;
+  align-items: center !important;
+  gap: 11px !important;
+  padding: 6px 10px !important;
+}
+
+.cmd-thumb {
+  width: 52px;
+  height: 36px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #0a1430;
+  border: 1px solid rgba(255, 247, 220, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cmd-thumb svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cmd-item-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  flex: 1;
+}
+
+/* #10 Auto-Fading Zen Theater Chrome (pure opacity, zero lag!) */
+.top-hud.edge-hud,
+.minimap-hud.hairline-ruler {
+  transition: opacity 420ms ease;
+}
+
+body.zen-idle .top-hud.edge-hud,
+body.zen-idle .minimap-hud.hairline-ruler {
+  opacity: 0.34;
+}
+
+/* #14 Unified Editorial Restyle for World Map, Quiz & Wall Poster Modals */
+.world-map-card,
+.quiz-card,
+.poster-card,
+.cmd-card {
+  background: linear-gradient(165deg, rgba(13, 20, 50, 0.96) 0%, rgba(7, 13, 32, 0.98) 100%) !important;
+  border: 1px solid rgba(255, 247, 220, 0.14) !important;
+  border-radius: 22px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 247, 220, 0.15), 0 30px 85px rgba(2, 6, 18, 0.8) !important;
 }
