@@ -222,6 +222,8 @@ export function createCompareModal({ modalEl, allEvents, getEraForEvent, renderE
   };
 }
 
+import { renderEventSVG } from './illustrations.js?v=41';
+
 // 4. Ctrl+K / "/" Kurzgesagt Quick-Jump Command Palette
 export function createCommandPalette({
   modalEl,
@@ -301,22 +303,23 @@ export function createCommandPalette({
       }
     });
 
-    // 3. Matching Milestones (top 14 for instant zero-lag rendering)
+    // 3. Matching Milestones with live miniature SVG diorama thumbnails (capped for instant 60fps!)
     const matchedEvents = allEvents
-      .filter((ev) => !q || ev.title.toLowerCase().includes(q) || ev.date.toLowerCase().includes(q) || ev.location.toLowerCase().includes(q))
-      .slice(0, q ? 18 : 8);
+      .filter((ev) => !q || ev.title.toLowerCase().includes(q) || ev.date.toLowerCase().includes(q) || (ev.location || '').toLowerCase().includes(q))
+      .slice(0, q ? 8 : 5);
 
     matchedEvents.forEach((ev) => {
       results.push({
         type: 'event',
+        ev,
         icon: `#${String(ev.id).padStart(3, '0')}`,
         title: ev.title,
-        meta: `${ev.date} • ${ev.location}`,
+        meta: `${ev.date} · ${ev.location || ''}`,
         run: () => onSelectEvent && onSelectEvent(ev.id)
       });
     });
 
-    currentItems = results.slice(0, 22);
+    currentItems = results.slice(0, 18);
     activeIndex = 0;
 
     if (!listEl) return;
@@ -326,10 +329,14 @@ export function createCommandPalette({
     }
 
     listEl.innerHTML = currentItems.map((item, idx) => `
-      <button type="button" class="cmd-item ${idx === 0 ? 'is-selected' : ''}" data-idx="${idx}">
-        <span class="cmd-item-icon" ${item.color ? `style="color:${item.color}"` : ''}>${item.icon}</span>
-        <span class="cmd-item-title">${item.title}</span>
-        <span class="cmd-item-meta">${item.meta}</span>
+      <button type="button" class="cmd-item ${idx === 0 ? 'is-selected' : ''} ${item.ev ? 'has-thumb' : ''}" data-idx="${idx}">
+        ${item.ev
+          ? `<span class="cmd-thumb" aria-hidden="true">${renderEventSVG(item.ev, 'panorama')}</span>`
+          : `<span class="cmd-item-icon" ${item.color ? `style="color:${item.color}"` : ''}>${item.icon}</span>`}
+        <span class="cmd-item-body">
+          <span class="cmd-item-title">${item.title}</span>
+          <span class="cmd-item-meta">${item.meta}</span>
+        </span>
       </button>
     `).join('');
 
