@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css?v=45" />
   <link rel="stylesheet" href="./css/intro.css?v=11" />
-  <link rel="stylesheet" href="./css/hud-refresh.css?v=15" />
+  <link rel="stylesheet" href="./css/hud-refresh.css?v=16" />
 </head>
 <body class="intro-active">
   <!-- Kurzgesagt-style Cosmic Globe Intro Sequence -->
@@ -115,6 +115,7 @@
         <div id="hud-more-popover" class="hud-more-popover edge-menu-popover" hidden>
           <div class="edge-menu-section">
             <button id="poster-open-btn" class="more-menu-item" type="button">&#128506;&#65039; 10-Era Wall Poster</button>
+            <button id="civ-drawer-open-btn" class="more-menu-item" type="button">&#127754; Civilizations &amp; Live Cosmic Clock</button>
             <button id="future-toggle-btn" class="more-menu-item btn-future-toggle" type="button" aria-pressed="false">&#128302; Toggle Unwritten Future Era</button>
             <button id="engine-controls-btn" class="more-menu-item" type="button" aria-expanded="false" aria-controls="kz-engine-popover">&#9881;&#65039; Visual Engine &amp; Lighting</button>
           </div>
@@ -179,8 +180,21 @@
     <button id="reset-filters-btn" class="btn-reset" type="button">Reset</button>
   </div>
 
-  <!-- Main Seamless Side-Scrolling Panoramic Timeline Stage -->
-  <main class="panorama-stage" id="timeline-stage">
+  <!-- Main Full-Viewport (100dvh) Spatial Panorama Theater -->
+  <main class="panorama-stage theater-stage" id="timeline-stage">
+    <!-- Single Borderless Editorial Spotlight Caption (Replaces all floating dark sky boxes!) -->
+    <div class="spotlight-caption" id="spotlight-caption" aria-live="polite">
+      <div class="spotlight-kicker" id="spotlight-kicker">
+        <span class="spotlight-num" id="spotlight-num">#001</span>
+        <span class="spotlight-sep">&middot;</span>
+        <span class="spotlight-date" id="spotlight-date">~1,500,000 BCE</span>
+        <span class="spotlight-sep">&middot;</span>
+        <span class="spotlight-loc" id="spotlight-loc">East Africa</span>
+      </div>
+      <h2 class="spotlight-title" id="spotlight-title">Control of Fire</h2>
+      <p class="spotlight-brief" id="spotlight-brief">Early humans tame fire for warmth, cooking, protection, and nighttime storytelling.</p>
+    </div>
+
     <button id="scroll-left-btn" class="stage-nav-arrow stage-nav-left" type="button" aria-label="Scroll timeline left">
       &lsaquo;
     </button>
@@ -199,8 +213,8 @@
       <button id="empty-reset-btn" class="btn-surprise" type="button">Reset Search</button>
     </div>
 
-    <!-- Floating Bottom Cinema Scrubber Dock + Upward Filter/Trails Popover -->
-    <div class="minimap-hud edge-bottom-dock" id="minimap-hud">
+    <!-- Minimal Hairline Architectural Time-Ruler (Pinned to bottom edge, zero chunky box!) -->
+    <div class="minimap-hud hairline-ruler" id="minimap-hud">
       <!-- Upward Popover: Search, Saved/Unexplored Filters & Story Trails -->
       <div id="hud-filter-popover" class="edge-popover edge-filter-popover" hidden role="region" aria-label="Filter milestones and Story Trails">
         <div class="edge-filter-row">
@@ -223,79 +237,84 @@
         <div id="story-trails-bar" class="story-trails-bar edge-trails-embed" aria-label="Curated Story Trails"></div>
       </div>
 
-      <div class="minimap-info">
-        <span class="minimap-era-dot" id="minimap-era-dot"></span>
-        <strong id="minimap-era-name">Dawn of Fire &amp; Stone</strong>
-        <div class="edge-scale-switcher" id="atlas-scale-switcher" role="tablist" aria-label="Zoom Cosmic Atlas Scale">
-          <button type="button" class="edge-scale-btn" data-scale="cosmic" role="tab" aria-selected="false" title="Cosmic &amp; Life Scale (13.8B YA – 2M YA)">&#127756; Cosmic</button>
-          <button type="button" class="edge-scale-btn is-active" data-scale="human" role="tab" aria-selected="true" title="Human History Scale (1.5M BCE – Present)">&#127963;&#65039; Human</button>
-          <button type="button" class="edge-scale-btn" data-scale="future" role="tab" aria-selected="false" title="Deep Future Scale (2030 CE – 10^100 YA)">&#128640; Future</button>
+      <div class="ruler-bar">
+        <div class="ruler-left">
+          <span class="minimap-era-dot" id="minimap-era-dot"></span>
+          <strong id="minimap-era-name">Dawn of Fire &amp; Stone</strong>
         </div>
-        <div class="minimap-tools">
-          <button id="hud-filter-btn" class="minimap-tool-btn edge-filter-trigger" type="button" aria-expanded="false" aria-controls="hud-filter-popover" title="Filter milestones &amp; Story Trails">
-            &#9776; Filter &amp; Trails
-          </button>
-          <button id="cinema-toggle-btn" class="minimap-tool-btn" type="button" aria-pressed="false" title="Auto-glide documentary cinema mode">
-            &#9654; Glide
-          </button>
-          <button id="minimap-movie-btn" class="minimap-tool-btn" type="button" title="Watch the 60-Second Cinematic History Movie">
-            &#127916; 60s
-          </button>
-          <button id="timescale-toggle-btn" class="minimap-tool-btn" type="button" aria-expanded="false" title="Compare Story Scale vs True 1.5M-Year Time Scale">
-            &#9203; Scale
-          </button>
+
+        <div class="ruler-center">
+          <div class="minimap-scrubber" id="minimap-scrubber" role="slider" aria-label="Timeline position scrubber" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></div>
+        </div>
+
+        <div class="ruler-right">
+          <div class="ruler-scale-tabs" id="atlas-scale-switcher" role="tablist" aria-label="Zoom Cosmic Atlas Scale">
+            <button type="button" class="edge-scale-btn" data-scale="cosmic" role="tab" aria-selected="false">Cosmic</button>
+            <button type="button" class="edge-scale-btn is-active" data-scale="human" role="tab" aria-selected="true">Human</button>
+            <button type="button" class="edge-scale-btn" data-scale="future" role="tab" aria-selected="false">Future</button>
+          </div>
+          <span class="ruler-sep" aria-hidden="true"></span>
+          <button id="hud-filter-btn" class="ruler-btn" type="button" aria-expanded="false" aria-controls="hud-filter-popover" title="Filter milestones &amp; Story Trails">Filter</button>
+          <button id="cinema-toggle-btn" class="ruler-btn" type="button" aria-pressed="false" title="Auto-glide documentary cinema mode">Glide</button>
+          <button id="minimap-movie-btn" class="ruler-btn" type="button" title="Watch the 60-Second Cinematic History Movie">60s</button>
+          <button id="timescale-toggle-btn" class="ruler-btn" type="button" aria-expanded="false" title="Compare Story Scale vs True Time Scale">Scale</button>
+          <button id="ruler-civ-btn" class="ruler-btn" type="button" title="Open Civilizations &amp; Live Cosmic Clock">Atlas</button>
         </div>
       </div>
-      <div class="minimap-scrubber" id="minimap-scrubber" role="slider" aria-label="Timeline position scrubber" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></div>
       <div id="timescale-panel" class="timescale-panel" hidden></div>
     </div>
   </main>
 
-  <!-- Bottom Poster Chart: Overview of Selected Human Cultures & Civilizations -->
-  <section class="civ-overview" aria-labelledby="civ-overview-title">
-    <div class="civ-overview-inner">
-      <div class="civ-header">
+  <!-- Dedicated Civilizations & Live Cosmic Clock Drawer Modal (Zero Below-the-Fold Bleed!) -->
+  <div id="civ-drawer-modal" class="civ-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="civ-overview-title" hidden>
+    <div class="civ-drawer-card">
+      <div class="civ-drawer-top">
         <div>
-          <span class="civ-kicker">GLOBAL PERSPECTIVE</span>
-          <h2 id="civ-overview-title">Overview of Selected Human Cultures &amp; Civilizations</h2>
+          <span class="civ-kicker">GLOBAL PERSPECTIVE &amp; LIVE COSMIC CLOCK</span>
+          <h2 id="civ-overview-title">Cultures, Civilizations &amp; Deep Time</h2>
         </div>
-        <span class="civ-span-label">1,500,000 BCE &mdash;&mdash;&mdash;&rarr; Present Day</span>
+        <button id="civ-drawer-close" class="civ-drawer-close" type="button" aria-label="Close Civilizations Atlas">&times; Close</button>
       </div>
-      <div id="civ-chart" class="civ-chart"></div>
-    </div>
-  </section>
 
-  <!-- "Since You Opened This Page" Live Cosmic Reality Strip -->
-  <section class="cosmic-reality-strip" id="cosmic-reality-strip" aria-label="Live Cosmic Reality Counter">
-    <div class="cosmic-reality-head">
-      <span class="cosmic-reality-kicker">&#9201;&#65039; SINCE YOU OPENED THIS PAGE</span>
-      <span class="cosmic-reality-timer" id="cosmic-reality-elapsed">0s elapsed</span>
-    </div>
-    <div class="cosmic-reality-grid">
-      <div class="cosmic-reality-cell">
-        <span class="cosmic-reality-val" id="cr-earth-km">0 km</span>
-        <span class="cosmic-reality-lbl">&#127758; Earth traveled around the Sun (29.8 km/s)</span>
-      </div>
-      <div class="cosmic-reality-cell">
-        <span class="cosmic-reality-val" id="cr-voyager-km">0 km</span>
-        <span class="cosmic-reality-lbl">&#128760; Voyager 1 drifted deeper into space</span>
-      </div>
-      <div class="cosmic-reality-cell">
-        <span class="cosmic-reality-val" id="cr-galaxy-km">0 km</span>
-        <span class="cosmic-reality-lbl">&#127756; Our Solar System orbited the Milky Way</span>
-      </div>
-      <div class="cosmic-reality-cell">
-        <span class="cosmic-reality-val" id="cr-births">0</span>
-        <span class="cosmic-reality-lbl">&#128118; New humans welcomed to Planet Earth</span>
-      </div>
-    </div>
-  </section>
+      <section class="cosmic-reality-strip" id="cosmic-reality-strip" aria-label="Live Cosmic Reality Counter">
+        <div class="cosmic-reality-head">
+          <span class="cosmic-reality-kicker">&#9201;&#65039; SINCE YOU OPENED THIS PAGE</span>
+          <span class="cosmic-reality-timer" id="cosmic-reality-elapsed">0s elapsed</span>
+        </div>
+        <div class="cosmic-reality-grid">
+          <div class="cosmic-reality-cell">
+            <span class="cosmic-reality-val" id="cr-earth-km">0 km</span>
+            <span class="cosmic-reality-lbl">&#127758; Earth traveled around the Sun (29.8 km/s)</span>
+          </div>
+          <div class="cosmic-reality-cell">
+            <span class="cosmic-reality-val" id="cr-voyager-km">0 km</span>
+            <span class="cosmic-reality-lbl">&#128760; Voyager 1 drifted deeper into space</span>
+          </div>
+          <div class="cosmic-reality-cell">
+            <span class="cosmic-reality-val" id="cr-galaxy-km">0 km</span>
+            <span class="cosmic-reality-lbl">&#127756; Solar System orbited the Milky Way</span>
+          </div>
+          <div class="cosmic-reality-cell">
+            <span class="cosmic-reality-val" id="cr-births">0</span>
+            <span class="cosmic-reality-lbl">&#128118; New humans welcomed to Planet Earth</span>
+          </div>
+        </div>
+      </section>
 
-  <!-- Footer -->
-  <footer class="site-footer">
-    <p><strong>THE HISTORY OF LIFE</strong> &bull; An interactive horizontal panorama across 110 milestones of human curiosity, science, and civilization.</p>
-    <p class="footer-hint">Tip: Use your mouse wheel or drag left/right to glide through time with meteors &amp; parallax. Click any scene to open its full story.</p>
-  </footer>
+      <section class="civ-overview" aria-labelledby="civ-overview-title">
+        <div class="civ-overview-inner">
+          <div class="civ-header">
+            <div>
+              <span class="civ-kicker">PARALLEL CIVILIZATIONS</span>
+              <h3>Overview of Selected Human Cultures &amp; Civilizations</h3>
+            </div>
+            <span class="civ-span-label">1,500,000 BCE &mdash;&mdash;&mdash;&rarr; Present Day</span>
+          </div>
+          <div id="civ-chart" class="civ-chart"></div>
+        </div>
+      </section>
+    </div>
+  </div>
 
   <!-- Event Deep-Dive Modal -->
   <div id="event-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
@@ -509,6 +528,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=77"></script>
+  <script type="module" src="./js/app.js?v=78"></script>
 </body>
 </html>
