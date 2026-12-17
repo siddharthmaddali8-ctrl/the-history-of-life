@@ -1,11 +1,11 @@
 import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
 import { renderEventSVG } from './illustrations.js?v=41';
-import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=36';
+import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=37';
 import { createCosmicEffects } from './effects.js?v=25';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
-import { playIntro } from './intro.js?v=7';
+import { playIntro } from './intro.js?v=8';
 import { createKurzgesagtAudio } from './audio.js?v=3';
 import {
   applyEraSky,
@@ -13,13 +13,13 @@ import {
   renderTimeScalePanel,
   createTimelineQuiz,
   exportMilestonePostcard
-} from './features.js?v=3';
+} from './features.js?v=4';
 import {
   shareEventLink,
   createPosterOverview,
   createCompareModal,
   createCommandPalette
-} from './extras.js?v=2';
+} from './extras.js?v=3';
 import {
   bindTalkingBirds,
   createNarrator,
@@ -833,19 +833,15 @@ function openEventModal(eventId) {
     modalCard.style.setProperty('--modal-c2', pal[1] || era.accent || '#4DC7EB');
   }
   els.modal.hidden = false;
+  document.body.style.overflow = 'hidden';
   if (modalCard) modalCard.scrollTop = 0;
-  // Auto-glide the live panorama so the opened diorama stays framed cleanly on the left beside the Right-Side Story Sheet!
-  const activeNode = els.timelineRoot?.querySelector(`.pano-node[data-event-id="${ev.id}"]`);
-  if (activeNode && els.viewport) {
-    const targetLeft = Math.max(0, activeNode.offsetLeft - els.viewport.clientWidth * 0.24);
-    panCameraTo(targetLeft, 480);
-  }
 }
 
 function closeEventModal() {
   narrator.stop();
   if (!els.modal.hidden) kzAudio.playModalClose();
   els.modal.hidden = true;
+  document.body.style.overflow = '';
   state.currentEventId = null;
   birdAI.refreshModal(null);
 }
@@ -1372,6 +1368,47 @@ function bindNewKurzgesagtFeatures() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && civDrawerModal && !civDrawerModal.hidden) closeCivDrawer();
   });
+
+  // Apple TV-Style Scrub Preview on Bottom Hairline Time-Ruler (#8)
+  const scrubPreview = document.getElementById('ruler-scrub-preview');
+  const scrubDot = document.getElementById('scrub-preview-dot');
+  const scrubDate = document.getElementById('scrub-preview-date');
+  const scrubTitle = document.getElementById('scrub-preview-title');
+  if (els.minimapScrubber && scrubPreview) {
+    els.minimapScrubber.addEventListener('pointermove', (e) => {
+      const rect = els.minimapScrubber.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const list = getFilteredEvents();
+      if (!list.length) return;
+      const ev = list[Math.min(list.length - 1, Math.floor(ratio * list.length))];
+      const era = getEraForEvent(ev);
+      scrubPreview.hidden = false;
+      scrubPreview.style.left = `${(ratio * 100).toFixed(1)}%`;
+      if (scrubDot) scrubDot.style.background = era.color || '#00F5D4';
+      if (scrubDate) scrubDate.textContent = ev.date || '';
+      if (scrubTitle) scrubTitle.textContent = ev.title || '';
+    }, { passive: true });
+    els.minimapScrubber.addEventListener('pointerleave', () => {
+      scrubPreview.hidden = true;
+    }, { passive: true });
+  }
+
+  // Auto-Fading "Zen Theater" Chrome (#10): softly dims top/bottom chrome after 4.5s idle in center canvas
+  let zenTimer = null;
+  const resetZen = (e) => {
+    document.body.classList.remove('zen-idle');
+    if (zenTimer) clearTimeout(zenTimer);
+    const nearEdge = e && typeof e.clientY === 'number' && (e.clientY < 80 || e.clientY > window.innerHeight - 80);
+    if (nearEdge || !els.modal.hidden) return;
+    zenTimer = setTimeout(() => {
+      if (els.modal.hidden && (!civDrawerModal || civDrawerModal.hidden)) {
+        document.body.classList.add('zen-idle');
+      }
+    }, 4500);
+  };
+  window.addEventListener('pointermove', resetZen, { passive: true });
+  window.addEventListener('keydown', () => resetZen(null), { passive: true });
 
   // Expose spotlight sync hook for scroll & timeline re-renders
   window.__kzSyncSpotlight = syncSpotlightToCenter;
