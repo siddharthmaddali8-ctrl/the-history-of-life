@@ -516,8 +516,11 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
       portal.className = 'era-portal-gate';
       portal.style.setProperty('--portal-color', seg.era.color);
       portal.setAttribute('aria-hidden', 'true');
+      const archSvg = (seg.era.id === 'space-digital' || seg.era.id === 'hypermodern' || seg.era.id === 'unwritten-future' || seg.era.id === 'deep-future')
+        ? `<svg class="era-arch-svg" viewBox="0 0 80 120" width="64" height="96"><circle cx="40" cy="60" r="32" fill="none" stroke="${seg.era.color}" stroke-width="3" stroke-dasharray="10 6" opacity="0.65"/><circle cx="40" cy="60" r="22" fill="none" stroke="#FFF7DC" stroke-width="1.5" opacity="0.4"/></svg>`
+        : `<svg class="era-arch-svg" viewBox="0 0 80 120" width="64" height="96"><path d="M14 118 L14 48 C14 22 66 22 66 48 L66 118" fill="none" stroke="${seg.era.color}" stroke-width="4" stroke-linecap="round" opacity="0.52"/><path d="M22 118 L22 50 C22 32 58 32 58 50 L58 118" fill="none" stroke="#FFF7DC" stroke-width="1.4" opacity="0.32"/></svg>`;
       portal.innerHTML = `
-        <div class="era-portal-beam"></div>
+        ${archSvg}
         <div class="era-portal-pill">
           <span class="era-portal-dot"></span>
           <span>${seg.era.shortName || seg.era.name}</span>
@@ -580,6 +583,7 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
         <div class="pano-art">
           ${renderEventSVG(ev, 'panorama')}
         </div>
+        <div class="pano-ground-tick" aria-hidden="true"><span>${String(events.length >= 100 ? globalIndex + 1 : ev.id).padStart(3, '0')}</span></div>
         <p class="pano-caption">${ev.brief}</p>
       `;
 
@@ -601,16 +605,10 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
       globalIndex++;
     });
 
-    // Bumpy, Terrain-Adapted Organic Kurzgesagt Era Ribbon directly beneath the scenes
+    // Sculpted Geological Underground Strata Ribbon (no flat text strip stamped over the dirt!)
     const ribbon = document.createElement('div');
     ribbon.className = 'era-ribbon-bar';
-    ribbon.innerHTML = `
-      ${renderEraRibbonSVG(seg.era, nextEra, segWidth, segIdx)}
-      <div class="era-ribbon-label">
-        <span class="era-ribbon-name">${seg.era.name}</span>
-        <span class="era-ribbon-range">${seg.era.range}</span>
-      </div>
-    `;
+    ribbon.innerHTML = `${renderEraRibbonSVG(seg.era, nextEra, segWidth, segIdx)}`;
 
     segEl.appendChild(scenesRow);
     segEl.appendChild(ribbon);
