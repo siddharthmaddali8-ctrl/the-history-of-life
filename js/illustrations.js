@@ -208,17 +208,13 @@ export function renderEventSVG(event, variant = 'panorama') {
         ${celFilterDef}
       </defs>
       ${isHero ? renderHeroBackdrop(uid, c1, c2) : ''}
-      <!-- Plane 0: Seamless horizon-hugging atmospheric wash + volumetric cinema god-rays -->
+      <!-- Plane 0: Seamless soft radial atmospheric wash (zero sharp x=0 rectangular tile seams!) -->
       <g class="kz-plane kz-plane-far">
-        ${isHero
-          ? `<circle cx="170" cy="146" r="145" fill="url(#${uid}-hero-halo)"/>`
-          : `<rect x="0" y="92" width="340" height="168" fill="url(#${uid}-horizon-wash)"/>
-             <polygon points="0,48 250,48 340,248 0,248" fill="url(#${uid}-sunbeam)" opacity="0.72"/>`
-        }
+        <ellipse cx="170" cy="172" rx="158" ry="118" fill="url(#${uid}-hero-halo)" opacity="${isHero ? '1' : '0.52'}"/>
         <!-- Subtle angled volumetric light shafts illuminating the focal centerpiece -->
         <g class="kz-godray" pointer-events="none">
-          <polygon points="36,0 106,0 218,248 124,248" fill="url(#${uid}-godray)"/>
-          <polygon points="132,0 176,0 278,248 224,248" fill="url(#${uid}-godray)" opacity="0.68"/>
+          <polygon points="54,0 116,0 218,248 134,248" fill="url(#${uid}-godray)"/>
+          <polygon points="142,0 182,0 274,248 228,248" fill="url(#${uid}-godray)" opacity="0.62"/>
         </g>
         <!-- Plane 1: Celestial accents & stylized Kurzgesagt pill-clouds -->
         ${kzCelestialBackdrop(event.era || 'neolithic', uid, event.id, palette)}
