@@ -824,23 +824,85 @@ function openEventModal(eventId) {
   narrator.bindEvent(ev);
   checkAchievements();
   const modalCard = els.modal.querySelector('.modal-card');
+  const sourceNode = els.timelineRoot?.querySelector(`.pano-node[data-event-id="${ev.id}"]`);
+  const sourceRect = sourceNode ? sourceNode.getBoundingClientRect() : null;
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wasAlreadyOpen = !els.modal.hidden && !els.modal.classList.contains('is-closing');
+
   if (modalCard) {
     const pal = ev.palette || [era.color, era.accent || '#4DC7EB'];
     modalCard.style.setProperty('--modal-c1', pal[0] || era.color);
     modalCard.style.setProperty('--modal-c2', pal[1] || era.accent || '#4DC7EB');
+    modalCard.classList.remove('kz-flip-animate');
+    modalCard.style.transform = '';
+    modalCard.style.opacity = '';
+  }
+
+  els.modal.classList.remove('is-closing');
+  if (!wasAlreadyOpen && !reducedMotion) {
+    els.modal.classList.add('is-entering');
   }
   els.modal.hidden = false;
   document.body.style.overflow = 'hidden';
   if (modalCard) modalCard.scrollTop = 0;
+
+  // Shared-Element FLIP Card-to-Modal Morph!
+  if (!wasAlreadyOpen && !reducedMotion && modalCard) {
+    const targetRect = modalCard.getBoundingClientRect();
+    let dx = 0;
+    let dy = 26;
+    let sx = 0.88;
+    let sy = 0.88;
+    if (sourceRect && targetRect.width > 0 && targetRect.height > 0) {
+      const sCx = sourceRect.left + sourceRect.width / 2;
+      const sCy = sourceRect.top + sourceRect.height / 2;
+      const tCx = targetRect.left + targetRect.width / 2;
+      const tCy = targetRect.top + targetRect.height / 2;
+      dx = Math.max(-420, Math.min(420, sCx - tCx));
+      dy = Math.max(-280, Math.min(280, sCy - tCy));
+      sx = Math.max(0.45, Math.min(0.92, sourceRect.width / targetRect.width));
+      sy = Math.max(0.45, Math.min(0.92, sourceRect.height / targetRect.height));
+    }
+    modalCard.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+    modalCard.style.opacity = '0.35';
+    void modalCard.offsetWidth; // single layout flush for FLIP
+    requestAnimationFrame(() => {
+      els.modal.classList.remove('is-entering');
+      modalCard.classList.add('kz-flip-animate');
+      modalCard.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
+      modalCard.style.opacity = '1';
+    });
+  }
 }
 
+let modalCloseTimer = null;
 function closeEventModal() {
   narrator.stop();
-  if (!els.modal.hidden) kzAudio.playModalClose();
-  els.modal.hidden = true;
-  document.body.style.overflow = '';
+  if (els.modal.hidden) return;
+  kzAudio.playModalClose();
   state.currentEventId = null;
   birdAI.refreshModal(null);
+  document.body.style.overflow = '';
+
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion) {
+    els.modal.hidden = true;
+    return;
+  }
+  els.modal.classList.add('is-closing');
+  if (modalCloseTimer) clearTimeout(modalCloseTimer);
+  modalCloseTimer = setTimeout(() => {
+    if (els.modal.classList.contains('is-closing')) {
+      els.modal.hidden = true;
+      els.modal.classList.remove('is-closing');
+      const modalCard = els.modal.querySelector('.modal-card');
+      if (modalCard) {
+        modalCard.classList.remove('kz-flip-animate');
+        modalCard.style.transform = '';
+        modalCard.style.opacity = '';
+      }
+    }
+  }, 170);
 }
 
 function resetFilters() {
@@ -874,6 +936,15 @@ function bindHorizontalInteractions() {
       lastScrollLeft = current;
       cosmicFx.onScroll(current, delta);
       updateMinimapAndVisibleEra();
+      // Velocity-sensitive multi-plane depth parallax on dioramas
+      if (!prefersReduced()) {
+        const clamped = Math.max(-18, Math.min(18, delta * 0.42));
+        els.timelineRoot.style.setProperty('--kz-parallax-x', `${clamped.toFixed(1)}px`);
+        clearTimeout(els.timelineRoot._pxReset);
+        els.timelineRoot._pxReset = setTimeout(() => {
+          els.timelineRoot.style.setProperty('--kz-parallax-x', '0px');
+        }, 120);
+      }
     });
   }, { passive: true });
   window.addEventListener('resize', refreshScrollMetrics, { passive: true });
@@ -1294,14 +1365,27 @@ function bindNewKurzgesagtFeatures() {
   };
   syncSoundUI();
 
-  // 3-Scale Cosmic Atlas Switcher (Cosmic & Life | Human History | Deep Future)
+  // 3-Scale Cosmic Atlas Switcher (Cosmic & Life | Human History | Deep Future) with Hyper-Zoom Warp!
   const scaleSwitcher = document.getElementById('atlas-scale-switcher');
   if (scaleSwitcher) {
+    const SCALE_ORDER = { cosmic: 0, human: 1, future: 2 };
+    let warpFlashEl = document.querySelector('.kz-warp-flash');
+    if (!warpFlashEl) {
+      warpFlashEl = document.createElement('div');
+      warpFlashEl.className = 'kz-warp-flash';
+      warpFlashEl.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(warpFlashEl);
+    }
+    let scaleWarpTimer = null;
+
     scaleSwitcher.addEventListener('click', (e) => {
       const btn = e.target.closest('.edge-scale-btn');
       if (!btn) return;
       const nextScale = btn.dataset.scale;
       if (!nextScale || nextScale === state.activeScale) return;
+
+      const zoomingIn = (SCALE_ORDER[nextScale] ?? 1) > (SCALE_ORDER[state.activeScale] ?? 1);
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       state.activeScale = nextScale;
       state.searchQuery = '';
       state.filterMode = 'all';
@@ -1311,11 +1395,45 @@ function bindNewKurzgesagtFeatures() {
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-selected', String(active));
       });
-      if (els.totalCount) els.totalCount.textContent = String(getActiveEvents().length);
-      if (els.exploredTotal) els.exploredTotal.textContent = String(getActiveEvents().length);
-      renderEraPills();
-      renderTimeline();
-      kzAudio.playPassportStamp?.();
+
+      const applyScaleRender = () => {
+        if (els.totalCount) els.totalCount.textContent = String(getActiveEvents().length);
+        if (els.exploredTotal) els.exploredTotal.textContent = String(getActiveEvents().length);
+        renderEraPills();
+        renderTimeline();
+        if (!reducedMotion) {
+          els.timelineRoot.classList.add('is-staggering');
+          setTimeout(() => els.timelineRoot.classList.remove('is-staggering'), 560);
+        }
+      };
+
+      if (scaleWarpTimer) clearTimeout(scaleWarpTimer);
+      if (reducedMotion) {
+        applyScaleRender();
+        kzAudio.playPassportStamp?.();
+        return;
+      }
+
+      // Fire cosmic telescope Hyper-Zoom Warp!
+      kzAudio.playMeteor?.();
+      warpFlashEl.classList.remove('is-firing');
+      void warpFlashEl.offsetWidth;
+      warpFlashEl.classList.add('is-firing');
+
+      const outCls = zoomingIn ? 'kz-warp-out-in' : 'kz-warp-out-out';
+      const preCls = zoomingIn ? 'kz-warp-pre-in' : 'kz-warp-pre-out';
+      els.timelineRoot.classList.remove('kz-warp-out-in', 'kz-warp-out-out', 'kz-warp-pre-in', 'kz-warp-pre-out');
+      els.timelineRoot.classList.add(outCls);
+
+      scaleWarpTimer = setTimeout(() => {
+        applyScaleRender();
+        els.timelineRoot.classList.remove(outCls);
+        els.timelineRoot.classList.add(preCls);
+        void els.timelineRoot.offsetWidth;
+        requestAnimationFrame(() => {
+          els.timelineRoot.classList.remove(preCls);
+        });
+      }, 175);
     });
   }
 
