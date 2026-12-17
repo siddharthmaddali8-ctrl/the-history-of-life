@@ -671,6 +671,7 @@ function renderTimeline() {
   requestAnimationFrame(() => {
     refreshScrollMetrics();
     updateMinimapAndVisibleEra();
+    window.__kzSyncSpotlight?.();
   });
 }
 
@@ -877,6 +878,7 @@ function bindHorizontalInteractions() {
       lastScrollLeft = current;
       cosmicFx.onScroll(current, delta);
       updateMinimapAndVisibleEra();
+      window.__kzSyncSpotlight?.();
     });
   }, { passive: true });
   window.addEventListener('resize', refreshScrollMetrics, { passive: true });
@@ -1296,6 +1298,80 @@ function bindNewKurzgesagtFeatures() {
     els.soundToggleBtn.innerHTML = on ? '&#128266;' : '&#128263;';
   };
   syncSoundUI();
+
+  let lastSpotlightId = null;
+  function setSpotlightByEventId(evId) {
+    if (!evId || evId === lastSpotlightId) return;
+    const ev = getActiveEvents().find((e) => e.id === evId);
+    if (!ev) return;
+    lastSpotlightId = evId;
+    const numEl = document.getElementById('spotlight-num');
+    const dateEl = document.getElementById('spotlight-date');
+    const locEl = document.getElementById('spotlight-loc');
+    const titleEl = document.getElementById('spotlight-title');
+    const briefEl = document.getElementById('spotlight-brief');
+    if (numEl) numEl.textContent = `#${String(ev.id).padStart(3, '0')}`;
+    if (dateEl) dateEl.textContent = ev.date || '';
+    if (locEl) locEl.textContent = ev.location || '';
+    if (titleEl) titleEl.textContent = ev.title || '';
+    if (briefEl) briefEl.textContent = ev.brief || '';
+    els.timelineRoot?.querySelectorAll('.pano-node.is-spotlight').forEach((n) => n.classList.remove('is-spotlight'));
+    const activeNode = els.timelineRoot?.querySelector(`.pano-node[data-event-id="${evId}"]`);
+    if (activeNode) activeNode.classList.add('is-spotlight');
+  }
+
+  function syncSpotlightToCenter() {
+    if (!els.viewport || !els.timelineRoot) return;
+    const nodes = els.timelineRoot.querySelectorAll('.pano-node:not(.is-offscreen)');
+    if (!nodes.length) return;
+    const vpRect = els.viewport.getBoundingClientRect();
+    const centerX = vpRect.left + vpRect.width * 0.5;
+    let bestId = null;
+    let bestDist = Infinity;
+    for (const n of nodes) {
+      const r = n.getBoundingClientRect();
+      const dist = Math.abs(r.left + r.width * 0.5 - centerX);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestId = Number(n.dataset.eventId);
+      }
+    }
+    if (bestId) setSpotlightByEventId(bestId);
+  }
+
+  // Hovering any diorama immediately spotlights its title in the open sky
+  els.timelineRoot?.addEventListener('pointerover', (e) => {
+    const node = e.target.closest('.pano-node');
+    if (node && node.dataset.eventId) {
+      setSpotlightByEventId(Number(node.dataset.eventId));
+    }
+  }, { passive: true });
+
+  // Civilizations & Live Cosmic Clock Drawer Modal
+  const civDrawerModal = document.getElementById('civ-drawer-modal');
+  const openCivDrawer = () => {
+    if (!civDrawerModal) return;
+    civDrawerModal.hidden = false;
+    kzAudio.playModalOpen?.();
+  };
+  const closeCivDrawer = () => {
+    if (!civDrawerModal || civDrawerModal.hidden) return;
+    civDrawerModal.hidden = true;
+    kzAudio.playModalClose?.();
+  };
+  document.getElementById('civ-drawer-open-btn')?.addEventListener('click', openCivDrawer);
+  document.getElementById('ruler-civ-btn')?.addEventListener('click', openCivDrawer);
+  document.getElementById('civ-drawer-close')?.addEventListener('click', closeCivDrawer);
+  civDrawerModal?.addEventListener('click', (e) => {
+    if (e.target === civDrawerModal) closeCivDrawer();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && civDrawerModal && !civDrawerModal.hidden) closeCivDrawer();
+  });
+
+  // Expose spotlight sync hook for scroll & timeline re-renders
+  window.__kzSyncSpotlight = syncSpotlightToCenter;
+  requestAnimationFrame(syncSpotlightToCenter);
 
   // 3-Scale Cosmic Atlas Switcher (Cosmic & Life | Human History | Deep Future)
   const timeCompareModal = createTimeCompareModal({
