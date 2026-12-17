@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css?v=45" />
   <link rel="stylesheet" href="./css/intro.css?v=11" />
-  <link rel="stylesheet" href="./css/hud-refresh.css?v=16" />
+  <link rel="stylesheet" href="./css/hud-refresh.css?v=17" />
 </head>
 <body class="intro-active">
   <!-- Kurzgesagt-style Cosmic Globe Intro Sequence -->
@@ -79,30 +79,14 @@
       <button id="cmd-open-btn" class="edge-icon-btn btn-cmd" type="button" title="Search & Quick-Jump (Ctrl+K or /)" aria-label="Search milestones">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </button>
-      <button id="world-map-open-btn" class="edge-icon-btn btn-world-map" type="button" title="Interactive World Map" aria-label="Interactive World Map">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>
-      </button>
       <button id="bird-runner-btn" class="edge-icon-btn edge-icon-accent" type="button" title="Play Chrono-Bird Odyssey (Story Game)" aria-label="Play Chrono-Bird Odyssey">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14M5 20h14M7 4v3a5 5 0 0 0 10 0V4M7 20v-3a5 5 0 0 1 10 0v3"/></svg>
-      </button>
-      <button id="quiz-open-btn" class="edge-icon-btn btn-quiz" type="button" title="Play Timeline Quiz" aria-label="Play Timeline Quiz">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 12h3M9.5 10.5v3M15.5 11.5h.01M17.5 13.5h.01"/></svg>
       </button>
       <button id="time-compare-btn" class="edge-icon-btn" type="button" title="Compare Any Two Moments in Time" aria-label="Compare Any Two Moments">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 8h14M3 14l2-6 2 6a2.5 2.5 0 0 1-4 0ZM17 14l2-6 2 6a2.5 2.5 0 0 1-4 0Z"/></svg>
       </button>
 
       <span class="edge-dock-divider" aria-hidden="true"></span>
-
-      <button id="eggs-collection-btn" class="edge-stat-btn btn-eggs" type="button" title="Discovery Progress & 110 Hidden Easter Eggs">
-        <span class="stat-dot" style="background:#00F5D4"></span>
-        <span class="edge-stat-num"><strong id="explored-count">0</strong><span class="edge-stat-sep">/</span><span id="explored-total">110</span></span>
-        <span class="edge-stat-egg" aria-hidden="true">&#129370;<strong id="eggs-count">0</strong><span class="edge-eggs-total-hidden" id="eggs-total">110</span></span>
-      </button>
-
-      <button id="sound-toggle-btn" class="edge-icon-btn btn-sound" type="button" aria-pressed="false" title="Toggle Kurzgesagt synth soundscape" aria-label="Toggle sound">
-        &#128263;
-      </button>
 
       <button id="auth-open-btn" class="edge-auth-btn btn-auth" type="button" title="Sign in with Google, Email, or Phone to sync progress across devices">
         &#128100; Sign In
@@ -113,6 +97,16 @@
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <div id="hud-more-popover" class="hud-more-popover edge-menu-popover" hidden>
+          <div class="edge-menu-quick-grid">
+            <button id="eggs-collection-btn" class="edge-quick-tile btn-eggs" type="button" title="Discovery Progress & 110 Hidden Easter Eggs">
+              <span class="edge-quick-kicker">DISCOVERED</span>
+              <strong><span id="explored-count">0</span>/<span id="explored-total">110</span> &middot; &#129370;<span id="eggs-count">0</span><span class="edge-eggs-total-hidden" id="eggs-total">110</span></strong>
+            </button>
+            <button id="world-map-open-btn" class="edge-quick-tile btn-world-map" type="button">&#127758; World Map</button>
+            <button id="quiz-open-btn" class="edge-quick-tile btn-quiz" type="button">&#127918; Era Quiz</button>
+            <button id="sound-toggle-btn" class="edge-quick-tile btn-sound" type="button" aria-pressed="false">&#128263; Sound</button>
+          </div>
+          <div class="edge-menu-divider"></div>
           <div class="edge-menu-section">
             <button id="poster-open-btn" class="more-menu-item" type="button">&#128506;&#65039; 10-Era Wall Poster</button>
             <button id="civ-drawer-open-btn" class="more-menu-item" type="button">&#127754; Civilizations &amp; Live Cosmic Clock</button>
@@ -528,6 +522,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=78"></script>
+  <script type="module" src="./js/app.js?v=79"></script>
 </body>
 </html>
