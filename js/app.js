@@ -1,6 +1,6 @@
 import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
-import { renderEventSVG } from './illustrations.js?v=40';
+import { renderEventSVG } from './illustrations.js?v=41';
 import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=36';
 import { createCosmicEffects } from './effects.js?v=25';
 import { createBirdAI } from './bird-ai.js?v=23';
@@ -833,15 +833,19 @@ function openEventModal(eventId) {
     modalCard.style.setProperty('--modal-c2', pal[1] || era.accent || '#4DC7EB');
   }
   els.modal.hidden = false;
-  document.body.style.overflow = 'hidden';
   if (modalCard) modalCard.scrollTop = 0;
+  // Auto-glide the live panorama so the opened diorama stays framed cleanly on the left beside the Right-Side Story Sheet!
+  const activeNode = els.timelineRoot?.querySelector(`.pano-node[data-event-id="${ev.id}"]`);
+  if (activeNode && els.viewport) {
+    const targetLeft = Math.max(0, activeNode.offsetLeft - els.viewport.clientWidth * 0.24);
+    panCameraTo(targetLeft, 480);
+  }
 }
 
 function closeEventModal() {
   narrator.stop();
   if (!els.modal.hidden) kzAudio.playModalClose();
   els.modal.hidden = true;
-  document.body.style.overflow = '';
   state.currentEventId = null;
   birdAI.refreshModal(null);
 }
