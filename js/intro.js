@@ -359,7 +359,7 @@ export function playIntro({ onReveal, onDone } = {}) {
       ${globeSVG()}
       <div class="intro-wordmark">
         <div class="intro-mask"><div class="intro-title">the history of life</div></div>
-        <div class="intro-mask"><div class="intro-tagline">1.5 million years in a nutshell</div></div>
+        <div class="intro-mask"><div class="intro-tagline">13.8 billion years of curiosity</div></div>
         <div class="intro-spectrum" aria-hidden="true">${spectrumHTML}</div>
       </div>
     </div>
@@ -369,7 +369,7 @@ export function playIntro({ onReveal, onDone } = {}) {
       <div class="intro-cloud-bank intro-cloud-right">${cloudBankSVG('right')}</div>
       <div class="intro-swoop-actor">${swoopBirdSVG()}</div>
     </div>
-    <button class="intro-skip" type="button" aria-label="Skip intro">Skip intro &#9193;</button>
+    <button class="intro-skip" type="button" aria-label="Enter the Panorama">Enter the Panorama &rarr;</button>
   `;
 
   const warpCanvas = createIntroWarpCanvas(root.querySelector('.intro-warp-canvas'));
