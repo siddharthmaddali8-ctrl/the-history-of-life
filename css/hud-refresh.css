@@ -1710,19 +1710,19 @@ body {
   display: none !important;
 }
 
-/* 2. Cinematic Spotlight Depth-of-Focus (Connect Sky Title to Exact Diorama!) */
+/* 2. Full-Vibrancy Dioramas (Zero dimming on neighbors; subtle lift on active/hover!) */
 .theater-stage .pano-node .pano-art {
-  opacity: 0.66;
-  filter: saturate(0.86);
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, filter 240ms ease;
+  opacity: 1 !important;
+  filter: none;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .theater-stage .pano-node.is-spotlight .pano-art,
 .theater-stage .pano-node:hover .pano-art,
 .theater-stage .pano-node:focus-visible .pano-art {
   opacity: 1 !important;
-  filter: saturate(1.08) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.45)) !important;
-  transform: translateY(-9px) scale(1.14) !important;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.4)) !important;
+  transform: translateY(-7px) scale(1.12) !important;
 }
 
 /* 3. Right-Side Slide-Over Editorial Story Sheet (Replaces Centered Blackout Modal!) */
