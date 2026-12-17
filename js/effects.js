@@ -36,7 +36,7 @@ const ERA_THEMES = {
     nebula2: 'rgba(26, 102, 184, 0.16)',
     meteorColors: ['#C49BFF', '#4dc7eb', '#ffc857'],
     particleColor: '#C49BFF',
-    particleMode: 'sparkles'
+    particleMode: 'aurora'
   },
   renaissance: {
     nebula1: 'rgba(77, 199, 235, 0.19)',
@@ -64,14 +64,49 @@ const ERA_THEMES = {
     nebula2: 'rgba(77, 199, 235, 0.15)',
     meteorColors: ['#4dc7eb', '#f1f8ff', '#ff5e7e'],
     particleColor: '#4dc7eb',
-    particleMode: 'warp'
+    particleMode: 'satellites'
   },
   hypermodern: {
     nebula1: 'rgba(77, 199, 235, 0.20)',
     nebula2: 'rgba(255, 94, 126, 0.16)',
     meteorColors: ['#4dc7eb', '#ff5e7e', '#ffc857'],
     particleColor: '#4dc7eb',
-    particleMode: 'warp'
+    particleMode: 'satellites'
+  },
+  'cosmic-origin': {
+    nebula1: 'rgba(168, 85, 247, 0.24)',
+    nebula2: 'rgba(255, 94, 126, 0.16)',
+    meteorColors: ['#FFE066', '#A855F7', '#00F5D4'],
+    particleColor: '#FFE066',
+    particleMode: 'aurora'
+  },
+  'primordial-life': {
+    nebula1: 'rgba(0, 245, 212, 0.20)',
+    nebula2: 'rgba(58, 134, 255, 0.16)',
+    meteorColors: ['#00F5D4', '#7CFF6B', '#4DC7EB'],
+    particleColor: '#00F5D4',
+    particleMode: 'bubbles'
+  },
+  'age-of-giants': {
+    nebula1: 'rgba(255, 143, 74, 0.22)',
+    nebula2: 'rgba(95, 196, 122, 0.15)',
+    meteorColors: ['#FF8F4A', '#FFE066', '#00E07A'],
+    particleColor: '#FF8F4A',
+    particleMode: 'embers'
+  },
+  'unwritten-future': {
+    nebula1: 'rgba(168, 85, 247, 0.22)',
+    nebula2: 'rgba(0, 245, 212, 0.16)',
+    meteorColors: ['#00F5D4', '#A855F7', '#FFC857'],
+    particleColor: '#00F5D4',
+    particleMode: 'satellites'
+  },
+  'deep-future': {
+    nebula1: 'rgba(241, 91, 181, 0.20)',
+    nebula2: 'rgba(77, 199, 235, 0.16)',
+    meteorColors: ['#F15BB5', '#A855F7', '#FFF7DC'],
+    particleColor: '#F15BB5',
+    particleMode: 'aurora'
   }
 };
 
@@ -529,19 +564,88 @@ export function createCosmicEffects(canvas) {
     }
   }
 
-  // Layer 4: Deterministic era-themed floating bioluminescent particles
+  // Layer 4: Living Era-Weather on Cosmic Canvas (embers, desert dust, aurora ribbons, O2 bubbles, passing satellites)
   function drawAmbientParticles(theme, tAmb, tStory) {
     const mode = theme.particleMode;
-    for (const p of ambientParticles) {
-      const nx = wrapMod(p.x0 + tAmb * p.vx - tStory * 0.00014, 1);
-      const ny = wrapMod(p.y0 + tAmb * p.vy, 1);
+
+    // Subtle undulating northern-lights aurora ribbons for Medieval / Cosmic Dawn / Deep Future
+    if (mode === 'aurora') {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let band = 0; band < 2; band++) {
+        const yBase = height * (0.16 + band * 0.09);
+        const grad = ctx.createLinearGradient(0, yBase - 30, width, yBase + 45);
+        grad.addColorStop(0, 'rgba(0, 245, 212, 0)');
+        grad.addColorStop(0.35, band === 0 ? 'rgba(0, 245, 212, 0.12)' : 'rgba(168, 85, 247, 0.11)');
+        grad.addColorStop(0.7, band === 0 ? 'rgba(168, 85, 247, 0.10)' : 'rgba(77, 199, 235, 0.10)');
+        grad.addColorStop(1, 'rgba(0, 245, 212, 0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 28 - band * 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let x = 0; x <= width; x += 64) {
+          const y = yBase + Math.sin(x * 0.006 + tAmb * 0.55 + band * 1.9) * 24;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    for (let idx = 0; idx < ambientParticles.length; idx++) {
+      const p = ambientParticles[idx];
+      let nx = wrapMod(p.x0 + tAmb * p.vx - tStory * 0.00014, 1);
+      let ny = wrapMod(p.y0 + tAmb * p.vy, 1);
+
+      if (mode === 'embers') {
+        // Rising fire embers with warm horizontal flicker
+        ny = wrapMod(p.y0 - tAmb * (0.045 + (idx % 3) * 0.014), 1);
+        nx = wrapMod(p.x0 + Math.sin(tAmb * 1.8 + p.phase) * 0.015 - tStory * 0.00014, 1);
+      } else if (mode === 'dust') {
+        // Sweeping golden desert breeze motes
+        nx = wrapMod(p.x0 + tAmb * (0.042 + (idx % 3) * 0.012) - tStory * 0.00016, 1);
+        ny = wrapMod(p.y0 + Math.sin(tAmb * 0.9 + p.phase) * 0.02, 1);
+      } else if (mode === 'bubbles') {
+        // Buoyant primordial ocean O2 bubbles
+        ny = wrapMod(p.y0 - tAmb * (0.028 + (idx % 3) * 0.009), 1);
+        nx = wrapMod(p.x0 + Math.sin(tAmb * 1.4 + p.phase) * 0.012 - tStory * 0.0001, 1);
+      } else if (mode === 'satellites' && idx < 4) {
+        // Crisp drifting orbital satellites with blinking beacon & trail
+        const sx = wrapMod(p.x0 + tAmb * (0.032 + idx * 0.008), 1) * width;
+        const sy = (0.12 + idx * 0.14) * height + Math.sin(tAmb * 0.4 + idx) * 14;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(124, 247, 255, 0.22)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(sx - 28, sy);
+        ctx.lineTo(sx, sy);
+        ctx.stroke();
+        ctx.fillStyle = Math.sin(tAmb * 5 + idx * 2) > 0.2 ? '#00F5D4' : '#FFC857';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        continue;
+      }
+
       const px = nx * width;
       const py = ny * height;
       const pulse = 0.52 + 0.48 * Math.sin(tAmb * p.freq + p.phase);
 
       ctx.save();
       ctx.globalAlpha = p.alpha * pulse;
-      if (bloomIntensity > 0.05 && (mode === 'embers' || mode === 'fireflies' || mode === 'sparkles')) {
+      if (mode === 'bubbles') {
+        ctx.strokeStyle = '#B8F6FF';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(px, py, p.r * 1.8, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(px - p.r * 0.5, py - p.r * 0.5, p.r * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (bloomIntensity > 0.05 && (mode === 'embers' || mode === 'fireflies' || mode === 'sparkles' || mode === 'aurora')) {
         ctx.globalCompositeOperation = 'lighter';
         const gr = p.r * (2.6 + bloomIntensity * 1.4);
         const halo = ctx.createRadialGradient(px, py, 0, px, py, gr);
