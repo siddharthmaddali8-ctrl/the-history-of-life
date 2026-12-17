@@ -41,6 +41,7 @@ import { createTimeTravelerPassport } from './passport.js?v=1';
 import { createCinematicMovieMode } from './movie-mode.js?v=1';
 import { createCustomMilestoneComposer, loadInitialCustomMilestone } from './custom-milestone.js?v=2';
 import { createBirdRunnerGame } from './bird-runner.js?v=11';
+import { createTimeCompareModal } from './time-compare.js?v=1';
 import { createHistoryGroupChat } from './history-chat.js?v=1';
 import { createFirebaseAuthSync } from './auth-sync.js?v=2';
 import { initCustomCursor } from './cursor.js?v=3';
@@ -1295,6 +1296,19 @@ function bindNewKurzgesagtFeatures() {
   syncSoundUI();
 
   // 3-Scale Cosmic Atlas Switcher (Cosmic & Life | Human History | Deep Future)
+  const timeCompareModal = createTimeCompareModal({
+    allEvents: [...COSMIC_EVENTS, ...ALL_EVENTS, ...FUTURE_EVENTS, ...DEEP_FUTURE_EVENTS],
+    audio: kzAudio
+  });
+  document.getElementById('time-compare-btn')?.addEventListener('click', () => {
+    timeCompareModal.open();
+  });
+  document.getElementById('modal-compare-btn')?.addEventListener('click', () => {
+    const curId = state.currentEventId;
+    closeEventModal();
+    timeCompareModal.open(curId || 27, curId === 99 ? 27 : 99);
+  });
+
   const scaleSwitcher = document.getElementById('atlas-scale-switcher');
   if (scaleSwitcher) {
     scaleSwitcher.addEventListener('click', (e) => {
