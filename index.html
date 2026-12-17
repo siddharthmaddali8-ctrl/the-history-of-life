@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css?v=45" />
   <link rel="stylesheet" href="./css/intro.css?v=11" />
-  <link rel="stylesheet" href="./css/hud-refresh.css?v=13" />
+  <link rel="stylesheet" href="./css/hud-refresh.css?v=14" />
 </head>
 <body class="intro-active">
   <!-- Kurzgesagt-style Cosmic Globe Intro Sequence -->
@@ -265,6 +265,32 @@
     </div>
   </section>
 
+  <!-- "Since You Opened This Page" Live Cosmic Reality Strip -->
+  <section class="cosmic-reality-strip" id="cosmic-reality-strip" aria-label="Live Cosmic Reality Counter">
+    <div class="cosmic-reality-head">
+      <span class="cosmic-reality-kicker">&#9201;&#65039; SINCE YOU OPENED THIS PAGE</span>
+      <span class="cosmic-reality-timer" id="cosmic-reality-elapsed">0s elapsed</span>
+    </div>
+    <div class="cosmic-reality-grid">
+      <div class="cosmic-reality-cell">
+        <span class="cosmic-reality-val" id="cr-earth-km">0 km</span>
+        <span class="cosmic-reality-lbl">&#127758; Earth traveled around the Sun (29.8 km/s)</span>
+      </div>
+      <div class="cosmic-reality-cell">
+        <span class="cosmic-reality-val" id="cr-voyager-km">0 km</span>
+        <span class="cosmic-reality-lbl">&#128760; Voyager 1 drifted deeper into space</span>
+      </div>
+      <div class="cosmic-reality-cell">
+        <span class="cosmic-reality-val" id="cr-galaxy-km">0 km</span>
+        <span class="cosmic-reality-lbl">&#127756; Our Solar System orbited the Milky Way</span>
+      </div>
+      <div class="cosmic-reality-cell">
+        <span class="cosmic-reality-val" id="cr-births">0</span>
+        <span class="cosmic-reality-lbl">&#128118; New humans welcomed to Planet Earth</span>
+      </div>
+    </div>
+  </section>
+
   <!-- Footer -->
   <footer class="site-footer">
     <p><strong>THE HISTORY OF LIFE</strong> &bull; An interactive horizontal panorama across 110 milestones of human curiosity, science, and civilization.</p>
@@ -483,6 +509,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=76"></script>
+  <script type="module" src="./js/app.js?v=77"></script>
 </body>
 </html>
