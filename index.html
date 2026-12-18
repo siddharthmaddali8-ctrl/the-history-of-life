@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css?v=45" />
   <link rel="stylesheet" href="./css/intro.css?v=11" />
-  <link rel="stylesheet" href="./css/hud-refresh.css?v=20" />
+  <link rel="stylesheet" href="./css/hud-refresh.css?v=21" />
 </head>
 <body class="intro-active">
   <!-- Kurzgesagt-style Cosmic Globe Intro Sequence -->
@@ -186,6 +186,13 @@
 
   <!-- Main Full-Viewport (100dvh) Spatial Panorama Theater -->
   <main class="panorama-stage theater-stage" id="timeline-stage">
+    <!-- IMAX-Style Whisper Chapter Title on Era Crossings (#2) -->
+    <div class="era-chapter-whisper" id="era-chapter-whisper" aria-hidden="true">
+      <span class="whisper-numeral" id="whisper-numeral">CHAPTER I</span>
+      <strong class="whisper-name" id="whisper-name">Dawn of Fire &amp; Stone</strong>
+      <span class="whisper-range" id="whisper-range">1,500,000 – 12,000 BCE</span>
+    </div>
+
     <!-- Single Borderless Editorial Spotlight Caption (Replaces all floating dark sky boxes!) -->
     <div class="spotlight-caption" id="spotlight-caption" aria-live="polite">
       <div class="spotlight-kicker" id="spotlight-kicker">
@@ -348,57 +355,61 @@
             &#128248; Postcard
           </button>
           <button id="modal-compare-btn" class="modal-anim-btn" type="button" title="Compare this milestone side-by-side with any other moment in time">
-            &#9878;&#65039; Compare
-          </button>
-          <button id="modal-compare-btn" class="modal-anim-btn" type="button" title="Compare this milestone side-by-side with another moment in history">
-            &#9878;&#65039; Compare
+            Compare
           </button>
           <button id="modal-share-btn" class="modal-anim-btn" type="button" title="Copy direct shareable link to this milestone">
-            &#128279; Share
+            Share
           </button>
           <button id="modal-whatif-btn" class="modal-anim-btn" type="button" title="Simulate what happens if this milestone never occurred">
-            &#129419; What If?
+            What If?
           </button>
           <button id="modal-drop-here-btn" class="modal-anim-btn" type="button" title="See if you would survive in this era and stamp your passport">
-            &#128706; Drop Me Here
+            Drop Me Here
           </button>
         </div>
       </div>
 
-      <div class="modal-body">
-        <div class="modal-meta-row">
-          <span id="modal-date" class="modal-date-chip">~1,500,000 BCE</span>
-          <span id="modal-location" class="modal-location-chip">&#128205; East Africa</span>
+      <div class="modal-body modal-magazine-body">
+        <div class="modal-mag-header">
+          <div class="modal-meta-row">
+            <span id="modal-date" class="modal-date-chip">~1,500,000 BCE</span>
+            <span id="modal-location" class="modal-location-chip">East Africa</span>
+          </div>
+          <h2 id="modal-title" class="modal-title">Control of Fire</h2>
+          <p id="modal-brief" class="modal-brief"></p>
         </div>
 
-        <h2 id="modal-title" class="modal-title">Control of Fire</h2>
-        <p id="modal-brief" class="modal-brief"></p>
+        <div class="modal-magazine-grid">
+          <div class="modal-mag-main">
+            <div class="modal-sections">
+              <section class="detail-box">
+                <h3><span class="box-dot" style="background:#00D4E6"></span> What Happened</h3>
+                <p id="modal-what"></p>
+              </section>
 
-        <div class="modal-sections">
-          <section class="detail-box">
-            <h3><span class="box-dot" style="background:#00D4E6"></span> What Happened</h3>
-            <p id="modal-what"></p>
-          </section>
+              <section class="detail-box">
+                <h3><span class="box-dot" style="background:#FF4D79"></span> Why It Changed Everything</h3>
+                <p id="modal-why"></p>
+              </section>
+            </div>
 
-          <section class="detail-box">
-            <h3><span class="box-dot" style="background:#FF4D79"></span> Why It Changed Everything</h3>
-            <p id="modal-why"></p>
-          </section>
+            <aside class="nutshell-box">
+              <div class="nutshell-label">IN A NUTSHELL</div>
+              <p id="modal-nutshell"></p>
+            </aside>
+          </div>
+
+          <div class="modal-mag-rail">
+            <section class="facts-box">
+              <h3><span class="box-dot" style="background:#FFB800"></span> Key Breakthroughs &amp; Facts</h3>
+              <ul id="modal-facts"></ul>
+            </section>
+
+            <!-- Butterfly-Effect Causal Connections -->
+            <section id="modal-connections" class="modal-connections" aria-label="Connected milestones"></section>
+            <div id="modal-whatif-drawer" class="kz-whatif-drawer" hidden></div>
+          </div>
         </div>
-
-        <section class="facts-box">
-          <h3><span class="box-dot" style="background:#FFB800"></span> Key Breakthroughs &amp; Facts</h3>
-          <ul id="modal-facts"></ul>
-        </section>
-
-        <aside class="nutshell-box">
-          <div class="nutshell-label">&#128161; IN A NUTSHELL</div>
-          <p id="modal-nutshell"></p>
-        </aside>
-
-        <!-- Butterfly-Effect Causal Connections -->
-        <section id="modal-connections" class="modal-connections" aria-label="Connected milestones"></section>
-        <div id="modal-whatif-drawer" class="kz-whatif-drawer" hidden></div>
 
         <div class="modal-nav">
           <button id="modal-prev" class="modal-nav-btn" type="button">
@@ -537,6 +548,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=80"></script>
+  <script type="module" src="./js/app.js?v=81"></script>
 </body>
 </html>
