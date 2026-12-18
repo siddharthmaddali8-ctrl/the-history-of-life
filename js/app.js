@@ -2,7 +2,7 @@ import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
 import { renderEventSVG } from './illustrations.js?v=41';
 import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=37';
-import { createCosmicEffects } from './effects.js?v=25';
+import { createCosmicEffects } from './effects.js?v=26';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
 import { playIntro } from './intro.js?v=8';
@@ -569,6 +569,26 @@ function refreshScrollMetrics() {
   }));
 }
 
+const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+let eraWhisperTimer = null;
+function showEraChapterWhisper(era, eraIdx = 0) {
+  const wrap = document.getElementById('era-chapter-whisper');
+  if (!wrap || !era) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const numEl = document.getElementById('whisper-numeral');
+  const nameEl = document.getElementById('whisper-name');
+  const rangeEl = document.getElementById('whisper-range');
+  if (numEl) numEl.textContent = `CHAPTER ${ROMAN_NUMERALS[eraIdx] || eraIdx + 1}`;
+  if (nameEl) nameEl.textContent = era.name;
+  if (rangeEl) rangeEl.textContent = era.range || '';
+  wrap.style.setProperty('--whisper-color', era.color || '#00F5D4');
+  wrap.classList.remove('is-showing');
+  void wrap.offsetWidth;
+  wrap.classList.add('is-showing');
+  if (eraWhisperTimer) clearTimeout(eraWhisperTimer);
+  eraWhisperTimer = setTimeout(() => wrap.classList.remove('is-showing'), 2100);
+}
+
 function syncEdgeMastheadEra(era) {
   if (!era) return;
   const titleEl = document.getElementById('hud-era-title');
@@ -612,11 +632,14 @@ function updateMinimapAndVisibleEra() {
 
   if (foundEraId && foundEraId !== state.currentVisibleEra) {
     state.currentVisibleEra = foundEraId;
-    const era = getActiveEras().find((e) => e.id === foundEraId);
+    const activeEras = getActiveEras();
+    const eraIdx = activeEras.findIndex((e) => e.id === foundEraId);
+    const era = eraIdx >= 0 ? activeEras[eraIdx] : null;
     if (era) {
       els.minimapEraName.textContent = `${era.name} (${era.range})`;
       els.minimapEraDot.style.background = era.color;
       syncEdgeMastheadEra(era);
+      showEraChapterWhisper(era, eraIdx);
       cosmicFx.setEra(era.id);
       kzAudio.setEra(era.id);
       applyEraSky(era.id);
