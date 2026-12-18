@@ -747,6 +747,79 @@ export function createCosmicEffects(canvas) {
     }
   }
 
+  // Layer 3.5: Continuous Painted Horizon Silhouette spanning 100% of the 100dvh viewport (zero DOM overhead!)
+  function drawPaintedHorizon(theme, tAmb, tStory) {
+    const baseFar = height * 0.78;
+    const baseNear = height * 0.85;
+    const era = currentEra;
+
+    // Far silhouette ridge (8% parallax)
+    ctx.save();
+    const farGrad = ctx.createLinearGradient(0, baseFar - 70, 0, height);
+    farGrad.addColorStop(0, theme.nebula1.replace(/[\d.]+\)$/, '0.16)'));
+    farGrad.addColorStop(0.55, 'rgba(8, 13, 34, 0.42)');
+    farGrad.addColorStop(1, 'rgba(5, 9, 24, 0.72)');
+    ctx.fillStyle = farGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+
+    if (era === 'space-digital' || era === 'hypermodern' || era === 'cosmic-origin' || era === 'unwritten-future' || era === 'deep-future') {
+      // Gentle planetary horizon curvature
+      ctx.quadraticCurveTo(width * 0.5, baseFar - 38, width, height);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = theme.particleColor;
+      ctx.globalAlpha = 0.16;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, height);
+      ctx.quadraticCurveTo(width * 0.5, baseFar - 38, width, height);
+      ctx.stroke();
+    } else if (era === 'industrial' || era === 'atomic-flight') {
+      // Soft distant factory/city skyline silhouette
+      const step = 42;
+      const off = wrapMod(tStory * 0.08, step * 8);
+      for (let x = -step; x <= width + step; x += step) {
+        const idx = Math.floor((x + off) / step);
+        const h = 18 + Math.abs(Math.sin(idx * 1.9) * 44) + (idx % 3 === 0 ? 18 : 0);
+        ctx.lineTo(x, baseFar - h);
+        ctx.lineTo(x + step * 0.72, baseFar - h);
+        ctx.lineTo(x + step * 0.72, baseFar - 8);
+      }
+      ctx.lineTo(width, height);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // Sweeping layered organic mountain ridges / desert mesas / coastal hills
+      const step = 48;
+      const pShift = tStory * 0.08;
+      for (let x = 0; x <= width + step; x += step) {
+        const wx = (x + pShift) * 0.0045;
+        let ridge = Math.sin(wx) * 34 + Math.cos(wx * 2.1 + 1.2) * 18 + Math.sin(wx * 0.6) * 20;
+        if (era === 'bronze-age') ridge = Math.round(ridge / 14) * 14; // subtle stepped mesas
+        ctx.lineTo(x, baseFar - Math.max(-12, ridge));
+      }
+      ctx.lineTo(width, height);
+      ctx.closePath();
+      ctx.fill();
+
+      // Closer second silhouette ridge (14% parallax)
+      ctx.fillStyle = 'rgba(6, 10, 26, 0.44)';
+      ctx.beginPath();
+      ctx.moveTo(0, height);
+      const pShift2 = tStory * 0.14;
+      for (let x = 0; x <= width + step; x += step) {
+        const wx = (x + pShift2) * 0.0062;
+        const ridge = Math.sin(wx + 2.4) * 24 + Math.cos(wx * 1.8) * 12;
+        ctx.lineTo(x, baseNear - ridge);
+      }
+      ctx.lineTo(width, height);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   // Pure deterministic frame renderer for any (ambientT, storyT) timestamp
   function renderFrame(tAmb = ambientTime, tStory = storyTime, stepPhysics = false) {
     ctx.clearRect(0, 0, width, height);
@@ -758,6 +831,7 @@ export function createCosmicEffects(canvas) {
     drawCelestialBodies(tAmb, tStory);
     drawConstellationsAndSkyActors(tAmb, tStory);
     drawStars(tAmb, tStory);
+    drawPaintedHorizon(theme, tAmb, tStory);
     drawAmbientParticles(theme, tAmb, tStory);
     updateAndDrawMeteors(stepPhysics);
     updateAndDrawSparks(stepPhysics);
