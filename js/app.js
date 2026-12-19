@@ -1,13 +1,14 @@
 import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
-import { renderEventSVG } from './illustrations.js?v=46';
-import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=42';
+import { renderEventSVG } from './illustrations.js?v=47';
+import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=43';
 import { createCosmicEffects } from './effects.js?v=30';
 import { createWebGLSky } from './webgl-sky.js?v=2';
+import { createBiomeAtmosphere } from './biome-atmosphere.js?v=1';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
-import { playIntro } from './intro.js?v=16';
-import { createKurzgesagtAudio } from './audio.js?v=4';
+import { playIntro } from './intro.js?v=17';
+import { createSoundEngine } from './sound-engine.js?v=1';
 import {
   applyEraSky,
   getCausalConnections,
@@ -247,8 +248,9 @@ const els = {
 
 const cosmicFx = createCosmicEffects(els.fxCanvas);
 const webglSky = createWebGLSky(document.getElementById('webgl-sky-canvas'));
+const biomeAtmosphere = createBiomeAtmosphere(document.getElementById('biome-atmosphere-canvas'));
 const birdAI = createBirdAI(els.viewport);
-const kzAudio = createKurzgesagtAudio();
+const kzAudio = createSoundEngine();
 const narrator = createNarrator({ buttonEl: els.modalListenBtn });
 const achievements = createAchievements({
   modalEl: els.badgesModal,
@@ -339,6 +341,10 @@ function updateProgressUI() {
   els.totalCount.textContent = String(total);
   els.exploredTotal.textContent = String(total);
   els.exploredCount.textContent = String(count);
+  const hudDiscNum = document.getElementById('hud-discovered-num');
+  const hudDiscTot = document.getElementById('hud-discovered-tot');
+  if (hudDiscNum) hudDiscNum.textContent = String(count);
+  if (hudDiscTot) hudDiscTot.textContent = String(total);
   els.progressBar.style.width = `${Math.round((count / total) * 100)}%`;
   if (els.eggsCount) els.eggsCount.textContent = String(state.foundEggs.size);
   if (els.eggsTotal) els.eggsTotal.textContent = String(EASTER_EGGS.length);
@@ -632,8 +638,9 @@ function applyLivingEraAccent(era) {
     root.style.setProperty('--era-glow', `rgba(${r}, ${g}, ${b}, 0.14)`);
   }
 
-  // Sync GPU WebGL2 sky shader & dramatic era biome strata
+  // Sync GPU WebGL2 sky shader, Per-Era Kurzgesagt Biome Canvas & dramatic era biome strata
   webglSky.setEra(era.id);
+  biomeAtmosphere.setEra(era.id);
   const biome = (era.id === 'fire-dawn' || era.id === 'age-of-giants') ? 'fire'
     : era.id === 'industrial' ? 'industrial'
     : (era.id === 'space-digital' || era.id === 'hypermodern' || era.id === 'cosmic-origin' || era.id === 'unwritten-future' || era.id === 'deep-future') ? 'space'
@@ -1094,6 +1101,7 @@ function bindHorizontalInteractions() {
       lastScrollLeft = current;
       cosmicFx.onScroll(current, delta);
       webglSky.onScroll(current);
+      biomeAtmosphere.onScroll(current);
 
       // Feature E: Time-Warp Velocity Speedometer HUD on rapid flick-scroll
       const warpHud = document.getElementById('warp-velocity-hud');
@@ -1530,8 +1538,9 @@ function bind3DDioramaTilt() {
 }
 
 function bindNewKurzgesagtFeatures() {
-  // 1. Web Audio Synth Toggle + Live 4-Bar Equalizer Button on Hairline Ruler
+  // 1. Web Audio Synth Toggle + Live 4-Bar Equalizer Button on Hairline Ruler + Top-Right Edge HUD Speaker
   const rulerSoundBtn = document.getElementById('ruler-sound-btn');
+  const hudSoundBtn = document.getElementById('hud-sound-toggle');
   const syncSoundUI = () => {
     const on = kzAudio.isEnabled();
     if (els.soundToggleBtn) {
@@ -1543,10 +1552,20 @@ function bindNewKurzgesagtFeatures() {
       rulerSoundBtn.setAttribute('aria-pressed', String(on));
       rulerSoundBtn.classList.toggle('is-on', on);
     }
+    if (hudSoundBtn) {
+      hudSoundBtn.setAttribute('aria-pressed', String(on));
+      hudSoundBtn.classList.toggle('is-on', on);
+    }
   };
   syncSoundUI();
   if (rulerSoundBtn) {
     rulerSoundBtn.addEventListener('click', () => {
+      kzAudio.toggle();
+      syncSoundUI();
+    });
+  }
+  if (hudSoundBtn) {
+    hudSoundBtn.addEventListener('click', () => {
       kzAudio.toggle();
       syncSoundUI();
     });
