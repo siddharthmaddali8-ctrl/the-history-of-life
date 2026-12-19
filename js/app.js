@@ -818,6 +818,16 @@ function openEventModal(eventId, pageDir = null) {
   const plateEraEl = document.getElementById('modal-plate-era');
   if (plateIdEl) plateIdEl.textContent = `PLATE ${String(idx + 1).padStart(3, '0')}`;
   if (plateEraEl) plateEraEl.textContent = (era.name || '').toUpperCase();
+  const heroYearBg = document.getElementById('modal-hero-year-bg');
+  if (heroYearBg) heroYearBg.textContent = ev.date || '';
+  const tsFill = document.getElementById('modal-timescale-fill');
+  const tsPct = document.getElementById('modal-timescale-pct');
+  const pct = Math.max(1, Math.round(((idx + 1) / Math.max(1, activeEvents.length)) * 100));
+  if (tsFill) tsFill.style.width = `${pct}%`;
+  if (tsPct) {
+    const scaleName = state.activeScale === 'cosmic' ? 'COSMIC ATLAS' : state.activeScale === 'future' ? 'DEEP FUTURE' : 'HUMAN HISTORY';
+    tsPct.textContent = `MILESTONE ${idx + 1} OF ${activeEvents.length} · ${pct}% THROUGH ${scaleName}`;
+  }
   const provCat = document.getElementById('prov-catalog');
   const provEpoch = document.getElementById('prov-epoch');
   const provDate = document.getElementById('prov-date');
@@ -834,6 +844,7 @@ function openEventModal(eventId, pageDir = null) {
   els.modalWhy.textContent = ev.details.whyItMatters;
   els.modalFacts.innerHTML = ev.details.keyFacts.map((f, fIdx) => `
     <li>
+      <span class="fact-num">${String(fIdx + 1).padStart(2, '0')}</span>
       <span class="fact-text">${f}</span>
       <button type="button" class="fact-copy-btn" data-fact-idx="${fIdx}" aria-label="Copy fact">Copy</button>
     </li>
@@ -977,14 +988,30 @@ function openEventModal(eventId, pageDir = null) {
   narrator.bindEvent(ev);
   checkAchievements();
   const modalCard = els.modal.querySelector('.modal-card');
+  const wasHidden = els.modal.hidden;
   if (modalCard) {
     const pal = ev.palette || [era.color, era.accent || '#4DC7EB'];
     modalCard.style.setProperty('--modal-c1', pal[0] || era.color);
     modalCard.style.setProperty('--modal-c2', pal[1] || era.accent || '#4DC7EB');
-    modalCard.classList.remove('is-paging-next', 'is-paging-prev');
+    modalCard.classList.remove('is-paging-next', 'is-paging-prev', 'is-flip-opening');
     if (pageDir === 'next' || pageDir === 'prev') {
       void modalCard.offsetWidth;
       modalCard.classList.add(pageDir === 'next' ? 'is-paging-next' : 'is-paging-prev');
+    } else if (wasHidden) {
+      // FLIP Shared-Element Spatial Zoom from the clicked diorama's exact screen position!
+      const srcNode = els.timelineRoot?.querySelector(`.pano-node[data-event-id="${ev.id}"]`);
+      if (srcNode) {
+        const r = srcNode.getBoundingClientRect();
+        const dx = Math.max(-420, Math.min(420, (r.left + r.width * 0.5) - window.innerWidth * 0.5));
+        const dy = Math.max(-260, Math.min(260, (r.top + r.height * 0.5) - window.innerHeight * 0.45));
+        modalCard.style.setProperty('--flip-dx', `${dx.toFixed(0)}px`);
+        modalCard.style.setProperty('--flip-dy', `${dy.toFixed(0)}px`);
+      } else {
+        modalCard.style.setProperty('--flip-dx', '0px');
+        modalCard.style.setProperty('--flip-dy', '48px');
+      }
+      void modalCard.offsetWidth;
+      modalCard.classList.add('is-flip-opening');
     }
   }
   els.modal.hidden = false;
