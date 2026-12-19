@@ -1,7 +1,7 @@
 import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
 import { renderEventSVG } from './illustrations.js?v=43';
-import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=38';
+import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=39';
 import { createCosmicEffects } from './effects.js?v=29';
 import { createWebGLSky } from './webgl-sky.js?v=2';
 import { createBirdAI } from './bird-ai.js?v=23';
