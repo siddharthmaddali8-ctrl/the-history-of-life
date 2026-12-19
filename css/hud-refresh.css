@@ -4008,3 +4008,206 @@ body.poster-pullback .panorama-stage.theater-stage {
     filter: none !important;
   }
 }
+
+
+/* ==========================================================================
+   25. HARD-GATE VISUAL OVERHAUL — BIOME CANVAS, SCULPTURAL ERA GATEWAYS,
+       EDGE HUD DISCOVERY + AUDIO TOGGLE, 3-PLANE HOVER SHEEN & EDITORIAL MODAL
+   ========================================================================== */
+
+/* Deliverable 1: Full-Viewport Per-Era Kurzgesagt Biome Atmosphere Canvas */
+.biome-atmosphere-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+/* Deliverable 3: Sculptural Kurzgesagt Era Gateway Monuments at Every Era Boundary */
+.era-portal-gate.era-gateway-monument {
+  position: absolute;
+  left: -42px;
+  top: 28px;
+  bottom: 72px;
+  width: 210px;
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.era-gateway-spire {
+  position: absolute;
+  left: 38px;
+  top: 52px;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--portal-color, #4dc7eb) 0%, color-mix(in srgb, var(--portal-color, #4dc7eb) 45%, transparent) 60%, transparent 100%);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--portal-color, #4dc7eb) 65%, transparent);
+}
+
+.era-gateway-card {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 9px;
+  border-radius: 999px;
+  background: rgba(7, 13, 34, 0.88);
+  border: 1px solid color-mix(in srgb, var(--portal-color, #4dc7eb) 52%, rgba(255, 248, 231, 0.16));
+  box-shadow: inset 0 1px 0 rgba(255, 252, 242, 0.14), 0 12px 30px rgba(2, 5, 16, 0.62), 0 0 24px color-mix(in srgb, var(--portal-color, #4dc7eb) 22%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.era-gateway-emblem {
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--portal-color, #4dc7eb) 55%, transparent));
+}
+
+.era-gateway-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.18;
+}
+
+.era-gateway-chapter {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--portal-accent, #ffe066);
+}
+
+.era-gateway-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #fff9ec;
+  white-space: nowrap;
+}
+
+.era-gateway-span {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: rgba(212, 228, 255, 0.78);
+  white-space: nowrap;
+}
+
+/* Deliverable 3 & 4: Top-Right Edge HUD Discovery Counter & Muted-by-Default Speaker Toggle */
+.hud-discovery-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: rgba(8, 15, 38, 0.72);
+  border: 1px solid rgba(255, 248, 231, 0.14);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: rgba(226, 238, 255, 0.85);
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(10px);
+}
+
+.hud-discovery-pill strong {
+  color: var(--era-accent, #00f5d4);
+  font-weight: 700;
+}
+
+.hud-disc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--era-accent, #00f5d4);
+  box-shadow: 0 0 8px var(--era-accent, #00f5d4);
+}
+
+.hud-sound-btn .sound-wave-on { display: none; }
+.hud-sound-btn .sound-mute-x { display: inline; opacity: 0.78; }
+.hud-sound-btn.is-on .sound-wave-on { display: inline; stroke: var(--era-accent, #00f5d4); }
+.hud-sound-btn.is-on .sound-mute-x { display: none; }
+.hud-sound-btn.is-on {
+  border-color: color-mix(in srgb, var(--era-accent, #00f5d4) 55%, rgba(255, 248, 231, 0.18)) !important;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--era-accent, #00f5d4) 26%, transparent);
+}
+
+/* Deliverable 4: Single-Hovered-Diorama 3-Plane Depth Shift + Subtle Diagonal Specular Sheen */
+.pano-node .pano-art {
+  position: relative;
+  overflow: visible;
+}
+
+.pano-node .pano-art::after {
+  content: '';
+  position: absolute;
+  inset: 14% 12% 8% 12%;
+  border-radius: 50%;
+  background: linear-gradient(125deg, transparent 34%, rgba(255, 250, 235, 0.18) 50%, transparent 66%);
+  opacity: 0;
+  transform: translateX(-18%) skewX(-14deg);
+  transition: opacity 280ms var(--ease-expo), transform 420ms var(--ease-expo);
+  pointer-events: none;
+}
+
+.pano-node:hover .pano-art::after {
+  opacity: 1;
+  transform: translateX(18%) skewX(-14deg);
+}
+
+.pano-node .kz-plane-bg,
+.pano-node .kz-plane-mid,
+.pano-node .kz-plane-fg {
+  transition: transform 260ms var(--ease-expo);
+}
+
+.pano-node:hover .kz-plane-bg {
+  transform: translate3d(-3px, -2px, 0);
+}
+
+.pano-node:hover .kz-plane-mid {
+  transform: translate3d(0, -4px, 0);
+}
+
+.pano-node:hover .kz-plane-fg {
+  transform: translate3d(4px, 2px, 0);
+}
+
+/* Deliverable 5: Smooth GPU-Only Crossfade for Prev/Next Binge-Reading Inside Centered 2-Col Modal */
+#event-modal .modal-card.is-paging-next {
+  animation: kzModalPageNext 280ms var(--ease-expo) both;
+}
+
+#event-modal .modal-card.is-paging-prev {
+  animation: kzModalPagePrev 280ms var(--ease-expo) both;
+}
+
+@keyframes kzModalPageNext {
+  from { opacity: 0.45; transform: translate3d(24px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes kzModalPagePrev {
+  from { opacity: 0.45; transform: translate3d(-24px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pano-node:hover .kz-plane-bg,
+  .pano-node:hover .kz-plane-mid,
+  .pano-node:hover .kz-plane-fg,
+  .pano-node:hover .pano-art::after {
+    transform: none !important;
+    transition: none !important;
+  }
+  #event-modal .modal-card.is-paging-next,
+  #event-modal .modal-card.is-paging-prev {
+    animation: none !important;
+  }
+}
