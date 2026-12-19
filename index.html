@@ -23,10 +23,10 @@
   <link rel="apple-touch-icon" href="./favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css?v=45" />
-  <link rel="stylesheet" href="./css/intro.css?v=11" />
-  <link rel="stylesheet" href="./css/hud-refresh.css?v=21" />
+  <link rel="stylesheet" href="./css/intro.css?v=12" />
+  <link rel="stylesheet" href="./css/hud-refresh.css?v=22" />
 </head>
 <body class="intro-active">
   <!-- Kurzgesagt-style Cosmic Globe Intro Sequence -->
@@ -38,8 +38,13 @@
   <!-- Subtle Tactile Kurzgesagt Film Grain Overlay (5% opacity) -->
   <div class="kz-film-grain" aria-hidden="true"></div>
 
-  <!-- Subtle Desktop Kurzgesagt Pointer Aura -->
-  <div id="kz-cursor-halo" class="kz-cursor-halo" aria-hidden="true"></div>
+  <!-- Subtle Desktop Contextual Magnetic Cursor Ring -->
+  <div id="kz-cursor-halo" class="kz-cursor-halo" aria-hidden="true">
+    <span class="kz-cursor-label" id="kz-cursor-label"></span>
+  </div>
+
+  <!-- Powers-of-Ten Scale Warp Overlay -->
+  <div id="scale-warp-overlay" class="scale-warp-overlay" aria-hidden="true"></div>
 
   <!-- Edge HUD / Cinema Canvas Overlay (Zero full-width pill-soup bars!) -->
   <div class="progress-track edge-progress-hairline" aria-hidden="true">
@@ -162,12 +167,12 @@
         <span class="kz-engine-label">Ambient Time <output id="engine-time-out">Live</output></span>
         <input id="engine-time-slider" class="kz-engine-slider" type="range" min="0" max="60" step="0.1" value="0" />
       </label>
-      <div class="kz-engine-presets" aria-label="Atmosphere mood presets">
-        <span class="kz-engine-presets-label">Mood Presets</span>
+      <div class="kz-engine-presets" aria-label="Curated museum color-grades">
+        <span class="kz-engine-presets-label">Museum Color-Grade</span>
         <div class="kz-mood-row" id="kz-mood-row">
-          <button type="button" class="kz-mood-btn is-active" data-mood="classic">Classic</button>
-          <button type="button" class="kz-mood-btn" data-mood="sunset">Sunset</button>
-          <button type="button" class="kz-mood-btn" data-mood="biolum">Biolum</button>
+          <button type="button" class="kz-mood-btn is-active" data-mood="classic">Deep Cosmos</button>
+          <button type="button" class="kz-mood-btn" data-mood="observatory">Observatory</button>
+          <button type="button" class="kz-mood-btn" data-mood="slate">Twilight</button>
           <button type="button" class="kz-mood-btn" data-mood="minimal">Minimal</button>
         </div>
       </div>
@@ -212,6 +217,13 @@
     <button id="scroll-right-btn" class="stage-nav-arrow stage-nav-right" type="button" aria-label="Scroll timeline right">
       &rsaquo;
     </button>
+
+    <!-- Quiet Editorial Opening Glide Cue (auto-dismisses on first interaction) -->
+    <div id="opening-glide-cue" class="opening-glide-cue" aria-hidden="true">
+      <span class="opening-cue-line"></span>
+      <span class="opening-cue-text">Scroll or drag sideways</span>
+      <span class="opening-cue-arrow">&rarr;</span>
+    </div>
 
     <div id="timeline-viewport" class="panorama-viewport" tabindex="0" aria-label="Horizontal scrolling timeline of human history">
       <div id="timeline-root" class="panorama-root"></div>
@@ -338,6 +350,8 @@
       <button id="modal-close" class="modal-close" type="button" aria-label="Close event details">&times;</button>
 
       <div class="modal-hero">
+        <button id="modal-hero-prev" class="modal-hero-chevron modal-hero-prev" type="button" aria-label="Previous milestone">&lsaquo;</button>
+        <button id="modal-hero-next" class="modal-hero-chevron modal-hero-next" type="button" aria-label="Next milestone">&rsaquo;</button>
         <div id="modal-illustration" class="modal-illustration"></div>
         <div class="modal-hero-overlay">
           <span id="modal-number" class="modal-num-pill">#001</span>
@@ -371,6 +385,11 @@
 
       <div class="modal-body modal-magazine-body">
         <div class="modal-mag-header">
+          <div class="modal-plate-strip" id="modal-plate-strip">
+            <span class="plate-id" id="modal-plate-id">PLATE 001</span>
+            <span class="plate-sep">&middot;</span>
+            <span class="plate-era" id="modal-plate-era">DAWN OF FIRE &amp; STONE</span>
+          </div>
           <div class="modal-meta-row">
             <span id="modal-date" class="modal-date-chip">~1,500,000 BCE</span>
             <span id="modal-location" class="modal-location-chip">East Africa</span>
@@ -548,6 +567,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=81"></script>
+  <script type="module" src="./js/app.js?v=82"></script>
 </body>
 </html>
