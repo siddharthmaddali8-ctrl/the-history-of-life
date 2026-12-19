@@ -1525,7 +1525,7 @@ function bindNewKurzgesagtFeatures() {
 
   function syncSpotlightToCenter() {
     if (!els.viewport || !els.timelineRoot) return;
-    const nodes = els.timelineRoot.querySelectorAll('.pano-node:not(.is-offscreen)');
+    const nodes = els.timelineRoot.querySelectorAll('.pano-node');
     if (!nodes.length) return;
     const vpRect = els.viewport.getBoundingClientRect();
     const centerX = vpRect.left + vpRect.width * 0.5;
@@ -1533,6 +1533,7 @@ function bindNewKurzgesagtFeatures() {
     let bestDist = Infinity;
     for (const n of nodes) {
       const r = n.getBoundingClientRect();
+      if (r.right < vpRect.left - 400 || r.left > vpRect.right + 400) continue;
       const dist = Math.abs(r.left + r.width * 0.5 - centerX);
       if (dist < bestDist) {
         bestDist = dist;
