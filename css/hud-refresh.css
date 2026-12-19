@@ -3228,3 +3228,138 @@ body.cinema-active .top-hud.edge-hud:hover {
     animation: none !important;
   }
 }
+
+
+/* ==========================================================================
+   19. FINAL POLISH SPRINT — UNIFIED MOTION SYSTEM, 3-PLANE DIORAMA SHADOW-BOX
+       PARALLAX & SILKY ZERO-GLITCH TRANSITIONS
+   ========================================================================== */
+
+:root {
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Interactive 3-Plane Kurzgesagt Shadow-Box Parallax (ONLY on hovered diorama & modal hero!) */
+.pano-node .kz-plane,
+#modal-illustration .kz-plane {
+  transition: transform 280ms var(--ease-expo);
+}
+
+.pano-node.is-tilting .kz-plane-far,
+#modal-illustration.is-tilting .kz-plane-far {
+  transform: translate3d(calc(var(--dx, 0) * -7px), calc(var(--dy, 0) * -4px), 0);
+}
+
+.pano-node.is-tilting .kz-plane-mid,
+#modal-illustration.is-tilting .kz-plane-mid {
+  transform: translate3d(calc(var(--dx, 0) * -3px), calc(var(--dy, 0) * -2px), 0);
+}
+
+.pano-node.is-tilting .kz-plane-hero,
+#modal-illustration.is-tilting .kz-plane-hero {
+  transform: translate3d(calc(var(--dx, 0) * 4px), calc(var(--dy, 0) * 2.5px), 0);
+}
+
+.pano-node.is-tilting .kz-plane-fore,
+#modal-illustration.is-tilting .kz-plane-fore {
+  transform: translate3d(calc(var(--dx, 0) * 8.5px), calc(var(--dy, 0) * 4.5px), 0);
+}
+
+/* Living Ambient Motion on Visible Kurzgesagt Dioramas (auto-paused when .is-offscreen!) */
+.pano-node:not(.is-offscreen) .kz-hero-aura,
+#modal-illustration .kz-hero-aura {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kzAuraBreathe 9s ease-in-out infinite;
+}
+
+.pano-node:not(.is-offscreen) .kz-godray,
+#modal-illustration .kz-godray {
+  animation: kzGodrayPulse 7.5s ease-in-out infinite;
+}
+
+@keyframes kzAuraBreathe {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50%      { transform: scale(1.045) rotate(6deg); }
+}
+
+@keyframes kzGodrayPulse {
+  0%, 100% { opacity: 0.72; }
+  50%      { opacity: 1; }
+}
+
+/* Tactile Spring Press Micro-Feedback Across All Unified Obsidian Controls */
+.top-hud.edge-hud button:active,
+.minimap-hud.hairline-ruler button:active,
+.modal-hero-chevron:active {
+  transform: scale(0.95) !important;
+  transition-duration: 90ms !important;
+}
+
+/* Silky GPU-Only Animated Modal Exit (Zero Abrupt Unmounts!) */
+#event-modal.is-closing,
+#civ-drawer-modal.is-closing {
+  opacity: 0 !important;
+  transition: opacity 190ms var(--ease-silk) !important;
+  pointer-events: none !important;
+}
+
+#event-modal.is-closing .modal-card,
+#civ-drawer-modal.is-closing .civ-drawer-card {
+  transform: translateY(10px) scale(0.97) !important;
+  opacity: 0 !important;
+  transition: transform 190ms var(--ease-silk), opacity 190ms var(--ease-silk) !important;
+}
+
+/* Crisp Editorial Popover Entrance */
+.edge-popover:not([hidden]),
+.edge-menu-popover:not([hidden]),
+.kz-engine-popover:not([hidden]) {
+  animation: kzPopoverEnter 210ms var(--ease-expo) both;
+}
+
+@keyframes kzPopoverEnter {
+  from { opacity: 0; transform: translateY(-6px) scale(0.975); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pano-node .kz-plane,
+  #modal-illustration .kz-plane {
+    transform: none !important;
+    transition: none !important;
+  }
+  .kz-hero-aura,
+  .kz-godray,
+  .edge-popover,
+  .edge-menu-popover,
+  .kz-engine-popover {
+    animation: none !important;
+  }
+}
+
+
+/* Responsive Mobile Polish (< 640px): Zero Horizontal Clipping on Spotlight Caption & Edge Dock */
+@media (max-width: 640px) {
+  .spotlight-caption {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    padding: 0 8px !important;
+    box-sizing: border-box !important;
+  }
+  .spotlight-brief {
+    font-size: 0.82rem !important;
+    line-height: 1.45 !important;
+    max-width: 100% !important;
+  }
+  .top-hud.edge-hud {
+    justify-content: center !important;
+  }
+  .top-hud.edge-hud .edge-masthead {
+    display: none !important;
+  }
+}
