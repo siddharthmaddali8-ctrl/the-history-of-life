@@ -1876,54 +1876,7 @@ function bindNewKurzgesagtFeatures() {
     };
     touchRaf = requestAnimationFrame(glide);
   }, { passive: true });
-  // 7. Subtle Desktop Contextual Magnetic Cursor Ring (pointer: fine & no reduced-motion only)
-  const halo = document.getElementById('kz-cursor-halo');
-  const haloLabel = document.getElementById('kz-cursor-label');
-  const isFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (halo && isFinePointer && !reducedMotion) {
-    let hx = -200;
-    let hy = -200;
-    let tx = -200;
-    let ty = -200;
-    let haloActive = false;
-
-    window.addEventListener('pointermove', (e) => {
-      tx = e.clientX;
-      ty = e.clientY;
-      const target = e.target;
-      const overUI = target && target.closest && target.closest('.top-hud, .minimap-hud, .modal-backdrop:not([hidden]), .civ-drawer-backdrop:not([hidden]), .edge-popover:not([hidden]), button, a, input');
-      const overNode = !overUI && target && target.closest && target.closest('.pano-node');
-      halo.classList.toggle('is-hidden-over-ui', Boolean(overUI));
-      if (overNode) {
-        halo.classList.add('is-labeled');
-        if (haloLabel) haloLabel.textContent = 'EXPLORE';
-      } else {
-        halo.classList.remove('is-labeled');
-        if (haloLabel) haloLabel.textContent = '';
-      }
-      if (!haloActive) {
-        haloActive = true;
-        hx = tx;
-        hy = ty;
-        halo.classList.add('is-visible');
-        requestAnimationFrame(stepHalo);
-      }
-    }, { passive: true });
-
-    document.addEventListener('mouseleave', () => {
-      haloActive = false;
-      halo.classList.remove('is-visible', 'is-labeled', 'is-hidden-over-ui');
-    });
-
-    function stepHalo() {
-      if (!haloActive) return;
-      hx += (tx - hx) * 0.18;
-      hy += (ty - hy) * 0.18;
-      halo.style.transform = `translate3d(${hx.toFixed(1)}px, ${hy.toFixed(1)}px, 0)`;
-      requestAnimationFrame(stepHalo);
-    }
-  }
+  // 7. Mouse-following cursor halo / Explore bubble removed per user preference
   // 8. Wall-Poster Overview, Split-Screen Compare Time Machine & Ctrl+K Command Palette
   const jumpToEvent = (eventId, openModal = false) => {
     const node = els.timelineRoot.querySelector(`.pano-node[data-event-id="${eventId}"]`);
