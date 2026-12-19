@@ -62,6 +62,22 @@ export function renderLandmarkScene(event, uid, [c1, c2, c3]) {
         ${[142, 170, 198].map((dx) => `<polygon points="${dx},168 ${dx + 6},173 ${dx},178 ${dx - 6},173" fill="#FFF7DC" opacity="0.85"/>`).join('')}
         <!-- Glowing spun thread trailing from needle into the weave -->
         <path d="M214 172 Q238 192 252 174 Q266 154 252 132" stroke="#FFE066" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.9"/>
+        <circle class="kz-twinkle" cx="242" cy="182" r="2.8" fill="#FFF7DC"/>
+        <circle class="kz-twinkle" style="animation-delay:0.6s" cx="260" cy="160" r="2.4" fill="#FFE066"/>
+        <!-- Carved wooden weaving shuttle resting across lower tapestry -->
+        <path d="M138 202 Q170 194 202 202 Q170 210 138 202 Z" fill="#C47843"/>
+        <rect x="156" y="199" width="28" height="6" rx="3" fill="#FFE066"/>
+        <!-- 3 Natural Dye Pots (Crimson Ochre, Indigo, Saffron Gold) + Rolled Cloth Bolt -->
+        <g transform="translate(274, 228)">
+          <ellipse cx="0" cy="10" rx="22" ry="4.5" fill="#181230" opacity="0.5"/>
+          <path d="M-20 0 C-20 10 -6 10 -6 0 Z" fill="#4E3B63"/>
+          <ellipse cx="-13" cy="0" rx="7" ry="2.6" fill="#FF4D79"/>
+          <path d="M-4 2 C-4 12 10 12 10 2 Z" fill="#4E3B63"/>
+          <ellipse cx="3" cy="2" rx="7" ry="2.6" fill="#00D4E6"/>
+          <path d="M11 0 C11 10 24 10 24 0 Z" fill="#4E3B63"/>
+          <ellipse cx="17.5" cy="0" rx="6.5" ry="2.4" fill="#FFB800"/>
+          <line x1="2" y1="-10" x2="4" y2="2" stroke="#E8C79B" stroke-width="2" stroke-linecap="round"/>
+        </g>
         <!-- Carved Ivory Bone Needle with 3-Tone Shading & Eye -->
         <g transform="translate(252, 152) rotate(-32)">
           <g class="kz-bob">
