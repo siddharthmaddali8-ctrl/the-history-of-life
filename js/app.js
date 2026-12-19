@@ -1,7 +1,7 @@
 import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
-import { renderEventSVG } from './illustrations.js?v=43';
-import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=39';
+import { renderEventSVG } from './illustrations.js?v=44';
+import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=40';
 import { createCosmicEffects } from './effects.js?v=30';
 import { createWebGLSky } from './webgl-sky.js?v=2';
 import { createBirdAI } from './bird-ai.js?v=23';
@@ -20,7 +20,7 @@ import {
   createPosterOverview,
   createCompareModal,
   createCommandPalette
-} from './extras.js?v=4';
+} from './extras.js?v=5';
 import {
   bindTalkingBirds,
   createNarrator,
@@ -42,7 +42,7 @@ import { createTimeTravelerPassport } from './passport.js?v=1';
 import { createCinematicMovieMode } from './movie-mode.js?v=1';
 import { createCustomMilestoneComposer, loadInitialCustomMilestone } from './custom-milestone.js?v=2';
 import { createBirdRunnerGame } from './bird-runner.js?v=11';
-import { createTimeCompareModal } from './time-compare.js?v=2';
+import { createTimeCompareModal } from './time-compare.js?v=3';
 import { createHistoryGroupChat } from './history-chat.js?v=1';
 import { createFirebaseAuthSync } from './auth-sync.js?v=2';
 import { initCustomCursor } from './cursor.js?v=3';
