@@ -1093,6 +1093,50 @@ export function createCosmicEffects(canvas) {
     ctx.restore();
   }
 
+  // Layer 5.2: Feature D — Delicate Butterfly-Effect Constellation Threads arching from center active diorama
+  function drawButterflyThreads(theme, tAmb) {
+    const cx = width * 0.5;
+    const cy = height * 0.64;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const pulse = 0.55 + 0.45 * Math.sin(tAmb * 1.4);
+
+    // Past lineage arc (left) & Future spark arc (right)
+    const arcs = [
+      { ex: width * 0.14, ey: height * 0.56, ctrlX: width * 0.32, ctrlY: height * 0.36, col: theme.particleColor || '#ffc857' },
+      { ex: width * 0.86, ey: height * 0.56, ctrlX: width * 0.68, ctrlY: height * 0.36, col: '#4dc7eb' }
+    ];
+
+    for (const a of arcs) {
+      const grad = ctx.createLinearGradient(cx, cy, a.ex, a.ey);
+      grad.addColorStop(0, 'rgba(255, 250, 238, 0.24)');
+      grad.addColorStop(0.55, a.col);
+      grad.addColorStop(1, 'rgba(8, 14, 34, 0)');
+      ctx.strokeStyle = grad;
+      ctx.globalAlpha = 0.18 * pulse;
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([4, 6]);
+      ctx.lineDashOffset = -tAmb * 14;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.quadraticCurveTo(a.ctrlX, a.ctrlY, a.ex, a.ey);
+      ctx.stroke();
+
+      // Traveling spark bead along the causal arc
+      const u = wrapMod(tAmb * 0.22, 1);
+      const inv = 1 - u;
+      const bx = inv * inv * cx + 2 * inv * u * a.ctrlX + u * u * a.ex;
+      const by = inv * inv * cy + 2 * inv * u * a.ctrlY + u * u * a.ey;
+      ctx.setLineDash([]);
+      ctx.globalAlpha = Math.sin(u * Math.PI) * 0.65;
+      ctx.fillStyle = a.col;
+      ctx.beginPath();
+      ctx.arc(bx, by, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   // Pure deterministic frame renderer for any (ambientT, storyT) timestamp
   function renderFrame(tAmb = ambientTime, tStory = storyTime, stepPhysics = false) {
     ctx.clearRect(0, 0, width, height);
@@ -1107,6 +1151,7 @@ export function createCosmicEffects(canvas) {
     drawConstellationsAndSkyActors(tAmb, tStory);
     drawStars(tAmb, tStory);
     drawPaintedHorizon(theme, tAmb, tStory);
+    drawButterflyThreads(theme, tAmb);
     drawAmbientParticles(theme, tAmb, tStory);
     drawInteractiveFluidField(theme, tAmb, stepPhysics);
     updateAndDrawMeteors(stepPhysics);
