@@ -25,8 +25,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css?v=45" />
-  <link rel="stylesheet" href="./css/intro.css?v=19" />
-  <link rel="stylesheet" href="./css/hud-refresh.css?v=37" />
+  <link rel="stylesheet" href="./css/intro.css?v=20" />
+  <link rel="stylesheet" href="./css/hud-refresh.css?v=38" />
 </head>
 <body class="intro-active">
   <!-- Kurzgesagt-style Cosmic Globe Intro Sequence -->
@@ -34,6 +34,9 @@
 
   <!-- Real-Time GPU WebGL2 Liquid-Light Sky Shader Backdrop -->
   <canvas id="webgl-sky-canvas" class="webgl-sky-canvas" aria-hidden="true"></canvas>
+
+  <!-- Living Per-Era Kurzgesagt Biome Atmosphere Canvas (DPR <= 2, Era Silhouettes & Particles) -->
+  <canvas id="biome-atmosphere-canvas" class="biome-atmosphere-canvas" aria-hidden="true"></canvas>
 
   <!-- Live Scroll-Reactive Cosmic Canvas (Parallax Stars, Nebulae, Fluid Particles & Gravity Vortex) -->
   <canvas id="cosmic-fx-canvas" class="cosmic-fx-canvas" aria-hidden="true"></canvas>
@@ -97,6 +100,13 @@
       <button id="time-compare-btn" class="edge-icon-btn" type="button" title="Compare Any Two Moments in Time" aria-label="Compare Any Two Moments">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 8h14M3 14l2-6 2 6a2.5 2.5 0 0 1-4 0ZM17 14l2-6 2 6a2.5 2.5 0 0 1-4 0Z"/></svg>
       </button>
+      <button id="hud-sound-toggle" class="edge-icon-btn hud-sound-btn" type="button" aria-pressed="false" title="Toggle Kurzgesagt Web Audio Soundscape (Muted by Default)" aria-label="Toggle Soundscape">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path class="sound-wave-on" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14"/><path class="sound-mute-x" d="m22 9-6 6M16 9l6 6"/></svg>
+      </button>
+      <span id="hud-discovery-pill" class="hud-discovery-pill" title="Milestones discovered">
+        <span class="hud-disc-dot" aria-hidden="true"></span>
+        <strong id="hud-discovered-num">0</strong>/<span id="hud-discovered-tot">110</span>
+      </span>
 
       <span class="edge-dock-divider" aria-hidden="true"></span>
 
@@ -609,6 +619,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=105"></script>
+  <script type="module" src="./js/app.js?v=106"></script>
 </body>
 </html>
