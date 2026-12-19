@@ -4,7 +4,7 @@ import { renderEventSVG } from './illustrations.js?v=47';
 import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=43';
 import { createCosmicEffects } from './effects.js?v=31';
 import { createWebGLSky } from './webgl-sky.js?v=2';
-import { createBiomeAtmosphere } from './biome-atmosphere.js?v=1';
+import { createBiomeAtmosphere } from './biome-atmosphere.js?v=2';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
 import { playIntro } from './intro.js?v=17';
@@ -626,6 +626,67 @@ const ERA_BILLBOARD_WORDS = {
   'deep-future': 'ETERNITY'
 };
 
+// Awwwards SOTY Planetary Telemetry per Era (Lando Norris 2025 SOTY telemetry card inspired)
+const ERA_TELEMETRY = {
+  'fire-dawn':        { pop: '~100K',  co2: '210 ppm', tech: 'FIRE & FLINT' },
+  'neolithic':        { pop: '~5M',    co2: '265 ppm', tech: 'AGRICULTURE' },
+  'bronze-age':       { pop: '~50M',   co2: '275 ppm', tech: 'BRONZE & SCRIPT' },
+  'classical':        { pop: '~200M',  co2: '280 ppm', tech: 'IRON & EMPIRES' },
+  'medieval':         { pop: '~380M',  co2: '282 ppm', tech: 'OPTICS & TYPE' },
+  'renaissance':      { pop: '~600M',  co2: '278 ppm', tech: 'PRINT & SCIENCE' },
+  'industrial':       { pop: '~1.2B',  co2: '295 ppm', tech: 'STEAM & RAIL' },
+  'atomic-flight':    { pop: '~2.5B',  co2: '312 ppm', tech: 'FLIGHT & ATOM' },
+  'space-digital':    { pop: '~5.2B',  co2: '354 ppm', tech: 'ORBIT & SILICON' },
+  'hypermodern':      { pop: '~8.2B',  co2: '425 ppm', tech: 'AI & GENOMICS' },
+  'cosmic-origin':    { pop: '0',      co2: 'PLASMA',  tech: 'STAR FORMATION' },
+  'primordial-life':  { pop: 'MICRO',  co2: '10,000 ppm', tech: 'PHOTOSYNTHESIS' },
+  'age-of-giants':    { pop: 'FAUNA',  co2: '1,200 ppm', tech: 'MESOZOIC BIOME' },
+  'unwritten-future': { pop: '~10B+',  co2: '350 ppm', tech: 'FUSION & MARS' },
+  'deep-future':      { pop: 'GALACTIC', co2: 'VACUUM', tech: 'DYSON SPHERES' }
+};
+
+function syncSotyEraChrome(era) {
+  if (!era) return;
+  // 1. Update Planetary Telemetry Micro-Card strictly on era crossing
+  const tele = ERA_TELEMETRY[era.id] || ERA_TELEMETRY['fire-dawn'];
+  const card = document.getElementById('era-telemetry-card');
+  const popEl = document.getElementById('tele-pop');
+  const co2El = document.getElementById('tele-co2');
+  const techEl = document.getElementById('tele-tech');
+  if (popEl) popEl.textContent = tele.pop;
+  if (co2El) co2El.textContent = tele.co2;
+  if (techEl) techEl.textContent = tele.tech;
+  if (card) {
+    card.classList.remove('is-updating');
+    void card.offsetWidth;
+    card.classList.add('is-updating');
+  }
+
+  // 2. Update Emerging Pill-Tag Edge Era Navigators (In Pieces x Persepolis)
+  const eras = getActiveEras();
+  const idx = eras.findIndex((e) => e.id === era.id);
+  const prevBtn = document.getElementById('edge-prev-era');
+  const nextBtn = document.getElementById('edge-next-era');
+  const prevLbl = document.getElementById('edge-prev-label');
+  const nextLbl = document.getElementById('edge-next-label');
+  if (prevBtn) {
+    const prevEra = idx > 0 ? eras[idx - 1] : null;
+    prevBtn.hidden = !prevEra;
+    if (prevEra) {
+      prevBtn.dataset.targetEra = prevEra.id;
+      if (prevLbl) prevLbl.textContent = prevEra.shortName || prevEra.name;
+    }
+  }
+  if (nextBtn) {
+    const nextEra = idx >= 0 && idx < eras.length - 1 ? eras[idx + 1] : null;
+    nextBtn.hidden = !nextEra;
+    if (nextEra) {
+      nextBtn.dataset.targetEra = nextEra.id;
+      if (nextLbl) nextLbl.textContent = nextEra.shortName || nextEra.name;
+    }
+  }
+}
+
 let lastBillboardWord = '';
 let billboardSwapTimer = null;
 function applyLivingEraAccent(era) {
@@ -646,6 +707,7 @@ function applyLivingEraAccent(era) {
   // Sync GPU WebGL2 sky shader, Per-Era Kurzgesagt Biome Canvas & dramatic era biome strata
   webglSky.setEra(era.id);
   biomeAtmosphere.setEra(era.id);
+  syncSotyEraChrome(era);
   const biome = (era.id === 'fire-dawn' || era.id === 'age-of-giants') ? 'fire'
     : era.id === 'industrial' ? 'industrial'
     : (era.id === 'space-digital' || era.id === 'hypermodern' || era.id === 'cosmic-origin' || era.id === 'unwritten-future' || era.id === 'deep-future') ? 'space'
@@ -1606,7 +1668,12 @@ function bindNewKurzgesagtFeatures() {
     const railCounter = document.getElementById('rail-counter');
     const railScale = document.getElementById('rail-scale');
     if (numEl) numEl.textContent = `#${String(ev.id).padStart(3, '0')}`;
-    if (dateEl) dateEl.textContent = ev.date || '';
+    if (dateEl) {
+      dateEl.textContent = ev.date || '';
+      dateEl.classList.remove('is-sweeping');
+      void dateEl.offsetWidth;
+      dateEl.classList.add('is-sweeping');
+    }
     if (locEl) locEl.textContent = ev.location || '';
     if (titleEl) {
       titleEl.textContent = ev.title || '';
@@ -1825,6 +1892,24 @@ function bindNewKurzgesagtFeatures() {
       readProgBar.style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
     }, { passive: true });
   }
+
+  // Awwwards SOTY Emerging Edge Era Navigators (In Pieces x Persepolis)
+  const edgePrevBtn = document.getElementById('edge-prev-era');
+  const edgeNextBtn = document.getElementById('edge-next-era');
+  edgePrevBtn?.addEventListener('click', () => {
+    const id = edgePrevBtn.dataset.targetEra;
+    if (id) {
+      kzAudio.playClick?.();
+      jumpToEra(id);
+    }
+  });
+  edgeNextBtn?.addEventListener('click', () => {
+    const id = edgeNextBtn.dataset.targetEra;
+    if (id) {
+      kzAudio.playClick?.();
+      jumpToEra(id);
+    }
+  });
 
   // 3-Scale Cosmic Atlas Switcher (Cosmic & Life | Human History | Deep Future)
   const timeCompareModal = createTimeCompareModal({
