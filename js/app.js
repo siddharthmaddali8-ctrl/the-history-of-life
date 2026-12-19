@@ -2,11 +2,11 @@ import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
 import { renderEventSVG } from './illustrations.js?v=41';
 import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=37';
-import { createCosmicEffects } from './effects.js?v=28';
+import { createCosmicEffects } from './effects.js?v=29';
 import { createWebGLSky } from './webgl-sky.js?v=1';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
-import { playIntro } from './intro.js?v=11';
+import { playIntro } from './intro.js?v=12';
 import { createKurzgesagtAudio } from './audio.js?v=4';
 import {
   applyEraSky,
@@ -590,6 +590,14 @@ function showEraChapterWhisper(era, eraIdx = 0) {
   wrap.classList.add('is-showing');
   if (eraWhisperTimer) clearTimeout(eraWhisperTimer);
   eraWhisperTimer = setTimeout(() => wrap.classList.remove('is-showing'), 2100);
+
+  // Feature C: Anamorphic Era Transition Light-Leak Wipe
+  const flareEl = document.getElementById('era-flare-wipe');
+  if (flareEl) {
+    flareEl.classList.remove('is-flashing');
+    void flareEl.offsetWidth;
+    flareEl.classList.add('is-flashing');
+  }
 }
 
 const ERA_BILLBOARD_WORDS = {
@@ -1014,6 +1022,22 @@ function bindHorizontalInteractions() {
       lastScrollLeft = current;
       cosmicFx.onScroll(current, delta);
       webglSky.onScroll(current);
+
+      // Feature E: Time-Warp Velocity Speedometer HUD on rapid flick-scroll
+      const warpHud = document.getElementById('warp-velocity-hud');
+      const warpVal = document.getElementById('warp-vel-val');
+      const absDelta = Math.abs(delta);
+      if (warpHud && warpVal && absDelta > 14) {
+        const scaleMult = state.activeScale === 'cosmic' ? 420000 : state.activeScale === 'future' ? 85000 : 120;
+        const yrsPerSec = Math.round(absDelta * scaleMult);
+        const fmt = yrsPerSec >= 1000000 ? `${(yrsPerSec / 1000000).toFixed(1)}M YRS / SEC`
+          : yrsPerSec >= 1000 ? `${Math.round(yrsPerSec / 1000).toLocaleString()}K YRS / SEC`
+          : `${yrsPerSec} YRS / SEC`;
+        warpVal.textContent = fmt;
+        warpHud.classList.add('is-visible');
+        clearTimeout(window.__kzWarpHudTimer);
+        window.__kzWarpHudTimer = setTimeout(() => warpHud.classList.remove('is-visible'), 420);
+      }
       updateMinimapAndVisibleEra();
       window.__kzSyncSpotlight?.();
     });
@@ -1478,6 +1502,8 @@ function bindNewKurzgesagtFeatures() {
       titleEl.classList.add('is-revealing');
     }
     if (briefEl) briefEl.textContent = ev.brief || '';
+    const subEl = document.getElementById('cinema-subtitle-text');
+    if (subEl) subEl.textContent = `${ev.date} — ${ev.title}. ${ev.brief}`;
     if (railCounter) railCounter.textContent = `${String(evIdx + 1).padStart(3, '0')} / ${activeList.length}`;
     if (railScale) railScale.textContent = SCALE_EPOCH_LABELS[state.activeScale] || 'HUMAN EPOCH';
     els.timelineRoot?.querySelectorAll('.pano-node.is-spotlight').forEach((n) => n.classList.remove('is-spotlight'));
@@ -1863,6 +1889,7 @@ function bindNewKurzgesagtFeatures() {
   function stopCinema() {
     if (!state.cinemaPlaying) return;
     state.cinemaPlaying = false;
+    document.body.classList.remove('cinema-active');
     if (cinemaRaf) {
       cancelAnimationFrame(cinemaRaf);
       cinemaRaf = null;
@@ -1870,7 +1897,7 @@ function bindNewKurzgesagtFeatures() {
     if (els.cinemaToggleBtn) {
       els.cinemaToggleBtn.setAttribute('aria-pressed', 'false');
       els.cinemaToggleBtn.classList.remove('is-active');
-      els.cinemaToggleBtn.innerHTML = '&#9654; Auto-Glide';
+      els.cinemaToggleBtn.textContent = 'Glide';
     }
   }
 
@@ -1893,11 +1920,12 @@ function bindNewKurzgesagtFeatures() {
   function startCinema() {
     cancelCameraPan();
     state.cinemaPlaying = true;
+    document.body.classList.add('cinema-active');
     cinemaLastMs = 0;
     if (els.cinemaToggleBtn) {
       els.cinemaToggleBtn.setAttribute('aria-pressed', 'true');
       els.cinemaToggleBtn.classList.add('is-active');
-      els.cinemaToggleBtn.innerHTML = '&#9208; Pause Glide';
+      els.cinemaToggleBtn.textContent = 'Pause';
     }
     cinemaRaf = requestAnimationFrame(stepCinema);
   }
