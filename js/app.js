@@ -6,7 +6,7 @@ import { createCosmicEffects } from './effects.js?v=29';
 import { createWebGLSky } from './webgl-sky.js?v=2';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
-import { playIntro } from './intro.js?v=14';
+import { playIntro } from './intro.js?v=15';
 import { createKurzgesagtAudio } from './audio.js?v=4';
 import {
   applyEraSky,
