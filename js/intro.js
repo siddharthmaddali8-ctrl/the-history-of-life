@@ -88,14 +88,20 @@ function globeSVG() {
       <circle class="intro-ring" style="--i:1" cx="200" cy="200" r="138" fill="#102C68"/>
       <circle class="intro-ring" style="--i:0" cx="200" cy="200" r="116" fill="#18428F"/>
     </g>
-    <!-- Expressive Kurzgesagt Vector Orbital Telemetry Rings & Epoch Beacon Nodes -->
+    <!-- Expressive Kurzgesagt Vector Orbital Telemetry Rings, Crosshairs & Epoch Beacon Nodes -->
     <g class="intro-telemetry" aria-hidden="true">
-      <circle cx="200" cy="200" r="148" fill="none" stroke="#4DC7EB" stroke-width="1" stroke-dasharray="3 7" opacity="0.42"/>
-      <circle cx="200" cy="200" r="178" fill="none" stroke="#FFF7DC" stroke-width="0.9" stroke-dasharray="1 10" opacity="0.28"/>
-      <ellipse cx="200" cy="200" rx="188" ry="64" transform="rotate(-18 200 200)" fill="none" stroke="#FFC857" stroke-width="1.2" stroke-dasharray="6 8" opacity="0.34"/>
-      <circle class="intro-beacon" cx="348" cy="200" r="3.6" fill="#FFC857"/>
-      <circle class="intro-beacon" cx="72" cy="142" r="3.2" fill="#FF5E7E"/>
-      <circle class="intro-beacon" cx="258" cy="336" r="3.4" fill="#00F5D4"/>
+      <circle cx="200" cy="200" r="148" fill="none" stroke="#4DC7EB" stroke-width="1" stroke-dasharray="3 7" opacity="0.46"/>
+      <circle cx="200" cy="200" r="178" fill="none" stroke="#FFF7DC" stroke-width="0.9" stroke-dasharray="1 10" opacity="0.32"/>
+      <ellipse cx="200" cy="200" rx="188" ry="64" transform="rotate(-18 200 200)" fill="none" stroke="#FFC857" stroke-width="1.25" stroke-dasharray="6 8" opacity="0.38"/>
+      <ellipse cx="200" cy="200" rx="172" ry="52" transform="rotate(24 200 200)" fill="none" stroke="#00F5D4" stroke-width="1" stroke-dasharray="2 9" opacity="0.28"/>
+      <!-- Crisp cardinal Kurzgesagt observatory ticks -->
+      <line x1="200" y1="8" x2="200" y2="20" stroke="#FFF7DC" stroke-width="1.2" stroke-linecap="round" opacity="0.36"/>
+      <line x1="200" y1="380" x2="200" y2="392" stroke="#FFF7DC" stroke-width="1.2" stroke-linecap="round" opacity="0.36"/>
+      <line x1="8" y1="200" x2="20" y2="200" stroke="#FFF7DC" stroke-width="1.2" stroke-linecap="round" opacity="0.36"/>
+      <line x1="380" y1="200" x2="392" y2="200" stroke="#FFF7DC" stroke-width="1.2" stroke-linecap="round" opacity="0.36"/>
+      <circle class="intro-beacon" cx="348" cy="200" r="3.8" fill="#FFC857"/>
+      <circle class="intro-beacon" cx="72" cy="142" r="3.4" fill="#FF5E7E"/>
+      <circle class="intro-beacon" cx="258" cy="336" r="3.6" fill="#00F5D4"/>
     </g>
     <circle cx="200" cy="200" r="158" fill="url(#intro-glow)" class="intro-glow"/>
     <g class="intro-globe">
