@@ -499,7 +499,18 @@ body.intro-active {
 .intro-skip:hover { background: rgba(255, 248, 231, 0.12); border-color: rgba(255, 248, 231, 0.72); transform: scale(1.07); }
 .intro-skip:active { transform: scale(0.95); }
 
-/* ---------- Seamless Live Timeline Glide-In (underneath the parting clouds) ---------- */
+/* ---------- Seamless GPU Portal Iris Handoff Into Era 1 ---------- */
+.intro.is-parting {
+  clip-path: circle(135% at 50% 50%);
+  animation: introPortalIrisOut 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes introPortalIrisOut {
+  0%   { clip-path: circle(135% at 50% 50%); opacity: 1; }
+  75%  { clip-path: circle(42% at 50% 50%); opacity: 0.72; }
+  100% { clip-path: circle(0% at 50% 50%); opacity: 0; }
+}
+
 body.intro-reveal .top-hud {
   animation: introHudDrop 0.82s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
