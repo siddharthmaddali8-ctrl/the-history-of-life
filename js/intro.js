@@ -358,7 +358,8 @@ export function playIntro({ onReveal, onDone } = {}) {
     <div class="intro-stage">
       ${globeSVG()}
       <div class="intro-wordmark">
-        <div class="intro-mask"><div class="intro-title">the history of life</div></div>
+        <div class="intro-deep-counter" id="intro-deep-counter" aria-hidden="true">13,800,000,000 BCE</div>
+        <div class="intro-mask"><div class="intro-title">the history of <em>life</em></div></div>
         <div class="intro-mask"><div class="intro-tagline">13.8 billion years of curiosity</div></div>
         <div class="intro-spectrum" aria-hidden="true">${spectrumHTML}</div>
       </div>
@@ -369,11 +370,21 @@ export function playIntro({ onReveal, onDone } = {}) {
       <div class="intro-cloud-bank intro-cloud-right">${cloudBankSVG('right')}</div>
       <div class="intro-swoop-actor">${swoopBirdSVG()}</div>
     </div>
-    <button class="intro-skip" type="button" aria-label="Enter the Panorama">Enter the Panorama &rarr;</button>
+    <button class="intro-skip" type="button" aria-label="Enter the Panorama"><span>ENTER</span></button>
   `;
 
   const warpCanvas = createIntroWarpCanvas(root.querySelector('.intro-warp-canvas'));
   const stageEl = root.querySelector('.intro-stage');
+  const deepCounterEl = root.querySelector('#intro-deep-counter');
+  const introStartMs = performance.now();
+  const DEEP_MILESTONES = [
+    '13,800,000,000 BCE · BIG BANG',
+    '4,540,000,000 BCE · EARTH FORMS',
+    '3,800,000,000 BCE · FIRST LIFE',
+    '540,000,000 BCE · CAMBRIAN BLOOM',
+    '66,000,000 BCE · ASTEROID IMPACT',
+    '1,500,000 BCE · CONTROL OF FIRE'
+  ];
 
   // Subtle damped 3D pointer parallax on the Kurzgesagt globe before dive
   let targetX = 0;
@@ -399,6 +410,11 @@ export function playIntro({ onReveal, onDone } = {}) {
       stageEl.style.setProperty('--iy', `${(curY * 10).toFixed(2)}px`);
       stageEl.style.setProperty('--irx', `${(-curY * 5).toFixed(2)}deg`);
       stageEl.style.setProperty('--iry', `${(curX * 6).toFixed(2)}deg`);
+    }
+    if (deepCounterEl) {
+      const p = Math.min(1, (performance.now() - introStartMs) / 2900);
+      const stepIdx = Math.min(DEEP_MILESTONES.length - 1, Math.floor(p * DEEP_MILESTONES.length));
+      deepCounterEl.textContent = DEEP_MILESTONES[stepIdx];
     }
     tiltRaf = requestAnimationFrame(updateTilt);
   }
