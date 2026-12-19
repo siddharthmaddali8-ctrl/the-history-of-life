@@ -2,10 +2,11 @@ import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
 import { renderEventSVG } from './illustrations.js?v=41';
 import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=37';
-import { createCosmicEffects } from './effects.js?v=27';
+import { createCosmicEffects } from './effects.js?v=28';
+import { createWebGLSky } from './webgl-sky.js?v=1';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
-import { playIntro } from './intro.js?v=10';
+import { playIntro } from './intro.js?v=11';
 import { createKurzgesagtAudio } from './audio.js?v=4';
 import {
   applyEraSky,
@@ -245,6 +246,7 @@ const els = {
 };
 
 const cosmicFx = createCosmicEffects(els.fxCanvas);
+const webglSky = createWebGLSky(document.getElementById('webgl-sky-canvas'));
 const birdAI = createBirdAI(els.viewport);
 const kzAudio = createKurzgesagtAudio();
 const narrator = createNarrator({ buttonEl: els.modalListenBtn });
@@ -590,6 +592,25 @@ function showEraChapterWhisper(era, eraIdx = 0) {
   eraWhisperTimer = setTimeout(() => wrap.classList.remove('is-showing'), 2100);
 }
 
+const ERA_BILLBOARD_WORDS = {
+  'fire-dawn': 'FIRE',
+  neolithic: 'DAWN',
+  'bronze-age': 'BRONZE',
+  classical: 'EMPIRE',
+  medieval: 'KINGDOM',
+  renaissance: 'REBIRTH',
+  industrial: 'STEAM',
+  'atomic-flight': 'ATOM',
+  'space-digital': 'APOLLO',
+  hypermodern: 'FUTURE',
+  'cosmic-origin': 'COSMOS',
+  'primordial-life': 'OCEANS',
+  'age-of-giants': 'GIANTS',
+  'unwritten-future': 'HORIZON',
+  'deep-future': 'ETERNITY'
+};
+
+let lastBillboardWord = '';
 function applyLivingEraAccent(era) {
   if (!era || !era.color) return;
   const hex = era.color.trim();
@@ -603,6 +624,27 @@ function applyLivingEraAccent(era) {
     const b = parseInt(m[3], 16);
     root.style.setProperty('--era-accent-soft', `rgba(${r}, ${g}, ${b}, 0.28)`);
     root.style.setProperty('--era-glow', `rgba(${r}, ${g}, ${b}, 0.14)`);
+  }
+
+  // Sync GPU WebGL2 sky shader & dramatic era biome strata
+  webglSky.setEra(era.id);
+  const biome = (era.id === 'fire-dawn' || era.id === 'age-of-giants') ? 'fire'
+    : era.id === 'industrial' ? 'industrial'
+    : (era.id === 'space-digital' || era.id === 'hypermodern' || era.id === 'cosmic-origin' || era.id === 'unwritten-future' || era.id === 'deep-future') ? 'space'
+    : '';
+  if (biome) document.body.dataset.biome = biome;
+  else delete document.body.dataset.biome;
+
+  // Cross-fade giant Z-depth billboard word behind the dioramas
+  const bbEl = document.getElementById('era-billboard-type');
+  const nextWord = ERA_BILLBOARD_WORDS[era.id] || (era.shortName || '').toUpperCase();
+  if (bbEl && nextWord && nextWord !== lastBillboardWord) {
+    lastBillboardWord = nextWord;
+    bbEl.classList.add('is-swapping');
+    setTimeout(() => {
+      bbEl.textContent = nextWord;
+      bbEl.classList.remove('is-swapping');
+    }, 180);
   }
 }
 
@@ -971,6 +1013,7 @@ function bindHorizontalInteractions() {
       const delta = current - lastScrollLeft;
       lastScrollLeft = current;
       cosmicFx.onScroll(current, delta);
+      webglSky.onScroll(current);
       updateMinimapAndVisibleEra();
       window.__kzSyncSpotlight?.();
     });
@@ -1938,7 +1981,54 @@ function bindNewKurzgesagtFeatures() {
     };
     touchRaf = requestAnimationFrame(glide);
   }, { passive: true });
-  // 7. Mouse-following cursor halo / Explore bubble removed per user preference
+  // 7. Giant Z-Depth Billboard Multi-Plane Parallax + Open-Sky Gravity Vortex Playground
+  const billboardEl = document.getElementById('era-billboard-type');
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reducedMotion) {
+    window.addEventListener('pointermove', (e) => {
+      if (billboardEl) {
+        const nx = (e.clientX / Math.max(1, window.innerWidth)) - 0.5;
+        const ny = (e.clientY / Math.max(1, window.innerHeight)) - 0.5;
+        billboardEl.style.setProperty('--bb-px', `${(-nx * 36).toFixed(1)}px`);
+        billboardEl.style.setProperty('--bb-py', `${(-ny * 20).toFixed(1)}px`);
+      }
+      if (skyVortexTimer) {
+        cosmicFx.setVortex(true, e.clientX, e.clientY);
+        webglSky.setVortex(true, e.clientX / Math.max(1, window.innerWidth), e.clientY / Math.max(1, window.innerHeight));
+      }
+    }, { passive: true });
+
+    let skyVortexTimer = null;
+    let skyVortexActive = false;
+    window.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || !els.modal.hidden) return;
+      const t = e.target;
+      if (t && t.closest && t.closest('.pano-node, .top-hud, .minimap-hud, .modal-backdrop, .civ-drawer-backdrop, .edge-popover, button, a, input')) return;
+      if (e.clientY > window.innerHeight * 0.68) return;
+      const cx = e.clientX;
+      const cy = e.clientY;
+      skyVortexTimer = setTimeout(() => {
+        skyVortexActive = true;
+        cosmicFx.setVortex(true, cx, cy);
+        webglSky.setVortex(true, cx / Math.max(1, window.innerWidth), cy / Math.max(1, window.innerHeight));
+      }, 140);
+    }, { passive: true });
+
+    const endVortex = () => {
+      if (skyVortexTimer) {
+        clearTimeout(skyVortexTimer);
+        skyVortexTimer = null;
+      }
+      if (skyVortexActive) {
+        skyVortexActive = false;
+        cosmicFx.setVortex(false);
+        webglSky.setVortex(false);
+        kzAudio.playMeteor?.();
+      }
+    };
+    window.addEventListener('pointerup', endVortex, { passive: true });
+    window.addEventListener('pointercancel', endVortex, { passive: true });
+  }
   // 8. Wall-Poster Overview, Split-Screen Compare Time Machine & Ctrl+K Command Palette
   const jumpToEvent = (eventId, openModal = false) => {
     const node = els.timelineRoot.querySelector(`.pano-node[data-event-id="${eventId}"]`);
