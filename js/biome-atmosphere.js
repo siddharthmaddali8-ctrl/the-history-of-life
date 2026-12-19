@@ -464,6 +464,32 @@ export function createBiomeAtmosphere(canvas) {
     ctx.restore();
   }
 
+  function drawTopographicContours(cfg, alpha, t) {
+    // Lando Norris 2025 SOTY signature: whisper-fine continuous 1px topographic/orbital
+    // contour arcs weaving horizontally across every era to unify the 35,000px canvas.
+    if (alpha <= 0.005) return;
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.14;
+    ctx.strokeStyle = cfg.horizonGlow;
+    ctx.lineWidth = 1;
+
+    for (let band = 0; band < 4; band++) {
+      const yBase = height * (0.24 + band * 0.155);
+      const amp = 18 + band * 9;
+      const freq = 0.0024 + band * 0.00055;
+      const phase = scrollX * (0.018 + band * 0.006) + t * 0.06;
+
+      ctx.beginPath();
+      for (let x = 0; x <= width + 40; x += 40) {
+        const y = yBase + Math.sin(x * freq + phase + band * 1.3) * amp + Math.cos(x * freq * 0.52 - phase * 0.4) * (amp * 0.42);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function drawFrame(dt) {
     elapsed += dt;
     if (crossfade < 1) {
@@ -478,12 +504,15 @@ export function createBiomeAtmosphere(canvas) {
     if (prevCfg && crossfade < 1) {
       drawSkyAndCelestial(prevCfg, 1 - crossfade, elapsed);
       drawSkyAndCelestial(curCfg, crossfade, elapsed);
+      drawTopographicContours(prevCfg, 1 - crossfade, elapsed);
+      drawTopographicContours(curCfg, crossfade, elapsed);
       drawSilhouettes(prevCfg, 1 - crossfade);
       drawSilhouettes(curCfg, crossfade);
       drawParticles(prevCfg, 1 - crossfade, elapsed);
       drawParticles(curCfg, crossfade, elapsed);
     } else {
       drawSkyAndCelestial(curCfg, 1, elapsed);
+      drawTopographicContours(curCfg, 1, elapsed);
       drawSilhouettes(curCfg, 1);
       drawParticles(curCfg, 1, elapsed);
     }
