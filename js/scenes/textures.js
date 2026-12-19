@@ -3,7 +3,7 @@
 // rich distant miniature valleys/villages/rivers, cel-shaded stratified rocks,
 // and lush deep-toned foreground framing flora) to all 108 dioramas!
 
-import { seeded, signedJitter } from './helpers.js?v=19';
+import { seeded, signedJitter } from './helpers.js?v=20';
 
 // Plane 1A: Game-Grade Kurzgesagt Celestial Centerpiece (radial-lit cratered orbs, sun-ray blooms, 4-point diamond stars, Earthrise Dyson rings)
 export function kzCelestialBackdrop(eraId, uid, seed, [c1, c2, c3]) {
