@@ -476,10 +476,11 @@ export function playIntro({ onReveal, onDone } = {}) {
     root.classList.add('is-out', 'is-dive');
     if (fast) root.classList.add('is-fast');
 
-    // GTA 6 x IMAX 3-beat orbital plunge -> anamorphic title lock -> aperture reveal:
-    const titleLockMs = fast ? 140 : 420;
-    const partMs = fast ? 620 : 1480;
-    const endMs = fast ? 1280 : 2380;
+    // GTA 6 x IMAX 3-beat orbital plunge -> extended anamorphic title lock -> slow aperture reveal:
+    const titleLockMs = fast ? 180 : 520;
+    const partMs = fast ? 1350 : 3150;
+    const fadeOutMs = fast ? 1900 : 3900;
+    const endMs = fast ? 2400 : 4600;
 
     timers.push(setTimeout(() => {
       root.classList.add('is-gta-lock');
@@ -493,7 +494,7 @@ export function playIntro({ onReveal, onDone } = {}) {
 
     timers.push(setTimeout(() => {
       root.classList.add('is-fadeout');
-    }, Math.max(partMs + 120, endMs - 420)));
+    }, fadeOutMs));
 
     timers.push(setTimeout(finish, endMs));
   }
