@@ -11,6 +11,8 @@
 //
 // Skippable anytime via click, Skip button, or Esc / Enter / Space.
 
+import { createWebGLGlobe } from './webgl-globe.js?v=1';
+
 const W = 300;
 
 const CONTINENTS = [
@@ -356,7 +358,10 @@ export function playIntro({ onReveal, onDone } = {}) {
     <canvas class="intro-warp-canvas" aria-hidden="true"></canvas>
     <div class="intro-flash" aria-hidden="true"></div>
     <div class="intro-stage">
-      ${globeSVG()}
+      <div class="intro-globe-wrap">
+        ${globeSVG()}
+        <canvas class="intro-webgl-globe" aria-hidden="true"></canvas>
+      </div>
       <div class="intro-wordmark">
         <div class="intro-deep-counter" id="intro-deep-counter" aria-hidden="true">13,800,000,000 BCE</div>
         <div class="intro-mask"><div class="intro-title">the history of <em>life</em></div></div>
@@ -374,6 +379,12 @@ export function playIntro({ onReveal, onDone } = {}) {
   `;
 
   const warpCanvas = createIntroWarpCanvas(root.querySelector('.intro-warp-canvas'));
+  const webglCanvas = root.querySelector('.intro-webgl-globe');
+  const webglGlobe = createWebGLGlobe(webglCanvas);
+  if (webglCanvas && webglCanvas.width > 0) {
+    const svgGlobe = root.querySelector('.intro-globe');
+    if (svgGlobe) svgGlobe.style.opacity = '0';
+  }
   const stageEl = root.querySelector('.intro-stage');
   const deepCounterEl = root.querySelector('#intro-deep-counter');
   const introStartMs = performance.now();
@@ -411,6 +422,7 @@ export function playIntro({ onReveal, onDone } = {}) {
       stageEl.style.setProperty('--irx', `${(-curY * 5).toFixed(2)}deg`);
       stageEl.style.setProperty('--iry', `${(curX * 6).toFixed(2)}deg`);
     }
+    webglGlobe.setTilt(curX, curY);
     if (deepCounterEl) {
       const p = Math.min(1, (performance.now() - introStartMs) / 2900);
       const stepIdx = Math.min(DEEP_MILESTONES.length - 1, Math.floor(p * DEEP_MILESTONES.length));
@@ -428,6 +440,7 @@ export function playIntro({ onReveal, onDone } = {}) {
     if (tiltRaf) cancelAnimationFrame(tiltRaf);
     window.removeEventListener('pointermove', onPointerMove);
     warpCanvas.destroy();
+    webglGlobe.destroy();
     body.classList.remove('intro-active', 'intro-reveal');
     if (root) root.remove();
     if (onDone) onDone();
@@ -445,6 +458,7 @@ export function playIntro({ onReveal, onDone } = {}) {
     window.removeEventListener('pointermove', onPointerMove);
 
     warpCanvas.setDive(fast);
+    webglGlobe.setDive();
     root.classList.add('is-out', 'is-dive');
     if (fast) root.classList.add('is-fast');
 
