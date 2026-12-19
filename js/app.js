@@ -2484,8 +2484,14 @@ function init() {
     const targetNode = els.timelineRoot.querySelector(`.pano-node[data-event-id="${deepEventId}"]`);
     if (targetNode) {
       setTimeout(() => {
-        targetNode.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        targetNode.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+        refreshScrollMetrics();
+        updateMinimapAndVisibleEra();
+        window.__kzSyncSpotlight?.();
         cosmicFx.spawnBurst(6);
+        if (params.get('open') === '1') {
+          openEventModal(deepEventId);
+        }
       }, 120);
     }
     return;
