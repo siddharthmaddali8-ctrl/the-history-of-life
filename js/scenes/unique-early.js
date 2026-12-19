@@ -11,11 +11,25 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
     case 3:
       return `
         ${kzGlow(uid, 170, 124, 102, '#FFB800', 0.36)}
-        <!-- Layered Savanna Sunrise Disc & Atmospheric Halo -->
-        <circle cx="170" cy="116" r="56" fill="#FF8C42" opacity="0.16"/>
-        <circle cx="170" cy="116" r="42" fill="#FFB800" opacity="0.28"/>
-        <circle cx="170" cy="116" r="28" fill="#FFE066" opacity="0.62"/>
-        <path d="M148 106 A26 26 0 0 1 182 94" stroke="#FFF7DC" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.7"/>
+        <!-- Layered Savanna Sunrise Disc, Distant Rift Plateaus & Atmospheric Halo -->
+        <circle cx="170" cy="116" r="64" fill="#FF8C42" opacity="0.14"/>
+        <circle cx="170" cy="116" r="46" fill="#FFB800" opacity="0.26"/>
+        <circle cx="170" cy="116" r="29" fill="#FFE066" opacity="0.68"/>
+        <circle cx="170" cy="116" r="37" fill="none" stroke="#FFE066" stroke-width="1.2" stroke-dasharray="4 7" opacity="0.45"/>
+        <path d="M148 106 A26 26 0 0 1 182 94" stroke="#FFF7DC" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.75"/>
+        <!-- Distant East African Rift Valley plateaus & warm golden sunbeams filtering past canopy -->
+        <path d="M22 234 L62 192 L116 192 L144 222 L212 200 L264 200 L294 222 L322 234 Z" fill="#4A2136" opacity="0.64"/>
+        <polygon points="122,146 154,146 130,236 86,236" fill="#FFE066" opacity="0.12"/>
+        <polygon points="184,146 214,146 248,236 204,236" fill="#FFB800" opacity="0.11"/>
+        <!-- Tiny distant savanna silhouette gazelles on the golden horizon -->
+        <g fill="#2A1228" opacity="0.72">
+          <ellipse cx="78" cy="190" rx="5.5" ry="2.6"/>
+          <line x1="75" y1="191" x2="74" y2="197" stroke="#2A1228" stroke-width="1.2"/>
+          <line x1="81" y1="191" x2="82" y2="197" stroke="#2A1228" stroke-width="1.2"/>
+          <ellipse cx="242" cy="198" rx="5" ry="2.4"/>
+          <line x1="239" y1="199" x2="238" y2="205" stroke="#2A1228" stroke-width="1.2"/>
+          <line x1="244" y1="199" x2="245" y2="205" stroke="#2A1228" stroke-width="1.2"/>
+        </g>
         <!-- Iconic Flat-Topped African Acacia Tree with 3-Tone Bark, Buttress Roots & Layered Foliage -->
         <g>
           <!-- Ground contact shadow -->
@@ -65,6 +79,16 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
           </g>
         </g>
         ${seamlessGround(uid, '#FF8C42', '#7D3B24', 'desert', id)}
+        <!-- Shimmering savanna watering hole reflecting the golden sunrise + wildflower tufts -->
+        <ellipse cx="170" cy="244" rx="58" ry="6.5" fill="#1C6B8A" opacity="0.78"/>
+        <ellipse cx="170" cy="243.5" rx="36" ry="3.2" fill="#6BF0FF" opacity="0.58"/>
+        <ellipse cx="170" cy="243" rx="18" ry="1.8" fill="#FFE066" opacity="0.82"/>
+        <g stroke="#7CFF6B" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.82">
+          <path d="M118 242 Q114 232 108 234 M122 242 Q122 230 128 232"/>
+          <path d="M220 242 Q216 232 212 234 M224 242 Q226 230 232 232"/>
+        </g>
+        <circle cx="114" cy="233" r="2.2" fill="#FFE066"/>
+        <circle cx="226" cy="232" r="2.2" fill="#FF5E7E"/>
         ${kzBird(94, 218, 0.86, '#00D4E6', '#3A86FF', '#FFB800', false, 'none')}
         ${kzBird(248, 218, 0.84, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none')}
       `;
@@ -113,7 +137,17 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
             <circle cx="-2" cy="-1" r="4" fill="#FFF7DC"/>
           </g>
         </g>
-        <!-- Carved Stone Pigment Mortar Bowl & Grinding Pestle at Base -->
+        <!-- Carved Stone Pigment Mortar Bowl, Iridescent Shell Palettes & Grinding Pestle at Base -->
+        <g transform="translate(116, 232)">
+          <ellipse cx="0" cy="3" rx="14" ry="5" fill="#2A1A36" opacity="0.5"/>
+          <ellipse cx="0" cy="0" rx="13" ry="4.5" fill="#B8EEFF"/>
+          <ellipse cx="0" cy="-0.5" rx="9" ry="2.8" fill="#FFE066"/>
+        </g>
+        <g transform="translate(226, 232)">
+          <ellipse cx="0" cy="3" rx="14" ry="5" fill="#2A1A36" opacity="0.5"/>
+          <ellipse cx="0" cy="0" rx="13" ry="4.5" fill="#E8D8FF"/>
+          <ellipse cx="0" cy="-0.5" rx="9" ry="2.8" fill="#FF4D79"/>
+        </g>
         <g transform="translate(170, 224)">
           <path d="M-28 -4 C-26 12 -14 16 0 16 C14 16 26 12 28 -4 Z" fill="#4B3B52"/>
           <path d="M0 -4 L28 -4 C26 12 14 16 0 16 Z" fill="#2A1F33" opacity="0.65"/>
@@ -123,11 +157,16 @@ export function renderUniqueEarlyScene(event, uid, [c1, c2, c3]) {
           <!-- Bone pestle resting in pigment -->
           <rect x="4" y="-22" width="7" height="22" rx="3.5" fill="#FFF7DC" transform="rotate(28 8 -10)"/>
         </g>
-        <!-- Glowing Spoken-Language Acoustic Soundwave Rings -->
+        <!-- Glowing Spoken-Language Acoustic Soundwave Rings & Floating Symbolic Pictographs -->
         <g class="kz-pulse-soft" fill="none" stroke-linecap="round">
           <path d="M234 134 Q248 150 234 166" stroke="#00F5D4" stroke-width="4"/>
           <path d="M248 122 Q268 150 248 178" stroke="#6BF0FF" stroke-width="3.5" opacity="0.85"/>
           <path d="M262 112 Q286 150 262 188" stroke="#FFF7DC" stroke-width="2.5" opacity="0.55"/>
+          <!-- Floating prehistoric pictographs (sun spiral, wave, crescent) -->
+          <circle cx="94" cy="114" r="9" stroke="#FFE066" stroke-width="1.8" stroke-dasharray="4 3" opacity="0.85"/>
+          <circle cx="94" cy="114" r="3.5" fill="#FFE066" stroke="none"/>
+          <path d="M254 96 Q262 90 270 96 T286 96" stroke="#00F5D4" stroke-width="2.2" opacity="0.85"/>
+          <path d="M84 156 A8 8 0 1 0 84 170 A6 6 0 1 1 84 156 Z" fill="#FF85A1" stroke="none" opacity="0.85"/>
         </g>
         ${kzBird(84, 218, 0.86, '#00F5D4', '#3A86FF', '#FFB800', false, 'none')}
         ${kzBird(256, 218, 0.82, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none')}
