@@ -298,6 +298,15 @@ export function renderPrehistoryScene(scene, event, uid, [c1, c2, c3]) {
           <path d="M68.5 176 C73 182 73 188 68.5 190 C64 188 64 182 68.5 176 Z" fill="#FFF7DC"/>
         </g>
         <circle class="kz-float-up" cx="68" cy="146" r="2.4" fill="#FFF3B0"/>
+        <!-- Prehistoric ochre pigment dish, bone blow-pipe & cave stalagmites -->
+        <g transform="translate(154, 236)">
+          <ellipse cx="0" cy="4" rx="18" ry="4.5" fill="#180A22" opacity="0.5"/>
+          <path d="M-14 -1 C-14 7 14 7 14 -1 Z" fill="#4E3F63"/>
+          <ellipse cx="0" cy="-1" rx="14" ry="3.5" fill="#FF6B2B"/>
+          <rect x="8" y="-8" width="26" height="4" rx="2" fill="#FFF7DC" transform="rotate(-14 14 -6)"/>
+        </g>
+        <polygon points="282,244 290,210 298,244" fill="#3E1B3A"/>
+        <polygon points="294,244 300,222 306,244" fill="#592848"/>
         ${kzBird(248, 214, 0.85, '#00D4E6', '#3A86FF', '#FFB800', true, 'torch')}
       `;
 
@@ -352,6 +361,20 @@ export function renderPrehistoryScene(scene, event, uid, [c1, c2, c3]) {
           <polygon points="0,-16 4,-4 16,0 4,4 0,16 -4,4 -16,0 -4,-4" fill="#FFF7DC"/>
           <polygon points="0,-10 3,-3 10,0 3,3 0,10 -3,3 -10,0 -3,-3" fill="${c2}"/>
           <circle cx="0" cy="0" r="3.5" fill="#FFFFFF"/>
+        </g>
+        <!-- Glowing celestial navigation constellation guiding the migration -->
+        <g stroke="#B8EEFF" stroke-width="1" stroke-dasharray="3 4" opacity="0.48" fill="none">
+          <path d="M68 78 L114 58 L164 68 L216 48 L294 138"/>
+        </g>
+        <circle cx="68" cy="78" r="2.6" fill="#FFF7DC"/>
+        <circle cx="114" cy="58" r="3" fill="#6BF0FF"/>
+        <circle cx="164" cy="68" r="2.6" fill="#FFE066"/>
+        <circle cx="216" cy="48" r="3.4" fill="#FFF7DC"/>
+        <!-- Stitched driftwood & hide coastal canoe resting by the trail -->
+        <g transform="translate(156, 238)">
+          <ellipse cx="0" cy="5" rx="34" ry="4.5" fill="#071021" opacity="0.32"/>
+          <path d="M-32 -2 C-24 8 24 8 32 -2 C18 2 -18 2 -32 -2 Z" fill="#8C4A27"/>
+          <path d="M-28 -2 C-16 3 16 3 28 -2" stroke="#FFE0A3" stroke-width="2" stroke-linecap="round" fill="none"/>
         </g>
         ${kzBird(76, 216, 0.86, c1, '#3A86FF', '#FFB800', false, 'none')}
         ${kzBird(134, 210, 0.78, c3, '#9B5CFF', '#FFB800', false, 'torch')}
@@ -423,7 +446,15 @@ export function renderPrehistoryScene(scene, event, uid, [c1, c2, c3]) {
         <rect x="252" y="219" width="12" height="23" rx="6" fill="#2A1214"/>
         <rect x="272" y="216" width="10" height="10" rx="2.5" fill="#592A18"/>
         <rect x="274" y="218" width="6" height="6" rx="1.5" fill="#FFF3B0"/>
-        <!-- Small terracotta harvest grain jar beside the doorway -->
+        <!-- Small terracotta harvest grain jar & overflowing wicker harvest basket -->
+        <g transform="translate(52, 232)">
+          <ellipse cx="0" cy="10" rx="18" ry="4" fill="#071021" opacity="0.32"/>
+          <path d="M-15 -2 L15 -2 L11 10 L-11 10 Z" fill="#C47843"/>
+          <line x1="-13" y1="2" x2="13" y2="2" stroke="#7D3B1E" stroke-width="1.6"/>
+          <line x1="-12" y1="6" x2="12" y2="6" stroke="#7D3B1E" stroke-width="1.6"/>
+          <ellipse cx="0" cy="-3" rx="13" ry="5" fill="#FFE066"/>
+          <ellipse cx="-4" cy="-5" rx="6" ry="3" fill="#FFF7DC" opacity="0.7"/>
+        </g>
         <path d="M232 232 C228 235 228 241 232 243 L240 243 C244 241 244 235 240 232 Z" fill="#C96F3B"/>
         <rect x="232" y="229" width="8" height="3" rx="1.5" fill="#FFE066"/>
         ${kzBird(74, 218, 0.85, c1, '#009E60', '#FFB800', false, 'none')}
@@ -523,6 +554,19 @@ export function renderPrehistoryScene(scene, event, uid, [c1, c2, c3]) {
             <line x1="${160 - (sy - 118) * 0.08}" y1="${sy}" x2="${180 + (sy - 118) * 0.08}" y2="${sy}" stroke="#8C5324" stroke-width="2" opacity="0.55"/>
           `).join('')}
         `}
+        <!-- Twin glowing solstice fire braziers flanking the sanctuary -->
+        <g transform="translate(70, 224)">
+          <rect x="-6" y="4" width="12" height="14" rx="2" fill="#5D7299"/>
+          <path d="M-10 4 L10 4 L7 10 L-7 10 Z" fill="#9BB3DE"/>
+          <path class="kz-flame" d="M0 -10 C6 -2 6 3 0 5 C-6 3 -6 -2 0 -10 Z" fill="#FFB800"/>
+          <circle cx="0" cy="0" r="2.2" fill="#FFF7DC"/>
+        </g>
+        <g transform="translate(270, 224)">
+          <rect x="-6" y="4" width="12" height="14" rx="2" fill="#5D7299"/>
+          <path d="M-10 4 L10 4 L7 10 L-7 10 Z" fill="#9BB3DE"/>
+          <path class="kz-flame" d="M0 -10 C6 -2 6 3 0 5 C-6 3 -6 -2 0 -10 Z" fill="#FFB800"/>
+          <circle cx="0" cy="0" r="2.2" fill="#FFF7DC"/>
+        </g>
         ${kzBird(110, 220, 0.82, '#00D4E6', '#3A86FF', '#FFB800', false, 'none')}
         ${kzBird(232, 220, 0.78, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none')}
       `;
@@ -533,6 +577,15 @@ export function renderPrehistoryScene(scene, event, uid, [c1, c2, c3]) {
         ${kzSparkles(s, c2, c3)}
         ${kzTree(48, 240, 0.86, '#6B3423', '#00E07A', '#009E60', 'palm')}
         ${seamlessGround(uid, '#B56E3E', '#5C2D1E', 'desert', s)}
+        <!-- Domed clay firing kiln glowing with warm embers in midground -->
+        <g transform="translate(88, 220)">
+          <ellipse cx="0" cy="20" rx="26" ry="5" fill="#071021" opacity="0.34"/>
+          <path d="M-22 20 C-22 -4 -12 -18 0 -18 C12 -18 22 -4 22 20 Z" fill="#8C4227"/>
+          <path d="M0 -18 C12 -18 22 -4 22 20 L0 20 Z" fill="#4A1E1C" opacity="0.5"/>
+          <path d="M-8 20 C-8 10 8 10 8 20 Z" fill="#FF6B2B"/>
+          <path d="M-4 20 C-4 14 4 14 4 20 Z" fill="#FFE066"/>
+          <circle class="kz-float-up" cx="0" cy="-24" r="4" fill="#FFF3D1" opacity="0.32"/>
+        </g>
         <!-- Companion painted clay bowl & warm kiln ember glow -->
         <ellipse cx="268" cy="240" rx="20" ry="5" fill="#071021" opacity="0.32"/>
         <path d="M252 224 L284 224 C282 237 276 241 268 241 C260 241 254 237 252 224 Z" fill="#C97E50"/>
@@ -641,6 +694,9 @@ export function renderPrehistoryScene(scene, event, uid, [c1, c2, c3]) {
           <path d="M-54 -44 A70 70 0 0 1 28 -64" stroke="#FFF7DC" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.72"/>
           <path d="M52 46 A70 70 0 0 1 -34 61" stroke="#181236" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.34"/>
         </g>
+        <!-- Parallel cart-wheel ruts pressed into the desert road & bronze axle pin -->
+        <path d="M18 242 Q170 236 322 242" stroke="#5C2D1E" stroke-width="3" fill="none" opacity="0.45"/>
+        <path d="M26 248 Q170 242 314 248" stroke="#5C2D1E" stroke-width="2.4" fill="none" opacity="0.35"/>
         ${kzBird(266, 214, 0.88, '#00D4E6', '#3A86FF', '#FFB800', true, 'none')}
       `;
 
@@ -718,6 +774,15 @@ export function renderPrehistoryScene(scene, event, uid, [c1, c2, c3]) {
             <polygon points="-6,34 6,34 0,54" fill="#FFF3B0"/>
             <polygon points="0,34 6,34 0,54" fill="#C98A2C" opacity="0.55"/>
           </g>
+        </g>
+        <!-- Stacked reserve clay tablets & lapis-lazuli cylinder seal on scribal bench -->
+        <g transform="translate(262, 228)">
+          <ellipse cx="0" cy="12" rx="22" ry="4.5" fill="#071021" opacity="0.35"/>
+          <rect x="-18" y="4" width="36" height="8" rx="3" fill="#B87642"/>
+          <rect x="-15" y="-3" width="30" height="7" rx="3" fill="#D99A60"/>
+          <rect x="-10" y="-11" width="16" height="7" rx="3.5" fill="#2E86DE"/>
+          <line x1="-6" y1="-11" x2="-6" y2="-4" stroke="#FFE066" stroke-width="1.5"/>
+          <line x1="0" y1="-11" x2="0" y2="-4" stroke="#FFE066" stroke-width="1.5"/>
         </g>
         ${kzBird(80, 214, 0.86, '#FF4D79', '#9B5CFF', '#FFB800', false, 'glasses')}
       `;
