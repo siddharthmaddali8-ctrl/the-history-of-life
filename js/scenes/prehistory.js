@@ -22,9 +22,42 @@ export function renderPrehistoryScene(scene, event, uid, [c1, c2, c3]) {
         ${kzGlow(uid, 170, 214, 54, '#FFB800', 0.28)}
         ${kzSparkles(s, c2, c1)}
         ${kzMountainRange(12, 168, '#1B2C52', '#263B6B', '#FFB88C')}
+        <!-- Prehistoric cave rock-shelter arch behind the campfire catching warm firelight bounce -->
+        <g opacity="0.88">
+          <path d="M58 242 C56 178 96 132 170 128 C244 132 284 178 282 242 L252 242 C252 192 222 158 170 156 C118 158 88 192 88 242 Z" fill="#2A1638"/>
+          <path d="M88 242 C88 192 118 158 170 156 C222 158 252 192 252 242 Z" fill="#170B24" opacity="0.72"/>
+          <path d="M90 236 C92 192 120 162 170 160 C220 162 248 192 250 236" stroke="#FF8C42" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.48"/>
+          <path d="M72 172 Q96 146 132 136" stroke="#FFB88C" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.32"/>
+        </g>
         ${kzTree(44, 240, 0.9, '#5C2D1E', '#FF6B2B', '#B8336A', 'pine')}
         ${kzTree(296, 238, 0.85, '#5C2D1E', '#FF8C42', '#9B2226', 'round')}
         ${seamlessGround(uid, '#7D2E2E', '#3D1936', 'volcanic', s)}
+        <!-- Stacked reserve firewood & flint fire-starter stones beside hearth -->
+        <g transform="translate(64, 234)">
+          <ellipse cx="0" cy="5" rx="20" ry="4" fill="#180A22" opacity="0.5"/>
+          <rect x="-16" y="-4" width="32" height="7" rx="3.5" fill="#6E3522"/>
+          <rect x="-14" y="-10" width="28" height="7" rx="3.5" fill="#8C4227"/>
+          <rect x="-10" y="-15" width="22" height="6" rx="3" fill="#B5623B"/>
+          <circle cx="-13" cy="-0.5" r="2.6" fill="#E0945E"/>
+          <circle cx="-11" cy="-6.5" r="2.4" fill="#E0945E"/>
+        </g>
+        <g transform="translate(274, 236)">
+          <polygon points="-12,4 -4,-6 6,4" fill="#5D6D91"/>
+          <polygon points="-4,-6 6,4 1,-3" fill="#FFF7DC" opacity="0.55"/>
+          <polygon points="4,5 12,-3 18,5" fill="#465475"/>
+          <circle class="kz-twinkle" cx="2" cy="-7" r="2.2" fill="#FFE066"/>
+        </g>
+        <!-- Forked wooden roasting tripod framing the hearth -->
+        <g stroke="#5C2D1E" stroke-width="3.2" stroke-linecap="round" opacity="0.9">
+          <line x1="126" y1="234" x2="132" y2="184"/>
+          <line x1="214" y1="234" x2="208" y2="184"/>
+          <line x1="128" y1="188" x2="212" y2="188" stroke="#8C4227" stroke-width="2.6"/>
+        </g>
+        <!-- Concentric warm heat-shimmer aura rings around the flame -->
+        <g class="kz-pulse-soft" fill="none" opacity="0.34">
+          <circle cx="170" cy="174" r="56" stroke="#FFB800" stroke-width="1.4" stroke-dasharray="5 7"/>
+          <circle cx="170" cy="174" r="72" stroke="#FF6B2B" stroke-width="1" stroke-dasharray="3 9"/>
+        </g>
         <!-- Soft rising warm smoke curls behind the hearth -->
         <g opacity="0.22" fill="none" stroke-linecap="round">
           <path class="kz-float-up" d="M156 120 C146 98 164 82 154 62" stroke="#FFE6C7" stroke-width="5"/>
@@ -109,12 +142,38 @@ export function renderPrehistoryScene(scene, event, uid, [c1, c2, c3]) {
         ${kzTree(54, 240, 0.95, '#6B3423', '#00E07A', '#009E60', 'round')}
         ${kzTree(292, 238, 0.8, '#6B3423', '#7CFF6B', '#00B86B', 'pine')}
         ${seamlessGround(uid, '#00B86B', '#0D5C54', 'hills', s)}
-        <!-- Layered flint-knapping boulder anvil with strata, sunlit bevel & scattered flint flakes -->
-        <ellipse cx="174" cy="248" rx="64" ry="8" fill="#071021" opacity="0.34"/>
+        <!-- Upright reserve hunting spears planted in ground with colorful feathered fletching -->
+        <g opacity="0.92">
+          <g transform="translate(88, 178) rotate(-8)">
+            <rect x="-2.2" y="-58" width="4.4" height="122" rx="2.2" fill="#7D4226"/>
+            <polygon points="0,-78 8,-54 -8,-54" fill="${c3}"/>
+            <polygon points="0,-78 8,-54 0,-56" fill="#FFF7DC" opacity="0.45"/>
+            <path d="M-2 -44 Q-12 -38 -8 -28 Q-2 -34 -2 -44 Z" fill="#FF5E7E"/>
+            <path d="M2 -40 Q12 -34 8 -24 Q2 -30 2 -40 Z" fill="#FFE066"/>
+          </g>
+          <g transform="translate(254, 182) rotate(9)">
+            <rect x="-2.2" y="-52" width="4.4" height="114" rx="2.2" fill="#6B3520"/>
+            <polygon points="0,-72 7,-50 -7,-50" fill="${c1}"/>
+            <path d="M2 -40 Q12 -34 8 -24 Q2 -30 2 -40 Z" fill="#00F5D4"/>
+          </g>
+        </g>
+        <!-- Layered flint-knapping boulder anvil with strata, sunlit bevel, antler flaker & scattered flint flakes -->
+        <ellipse cx="174" cy="248" rx="68" ry="8.5" fill="#071021" opacity="0.38"/>
         <path d="M110 248 Q116 202 158 196 Q198 192 224 218 Q234 230 234 248 Z" fill="#3B4E78"/>
         <path d="M116 248 Q122 208 158 202 Q188 198 206 214 Q190 216 174 226 Q152 238 116 248 Z" fill="#5A75AB"/>
         <path d="M126 216 Q152 199 188 200 Q176 207 152 211 Q136 214 126 216 Z" fill="#C9E4FF" opacity="0.55"/>
         <path d="M192 198 Q216 206 234 248 L194 248 Q206 226 192 198 Z" fill="#1D2A4A" opacity="0.65"/>
+        <!-- Bone hammerstone & curved antler pressure-flaker resting on the anvil -->
+        <ellipse cx="144" cy="200" rx="10" ry="6.5" fill="#E3CCA1" transform="rotate(-14 144 200)"/>
+        <ellipse cx="142" cy="198" rx="6" ry="3" fill="#FFF7DC" opacity="0.7" transform="rotate(-14 142 198)"/>
+        <path d="M186 206 Q202 194 212 202 Q206 206 192 210 Z" fill="#FFF3D1"/>
+        <!-- Freshly struck knapping sparks bursting near blade tip -->
+        <g class="kz-twinkle" fill="#FFE066">
+          <circle cx="242" cy="118" r="2.6"/>
+          <circle cx="256" cy="130" r="2"/>
+          <line x1="234" y1="112" x2="244" y2="104" stroke="#FFF7DC" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="248" y1="124" x2="260" y2="120" stroke="#FFE066" stroke-width="1.4" stroke-linecap="round"/>
+        </g>
         <!-- Knapped flint chips resting on/near the anvil -->
         <polygon points="136,244 148,236 154,245" fill="${c1}"/>
         <polygon points="142,240 148,236 152,243" fill="#FFF7DC" opacity="0.5"/>
