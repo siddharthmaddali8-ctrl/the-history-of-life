@@ -17,7 +17,7 @@ import { renderCustomDioramaInner } from './custom-milestone.js?v=2';
 import { seeded, signedJitter, setCurrentBirdContext } from './scenes/helpers.js?v=20';
 import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js?v=10';
 import { renderDioramaEasterEgg } from './easter-eggs.js?v=6';
-import { renderDioramaRichDetails } from './scenes/diorama-details.js?v=1';
+import { renderDioramaRichDetails, renderFlagshipEraCraft } from './scenes/diorama-details.js?v=2';
 
 let uidCounter = 0;
 
@@ -234,7 +234,7 @@ export function renderEventSVG(event, variant = 'panorama') {
       </defs>
       ${isHero ? renderHeroBackdrop(uid, c1, c2) : ''}
       <!-- Plane 0: Seamless soft radial atmospheric wash (zero sharp x=0 rectangular tile seams!) -->
-      <g class="kz-plane kz-plane-far">
+      <g class="kz-plane kz-plane-far kz-plane-bg">
         <ellipse cx="170" cy="172" rx="158" ry="118" fill="url(#${uid}-hero-halo)" opacity="${isHero ? '1' : '0.52'}"/>
         ${renderKurzgesagtAura(event.id || 1, c1, c2, isHero)}
         <!-- Subtle angled volumetric light shafts illuminating the focal centerpiece -->
@@ -259,12 +259,13 @@ export function renderEventSVG(event, variant = 'panorama') {
         <ellipse cx="${shCx}" cy="245.5" rx="${(shRx * 0.24).toFixed(1)}" ry="1.8" fill="#FFF7DC" opacity="0.22"/>
       </g>
       <!-- Plane 3: Main 3-light cel-shaded 3D hero diorama + collector-grade scene storytelling props -->
-      <g class="kz-plane kz-plane-hero" filter="url(#${uid}-depth)">
+      <g class="kz-plane kz-plane-hero kz-plane-mid" filter="url(#${uid}-depth)">
         ${inner}
         ${renderDioramaRichDetails(event, uid, palette)}
+        ${renderFlagshipEraCraft(event, uid, palette)}
       </g>
       <!-- Plane 4: Lush deep-toned Kurzgesagt foreground framing flora, atmospheric motes & hidden Easter egg -->
-      <g class="kz-plane kz-plane-fore">
+      <g class="kz-plane kz-plane-fore kz-plane-fg">
         ${kzForegroundFlora(event.era || 'neolithic', event.id, palette)}
         ${renderAmbientMotes(event.id, c1, c2)}
         ${renderDioramaEasterEgg(event.id)}
