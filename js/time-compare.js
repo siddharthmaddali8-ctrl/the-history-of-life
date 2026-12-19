@@ -10,7 +10,7 @@ import {
   formatCircleEarthTime,
   formatMultiplier
 } from './time-compare-data.js?v=1';
-import { renderEventSVG } from './illustrations.js?v=45';
+import { renderEventSVG } from './illustrations.js?v=46';
 
 function injectTimeCompareStyles() {
   if (typeof document === 'undefined' || document.getElementById('kz-compare-styles')) return;
