@@ -446,31 +446,58 @@ body.intro-active {
 }
 
 /* ---------- Skip Pill ---------- */
+.intro-deep-counter {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(0.66rem, 1.35vmin, 0.78rem);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: rgba(255, 200, 87, 0.82);
+  margin-bottom: 6px;
+  opacity: 0;
+  transition: opacity 0.55s ease 0.35s;
+}
+
+.intro.is-in .intro-deep-counter {
+  opacity: 1;
+}
+
+.intro-title em {
+  font-style: italic;
+  font-weight: 500;
+  color: #FFF2CF;
+}
+
 .intro-skip {
   position: absolute;
   z-index: 10;
-  right: 22px;
-  bottom: 22px;
-  border: 1px solid rgba(255, 248, 231, 0.14);
-  background: rgba(8, 13, 30, 0.72);
-  backdrop-filter: blur(14px);
+  right: 28px;
+  bottom: 28px;
+  width: 68px;
+  height: 68px;
+  border: 1px solid rgba(255, 248, 231, 0.26);
+  background: rgba(8, 13, 30, 0.52);
+  backdrop-filter: blur(12px);
   color: #FFFAF0;
   font-family: var(--font-mono, 'JetBrains Mono', monospace);
-  font-size: 0.72rem;
+  font-size: 0.62rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  padding: 9px 18px;
-  border-radius: 999px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.55s ease 0.85s, background 0.18s ease, border-color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.55s ease 0.85s, background 0.2s ease, border-color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .intro.is-in .intro-skip { opacity: 1; }
 .intro.is-dive .intro-skip { opacity: 0; transition-delay: 0s; pointer-events: none; }
-.intro-skip:hover { background: rgba(77, 199, 235, 0.28); transform: translateY(-1px); }
-.intro-skip:active { transform: scale(0.96); }
+.intro-skip:hover { background: rgba(255, 248, 231, 0.12); border-color: rgba(255, 248, 231, 0.72); transform: scale(1.07); }
+.intro-skip:active { transform: scale(0.95); }
 
 /* ---------- Seamless Live Timeline Glide-In (underneath the parting clouds) ---------- */
 body.intro-reveal .top-hud {
