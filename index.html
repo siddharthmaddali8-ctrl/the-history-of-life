@@ -25,14 +25,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css?v=45" />
-  <link rel="stylesheet" href="./css/intro.css?v=13" />
-  <link rel="stylesheet" href="./css/hud-refresh.css?v=24" />
+  <link rel="stylesheet" href="./css/intro.css?v=14" />
+  <link rel="stylesheet" href="./css/hud-refresh.css?v=25" />
 </head>
 <body class="intro-active">
   <!-- Kurzgesagt-style Cosmic Globe Intro Sequence -->
   <div id="intro" class="intro" role="dialog" aria-label="Intro animation"></div>
 
-  <!-- Live Scroll-Reactive Cosmic Canvas (Parallax Stars, Nebulae, Falling Meteors & Sparks) -->
+  <!-- Real-Time GPU WebGL2 Liquid-Light Sky Shader Backdrop -->
+  <canvas id="webgl-sky-canvas" class="webgl-sky-canvas" aria-hidden="true"></canvas>
+
+  <!-- Live Scroll-Reactive Cosmic Canvas (Parallax Stars, Nebulae, Fluid Particles & Gravity Vortex) -->
   <canvas id="cosmic-fx-canvas" class="cosmic-fx-canvas" aria-hidden="true"></canvas>
 
   <!-- Subtle Tactile Kurzgesagt Film Grain Overlay (5% opacity) -->
@@ -186,6 +189,12 @@
 
   <!-- Main Full-Viewport (100dvh) Spatial Panorama Theater -->
   <main class="panorama-stage theater-stage" id="timeline-stage">
+    <!-- #2 Giant Z-Depth Billboard Typography layered BEHIND the dioramas -->
+    <div id="era-billboard-type" class="era-billboard-type" aria-hidden="true">FIRE</div>
+
+    <!-- #4 Volumetric Museum Spotlight Cone beaming onto the active centered diorama -->
+    <div id="stage-spotlight-cone" class="stage-spotlight-cone" aria-hidden="true"></div>
+
     <!-- IMAX-Style Whisper Chapter Title on Era Crossings (#2) -->
     <div class="era-chapter-whisper" id="era-chapter-whisper" aria-hidden="true">
       <span class="whisper-numeral" id="whisper-numeral">CHAPTER I</span>
@@ -584,6 +593,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=84"></script>
+  <script type="module" src="./js/app.js?v=85"></script>
 </body>
 </html>
