@@ -2,11 +2,11 @@ import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
 import { renderEventSVG } from './illustrations.js?v=41';
 import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=37';
-import { createCosmicEffects } from './effects.js?v=26';
+import { createCosmicEffects } from './effects.js?v=27';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
-import { playIntro } from './intro.js?v=8';
-import { createKurzgesagtAudio } from './audio.js?v=3';
+import { playIntro } from './intro.js?v=9';
+import { createKurzgesagtAudio } from './audio.js?v=4';
 import {
   applyEraSky,
   getCausalConnections,
@@ -589,8 +589,25 @@ function showEraChapterWhisper(era, eraIdx = 0) {
   eraWhisperTimer = setTimeout(() => wrap.classList.remove('is-showing'), 2100);
 }
 
+function applyLivingEraAccent(era) {
+  if (!era || !era.color) return;
+  const hex = era.color.trim();
+  const root = document.documentElement;
+  root.style.setProperty('--era-accent', hex);
+  // Compute soft translucent variants once per era crossing (zero per-frame cost!)
+  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  if (m) {
+    const r = parseInt(m[1], 16);
+    const g = parseInt(m[2], 16);
+    const b = parseInt(m[3], 16);
+    root.style.setProperty('--era-accent-soft', `rgba(${r}, ${g}, ${b}, 0.28)`);
+    root.style.setProperty('--era-glow', `rgba(${r}, ${g}, ${b}, 0.14)`);
+  }
+}
+
 function syncEdgeMastheadEra(era) {
   if (!era) return;
+  applyLivingEraAccent(era);
   const titleEl = document.getElementById('hud-era-title');
   const rangeEl = document.getElementById('hud-era-range');
   const dotEl = document.getElementById('hud-era-dot');
@@ -698,7 +715,7 @@ function renderTimeline() {
   });
 }
 
-function openEventModal(eventId) {
+function openEventModal(eventId, pageDir = null) {
   const activeEvents = getActiveEvents();
   const idx = activeEvents.findIndex((e) => e.id === eventId);
   if (idx === -1) return;
@@ -733,8 +750,12 @@ function openEventModal(eventId) {
   els.modalNumber.textContent = `#${String(ev.id).padStart(3, '0')} / ${activeEvents.length}`;
   els.modalEraBadge.textContent = era.name;
   els.modalEraBadge.style.background = era.color;
+  const plateIdEl = document.getElementById('modal-plate-id');
+  const plateEraEl = document.getElementById('modal-plate-era');
+  if (plateIdEl) plateIdEl.textContent = `PLATE ${String(idx + 1).padStart(3, '0')}`;
+  if (plateEraEl) plateEraEl.textContent = (era.name || '').toUpperCase();
   els.modalDate.textContent = ev.date;
-  els.modalLocation.innerHTML = `&#128205; ${ev.location}`;
+  els.modalLocation.textContent = ev.location;
   els.modalTitle.textContent = ev.title;
   els.modalBrief.textContent = ev.brief;
   els.modalWhat.textContent = ev.details.whatHappened;
@@ -747,11 +768,22 @@ function openEventModal(eventId) {
 
   els.modalPrev.disabled = !prevEv;
   els.modalPrevTitle.textContent = prevEv ? `${prevEv.title} (${prevEv.date})` : 'Beginning of Timeline';
-  els.modalPrev.onclick = () => prevEv && openEventModal(prevEv.id);
+  els.modalPrev.onclick = () => prevEv && openEventModal(prevEv.id, 'prev');
 
   els.modalNext.disabled = !nextEv;
   els.modalNextTitle.textContent = nextEv ? `${nextEv.title} (${nextEv.date})` : 'Present Day';
-  els.modalNext.onclick = () => nextEv && openEventModal(nextEv.id);
+  els.modalNext.onclick = () => nextEv && openEventModal(nextEv.id, 'next');
+
+  const heroPrevBtn = document.getElementById('modal-hero-prev');
+  const heroNextBtn = document.getElementById('modal-hero-next');
+  if (heroPrevBtn) {
+    heroPrevBtn.disabled = !prevEv;
+    heroPrevBtn.onclick = () => prevEv && openEventModal(prevEv.id, 'prev');
+  }
+  if (heroNextBtn) {
+    heroNextBtn.disabled = !nextEv;
+    heroNextBtn.onclick = () => nextEv && openEventModal(nextEv.id, 'next');
+  }
 
   // Sync Favorite button state
   if (els.modalFavBtn) {
@@ -854,6 +886,11 @@ function openEventModal(eventId) {
     const pal = ev.palette || [era.color, era.accent || '#4DC7EB'];
     modalCard.style.setProperty('--modal-c1', pal[0] || era.color);
     modalCard.style.setProperty('--modal-c2', pal[1] || era.accent || '#4DC7EB');
+    modalCard.classList.remove('is-paging-next', 'is-paging-prev');
+    if (pageDir === 'next' || pageDir === 'prev') {
+      void modalCard.offsetWidth;
+      modalCard.classList.add(pageDir === 'next' ? 'is-paging-next' : 'is-paging-prev');
+    }
   }
   els.modal.hidden = false;
   document.body.style.overflow = 'hidden';
@@ -1398,13 +1435,19 @@ function bindNewKurzgesagtFeatures() {
   const scrubDate = document.getElementById('scrub-preview-date');
   const scrubTitle = document.getElementById('scrub-preview-title');
   if (els.minimapScrubber && scrubPreview) {
+    let lastScrubIdx = -1;
     els.minimapScrubber.addEventListener('pointermove', (e) => {
       const rect = els.minimapScrubber.getBoundingClientRect();
       if (rect.width <= 0) return;
       const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       const list = getFilteredEvents();
       if (!list.length) return;
-      const ev = list[Math.min(list.length - 1, Math.floor(ratio * list.length))];
+      const evIdx = Math.min(list.length - 1, Math.floor(ratio * list.length));
+      if (evIdx !== lastScrubIdx) {
+        lastScrubIdx = evIdx;
+        kzAudio.playRulerTick?.();
+      }
+      const ev = list[evIdx];
       const era = getEraForEvent(ev);
       scrubPreview.hidden = false;
       scrubPreview.style.left = `${(ratio * 100).toFixed(1)}%`;
@@ -1414,6 +1457,7 @@ function bindNewKurzgesagtFeatures() {
     }, { passive: true });
     els.minimapScrubber.addEventListener('pointerleave', () => {
       scrubPreview.hidden = true;
+      lastScrubIdx = -1;
     }, { passive: true });
   }
 
@@ -1452,6 +1496,7 @@ function bindNewKurzgesagtFeatures() {
   });
 
   const scaleSwitcher = document.getElementById('atlas-scale-switcher');
+  const scaleWarpOverlay = document.getElementById('scale-warp-overlay');
   if (scaleSwitcher) {
     scaleSwitcher.addEventListener('click', (e) => {
       const btn = e.target.closest('.edge-scale-btn');
@@ -1467,10 +1512,17 @@ function bindNewKurzgesagtFeatures() {
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-selected', String(active));
       });
+      if (scaleWarpOverlay) {
+        scaleWarpOverlay.classList.remove('is-warping');
+        void scaleWarpOverlay.offsetWidth;
+        scaleWarpOverlay.classList.add('is-warping');
+        setTimeout(() => scaleWarpOverlay.classList.remove('is-warping'), 460);
+      }
+      cosmicFx.triggerScaleWarp?.();
       if (els.totalCount) els.totalCount.textContent = String(getActiveEvents().length);
       if (els.exploredTotal) els.exploredTotal.textContent = String(getActiveEvents().length);
       initCosmicRealityStrip();
-  renderEraPills();
+      renderEraPills();
       renderTimeline();
       kzAudio.playPassportStamp?.();
     });
@@ -1824,8 +1876,9 @@ function bindNewKurzgesagtFeatures() {
     };
     touchRaf = requestAnimationFrame(glide);
   }, { passive: true });
-  // 7. Subtle Desktop Kurzgesagt Cursor Halo (pointer: fine & no reduced-motion only)
+  // 7. Subtle Desktop Contextual Magnetic Cursor Ring (pointer: fine & no reduced-motion only)
   const halo = document.getElementById('kz-cursor-halo');
+  const haloLabel = document.getElementById('kz-cursor-label');
   const isFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (halo && isFinePointer && !reducedMotion) {
@@ -1838,6 +1891,17 @@ function bindNewKurzgesagtFeatures() {
     window.addEventListener('pointermove', (e) => {
       tx = e.clientX;
       ty = e.clientY;
+      const target = e.target;
+      const overUI = target && target.closest && target.closest('.top-hud, .minimap-hud, .modal-backdrop:not([hidden]), .civ-drawer-backdrop:not([hidden]), .edge-popover:not([hidden]), button, a, input');
+      const overNode = !overUI && target && target.closest && target.closest('.pano-node');
+      halo.classList.toggle('is-hidden-over-ui', Boolean(overUI));
+      if (overNode) {
+        halo.classList.add('is-labeled');
+        if (haloLabel) haloLabel.textContent = 'EXPLORE';
+      } else {
+        halo.classList.remove('is-labeled');
+        if (haloLabel) haloLabel.textContent = '';
+      }
       if (!haloActive) {
         haloActive = true;
         hx = tx;
@@ -1849,13 +1913,13 @@ function bindNewKurzgesagtFeatures() {
 
     document.addEventListener('mouseleave', () => {
       haloActive = false;
-      halo.classList.remove('is-visible');
+      halo.classList.remove('is-visible', 'is-labeled', 'is-hidden-over-ui');
     });
 
     function stepHalo() {
       if (!haloActive) return;
-      hx += (tx - hx) * 0.16;
-      hy += (ty - hy) * 0.16;
+      hx += (tx - hx) * 0.18;
+      hy += (ty - hy) * 0.18;
       halo.style.transform = `translate3d(${hx.toFixed(1)}px, ${hy.toFixed(1)}px, 0)`;
       requestAnimationFrame(stepHalo);
     }
@@ -2094,10 +2158,10 @@ function bindNewKurzgesagtFeatures() {
   }
 
   const MOOD_PRESETS = {
-    classic: { angle: 325, bloom: 100, grain: 5, filter: '' },
-    sunset:  { angle: 22,  bloom: 135, grain: 6, filter: 'sepia(0.14) saturate(1.18)' },
-    biolum:  { angle: 215, bloom: 145, grain: 4, filter: 'hue-rotate(-10deg) saturate(1.25)' },
-    minimal: { angle: 325, bloom: 25,  grain: 0, filter: '' }
+    classic:     { angle: 325, bloom: 100, grain: 5, filter: '', grade: '' },
+    observatory: { angle: 28,  bloom: 120, grain: 6, filter: 'sepia(0.14) saturate(1.12)', grade: 'observatory' },
+    slate:       { angle: 215, bloom: 95,  grain: 4, filter: 'saturate(0.88) hue-rotate(-6deg)', grade: 'slate' },
+    minimal:     { angle: 325, bloom: 25,  grain: 0, filter: '', grade: '' }
   };
 
   if (els.moodRow) {
@@ -2107,6 +2171,11 @@ function bindNewKurzgesagtFeatures() {
         if (!preset) return;
         kzAudio.playClick();
         els.moodRow.querySelectorAll('.kz-mood-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+        if (preset.grade) {
+          document.body.dataset.grade = preset.grade;
+        } else {
+          delete document.body.dataset.grade;
+        }
         cosmicFx.setLightAngle(preset.angle);
         cosmicFx.setBloom(preset.bloom / 100);
         document.documentElement.style.setProperty('--kz-grain-opacity', String(preset.grain / 100));
@@ -2224,10 +2293,29 @@ function init() {
     return;
   }
 
+  const openingCue = document.getElementById('opening-glide-cue');
+  const showOpeningCue = () => {
+    if (!openingCue) return;
+    openingCue.classList.add('is-visible');
+    const dismiss = () => {
+      openingCue.classList.add('is-dismissed');
+      openingCue.classList.remove('is-visible');
+      els.viewport?.removeEventListener('scroll', dismiss);
+      window.removeEventListener('keydown', onKeyDismiss);
+    };
+    const onKeyDismiss = (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') dismiss();
+    };
+    els.viewport?.addEventListener('scroll', dismiss, { passive: true, once: true });
+    window.addEventListener('keydown', onKeyDismiss, { passive: true });
+    setTimeout(dismiss, 9000);
+  };
+
   playIntro({
     onReveal() {
       cosmicFx.spawnBurst(6);
       updateMinimapAndVisibleEra();
+      setTimeout(showOpeningCue, 900);
     }
   });
 }
