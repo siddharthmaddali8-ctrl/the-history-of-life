@@ -42,7 +42,26 @@ function renderHeroBackdrop(uid, c1, c2) {
   `;
 }
 
-// Delicate atmospheric drifting motes & 4-point Kurzgesagt diamond sparkles for all 110+ dioramas
+// Signature Kurzgesagt Geometric Halo Orbits & Sunlit Vector Rings behind focal monuments
+function renderKurzgesagtAura(seed, c1, c2, isHero) {
+  const cx = +(170 + (seeded(seed * 17, 16) - 8)).toFixed(1);
+  const cy = +(148 + (seeded(seed * 23, 14) - 7)).toFixed(1);
+  const r1 = +(isHero ? 82 : 66 + (seeded(seed * 7, 12) - 6)).toFixed(1);
+  const r2 = +(r1 + 16).toFixed(1);
+  const rot = +(seeded(seed * 31, 40) - 20).toFixed(1);
+  const a1 = +(cx + r1).toFixed(1);
+  const a2 = +(cx - r2 * 0.72).toFixed(1);
+  const b2 = +(cy - r2 * 0.68).toFixed(1);
+  return `
+    <g class="kz-hero-aura" pointer-events="none" opacity="${isHero ? '0.68' : '0.44'}">
+      <circle cx="${cx}" cy="${cy}" r="${r1}" fill="none" stroke="${c2}" stroke-width="1" stroke-dasharray="3 8" opacity="0.55"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="${r2}" ry="${(r2 * 0.36).toFixed(1)}" transform="rotate(${rot} ${cx} ${cy})" fill="none" stroke="${c1}" stroke-width="0.9" stroke-dasharray="5 9" opacity="0.45"/>
+      <circle cx="${a1}" cy="${cy}" r="2.2" fill="#FFF7DC" opacity="0.88"/>
+      <circle cx="${a2}" cy="${b2}" r="1.9" fill="${c2}" opacity="0.82"/>
+    </g>`;
+}
+
+// Delicate atmospheric drifting motes & 4-point Kurzgesagt diamond sparkles for all 130 dioramas
 function renderAmbientMotes(seed, c1, c2) {
   const spots = [
     [62, 196, 2.3],
@@ -50,7 +69,8 @@ function renderAmbientMotes(seed, c1, c2) {
     [176, 152, 2.4],
     [224, 182, 2.2],
     [276, 168, 1.9],
-    [94, 134, 1.8]
+    [94, 134, 1.8],
+    [252, 126, 1.9]
   ];
   return spots.map(([bx, by, r], i) => {
     const x = +(bx + (seeded(seed * 13 + i * 19, 28) - 14)).toFixed(1);
@@ -58,13 +78,17 @@ function renderAmbientMotes(seed, c1, c2) {
     const col = i % 2 === 0 ? c2 : c1;
     const delay = ((seeded(seed + i * 7, 30) / 10)).toFixed(2);
     if (i % 2 === 0) {
-      const s = +(r * 2.1).toFixed(1);
+      const s = +(r * 2.15).toFixed(1);
       return `<g class="kz-float-up" style="animation-delay:${delay}s">
-        <path d="M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s} Z" fill="${col}" opacity="0.82"/>
-        <circle cx="${x}" cy="${y}" r="${(r * 0.42).toFixed(2)}" fill="#FFFFFF" opacity="0.9"/>
+        <circle cx="${x}" cy="${y}" r="${(r * 2.8).toFixed(1)}" fill="${col}" opacity="0.18"/>
+        <path d="M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s} Z" fill="${col}" opacity="0.86"/>
+        <circle cx="${x}" cy="${y}" r="${(r * 0.44).toFixed(2)}" fill="#FFFFFF" opacity="0.94"/>
       </g>`;
     }
-    return `<circle class="kz-float-up" style="animation-delay:${delay}s" cx="${x}" cy="${y}" r="${r}" fill="${col}" opacity="0.72"/>`;
+    return `<g class="kz-float-up" style="animation-delay:${delay}s">
+      <circle cx="${x}" cy="${y}" r="${(r * 2.4).toFixed(1)}" fill="${col}" opacity="0.16"/>
+      <circle cx="${x}" cy="${y}" r="${r}" fill="${col}" opacity="0.78"/>
+    </g>`;
   }).join('');
 }
 
@@ -211,6 +235,7 @@ export function renderEventSVG(event, variant = 'panorama') {
       <!-- Plane 0: Seamless soft radial atmospheric wash (zero sharp x=0 rectangular tile seams!) -->
       <g class="kz-plane kz-plane-far">
         <ellipse cx="170" cy="172" rx="158" ry="118" fill="url(#${uid}-hero-halo)" opacity="${isHero ? '1' : '0.52'}"/>
+        ${renderKurzgesagtAura(event.id || 1, c1, c2, isHero)}
         <!-- Subtle angled volumetric light shafts illuminating the focal centerpiece -->
         <g class="kz-godray" pointer-events="none">
           <polygon points="54,0 116,0 218,248 134,248" fill="url(#${uid}-godray)"/>
