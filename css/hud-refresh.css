@@ -2026,10 +2026,10 @@ body.zen-idle .minimap-hud.hairline-ruler {
    14. IMAX WHISPER CHAPTER TITLES (#2) & 2-COLUMN MAGAZINE SPREAD MODAL (#4)
    ========================================================================== */
 
-/* #2 IMAX-Style Whisper Chapter Title on Era Crossings */
+/* #2 IMAX-Style Whisper Chapter Title on Era Crossings (clean open-sky framing, zero collision!) */
 .era-chapter-whisper {
   position: absolute;
-  top: clamp(72px, 14vh, 138px);
+  top: clamp(118px, 21vh, 196px);
   left: 50%;
   transform: translate(-50%, 10px);
   z-index: 26;
@@ -3181,14 +3181,15 @@ body.cinema-active .top-hud.edge-hud:hover {
   100% { opacity: 0; transform: translateY(-50%) scaleX(1.4) scaleY(1.15); }
 }
 
-/* Zero Collision: Gracefully cross-fade Spotlight Caption while IMAX Chapter Whisper breathes in */
+/* Zero Collision: Instant clean yield of Spotlight Caption while IMAX Chapter Whisper breathes in */
 .spotlight-caption {
-  transition: opacity 320ms var(--ease-silk), transform 320ms var(--ease-silk);
+  transition: opacity 160ms var(--ease-silk), transform 220ms var(--ease-silk);
 }
 
 body.whisper-active .spotlight-caption {
   opacity: 0 !important;
-  transform: translate(-50%, -10px) !important;
+  visibility: hidden !important;
+  transform: translate(-50%, -12px) !important;
   pointer-events: none;
 }
 
