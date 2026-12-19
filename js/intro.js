@@ -382,8 +382,11 @@ export function playIntro({ onReveal, onDone } = {}) {
         <div class="intro-mask"><div class="intro-title">the history of <em>life</em></div></div>
         <div class="intro-mask"><div class="intro-tagline">13.8 billion years of curiosity</div></div>
         <div class="intro-spectrum" aria-hidden="true">${spectrumHTML}</div>
+        <div class="intro-hint" aria-hidden="true">Move cursor to orbit &middot; Click anywhere to enter</div>
       </div>
     </div>
+    <!-- Kurzgesagt Expanding Portal Iris Ring bridging orbital plunge into cinema title-lock -->
+    <div class="intro-portal-ring" aria-hidden="true"></div>
     <!-- GTA 6 x IMAX Cinema Aperture & Anamorphic Title-Lock Reveal (Zero cartoon clouds/birds!) -->
     <div class="intro-gta-aperture" aria-hidden="true">
       <div class="gta-shutter gta-shutter-top"></div>
