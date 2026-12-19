@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css?v=45" />
   <link rel="stylesheet" href="./css/intro.css?v=19" />
-  <link rel="stylesheet" href="./css/hud-refresh.css?v=33" />
+  <link rel="stylesheet" href="./css/hud-refresh.css?v=34" />
 </head>
 <body class="intro-active">
   <!-- Kurzgesagt-style Cosmic Globe Intro Sequence -->
@@ -385,6 +385,7 @@
       <button id="modal-close" class="modal-close" type="button" aria-label="Close event details">&times;</button>
 
       <div class="modal-hero">
+        <div id="modal-hero-year-bg" class="modal-hero-year-bg" aria-hidden="true">~1,500,000 BCE</div>
         <button id="modal-hero-prev" class="modal-hero-chevron modal-hero-prev" type="button" aria-label="Previous milestone">&lsaquo;</button>
         <button id="modal-hero-next" class="modal-hero-chevron modal-hero-next" type="button" aria-label="Next milestone">&rsaquo;</button>
         <div id="modal-illustration" class="modal-illustration"></div>
@@ -431,6 +432,10 @@
           </div>
           <h2 id="modal-title" class="modal-title">Control of Fire</h2>
           <p id="modal-brief" class="modal-brief"></p>
+          <div class="modal-timescale-bar" aria-hidden="true">
+            <div class="modal-timescale-track"><div id="modal-timescale-fill" class="modal-timescale-fill"></div></div>
+            <span id="modal-timescale-pct" class="modal-timescale-pct">1% THROUGH HUMAN HISTORY</span>
+          </div>
           <div class="modal-provenance-bar" id="modal-provenance-bar" aria-label="Archival specimen metadata">
             <div class="prov-cell"><span class="prov-lbl">CATALOG</span><strong id="prov-catalog">#001</strong></div>
             <div class="prov-cell"><span class="prov-lbl">EPOCH</span><strong id="prov-epoch">Dawn of Fire &amp; Stone</strong></div>
@@ -609,6 +614,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=99"></script>
+  <script type="module" src="./js/app.js?v=100"></script>
 </body>
 </html>
