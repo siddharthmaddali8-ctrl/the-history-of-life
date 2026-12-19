@@ -3,7 +3,7 @@ import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
 import { renderEventSVG } from './illustrations.js?v=42';
 import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=37';
 import { createCosmicEffects } from './effects.js?v=29';
-import { createWebGLSky } from './webgl-sky.js?v=1';
+import { createWebGLSky } from './webgl-sky.js?v=2';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
 import { playIntro } from './intro.js?v=14';
@@ -588,8 +588,12 @@ function showEraChapterWhisper(era, eraIdx = 0) {
   wrap.classList.remove('is-showing');
   void wrap.offsetWidth;
   wrap.classList.add('is-showing');
+  document.body.classList.add('whisper-active');
   if (eraWhisperTimer) clearTimeout(eraWhisperTimer);
-  eraWhisperTimer = setTimeout(() => wrap.classList.remove('is-showing'), 2100);
+  eraWhisperTimer = setTimeout(() => {
+    wrap.classList.remove('is-showing');
+    document.body.classList.remove('whisper-active');
+  }, 2100);
 
   // Feature C: Anamorphic Era Transition Light-Leak Wipe
   const flareEl = document.getElementById('era-flare-wipe');
@@ -619,6 +623,7 @@ const ERA_BILLBOARD_WORDS = {
 };
 
 let lastBillboardWord = '';
+let billboardSwapTimer = null;
 function applyLivingEraAccent(era) {
   if (!era || !era.color) return;
   const hex = era.color.trim();
@@ -643,16 +648,18 @@ function applyLivingEraAccent(era) {
   if (biome) document.body.dataset.biome = biome;
   else delete document.body.dataset.biome;
 
-  // Cross-fade giant Z-depth billboard word behind the dioramas
+  // Cross-fade giant Z-depth billboard word behind the dioramas (cancel stale timers on rapid era crossings!)
   const bbEl = document.getElementById('era-billboard-type');
   const nextWord = ERA_BILLBOARD_WORDS[era.id] || (era.shortName || '').toUpperCase();
   if (bbEl && nextWord && nextWord !== lastBillboardWord) {
     lastBillboardWord = nextWord;
+    if (billboardSwapTimer) clearTimeout(billboardSwapTimer);
     bbEl.classList.add('is-swapping');
-    setTimeout(() => {
+    billboardSwapTimer = setTimeout(() => {
       bbEl.textContent = nextWord;
       bbEl.classList.remove('is-swapping');
-    }, 180);
+      billboardSwapTimer = null;
+    }, 140);
   }
 }
 
