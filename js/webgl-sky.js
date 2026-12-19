@@ -265,8 +265,8 @@ export function createWebGLSky(canvas) {
     lastMs = now;
     tSec += dt;
 
-    // Smooth era color interpolation
-    const lerp = Math.min(1, dt * 2.4);
+    // Snappy smooth era color interpolation so sky shifts dramatically across eras
+    const lerp = Math.min(1, dt * 4.5);
     for (let i = 0; i < 3; i++) {
       curA[i] += (target.a[i] - curA[i]) * lerp;
       curB[i] += (target.b[i] - curB[i]) * lerp;
