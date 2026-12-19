@@ -3,11 +3,11 @@
 // Wraps all 108 dioramas in a global Kurzgesagt directional depth, rim-light, grounded-shadow & ambient-mote pipeline.
 
 import { renderMonumentScene } from './scenes/monuments.js?v=20';
-import { renderLandmarkScene } from './scenes/landmarks.js?v=20';
-import { renderUniqueEarlyScene } from './scenes/unique-early.js?v=20';
+import { renderLandmarkScene } from './scenes/landmarks.js?v=21';
+import { renderUniqueEarlyScene } from './scenes/unique-early.js?v=21';
 import { renderUniqueMidScene } from './scenes/unique-mid.js?v=20';
 import { renderUniqueModernScene } from './scenes/unique-modern.js?v=20';
-import { renderPrehistoryScene } from './scenes/prehistory.js?v=20';
+import { renderPrehistoryScene } from './scenes/prehistory.js?v=21';
 import { renderAncientScene } from './scenes/ancient.js?v=20';
 import { renderMedievalScene } from './scenes/medieval.js?v=20';
 import { renderModernScene } from './scenes/modern.js?v=20';
