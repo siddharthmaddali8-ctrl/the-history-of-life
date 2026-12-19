@@ -768,3 +768,38 @@ body.intro-reveal .panorama-stage {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+
+/* Cycle 2: Staggered GTA 6 Title-Lock Choreography & Seamless Live-Sky Cross-Dissolve */
+.gta-kicker,
+.gta-headline,
+.gta-sub {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), letter-spacing 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.intro.is-gta-lock .gta-kicker {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.08s;
+}
+
+.intro.is-gta-lock .gta-headline {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.22s;
+}
+
+.intro.is-gta-lock .gta-sub {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.42s;
+}
+
+/* Dissolve intro backdrop early during parting so the live WebGL2 sky glows through the retracting shutters! */
+.intro.is-parting .intro-bg,
+.intro.is-parting .intro-warp-canvas {
+  opacity: 0 !important;
+  transition: opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
