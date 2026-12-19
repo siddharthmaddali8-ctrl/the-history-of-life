@@ -14,8 +14,8 @@ import { renderModernScene } from './scenes/modern.js?v=20';
 import { renderFutureScene } from './scenes/future.js?v=4';
 import { renderCosmicScene } from './scenes/cosmic.js?v=1';
 import { renderCustomDioramaInner } from './custom-milestone.js?v=2';
-import { seeded, signedJitter, setCurrentBirdContext } from './scenes/helpers.js?v=19';
-import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js?v=9';
+import { seeded, signedJitter, setCurrentBirdContext } from './scenes/helpers.js?v=20';
+import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js?v=10';
 import { renderDioramaEasterEgg } from './easter-eggs.js?v=6';
 
 let uidCounter = 0;
@@ -249,12 +249,13 @@ export function renderEventSVG(event, variant = 'panorama') {
       <g class="kz-plane kz-plane-mid">
         ${kzHorizonScenery(event.era || 'neolithic', uid, event.id, palette)}
       </g>
-      <!-- Grounded 3D ambient-occlusion contact shadow + luminous era bounce-light pool -->
+      <!-- Grounded 3D ambient-occlusion contact shadow + luminous Kurzgesagt era bounce-light pool -->
       <g class="kz-plane kz-plane-shadow">
-        <ellipse cx="${shCx}" cy="248" rx="${(shRx * 1.24).toFixed(1)}" ry="13" fill="url(#${uid}-ao)"/>
-        <ellipse cx="${shCx}" cy="248" rx="${(shRx * 0.72).toFixed(1)}" ry="6.5" fill="#030816" opacity="0.44"/>
-        <ellipse cx="${(shCx - 8).toFixed(1)}" cy="246" rx="${(shRx * 0.62).toFixed(1)}" ry="4.6" fill="${c1}" opacity="0.28"/>
-        <ellipse cx="${(shCx + 6).toFixed(1)}" cy="246.5" rx="${(shRx * 0.42).toFixed(1)}" ry="3.2" fill="${c2}" opacity="0.22"/>
+        <ellipse cx="${shCx}" cy="248" rx="${(shRx * 1.28).toFixed(1)}" ry="13.5" fill="url(#${uid}-ao)"/>
+        <ellipse cx="${shCx}" cy="248" rx="${(shRx * 0.74).toFixed(1)}" ry="6.5" fill="#030816" opacity="0.46"/>
+        <ellipse cx="${(shCx - 8).toFixed(1)}" cy="246" rx="${(shRx * 0.66).toFixed(1)}" ry="5.0" fill="${c1}" opacity="0.32"/>
+        <ellipse cx="${(shCx + 6).toFixed(1)}" cy="246.5" rx="${(shRx * 0.46).toFixed(1)}" ry="3.4" fill="${c2}" opacity="0.26"/>
+        <ellipse cx="${shCx}" cy="245.5" rx="${(shRx * 0.24).toFixed(1)}" ry="1.8" fill="#FFF7DC" opacity="0.22"/>
       </g>
       <!-- Plane 3: Main 3-light cel-shaded 3D hero diorama (warm rim + cool terminator + era bounce-light) -->
       <g class="kz-plane kz-plane-hero" filter="url(#${uid}-depth)">
