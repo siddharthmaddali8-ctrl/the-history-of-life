@@ -2560,46 +2560,9 @@ body[data-grade='slate'] .panorama-viewport {
   100% { opacity: 0; transform: scale(1.16); }
 }
 
-/* ---------- Pillar 4b: Contextual Magnetic Cursor Ring ---------- */
+/* Cursor halo bubble removed per user preference */
 #kz-cursor-halo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(255, 248, 231, 0.24);
-  transition: width 200ms cubic-bezier(0.22, 1, 0.36, 1), height 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, background 200ms ease, opacity 200ms ease;
-}
-
-#kz-cursor-halo.is-labeled {
-  width: 72px !important;
-  height: 72px !important;
-  margin-left: -36px !important;
-  margin-top: -36px !important;
-  background: rgba(8, 14, 34, 0.68) !important;
-  border-color: var(--era-accent) !important;
-  box-shadow: 0 0 24px var(--era-accent-soft) !important;
-  backdrop-filter: blur(6px);
-}
-
-#kz-cursor-halo.is-hidden-over-ui {
-  opacity: 0 !important;
-}
-
-.kz-cursor-label {
-  font-family: var(--font-mono);
-  font-size: 0.56rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #fffaf0;
-  opacity: 0;
-  transform: scale(0.85);
-  transition: opacity 150ms ease, transform 150ms ease;
-  pointer-events: none;
-}
-
-#kz-cursor-halo.is-labeled .kz-cursor-label {
-  opacity: 1;
-  transform: scale(1);
+  display: none !important;
 }
 
 /* ---------- Pillar 6: Quiet Editorial Opening Glide Cue ---------- */
