@@ -157,11 +157,20 @@ export function createCosmicEffects(canvas) {
   let scrollVelocity = 0;
   let lastAmbientMeteorT = 0;
 
-  // Smooth damped 3D pointer parallax state
+  // Smooth damped 3D pointer parallax & fluid interaction state
   let pointerTargetX = 0;
   let pointerTargetY = 0;
   let pointerX = 0;
   let pointerY = 0;
+  let pointerPxX = -999;
+  let pointerPxY = -999;
+  let pointerVx = 0;
+  let pointerVy = 0;
+  let vortexActive = false;
+  let vortexX = 0;
+  let vortexY = 0;
+  const shockwaves = [];
+  const fluidParticles = [];
 
   // Scene lighting & bloom parameters
   let currentEra = 'fire-dawn';
@@ -243,6 +252,20 @@ export function createCosmicEffects(canvas) {
         alpha: 0.055 + rng() * 0.075,
         phase: rng() * Math.PI * 2,
         speed: 1.32 + rng() * 0.36
+      });
+    }
+
+    // Interactive fluid sky particles (swirl around cursor & form constellation webs on click-hold vortex)
+    fluidParticles.length = 0;
+    for (let i = 0; i < 76; i++) {
+      fluidParticles.push({
+        x: rng() * Math.max(1200, width),
+        y: rng() * Math.max(600, height * 0.78),
+        vx: (rng() - 0.5) * 0.35,
+        vy: (rng() - 0.5) * 0.25,
+        r: 1.3 + rng() * 2.1,
+        alpha: 0.35 + rng() * 0.5,
+        phase: rng() * Math.PI * 2
       });
     }
   }
@@ -925,6 +948,151 @@ export function createCosmicEffects(canvas) {
     ctx.restore();
   }
 
+  // Layer 2.6: Dramatic Era Biome Spectacles (Golden Sun-Shafts, Industrial Clockwork Gears, Space Orbital Grid)
+  function drawEraBiomeSpectacle(theme, tAmb) {
+    ctx.save();
+    if (currentEra === 'bronze-age' || currentEra === 'classical' || currentEra === 'renaissance') {
+      // Sweeping diagonal volumetric golden sun-shafts cutting across the full screen
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 4; i++) {
+        const bx = width * (0.14 + i * 0.24) + Math.sin(tAmb * 0.25 + i * 1.3) * 40;
+        const g = ctx.createLinearGradient(bx, 0, bx - 160, height * 0.86);
+        g.addColorStop(0, theme.nebula1.replace(/[\d.]+\)$/, '0.16)'));
+        g.addColorStop(0.6, theme.nebula2.replace(/[\d.]+\)$/, '0.07)'));
+        g.addColorStop(1, 'rgba(255, 220, 140, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(bx - 36, 0);
+        ctx.lineTo(bx + 54, 0);
+        ctx.lineTo(bx - 120, height * 0.88);
+        ctx.lineTo(bx - 240, height * 0.88);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else if (currentEra === 'industrial') {
+      // Colossal slow-rotating silhouetted clockwork gears in the distant background
+      const drawGear = (gx, gy, r, teeth, speed) => {
+        ctx.save();
+        ctx.translate(gx, gy);
+        ctx.rotate(tAmb * speed);
+        ctx.strokeStyle = 'rgba(255, 196, 110, 0.11)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        for (let k = 0; k < teeth; k++) {
+          const a0 = (k / teeth) * Math.PI * 2;
+          const a1 = ((k + 0.45) / teeth) * Math.PI * 2;
+          ctx.lineTo(Math.cos(a0) * r, Math.sin(a0) * r);
+          ctx.lineTo(Math.cos(a1) * r, Math.sin(a1) * r);
+          ctx.lineTo(Math.cos(a1) * (r * 0.86), Math.sin(a1) * (r * 0.86));
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      };
+      drawGear(width * 0.18 - pointerX * 14, height * 0.56, 118, 16, 0.08);
+      drawGear(width * 0.82 - pointerX * 16, height * 0.50, 148, 20, -0.06);
+    } else if (currentEra === 'space-digital' || currentEra === 'hypermodern' || currentEra === 'unwritten-future' || currentEra === 'deep-future') {
+      // Luminous orbital perspective grid arcs in the lower horizon
+      ctx.strokeStyle = theme.particleColor;
+      ctx.globalAlpha = 0.09;
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        const ry = height * (0.76 + i * 0.055);
+        ctx.beginPath();
+        ctx.moveTo(0, ry + 18);
+        ctx.quadraticCurveTo(width * 0.5, ry - 22, width, ry + 18);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Layer 5.5: Interactive Fluid Particles + Click-Hold Gravity Vortex & Shockwave Bursts
+  function drawInteractiveFluidField(theme, tAmb, stepPhysics) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const captured = [];
+
+    for (let i = 0; i < fluidParticles.length; i++) {
+      const p = fluidParticles[i];
+      if (stepPhysics) {
+        // Cursor fluid swirl & gentle repulsion wake
+        const dx = p.x - pointerPxX;
+        const dy = p.y - pointerPxY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 1 && dist < 150) {
+          const force = (1 - dist / 150) * 0.35;
+          p.vx += pointerVx * force * 0.18 + (dx / dist) * force * 0.25;
+          p.vy += pointerVy * force * 0.18 + (dy / dist) * force * 0.25;
+        }
+        // Gravity vortex spiral pull on click-and-hold
+        if (vortexActive) {
+          const vx = vortexX - p.x;
+          const vy = vortexY - p.y;
+          const vDist = Math.hypot(vx, vy);
+          if (vDist > 6 && vDist < 340) {
+            const pull = (1 - vDist / 340) * 0.85;
+            p.vx += (vx / vDist) * pull - (vy / vDist) * pull * 0.62;
+            p.vy += (vy / vDist) * pull + (vx / vDist) * pull * 0.62;
+            if (vDist < 220) captured.push(p);
+          }
+        }
+        p.vx *= 0.965;
+        p.vy *= 0.965;
+        p.x = wrapMod(p.x + p.vx + Math.sin(tAmb * 0.7 + p.phase) * 0.18, Math.max(1, width));
+        p.y = wrapMod(p.y + p.vy + Math.cos(tAmb * 0.55 + p.phase) * 0.12, Math.max(1, height * 0.86));
+      }
+
+      const twinkle = 0.55 + 0.45 * Math.sin(tAmb * 2.4 + p.phase);
+      ctx.globalAlpha = p.alpha * twinkle;
+      ctx.fillStyle = theme.particleColor || '#fff7dc';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Glowing geometric constellation web inside active gravity vortex
+    if (vortexActive && captured.length > 1) {
+      ctx.strokeStyle = theme.particleColor || '#ffe066';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < Math.min(captured.length, 24); i++) {
+        for (let j = i + 1; j < Math.min(captured.length, 24); j++) {
+          const d = Math.hypot(captured[i].x - captured[j].x, captured[i].y - captured[j].y);
+          if (d < 110) {
+            ctx.globalAlpha = (1 - d / 110) * 0.42;
+            ctx.beginPath();
+            ctx.moveTo(captured[i].x, captured[i].y);
+            ctx.lineTo(captured[j].x, captured[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    // Expanding golden shockwave rings on vortex release
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      if (stepPhysics) {
+        sw.r += 9.5;
+        sw.alpha -= 0.028;
+        if (sw.alpha <= 0) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+      }
+      ctx.globalAlpha = sw.alpha;
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   // Pure deterministic frame renderer for any (ambientT, storyT) timestamp
   function renderFrame(tAmb = ambientTime, tStory = storyTime, stepPhysics = false) {
     ctx.clearRect(0, 0, width, height);
@@ -933,12 +1101,14 @@ export function createCosmicEffects(canvas) {
     const theme = ERA_THEMES[currentEra] || ERA_THEMES['fire-dawn'];
     drawNebulae(theme, tAmb, tStory);
     drawEraCelestialArc(theme, tAmb, tStory);
+    drawEraBiomeSpectacle(theme, tAmb);
     drawAuroraRibbon(theme, tAmb, tStory);
     drawCelestialBodies(tAmb, tStory);
     drawConstellationsAndSkyActors(tAmb, tStory);
     drawStars(tAmb, tStory);
     drawPaintedHorizon(theme, tAmb, tStory);
     drawAmbientParticles(theme, tAmb, tStory);
+    drawInteractiveFluidField(theme, tAmb, stepPhysics);
     updateAndDrawMeteors(stepPhysics);
     updateAndDrawSparks(stepPhysics);
     drawForegroundBokeh(theme, tAmb, tStory);
@@ -983,6 +1153,12 @@ export function createCosmicEffects(canvas) {
 
   const onPointerMove = (e) => {
     if (!enabled || paused) return;
+    if (pointerPxX > -500) {
+      pointerVx = Math.max(-28, Math.min(28, e.clientX - pointerPxX));
+      pointerVy = Math.max(-28, Math.min(28, e.clientY - pointerPxY));
+    }
+    pointerPxX = e.clientX;
+    pointerPxY = e.clientY;
     pointerTargetX = ((e.clientX / Math.max(1, window.innerWidth)) - 0.5) * 2;
     pointerTargetY = ((e.clientY / Math.max(1, window.innerHeight)) - 0.5) * 2;
   };
@@ -1035,6 +1211,27 @@ export function createCosmicEffects(canvas) {
       if (!paused) {
         for (let i = 0; i < 4; i++) {
           setTimeout(() => spawnMeteor(20, 1), i * 65);
+        }
+      }
+    },
+    setVortex(active, clientX = width * 0.5, clientY = height * 0.35) {
+      if (active) {
+        vortexActive = true;
+        vortexX = clientX;
+        vortexY = clientY;
+      } else if (vortexActive) {
+        vortexActive = false;
+        const theme = ERA_THEMES[currentEra] || ERA_THEMES['fire-dawn'];
+        shockwaves.push({ x: vortexX, y: vortexY, r: 16, alpha: 0.78, color: theme.particleColor || '#ffe066' });
+        for (const p of fluidParticles) {
+          const dx = p.x - vortexX;
+          const dy = p.y - vortexY;
+          const d = Math.hypot(dx, dy);
+          if (d > 1 && d < 260) {
+            const kick = (1 - d / 260) * 11;
+            p.vx += (dx / d) * kick;
+            p.vy += (dy / d) * kick;
+          }
         }
       }
     },
