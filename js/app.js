@@ -43,7 +43,7 @@ import { createCinematicMovieMode } from './movie-mode.js?v=1';
 import { createCustomMilestoneComposer, loadInitialCustomMilestone } from './custom-milestone.js?v=2';
 import { createBirdRunnerGame } from './bird-runner.js?v=11';
 import { createTimeCompareModal } from './time-compare.js?v=5';
-import { createHistoryGroupChat } from './history-chat.js?v=1';
+import { createHistoryGroupChat } from './history-chat.js?v=2';
 import { createFirebaseAuthSync } from './auth-sync.js?v=2';
 import { initCustomCursor } from './cursor.js?v=3';
 
@@ -287,6 +287,18 @@ function panCameraTo(targetLeft, durationMs = 740) {
   const start = vp.scrollLeft;
   const dist = end - start;
   if (Math.abs(dist) < 2) return;
+
+  // Hyperspace Jump Transition for long cross-timeline jumps (> 1800px)
+  if (Math.abs(dist) > 1800 && !prefersReduced()) {
+    cosmicFx.triggerScaleWarp?.();
+    const warpEl = document.getElementById('scale-warp-overlay');
+    if (warpEl) {
+      warpEl.classList.remove('is-warping');
+      void warpEl.offsetWidth;
+      warpEl.classList.add('is-warping');
+      setTimeout(() => warpEl.classList.remove('is-warping'), 440);
+    }
+  }
 
   const t0 = performance.now();
   const dur = Math.max(280, Math.min(1100, durationMs));
@@ -788,6 +800,40 @@ function openEventModal(eventId, pageDir = null) {
     }
   }
 
+  // Populate Interactive Diorama X-Ray / Lore Hotspots inside the hero vitrine (all 130 milestones!)
+  const hotspotsWrap = document.getElementById('modal-lore-hotspots');
+  if (hotspotsWrap) {
+    const facts = (ev.details && Array.isArray(ev.details.keyFacts)) ? ev.details.keyFacts.slice(0, 3) : [];
+    const coords = [
+      { x: 28, y: 54, tag: '01 · ARTIFACT' },
+      { x: 50, y: 26, tag: '02 · BREAKTHROUGH' },
+      { x: 72, y: 54, tag: '03 · LEGACY' }
+    ];
+    hotspotsWrap.innerHTML = facts.map((fact, i) => {
+      const c = coords[i] || coords[0];
+      const safe = String(fact).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return `
+        <button type="button" class="lore-pin" style="left:${c.x}%;top:${c.y}%" aria-label="${c.tag}">
+          <span class="lore-pin-dot">${i + 1}</span>
+          <span class="lore-tooltip">
+            <span class="lore-tip-tag">${c.tag}</span>
+            <span class="lore-tip-body">${safe}</span>
+          </span>
+        </button>`;
+    }).join('');
+    hotspotsWrap.querySelectorAll('.lore-pin').forEach((pin) => {
+      pin.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const wasOpen = pin.classList.contains('is-pinned');
+        hotspotsWrap.querySelectorAll('.lore-pin.is-pinned').forEach((p) => p.classList.remove('is-pinned'));
+        if (!wasOpen) {
+          pin.classList.add('is-pinned');
+          kzAudio.playHover?.();
+        }
+      });
+    });
+  }
+
   // Populate modal content
   els.modalIllustration.innerHTML = renderEventSVG(ev, 'hero');
   birdAI.refreshModal(els.modalIllustration);
@@ -1095,8 +1141,8 @@ function bindHorizontalInteractions() {
       return;
     }
     vp.scrollLeft += wheelVel * dt;
-    // Smooth exponential damping independent of 60Hz / 120Hz / 144Hz refresh rate
-    wheelVel *= Math.exp(-7.2 * dt);
+    // Weighted Lenis-style smooth exponential damping (museum-hallway glide feel!)
+    wheelVel *= Math.exp(-5.4 * dt);
     inertiaRaf = requestAnimationFrame(runInertia);
   }
 
@@ -1111,7 +1157,7 @@ function bindHorizontalInteractions() {
         return;
       }
       // Smooth interruptible momentum impulse (px/s)
-      wheelVel = Math.max(-4200, Math.min(4200, wheelVel + dominantDelta * 11.5));
+      wheelVel = Math.max(-4600, Math.min(4600, wheelVel + dominantDelta * 10.2));
       if (!inertiaRaf) {
         lastInertiaMs = 0;
         inertiaRaf = requestAnimationFrame(runInertia);
@@ -1736,6 +1782,12 @@ function bindNewKurzgesagtFeatures() {
         void scaleWarpOverlay.offsetWidth;
         scaleWarpOverlay.classList.add('is-warping');
         setTimeout(() => scaleWarpOverlay.classList.remove('is-warping'), 460);
+      }
+      if (els.viewport) {
+        els.viewport.classList.remove('is-scale-morphing');
+        void els.viewport.offsetWidth;
+        els.viewport.classList.add('is-scale-morphing');
+        setTimeout(() => els.viewport.classList.remove('is-scale-morphing'), 420);
       }
       cosmicFx.triggerScaleWarp?.();
       if (els.totalCount) els.totalCount.textContent = String(getActiveEvents().length);
@@ -2518,6 +2570,14 @@ function init() {
       }, 120);
     }
     return;
+  }
+
+  // Drone Pullback camera choreography when opening 10-Era Wall Poster
+  if (els.posterModal && typeof MutationObserver !== 'undefined') {
+    const posterObs = new MutationObserver(() => {
+      document.body.classList.toggle('poster-pullback', !els.posterModal.hidden);
+    });
+    posterObs.observe(els.posterModal, { attributes: true, attributeFilter: ['hidden'] });
   }
 
   const openingCue = document.getElementById('opening-glide-cue');
