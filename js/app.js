@@ -1,12 +1,12 @@
 import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
-import { renderEventSVG } from './illustrations.js?v=41';
+import { renderEventSVG } from './illustrations.js?v=42';
 import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=37';
 import { createCosmicEffects } from './effects.js?v=29';
 import { createWebGLSky } from './webgl-sky.js?v=1';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
-import { playIntro } from './intro.js?v=12';
+import { playIntro } from './intro.js?v=13';
 import { createKurzgesagtAudio } from './audio.js?v=4';
 import {
   applyEraSky,
@@ -982,12 +982,17 @@ function openEventModal(eventId, pageDir = null) {
 
 function closeEventModal() {
   narrator.stop();
-  if (!els.modal.hidden) kzAudio.playModalClose();
-  els.modal.hidden = true;
+  if (els.modal.hidden || els.modal.classList.contains('is-closing')) return;
+  kzAudio.playModalClose();
   document.body.classList.remove('modal-focus-pull');
-  document.body.style.overflow = '';
-  state.currentEventId = null;
-  birdAI.refreshModal(null);
+  els.modal.classList.add('is-closing');
+  setTimeout(() => {
+    els.modal.classList.remove('is-closing');
+    els.modal.hidden = true;
+    document.body.style.overflow = '';
+    state.currentEventId = null;
+    birdAI.refreshModal(null);
+  }, 190);
 }
 
 function resetFilters() {
@@ -1530,6 +1535,55 @@ function bindNewKurzgesagtFeatures() {
     if (bestId) setSpotlightByEventId(bestId);
   }
 
+  // Interactive 3-Plane Kurzgesagt Shadow-Box Parallax (updates ONLY the 1 hovered diorama or modal hero!)
+  const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const noReduced = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (finePointer && noReduced) {
+    let activeTiltNode = null;
+    const clearTiltNode = () => {
+      if (!activeTiltNode) return;
+      activeTiltNode.classList.remove('is-tilting');
+      activeTiltNode.style.setProperty('--dx', '0');
+      activeTiltNode.style.setProperty('--dy', '0');
+      activeTiltNode = null;
+    };
+    els.timelineRoot?.addEventListener('pointermove', (e) => {
+      const node = e.target.closest('.pano-node');
+      if (!node) {
+        clearTiltNode();
+        return;
+      }
+      if (activeTiltNode && activeTiltNode !== node) clearTiltNode();
+      activeTiltNode = node;
+      const r = node.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      const dx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+      const dy = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+      node.classList.add('is-tilting');
+      node.style.setProperty('--dx', dx.toFixed(3));
+      node.style.setProperty('--dy', dy.toFixed(3));
+    }, { passive: true });
+    els.timelineRoot?.addEventListener('pointerleave', clearTiltNode, { passive: true });
+
+    const modalIll = document.getElementById('modal-illustration');
+    if (modalIll) {
+      modalIll.addEventListener('pointermove', (e) => {
+        const r = modalIll.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return;
+        const dx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+        const dy = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+        modalIll.classList.add('is-tilting');
+        modalIll.style.setProperty('--dx', dx.toFixed(3));
+        modalIll.style.setProperty('--dy', dy.toFixed(3));
+      }, { passive: true });
+      modalIll.addEventListener('pointerleave', () => {
+        modalIll.classList.remove('is-tilting');
+        modalIll.style.setProperty('--dx', '0');
+        modalIll.style.setProperty('--dy', '0');
+      }, { passive: true });
+    }
+  }
+
   // Hovering any diorama immediately spotlights its title in the open sky
   els.timelineRoot?.addEventListener('pointerover', (e) => {
     const node = e.target.closest('.pano-node');
@@ -1546,9 +1600,13 @@ function bindNewKurzgesagtFeatures() {
     kzAudio.playModalOpen?.();
   };
   const closeCivDrawer = () => {
-    if (!civDrawerModal || civDrawerModal.hidden) return;
-    civDrawerModal.hidden = true;
+    if (!civDrawerModal || civDrawerModal.hidden || civDrawerModal.classList.contains('is-closing')) return;
     kzAudio.playModalClose?.();
+    civDrawerModal.classList.add('is-closing');
+    setTimeout(() => {
+      civDrawerModal.classList.remove('is-closing');
+      civDrawerModal.hidden = true;
+    }, 190);
   };
   document.getElementById('civ-drawer-open-btn')?.addEventListener('click', openCivDrawer);
   document.getElementById('ruler-civ-btn')?.addEventListener('click', openCivDrawer);
