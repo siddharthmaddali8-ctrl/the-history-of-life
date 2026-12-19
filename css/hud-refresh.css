@@ -4767,3 +4767,51 @@ body.modal-focus-pull .panorama-viewport {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   28. AWWWARDS GEOMETRIC BRAND MARK (CHRONOS ASTROLABE EMBLEM)
+   ========================================================================== */
+.awwwards-brand-mark {
+  display: block;
+  width: 34px !important;
+  height: 34px !important;
+  flex-shrink: 0;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--era-accent, #4dc7eb) 36%, transparent));
+  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1), filter 300ms ease;
+}
+
+.awwwards-brand-mark .logo-outer-ring,
+.awwwards-brand-mark .logo-orbit-group,
+.awwwards-brand-mark .logo-star-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.edge-brand-strip:hover .awwwards-brand-mark {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--era-accent, #4dc7eb) 62%, transparent));
+}
+
+.edge-brand-strip:hover .awwwards-brand-mark .logo-outer-ring {
+  transform: rotate(60deg);
+}
+
+.edge-brand-strip:hover .awwwards-brand-mark .logo-orbit-group {
+  transform: rotate(-18deg);
+}
+
+.edge-brand-strip:hover .awwwards-brand-mark .logo-star-core {
+  transform: scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge-brand-strip:hover .awwwards-brand-mark,
+  .edge-brand-strip:hover .awwwards-brand-mark .logo-outer-ring,
+  .edge-brand-strip:hover .awwwards-brand-mark .logo-orbit-group,
+  .edge-brand-strip:hover .awwwards-brand-mark .logo-star-core {
+    transform: none !important;
+    transition: none !important;
+  }
+}
