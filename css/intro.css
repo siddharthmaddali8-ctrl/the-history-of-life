@@ -581,3 +581,151 @@ body.intro-reveal .panorama-stage {
   opacity: 0;
   transition: transform 0.72s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.55s ease;
 }
+
+
+/* ==========================================================================
+   GTA 6 x IMAX Cinema Aperture & Anamorphic Title-Lock Reveal
+   (Replaces cartoon clouds & swooping bird with luxury widescreen reveal)
+   ========================================================================== */
+.intro-gta-aperture {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.gta-shutter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 11vh;
+  background: #040712;
+  z-index: 9;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gta-shutter-top {
+  top: 0;
+  transform: translateY(-105%);
+  border-bottom: 1px solid rgba(255, 248, 231, 0.08);
+}
+
+.gta-shutter-bot {
+  bottom: 0;
+  transform: translateY(105%);
+  border-top: 1px solid rgba(255, 248, 231, 0.08);
+}
+
+.intro.is-dive .gta-shutter-top,
+.intro.is-dive .gta-shutter-bot {
+  transform: translateY(0);
+}
+
+.intro.is-parting .gta-shutter-top {
+  transform: translateY(-110%);
+}
+
+.intro.is-parting .gta-shutter-bot {
+  transform: translateY(110%);
+}
+
+/* Blazing Vice-City / Cosmic Anamorphic Horizon Lens Flare */
+.gta-anamorphic-flare {
+  position: absolute;
+  left: -15%;
+  right: -15%;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%) scaleX(0.12);
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 94, 126, 0.75) 22%,
+    rgba(255, 214, 102, 0.98) 50%,
+    rgba(77, 199, 235, 0.8) 78%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 28px 8px rgba(255, 143, 74, 0.52),
+    0 0 90px 24px rgba(255, 94, 126, 0.34);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.intro.is-gta-lock .gta-anamorphic-flare {
+  opacity: 1;
+  transform: translateY(-50%) scaleX(1.05);
+}
+
+.intro.is-parting .gta-anamorphic-flare {
+  opacity: 0;
+  transform: translateY(-50%) scaleX(1.6);
+  transition-duration: 0.55s;
+}
+
+/* Monumental GTA 6-Style Sunset-to-Gold Cinema Title Lockup */
+.gta-title-lock {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  opacity: 0;
+  transform: scale(0.92);
+  filter: blur(8px);
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), filter 0.48s ease;
+}
+
+.intro.is-gta-lock .gta-title-lock {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+
+.intro.is-parting .gta-title-lock {
+  opacity: 0;
+  transform: scale(1.22);
+  filter: blur(10px);
+  transition-duration: 0.58s;
+}
+
+.gta-kicker {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: clamp(0.64rem, 1.3vmin, 0.78rem);
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: #FFE066;
+  text-shadow: 0 2px 18px rgba(255, 143, 74, 0.65);
+}
+
+.gta-headline {
+  font-family: var(--font-editorial, 'Fraunces', Georgia, serif);
+  font-size: clamp(2.4rem, 7.6vw, 6.2rem);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFE08A 46%, #FF6B8B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 12px 42px rgba(255, 94, 126, 0.45));
+}
+
+.gta-headline em {
+  font-style: italic;
+  font-weight: 600;
+}
+
+.gta-sub {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(0.72rem, 1.5vmin, 0.92rem);
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  color: rgba(255, 248, 231, 0.84);
+}
