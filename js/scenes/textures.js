@@ -180,6 +180,9 @@ export function kzHorizonScenery(eraId, uid, seed, [c1, c2, c3]) {
       <path d="M20 226 C42 204 54 186 69 185 C84 186 98 206 114 205 C136 203 154 176 173 175 C192 176 212 204 231 203 C252 201 264 184 279 184 C294 185 308 206 320 226 Z" fill="#2A1238" opacity="0.78"/>
       <path d="M56 238 Q138 216 196 226 T304 236" stroke="#FF6B2B" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.55"/>
       <path d="M74 238 Q144 220 194 228" stroke="#FFE066" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.7"/>
+      <!-- Soft distant volcanic smoke plumes -->
+      <circle class="kz-float-up" cx="173" cy="166" r="6" fill="#FF8F4A" opacity="0.22"/>
+      <circle class="kz-float-up" style="animation-delay:1.1s" cx="178" cy="154" r="8" fill="#FFE066" opacity="0.16"/>
     `;
   } else if (eraId === 'neolithic' || eraId === 'medieval') {
     // Lush Kurzgesagt valley with shimmering distant turquoise river, tiny green islands, distant huts & sunlit terraced hills!
@@ -313,16 +316,19 @@ export function kzForegroundFlora(eraId, seed, [c1, c2, c3]) {
     // Deep violet/crimson foreground rocks + glowing amber/coral desert/savanna plants with sunlit rims
     return `
       <g pointer-events="none">
-        <!-- Left foreground layered rock & warm fern cluster -->
+        <!-- Left foreground layered rock & warm swaying fern cluster -->
         <g transform="${L}">
           <circle cx="0" cy="6" r="19" fill="#2A1238"/>
           <circle cx="18" cy="10" r="15" fill="#3F1A4B"/>
           <path d="M-10 -4 Q2 -12 14 -2" stroke="#FFF7DC" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.32"/>
-          <path d="M-12 2 Q-20 -16 -4 -22 Q-1 -6 2 4 Z" fill="#FF6B2B"/>
-          <path d="M-10 -4 Q-12 -14 -4 -20" stroke="#FFF7DC" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.55"/>
-          <path d="M4 4 Q10 -15 24 -18 Q17 -2 10 8 Z" fill="#FFB800" opacity="0.92"/>
-          <circle cx="-6" cy="-17" r="3.4" fill="#FFE066"/>
-          <circle cx="-6.8" cy="-17.8" r="1.2" fill="#FFFFFF" opacity="0.9"/>
+          <g class="kz-sway">
+            <path d="M-12 2 Q-20 -16 -4 -22 Q-1 -6 2 4 Z" fill="#FF6B2B"/>
+            <path d="M-10 -4 Q-12 -14 -4 -20" stroke="#FFF7DC" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.55"/>
+            <path d="M4 4 Q10 -15 24 -18 Q17 -2 10 8 Z" fill="#FFB800" opacity="0.92"/>
+            <circle cx="-6" cy="-17" r="6.5" fill="#FFE066" opacity="0.22"/>
+            <circle cx="-6" cy="-17" r="3.4" fill="#FFE066"/>
+            <circle cx="-6.8" cy="-17.8" r="1.2" fill="#FFFFFF" opacity="0.9"/>
+          </g>
         </g>
         <!-- Right foreground dark-purple mossy boulder & glowing bud -->
         <g transform="${R}">
@@ -347,11 +353,14 @@ export function kzForegroundFlora(eraId, seed, [c1, c2, c3]) {
           <circle cx="16" cy="11" r="15" fill="#105252"/>
           <circle cx="6" cy="2" r="12" fill="#187564"/>
           <path d="M-10 -4 Q-4 -12 4 -4" stroke="#7CFF6B" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.5"/>
-          <!-- Glowing bell-flower / exotic sprout -->
-          <path d="M10 4 Q16 -10 22 -18" stroke="#7B2CBF" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-          <path d="M15 -16 C18 -24 27 -24 29 -15 C25 -12 18 -12 15 -16 Z" fill="#9B5CFF"/>
-          <circle cx="20" cy="-11" r="2.2" fill="#00F5D4"/>
-          <circle cx="25" cy="-10" r="2" fill="#7CFF6B"/>
+          <!-- Glowing swaying bell-flower / exotic sprout -->
+          <g class="kz-sway">
+            <path d="M10 4 Q16 -10 22 -18" stroke="#7B2CBF" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <circle cx="22" cy="-16" r="11" fill="#9B5CFF" opacity="0.22"/>
+            <path d="M15 -16 C18 -24 27 -24 29 -15 C25 -12 18 -12 15 -16 Z" fill="#9B5CFF"/>
+            <circle cx="20" cy="-11" r="2.2" fill="#00F5D4"/>
+            <circle cx="25" cy="-10" r="2" fill="#7CFF6B"/>
+          </g>
         </g>
         <!-- Right foreground layered emerald leaves + cute Kurzgesagt spotted mushroom -->
         <g transform="${R}">
@@ -418,6 +427,7 @@ export function kzForegroundFlora(eraId, seed, [c1, c2, c3]) {
       <g transform="${L}">
         <circle cx="-4" cy="8" r="19" fill="#0D1938"/>
         <circle cx="16" cy="11" r="15" fill="#182C5C"/>
+        <circle cx="6" cy="-10" r="16" fill="#00F5D4" opacity="0.16"/>
         <path d="M-2 6 C-1 -5 2 -19 6 -20 C10 -19 13 -5 14 6 Z" fill="#00F5D4" opacity="0.92"/>
         <path d="M6 -20 C10 -19 13 -5 14 6 L6 6 Z" fill="#00A896" opacity="0.72"/>
         <line x1="3.5" y1="-15" x2="2" y2="2" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
