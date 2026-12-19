@@ -782,11 +782,17 @@ function openEventModal(eventId, pageDir = null) {
   const era = getEraForEvent(ev);
   state.currentEventId = ev.id;
 
-  // Mark as explored
+  // Mark as explored + subtle discovery pulse on top hairline
   if (!state.explored.has(ev.id)) {
     state.explored.add(ev.id);
     saveExplored();
     updateProgressUI();
+    const hairline = document.querySelector('.edge-progress-hairline');
+    if (hairline) {
+      hairline.classList.remove('is-celebrating');
+      void hairline.offsetWidth;
+      hairline.classList.add('is-celebrating');
+    }
     const node = els.timelineRoot.querySelector(`[data-event-id="${ev.id}"]`);
     if (node && !node.classList.contains('explored')) {
       node.classList.add('explored');
@@ -1287,6 +1293,14 @@ function bindEvents() {
       els.viewport.scrollBy({ left: 380, behavior: 'smooth' });
     } else if (e.key === 'ArrowLeft') {
       els.viewport.scrollBy({ left: -380, behavior: 'smooth' });
+    } else if (/^[1-90]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      // Phase 7: Number keys 1-9, 0 jump smoothly to Historical Eras I–X!
+      const activeEras = getActiveEras();
+      const idx = e.key === '0' ? 9 : Number(e.key) - 1;
+      if (activeEras[idx]) {
+        kzAudio.playClick();
+        jumpToEra(activeEras[idx].id);
+      }
     }
   });
 
