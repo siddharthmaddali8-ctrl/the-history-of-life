@@ -1,0 +1,199 @@
+{
+  "$schema_version": "1.0",
+  "metadata": {
+    "date": "2026-12-19",
+    "timestamp": "2026-12-19T09:06:33+05:30",
+    "keywords": [
+      "chrono-bird",
+      "cosmic-atlas",
+      "edge-theater",
+      "time-compare",
+      "diorama-overhaul"
+    ],
+    "project_name": "The History of Life",
+    "workspace_root": "c:/Users/siddh/Downloads/the history of life",
+    "git_branch": "main",
+    "git_commit": "052049c"
+  },
+  "critical_values": {
+    "ports": [],
+    "urls": [
+      "https://the-history-of-life.vercel.app",
+      "git@github.com:siddharthmaddali8-ctrl/the-history-of-life.git"
+    ],
+    "versions": {
+      "index_app_js": "v81",
+      "index_hud_refresh_css": "v21",
+      "index_styles_css": "v45",
+      "index_intro_css": "v11",
+      "illustrations_js": "v41",
+      "timeline_js": "v37",
+      "effects_js": "v26",
+      "intro_js": "v8",
+      "audio_js": "v3",
+      "features_js": "v4",
+      "extras_js": "v3",
+      "delight_js": "v3",
+      "bird_runner_js": "v11",
+      "chrono_aaa_systems_js": "v1",
+      "cosmic_atlas_data_js": "v1",
+      "cosmic_scene_js": "v1",
+      "time_compare_js": "v1",
+      "time_compare_data_js": "v1",
+      "scenes_js": "v20",
+      "future_js": "v4",
+      "helpers_js": "v19",
+      "textures_js": "v8",
+      "birds_js": "v22"
+    },
+    "targets_and_quotas": {
+      "total_milestones": 130,
+      "human_history_milestones": 110,
+      "cosmic_life_milestones": 12,
+      "deep_future_milestones": 8,
+      "chrono_bird_chapters": 12,
+      "chrono_bird_bosses": 10,
+      "chrono_bird_relic_boons": 6,
+      "chrono_bird_sanctuary_upgrades": 4,
+      "svg_virtualization_root_margin_px": 420
+    },
+    "environment_flags": {
+      "shell": "Windows PowerShell 5.1",
+      "node_installed": false,
+      "headless_browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+    }
+  },
+  "entities_and_definitions": {
+    "functions_created": [
+      {
+        "name": "pickThreeBoons",
+        "file": "js/chrono-aaa-systems.js",
+        "description": "Selects 3 Hades-style Historical Relic Boons for Chrono-Bird build crafting"
+      },
+      {
+        "name": "getBossPhase2Mode",
+        "file": "js/chrono-aaa-systems.js",
+        "description": "Maps each boss to its 50%-HP Phase 2 Arena Transformation hazard mode"
+      },
+      {
+        "name": "drawPhase2ArenaOverlay",
+        "file": "js/chrono-aaa-systems.js",
+        "description": "Renders quicksand, storm blackout, gravity rift, laser sweep and magma vent canvas overlays"
+      },
+      {
+        "name": "computePantheonRank",
+        "file": "js/chrono-aaa-systems.js",
+        "description": "Computes S+ Golden Feather / S / A / B rank medal for Pantheon of Time 10-boss rush"
+      },
+      {
+        "name": "drawGhostPip",
+        "file": "js/chrono-aaa-systems.js",
+        "description": "Renders translucent Golden PB Ghost Pip during Pantheon Boss Rush runs"
+      },
+      {
+        "name": "renderCosmicScene",
+        "file": "js/scenes/cosmic.js",
+        "description": "Renders 15 bespoke Kurzgesagt SVG dioramas for Cosmic & Life and Deep Future milestones"
+      },
+      {
+        "name": "createTimeCompareModal",
+        "file": "js/time-compare.js",
+        "description": "Interactive Compare Any Two Moments Studio with dual SVGs, multiplier bars, daily life and PNG export"
+      },
+      {
+        "name": "observePanoramaVisibility",
+        "file": "js/app.js",
+        "description": "IntersectionObserver Viewport SVG Virtualization toggling .is-offscreen on distant panorama nodes"
+      },
+      {
+        "name": "initCosmicRealityStrip",
+        "file": "js/app.js",
+        "description": "Live physics counter strip ticking Earth orbit, Voyager 1 drift, Milky Way motion and human births"
+      },
+      {
+        "name": "showEraChapterWhisper",
+        "file": "js/app.js",
+        "description": "Triggers borderless IMAX-style Roman-numeral chapter title watermark on era crossings"
+      },
+      {
+        "name": "drawPaintedHorizon",
+        "file": "js/effects.js",
+        "description": "Paints continuous slow-parallax era-adaptive horizon silhouettes directly on cosmic-fx-canvas"
+      }
+    ],
+    "classes": [],
+    "storage_keys": {
+      "CHRONO_SAVE": "history_of_life_chrono_save_v1",
+      "CHRONO_BEST": "history_of_life_runner_best_v2",
+      "SOUND_ENABLED": "history_of_life_sound_enabled_v1",
+      "QUIZ_STATE": "history_of_life_quiz_v1"
+    },
+    "databases": [],
+    "routes_or_endpoints": [
+      "/index.html",
+      "/birds.html"
+    ]
+  },
+  "files_audit": {
+    "created": [
+      "js/chrono-aaa-systems.js",
+      "js/cosmic-atlas-data.js",
+      "js/scenes/cosmic.js",
+      "js/time-compare-data.js",
+      "js/time-compare.js"
+    ],
+    "modified": [
+      "index.html",
+      "css/styles.css",
+      "css/hud-refresh.css",
+      "js/app.js",
+      "js/illustrations.js",
+      "js/timeline.js",
+      "js/effects.js",
+      "js/audio.js",
+      "js/delight.js",
+      "js/features.js",
+      "js/extras.js",
+      "js/intro.js",
+      "js/bird-runner.js",
+      "js/data/events.js",
+      "js/scenes/helpers.js",
+      "js/scenes/textures.js",
+      "js/scenes/prehistory.js",
+      "js/scenes/ancient.js",
+      "js/scenes/medieval.js",
+      "js/scenes/modern.js",
+      "js/scenes/future.js",
+      "js/scenes/monuments.js",
+      "js/scenes/landmarks.js",
+      "js/scenes/unique-early.js",
+      "js/scenes/unique-mid.js",
+      "js/scenes/unique-modern.js"
+    ],
+    "deleted": []
+  },
+  "state_and_tasks": {
+    "active_task": "Session cleanly handed off at main @ 052049c with all changes verified and pushed",
+    "completed_tasks": [
+      "Rebuilt all 129 focal diorama models across all 10 scene modules with 3-tone Kurzgesagt detail, 3D specular bevels, micro-grain and god-rays",
+      "Added 4 AAA Chrono-Bird systems: Historical Relic Boons, Chrono-Pod Sanctuary Hub, Phase 2 Arena Transformations and Pantheon of Time Boss Rush with PB Ghost",
+      "Built 3-Scale Cosmic Atlas (12 Cosmic & Life + 110 Human + 8 Deep Future = 130 milestones) with 15 new Kurzgesagt dioramas",
+      "Built Time Compare Studio (dual SVGs, multiplier bars, culture shock, daily life, stepping stones and 1200x630 PNG export)",
+      "Upgraded audio.js with auto-crossfading Era Worldscape foley and delight.js with Peter Griffin comedic narration",
+      "Overhauled UI into 100dvh Edge HUD / Theater Canvas with Spotlight Caption, Hairline Time-Ruler, Scrub Preview, Zen Chrome, SVG Virtualization, Living Era-Weather, Painted Horizon, IMAX Chapter Whispers and 2-Column Magazine Modal"
+    ],
+    "pending_tasks": [
+      "Add user's own voice to Explain/Listen mode (AI voice clone via Vercel /api/narrate.js and/or in-browser MediaRecorder Voice Studio)",
+      "Build Live AI History Group Chat & Debate Arena powered by Gemini API (Einstein, Cleopatra, Da Vinci, Ada Lovelace)",
+      "Optional aesthetic polish: living --era-active UI accent cohesion and 3 curated museum color-grades"
+    ],
+    "blocking_issues": []
+  },
+  "immutable_rules": [
+    "Always commit one file per commit (file-by-file atomic commits) and push to origin main after every file change",
+    "Preserve zero-build vanilla HTML/CSS/JS/SVG architecture and keep ?v=N cache-busting query strings synced",
+    "Never put will-change: transform on #timeline-root or animate CSS variables across all 110 SVGs per scroll frame",
+    "Keep #event-modal centered (not a right-side slide-over drawer), keep all dioramas at 100% vibrancy (no neighbor dimming), keep dioramas non-overlapping, and keep Sign In directly visible on the top-right Edge HUD dock",
+    "Use ThreadingTCPServer (not single-threaded TCPServer) in local Python verification harnesses"
+  ]
+}
