@@ -369,11 +369,16 @@ export function playIntro({ onReveal, onDone } = {}) {
         <div class="intro-spectrum" aria-hidden="true">${spectrumHTML}</div>
       </div>
     </div>
-    <!-- Atmospheric cloud-dive filler layer: rushes in from space, then parts wide open over the live timeline -->
-    <div class="intro-clouds-layer" aria-hidden="true">
-      <div class="intro-cloud-bank intro-cloud-left">${cloudBankSVG('left')}</div>
-      <div class="intro-cloud-bank intro-cloud-right">${cloudBankSVG('right')}</div>
-      <div class="intro-swoop-actor">${swoopBirdSVG()}</div>
+    <!-- GTA 6 x IMAX Cinema Aperture & Anamorphic Title-Lock Reveal (Zero cartoon clouds/birds!) -->
+    <div class="intro-gta-aperture" aria-hidden="true">
+      <div class="gta-shutter gta-shutter-top"></div>
+      <div class="gta-shutter gta-shutter-bot"></div>
+      <div class="gta-anamorphic-flare"></div>
+      <div class="gta-title-lock">
+        <span class="gta-kicker">CHAPTER I &middot; 1,500,000 BCE</span>
+        <strong class="gta-headline">THE HISTORY OF <em>LIFE</em></strong>
+        <span class="gta-sub">DAWN OF FIRE &amp; STONE</span>
+      </div>
     </div>
     <button class="intro-skip" type="button" aria-label="Enter the Panorama"><span>ENTER</span></button>
   `;
@@ -424,7 +429,7 @@ export function playIntro({ onReveal, onDone } = {}) {
     }
     webglGlobe.setTilt(curX, curY);
     if (deepCounterEl) {
-      const p = Math.min(1, (performance.now() - introStartMs) / 2900);
+      const p = Math.min(1, (performance.now() - introStartMs) / 5100);
       const stepIdx = Math.min(DEEP_MILESTONES.length - 1, Math.floor(p * DEEP_MILESTONES.length));
       deepCounterEl.textContent = DEEP_MILESTONES[stepIdx];
     }
@@ -462,14 +467,14 @@ export function playIntro({ onReveal, onDone } = {}) {
     root.classList.add('is-out', 'is-dive');
     if (fast) root.classList.add('is-fast');
 
-    // Continuous 3-beat atmospheric fly-through with ZERO pause:
-    const cloudInMs = fast ? 150 : 440;
-    const partMs = fast ? 460 : 1040;
-    const endMs = fast ? 1150 : 2280;
+    // GTA 6 x IMAX 3-beat orbital plunge -> anamorphic title lock -> aperture reveal:
+    const titleLockMs = fast ? 140 : 420;
+    const partMs = fast ? 620 : 1480;
+    const endMs = fast ? 1280 : 2380;
 
     timers.push(setTimeout(() => {
-      root.classList.add('is-clouds-in');
-    }, cloudInMs));
+      root.classList.add('is-gta-lock');
+    }, titleLockMs));
 
     timers.push(setTimeout(() => {
       root.classList.add('is-parting');
@@ -480,9 +485,9 @@ export function playIntro({ onReveal, onDone } = {}) {
     timers.push(setTimeout(finish, endMs));
   }
 
-  at(1.15, () => root.classList.add('is-text'));
-  at(3.15, () => root.classList.add('is-out'));
-  at(3.40, () => dive(false));
+  at(0.95, () => root.classList.add('is-text'));
+  at(5.45, () => root.classList.add('is-out'));
+  at(5.80, () => dive(false));
 
   const skip = () => dive(true);
   root.addEventListener('click', skip);
