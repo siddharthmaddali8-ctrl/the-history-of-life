@@ -4211,3 +4211,262 @@ body.poster-pullback .panorama-stage.theater-stage {
     animation: none !important;
   }
 }
+
+
+/* ==========================================================================
+   26. AWWWARDS SITE OF THE MONTH — ARCHITECTURAL HUD, KINETIC TYPOGRAPHY,
+       EDITORIAL CHAPTER CURTAIN, MUSEUM UPLIGHT & EXHIBITION FOLIO POLISH
+   ========================================================================== */
+
+/* 1. Architectural Museum Edge HUD Chrome (Crisp hairline glass, zero boxy clutter, visible Sign In!) */
+.edge-hud {
+  padding: 16px 26px !important;
+}
+
+.edge-masthead {
+  gap: 16px !important;
+}
+
+.edge-era-trigger {
+  background: rgba(6, 11, 28, 0.68) !important;
+  border: 1px solid rgba(255, 248, 231, 0.12) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 252, 242, 0.08), 0 10px 28px rgba(2, 5, 16, 0.42) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  transition: border-color 220ms var(--ease-expo), background 220ms var(--ease-expo), transform 220ms var(--ease-spring) !important;
+}
+
+.edge-era-trigger:hover {
+  border-color: color-mix(in srgb, var(--era-accent) 55%, rgba(255, 248, 231, 0.22)) !important;
+  background: rgba(9, 16, 40, 0.82) !important;
+}
+
+.edge-dock.hud-actions {
+  gap: 7px !important;
+  padding: 5px 7px !important;
+  border-radius: 999px !important;
+  background: rgba(6, 11, 28, 0.68) !important;
+  border: 1px solid rgba(255, 248, 231, 0.11) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 252, 242, 0.08), 0 12px 32px rgba(2, 5, 16, 0.46) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+}
+
+.edge-dock .edge-icon-btn {
+  width: 34px !important;
+  height: 34px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  transition: transform 200ms var(--ease-spring), background 180ms ease, border-color 180ms ease, color 180ms ease !important;
+}
+
+.edge-dock .edge-icon-btn:hover {
+  background: rgba(255, 248, 231, 0.09) !important;
+  border-color: rgba(255, 248, 231, 0.16) !important;
+}
+
+.edge-dock .edge-auth-btn {
+  height: 34px !important;
+  padding: 0 14px !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--era-accent) 26%, rgba(18, 28, 64, 0.9)), rgba(12, 20, 48, 0.92)) !important;
+  border: 1px solid color-mix(in srgb, var(--era-accent) 48%, rgba(255, 248, 231, 0.22)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 252, 242, 0.18), 0 4px 16px rgba(2, 5, 16, 0.45) !important;
+  transition: transform 200ms var(--ease-spring), box-shadow 220ms var(--ease-expo), border-color 220ms ease !important;
+}
+
+.edge-dock .edge-auth-btn:hover {
+  border-color: color-mix(in srgb, var(--era-accent) 82%, #fffaf0) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 252, 242, 0.25), 0 6px 22px color-mix(in srgb, var(--era-accent) 32%, transparent) !important;
+}
+
+/* Clean Architectural Bottom Ruler (zero truncation, generous optical spacing) */
+.ruler-bar {
+  background: rgba(6, 11, 28, 0.76) !important;
+  border-top: 1px solid rgba(255, 248, 231, 0.1) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  padding: 0 22px !important;
+}
+
+.ruler-left strong#minimap-era-name {
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  color: #fff8eb !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+/* 2. Sacred Spotlight Typography + Masked Split-Reveal & Velvet Halo */
+.stage-spotlight-caption {
+  padding: 14px 28px 18px !important;
+  background: radial-gradient(ellipse 68% 78% at 50% 42%, rgba(5, 10, 26, 0.62) 0%, rgba(5, 10, 26, 0) 76%) !important;
+}
+
+.stage-spotlight-caption #spotlight-title {
+  font-family: var(--font-editorial, 'Fraunces', Georgia, serif) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.025em !important;
+  text-shadow: 0 8px 32px rgba(2, 5, 18, 0.85) !important;
+}
+
+.stage-spotlight-caption #spotlight-title.is-revealing {
+  animation: kzEditorialMaskReveal 460ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+@keyframes kzEditorialMaskReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+    clip-path: inset(0 0 100% 0);
+    letter-spacing: 0.015em;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0% 0);
+    letter-spacing: -0.025em;
+  }
+}
+
+/* Scroll-Velocity Kinetic Skew on Giant Z-Depth Billboard Typography */
+#era-billboard-type {
+  transform: translate(-50%, -50%) skewX(var(--bb-skew, 0deg)) !important;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms ease !important;
+}
+
+/* 3. Museum Gallery Uplight Pool on Active / Hovered Diorama (Zero Neighbor Dimming!) */
+.theater-stage .pano-node.is-spotlight::before,
+.theater-stage .pano-node:hover::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 42px;
+  width: 260px;
+  height: 110px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--node-color, var(--era-accent)) 34%, transparent) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.92;
+  transition: opacity 280ms var(--ease-expo);
+}
+
+/* 4. Awwwards Editorial Chapter Curtain Wipe (Era Jumps & Cosmic <-> Human <-> Future) */
+.chapter-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, color-mix(in srgb, var(--curtain-accent, #4dc7eb) 18%, #060b20) 0%, #040817 75%);
+  opacity: 0;
+  pointer-events: none;
+  clip-path: inset(0 0 100% 0);
+}
+
+.chapter-curtain.is-active {
+  animation: kzChapterCurtainWipe 720ms cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+@keyframes kzChapterCurtainWipe {
+  0%   { opacity: 0; clip-path: inset(100% 0 0 0); }
+  22%  { opacity: 1; clip-path: inset(0 0 0 0); }
+  74%  { opacity: 1; clip-path: inset(0 0 0 0); }
+  100% { opacity: 0; clip-path: inset(0 0 100% 0); }
+}
+
+.chapter-curtain-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 24px;
+}
+
+.chapter-curtain-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--curtain-accent, #4dc7eb);
+}
+
+.chapter-curtain-title {
+  font-family: var(--font-editorial, 'Fraunces', Georgia, serif);
+  font-style: italic;
+  font-size: clamp(2.1rem, 5vw, 3.8rem);
+  font-weight: 600;
+  color: #fff9ec;
+  letter-spacing: -0.02em;
+}
+
+.chapter-curtain-range {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  color: rgba(214, 230, 255, 0.72);
+}
+
+.chapter-curtain-bar {
+  width: 72px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--curtain-accent, #4dc7eb);
+  box-shadow: 0 0 16px var(--curtain-accent, #4dc7eb);
+  margin-top: 6px;
+}
+
+/* 5. Centered 2-Column Exhibition Folio #event-modal Archival Polish */
+.modal-read-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 25;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--modal-c1, var(--era-accent)), var(--modal-c2, #ffe066));
+  box-shadow: 0 0 12px var(--modal-c1, var(--era-accent));
+  pointer-events: none;
+}
+
+.modal-vitrine-reticle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0.42;
+}
+
+.modal-vitrine-reticle::before,
+.modal-vitrine-reticle::after {
+  content: '';
+  position: absolute;
+  background: var(--modal-c1, #fff8e7);
+}
+
+.modal-vitrine-reticle::before { width: 14px; height: 1px; top: 0; left: 0; }
+.modal-vitrine-reticle::after  { width: 1px; height: 14px; top: 0; left: 0; }
+
+.modal-vitrine-reticle.vr-tl { top: 16px; left: 16px; }
+.modal-vitrine-reticle.vr-tr { top: 16px; right: 64px; transform: scaleX(-1); }
+.modal-vitrine-reticle.vr-bl { bottom: 64px; left: 16px; transform: scaleY(-1); }
+.modal-vitrine-reticle.vr-br { bottom: 64px; right: 16px; transform: scale(-1, -1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter-curtain.is-active,
+  .stage-spotlight-caption #spotlight-title.is-revealing {
+    animation: none !important;
+  }
+  #era-billboard-type {
+    transform: translate(-50%, -50%) !important;
+  }
+}
