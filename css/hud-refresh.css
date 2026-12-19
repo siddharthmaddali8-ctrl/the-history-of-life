@@ -3624,3 +3624,231 @@ a:focus-visible,
   outline: 2px solid var(--era-accent, #4dc7eb) !important;
   outline-offset: 2px !important;
 }
+
+
+/* ==========================================================================
+   23. CINEMATIC FLIP SPATIAL MODAL TRANSITION & KURZGESAGT EXHIBITION FOLIO
+   ========================================================================== */
+
+/* Backdrop cinema dive-in transition */
+#event-modal {
+  padding: 26px 18px !important;
+  background: radial-gradient(
+    ellipse 85% 70% at 50% 24%,
+    color-mix(in srgb, var(--era-accent) 16%, rgba(6, 10, 26, 0.84)) 0%,
+    rgba(3, 6, 18, 0.92) 72%
+  ) !important;
+  animation: kzModalBackdropIn 340ms var(--ease-expo) both;
+}
+
+@keyframes kzModalBackdropIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Smooth FLIP Spatial Zoom expanding out from the clicked diorama! */
+#event-modal .modal-card {
+  border-radius: 26px !important;
+  overflow: hidden !important;
+  background:
+    radial-gradient(ellipse 95% 42% at 50% 0%, color-mix(in srgb, var(--modal-c1, var(--era-accent)) 22%, transparent) 0%, transparent 64%),
+    linear-gradient(175deg, #0d1536 0%, #070d24 48%, #050918 100%) !important;
+  border: 1px solid color-mix(in srgb, var(--modal-c1, var(--era-accent)) 30%, rgba(255, 248, 231, 0.14)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 242, 0.16),
+    0 40px 110px rgba(2, 5, 18, 0.9),
+    0 0 80px color-mix(in srgb, var(--modal-c1, var(--era-accent)) 18%, transparent) !important;
+}
+
+#event-modal .modal-card.is-flip-opening {
+  animation: kzFlipSpatialOpen 460ms var(--ease-expo) both !important;
+}
+
+@keyframes kzFlipSpatialOpen {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--flip-dx, 0px), var(--flip-dy, 48px), 0) scale(0.48);
+    filter: blur(8px);
+  }
+  55% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Staggered Editorial Reveal Choreography inside the Opened Folio */
+#event-modal .modal-card.is-flip-opening .modal-mag-header {
+  animation: kzFolioReveal 420ms var(--ease-expo) 90ms both;
+}
+
+#event-modal .modal-card.is-flip-opening .modal-mag-main {
+  animation: kzFolioReveal 460ms var(--ease-expo) 150ms both;
+}
+
+#event-modal .modal-card.is-flip-opening .modal-mag-rail {
+  animation: kzFolioReveal 460ms var(--ease-expo) 210ms both;
+}
+
+@keyframes kzFolioReveal {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Monumental Giant Date Watermark BEHIND the Hero Diorama inside the Vitrine */
+#event-modal .modal-hero {
+  height: 340px !important;
+  background:
+    radial-gradient(ellipse 68% 78% at 50% 52%, color-mix(in srgb, var(--modal-c1, var(--era-accent)) 36%, transparent) 0%, transparent 72%),
+    radial-gradient(ellipse 46% 52% at 24% 20%, color-mix(in srgb, var(--modal-c2, #ffe066) 20%, transparent) 0%, transparent 66%),
+    linear-gradient(180deg, rgba(10, 17, 44, 0.96) 0%, rgba(7, 12, 32, 0.98) 100%) !important;
+}
+
+.modal-hero-year-bg {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-editorial, 'Fraunces', Georgia, serif);
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(3.6rem, 9.5vw, 7.6rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  color: transparent;
+  -webkit-text-stroke: 1.2px color-mix(in srgb, var(--modal-c1, var(--era-accent)) 32%, rgba(255, 248, 231, 0.14));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--modal-c1, var(--era-accent)) 20%, rgba(255, 250, 238, 0.12)) 0%, transparent 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  z-index: 1;
+}
+
+#event-modal #modal-illustration {
+  position: relative;
+  z-index: 3;
+}
+
+#event-modal .modal-card.is-flip-opening #modal-illustration {
+  animation: kzHeroDioramaBreathe 560ms var(--ease-expo) 60ms both;
+}
+
+@keyframes kzHeroDioramaBreathe {
+  from { opacity: 0; transform: scale(1.14) translateY(10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Highlight Creative Primary Actions (Peter Explains, What If?, Drop Me Here) with Era Glow */
+#modal-listen-btn,
+#modal-whatif-btn,
+#modal-drop-here-btn {
+  background: color-mix(in srgb, var(--modal-c1, var(--era-accent)) 24%, rgba(10, 16, 38, 0.84)) !important;
+  border-color: color-mix(in srgb, var(--modal-c1, var(--era-accent)) 56%, rgba(255, 248, 231, 0.2)) !important;
+}
+
+/* Glowing Kurzgesagt Time-Scale Position Bar inside Modal Header */
+.modal-timescale-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.modal-timescale-track {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 248, 231, 0.1);
+  overflow: hidden;
+}
+
+.modal-timescale-fill {
+  height: 100%;
+  width: 10%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--modal-c1, var(--era-accent)), var(--modal-c2, #ffe066));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--modal-c1, var(--era-accent)) 65%, transparent);
+  transition: width 520ms var(--ease-expo);
+}
+
+.modal-timescale-pct {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: rgba(214, 228, 255, 0.78);
+  white-space: nowrap;
+}
+
+/* Numbered Luminous Kurzgesagt Key Facts Rail */
+.modal-mag-rail .facts-box {
+  background:
+    radial-gradient(ellipse 100% 70% at 100% 0%, color-mix(in srgb, var(--modal-c2, #ffe066) 11%, transparent), transparent 65%),
+    rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid color-mix(in srgb, var(--modal-c2, #ffe066) 22%, rgba(255, 248, 231, 0.1)) !important;
+  border-radius: 18px !important;
+  padding: 18px 18px !important;
+}
+
+.modal-mag-rail .facts-box ul {
+  list-style: none !important;
+  padding-left: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-mag-rail .facts-box li {
+  padding-left: 0 !important;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.modal-mag-rail .facts-box li::before {
+  display: none !important;
+}
+
+.fact-num {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--modal-c1, var(--era-accent)) 22%, rgba(10, 16, 38, 0.8));
+  border: 1px solid color-mix(in srgb, var(--modal-c1, var(--era-accent)) 48%, transparent);
+  color: #fffaf0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.fact-text {
+  flex: 1;
+}
+
+/* Closing FLIP collapse animation */
+#event-modal.is-closing .modal-card {
+  transform: translate3d(var(--flip-dx, 0px), var(--flip-dy, 32px), 0) scale(0.72) !important;
+  opacity: 0 !important;
+  transition: transform 220ms var(--ease-silk), opacity 190ms var(--ease-silk) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #event-modal,
+  #event-modal .modal-card,
+  #event-modal .modal-mag-header,
+  #event-modal .modal-mag-main,
+  #event-modal .modal-mag-rail,
+  #event-modal #modal-illustration {
+    animation: none !important;
+  }
+}
