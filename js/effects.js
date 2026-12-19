@@ -283,34 +283,34 @@ export function createCosmicEffects(canvas) {
   }
 
   function spawnMeteor(boost = 0, dirBias = 0) {
-    if (!enabled || paused || meteors.length > 26) return;
+    // Awwwards restraint: keep meteors rare, delicate, and confined to the upper sky
+    // so they never slash noisily across the editorial spotlight headline.
+    if (!enabled || paused || meteors.length >= 3) return;
     const theme = ERA_THEMES[currentEra] || ERA_THEMES['fire-dawn'];
     const color = theme.meteorColors[Math.floor(Math.random() * theme.meteorColors.length)];
 
     const goingLeft = dirBias === 0 ? Math.random() > 0.35 : dirBias > 0;
     const startX = goingLeft
-      ? width * (0.25 + Math.random() * 0.85)
-      : width * (-0.1 + Math.random() * 0.85);
-    const startY = -20 + Math.random() * (height * 0.35);
+      ? width * (0.62 + Math.random() * 0.42)
+      : width * (-0.06 + Math.random() * 0.34);
+    const startY = -12 + Math.random() * (height * 0.16);
 
-    const speed = 7 + Math.random() * 6 + Math.min(boost * 0.14, 12);
+    const speed = 6.5 + Math.random() * 4.5 + Math.min(boost * 0.08, 6);
     const angle = goingLeft
-      ? (Math.PI * 0.62) + (Math.random() - 0.5) * 0.22
-      : (Math.PI * 0.38) + (Math.random() - 0.5) * 0.22;
-
-    const isBigFireball = Math.random() < 0.24 + Math.min(boost * 0.008, 0.25);
+      ? (Math.PI * 0.64) + (Math.random() - 0.5) * 0.16
+      : (Math.PI * 0.36) + (Math.random() - 0.5) * 0.16;
 
     meteors.push({
       x: startX,
       y: startY,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
-      length: isBigFireball ? 120 + Math.random() * 90 : 65 + Math.random() * 65,
-      size: isBigFireball ? 4.2 + Math.random() * 2.2 : 2.1 + Math.random() * 1.4,
+      length: 52 + Math.random() * 44,
+      size: 1.25 + Math.random() * 0.65,
       color,
-      life: 1.0,
-      decay: 0.012 + Math.random() * 0.01,
-      isBig: isBigFireball
+      life: 0.85,
+      decay: 0.018 + Math.random() * 0.012,
+      isBig: false
     });
   }
 
@@ -586,7 +586,7 @@ export function createCosmicEffects(canvas) {
         ctx.moveTo(sx, sy);
         ctx.lineTo(sx + (dx / len) * streak, sy + (dy / len) * streak);
         ctx.stroke();
-      } else if (warpStretch > 3 && s.parallax > 0.1) {
+      } else if (warpStretch > 14 && s.parallax > 0.14) {
         ctx.strokeStyle = s.color;
         ctx.lineWidth = s.r * 0.9;
         ctx.lineCap = 'round';
@@ -746,26 +746,26 @@ export function createCosmicEffects(canvas) {
 
       ctx.save();
       ctx.globalCompositeOperation = bloomIntensity > 0.05 ? 'lighter' : 'source-over';
-      ctx.globalAlpha = Math.max(0, m.life);
+      ctx.globalAlpha = Math.max(0, m.life * 0.44);
 
       const grad = ctx.createLinearGradient(m.x, m.y, tx, ty);
       grad.addColorStop(0, '#fff7dc');
-      grad.addColorStop(0.24, m.color);
+      grad.addColorStop(0.28, m.color);
       grad.addColorStop(1, 'rgba(8, 29, 44, 0)');
 
       ctx.strokeStyle = grad;
-      ctx.lineWidth = m.size * 1.45;
+      ctx.lineWidth = m.size * 1.1;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(m.x, m.y);
       ctx.lineTo(tx, ty);
       ctx.stroke();
 
-      // Multi-stop additive head bloom
-      const headR = m.size * (m.isBig ? 4.4 : 2.8) * Math.max(0.4, bloomIntensity);
+      // Subtle delicate star head
+      const headR = m.size * 2.1 * Math.max(0.35, bloomIntensity);
       const headHalo = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, headR);
       headHalo.addColorStop(0, '#fff7dc');
-      headHalo.addColorStop(0.32, m.color);
+      headHalo.addColorStop(0.4, m.color);
       headHalo.addColorStop(1, 'rgba(8, 29, 44, 0)');
       ctx.fillStyle = headHalo;
       ctx.beginPath();
