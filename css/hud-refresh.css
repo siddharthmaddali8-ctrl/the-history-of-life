@@ -2026,20 +2026,9 @@ body.zen-idle .minimap-hud.hairline-ruler {
    14. IMAX WHISPER CHAPTER TITLES (#2) & 2-COLUMN MAGAZINE SPREAD MODAL (#4)
    ========================================================================== */
 
-/* #2 IMAX-Style Whisper Chapter Title on Era Crossings (clean open-sky framing, zero collision!) */
+/* Era chapter whisper overlay removed per user preference */
 .era-chapter-whisper {
-  position: absolute;
-  top: clamp(118px, 21vh, 196px);
-  left: 50%;
-  transform: translate(-50%, 10px);
-  z-index: 26;
-  pointer-events: none;
-  opacity: 0;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
+  display: none !important;
 }
 
 .era-chapter-whisper.is-showing {
