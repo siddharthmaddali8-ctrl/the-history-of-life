@@ -3566,3 +3566,61 @@ body.whisper-active .spotlight-caption {
 #modal-illustration .kz-godray {
   opacity: 0.85 !important;
 }
+
+
+/* ==========================================================================
+   22. PHASES 4–7 — SCULPTURAL ERA GATEWAYS, LIVE DISCOVERY PULSE,
+       MODAL KEYBOARD CUE & ACCESSIBLE FOCUS COHESION
+   ========================================================================== */
+
+/* Phase 4: Sculptural Obsidian-Glass Era Gateway Pills along the 35,000px Spine */
+.era-divider-pill,
+.era-archway-label {
+  background: rgba(8, 13, 30, 0.78) !important;
+  border: 1px solid rgba(255, 248, 231, 0.14) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  font-family: var(--font-mono) !important;
+  letter-spacing: 0.14em !important;
+  box-shadow: inset 0 1px 0 rgba(255, 252, 242, 0.1), 0 10px 28px rgba(2, 5, 16, 0.48) !important;
+}
+
+/* Phase 5: Subtle Gold Discovery Pulse on Progress Hairline When New Milestone Explored */
+@keyframes kzDiscoveryFlash {
+  0%   { filter: brightness(1); }
+  35%  { filter: brightness(1.9) drop-shadow(0 0 10px var(--era-accent)); }
+  100% { filter: brightness(1); }
+}
+
+.edge-progress-hairline.is-celebrating .progress-fill {
+  animation: kzDiscoveryFlash 680ms var(--ease-expo);
+}
+
+/* Phase 6: Subtle Keyboard Catalog Paging Hint inside Centered Magazine Modal */
+.modal-kbd-hint {
+  text-align: center;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: rgba(156, 180, 222, 0.56);
+}
+
+.modal-kbd-hint kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 248, 231, 0.16);
+  background: rgba(10, 16, 38, 0.72);
+  color: #fff6e0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+/* Phase 7: Unified High-Contrast Focus-Visible Ring Across All Controls */
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--era-accent, #4dc7eb) !important;
+  outline-offset: 2px !important;
+}
