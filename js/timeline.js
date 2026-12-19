@@ -329,17 +329,17 @@ function renderEraRibbonSVG(era, nextEra, widthPx, segIdx) {
       <defs>
         <linearGradient id="${uid}-fill" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stop-color="${era.color}"/>
-          <stop offset="80%" stop-color="${era.color}"/>
+          <stop offset="68%" stop-color="${era.color}"/>
           <stop offset="100%" stop-color="${nextColor}"/>
         </linearGradient>
         <linearGradient id="${uid}-vert" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#FFF7DC" stop-opacity="0.22"/>
+          <stop offset="0%" stop-color="#FFF7DC" stop-opacity="0.24"/>
           <stop offset="32%" stop-color="#FFF7DC" stop-opacity="0"/>
           <stop offset="100%" stop-color="#050D26" stop-opacity="0.34"/>
         </linearGradient>
         <linearGradient id="${uid}-hi" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stop-color="${accent}"/>
-          <stop offset="80%" stop-color="#FFF7DC"/>
+          <stop offset="70%" stop-color="#FFF7DC"/>
           <stop offset="100%" stop-color="${nextColor}"/>
         </linearGradient>
         <pattern id="${uid}-grain" width="44" height="22" patternUnits="userSpaceOnUse">
