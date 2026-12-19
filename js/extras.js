@@ -222,7 +222,7 @@ export function createCompareModal({ modalEl, allEvents, getEraForEvent, renderE
   };
 }
 
-import { renderEventSVG } from './illustrations.js?v=44';
+import { renderEventSVG } from './illustrations.js?v=45';
 
 // 4. Ctrl+K / "/" Kurzgesagt Quick-Jump Command Palette
 export function createCommandPalette({
