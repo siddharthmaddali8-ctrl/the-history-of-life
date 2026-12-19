@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css?v=45" />
   <link rel="stylesheet" href="./css/intro.css?v=20" />
-  <link rel="stylesheet" href="./css/hud-refresh.css?v=39" />
+  <link rel="stylesheet" href="./css/hud-refresh.css?v=40" />
 </head>
 <body class="intro-active">
   <!-- Kurzgesagt-style Cosmic Globe Intro Sequence -->
@@ -43,6 +43,50 @@
 
   <!-- Subtle Tactile Kurzgesagt Film Grain Overlay (5% opacity) -->
   <div class="kz-film-grain" aria-hidden="true"></div>
+
+  <!-- Awwwards SOTY Archival Safe-Frame (Nomadic Tribe x In Pieces exhibition border) -->
+  <div class="soty-archival-frame" aria-hidden="true">
+    <span class="saf-corner saf-tl"></span>
+    <span class="saf-corner saf-tr"></span>
+    <span class="saf-corner saf-bl"></span>
+    <span class="saf-corner saf-br"></span>
+  </div>
+
+  <!-- Awwwards SOTY Emerging Pill-Tag Edge Era Navigators (In Pieces x Persepolis broken-arc chrome) -->
+  <button id="edge-prev-era" class="soty-edge-nav soty-edge-prev" type="button" aria-label="Previous historical era" hidden>
+    <span class="soty-edge-ring" aria-hidden="true">
+      <svg viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="18 7 9 7"/></svg>
+      <span class="soty-edge-arrow">&lsaquo;</span>
+    </span>
+    <span class="soty-edge-pill">
+      <span class="soty-pill-kicker">PREV CHAPTER</span>
+      <strong id="edge-prev-label">Prehistory</strong>
+    </span>
+  </button>
+
+  <button id="edge-next-era" class="soty-edge-nav soty-edge-next" type="button" aria-label="Next historical era">
+    <span class="soty-edge-pill">
+      <span class="soty-pill-kicker">NEXT CHAPTER</span>
+      <strong id="edge-next-label">Neolithic</strong>
+    </span>
+    <span class="soty-edge-ring" aria-hidden="true">
+      <svg viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="18 7 9 7"/></svg>
+      <span class="soty-edge-arrow">&rsaquo;</span>
+    </span>
+  </button>
+
+  <!-- Awwwards SOTY Pinned Planetary Telemetry Micro-Card (Lando Norris 2025 SOTY inspired) -->
+  <aside id="era-telemetry-card" class="soty-telemetry-card" aria-label="Current era planetary telemetry">
+    <div class="tele-head">
+      <span class="tele-pulse" aria-hidden="true"></span>
+      <span id="tele-epoch-tag" class="tele-epoch-tag">EPOCH TELEMETRY</span>
+    </div>
+    <div class="tele-grid">
+      <div class="tele-stat"><span class="tele-k">POP</span><strong id="tele-pop">~100K</strong></div>
+      <div class="tele-stat"><span class="tele-k">CO&#8322;</span><strong id="tele-co2">210 ppm</strong></div>
+      <div class="tele-stat tele-stat-wide"><span class="tele-k">VECTOR</span><strong id="tele-tech">FIRE &amp; FLINT</strong></div>
+    </div>
+  </aside>
 
   <!-- Powers-of-Ten Scale Warp Overlay -->
   <div id="scale-warp-overlay" class="scale-warp-overlay" aria-hidden="true"></div>
@@ -634,6 +678,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=107"></script>
+  <script type="module" src="./js/app.js?v=108"></script>
 </body>
 </html>
