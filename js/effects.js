@@ -994,6 +994,49 @@ export function createCosmicEffects(canvas) {
       };
       drawGear(width * 0.18 - pointerX * 14, height * 0.56, 118, 16, 0.08);
       drawGear(width * 0.82 - pointerX * 16, height * 0.50, 148, 20, -0.06);
+    } else if (currentEra === 'neolithic' || currentEra === 'primordial-life') {
+      // Rising translucent emerald/teal caustic light ribbons & meadow spore glints
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 3; i++) {
+        const rx = width * (0.2 + i * 0.3) + Math.sin(tAmb * 0.4 + i * 2) * 34;
+        const g = ctx.createLinearGradient(rx, height * 0.25, rx + 40, height * 0.85);
+        g.addColorStop(0, 'rgba(0, 245, 212, 0)');
+        g.addColorStop(0.5, theme.nebula1.replace(/[\d.]+\)$/, '0.13)'));
+        g.addColorStop(1, 'rgba(95, 196, 122, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(rx - 26, height * 0.25);
+        ctx.lineTo(rx + 26, height * 0.25);
+        ctx.lineTo(rx + 64, height * 0.85);
+        ctx.lineTo(rx - 12, height * 0.85);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else if (currentEra === 'medieval') {
+      // Drifting crystalline twilight frost motes & violet diamond starlight
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(196, 155, 255, 0.22)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 6; i++) {
+        const cx = wrapMod((i * 260) + tAmb * (14 + i * 3), width + 60) - 30;
+        const cy = height * (0.18 + (i % 3) * 0.16) + Math.sin(tAmb * 0.9 + i) * 16;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 6); ctx.lineTo(cx + 4, cy); ctx.lineTo(cx, cy + 6); ctx.lineTo(cx - 4, cy); ctx.closePath();
+        ctx.stroke();
+      }
+    } else if (currentEra === 'atomic-flight') {
+      // High-altitude stratospheric contrail arcs sweeping gracefully across the sky
+      ctx.strokeStyle = 'rgba(241, 248, 255, 0.14)';
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 2; i++) {
+        const y0 = height * (0.16 + i * 0.14);
+        const off = wrapMod(tAmb * (48 + i * 18), width + 420) - 210;
+        ctx.beginPath();
+        ctx.moveTo(off - 180, y0 + 18);
+        ctx.quadraticCurveTo(off - 60, y0 - 8, off + 60, y0 - 16);
+        ctx.stroke();
+      }
     } else if (currentEra === 'space-digital' || currentEra === 'hypermodern' || currentEra === 'unwritten-future' || currentEra === 'deep-future') {
       // Luminous orbital perspective grid arcs in the lower horizon
       ctx.strokeStyle = theme.particleColor;
