@@ -340,6 +340,14 @@ export function createKurzgesagtAudio() {
       lastHoverMs = now;
       playTone(440 + Math.random() * 110, { type: 'sine', duration: 0.08, gain: 0.045 });
     },
+    playRulerTick() {
+      if (!enabled) return;
+      const c = ensureContext();
+      if (!c || c.state !== 'running') return;
+      // Whisper-quiet 14ms Leica-style mechanical shutter / compass detent click
+      playNoiseBurst({ freq: 2650, q: 7.5, duration: 0.015, gain: 0.032 });
+      playTone(1480, { type: 'sine', duration: 0.018, gain: 0.018 });
+    },
     playClick() {
       playTone(523.25, { type: 'triangle', duration: 0.14, gain: 0.11, slideTo: 659.25 });
     },
