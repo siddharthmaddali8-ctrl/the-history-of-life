@@ -3841,3 +3841,170 @@ a:focus-visible,
     animation: none !important;
   }
 }
+
+
+/* ==========================================================================
+   24. CINEMA TRANSITIONS SUITE + INTERACTIVE DIORAMA LORE HOTSPOTS
+   - Unified GPU Spring Entrance Across All Modals & Drawers
+   - Drone Pullback on 10-Era Wall Poster + Scale Cross-Zoom Morph
+   - Interactive Pulsing Kurzgesagt Lore Hotspots inside #event-modal Vitrine
+   ========================================================================== */
+
+/* Cinema Choreography Across Every Modal & Drawer (Zero Hard Pops!) */
+#world-map-modal:not([hidden]) .world-map-card,
+#quiz-modal:not([hidden]) .quiz-card,
+#poster-modal:not([hidden]) .poster-card,
+#cmd-modal:not([hidden]) .cmd-card,
+#badges-modal:not([hidden]) .badges-card,
+#civ-drawer-modal:not([hidden]) .civ-drawer-card,
+.kz-hchat-drawer:not([hidden]) {
+  animation: kzUniversalDialogIn 340ms var(--ease-expo) both;
+}
+
+@keyframes kzUniversalDialogIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Drone Pullback Camera Transition when 10-Era Wall Poster opens */
+body.poster-pullback .panorama-stage.theater-stage {
+  transform: scale(0.90);
+  filter: blur(4px) brightness(0.74);
+  transition: transform 420ms var(--ease-expo), filter 420ms var(--ease-expo);
+}
+
+/* Seamless Scale Cross-Zoom Morph (Cosmic <-> Human <-> Future) */
+.panorama-viewport.is-scale-morphing {
+  animation: kzScaleCrossZoom 420ms var(--ease-expo) both;
+}
+
+@keyframes kzScaleCrossZoom {
+  0%   { opacity: 0.35; transform: scale(0.94); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Interactive Kurzgesagt Diorama X-Ray / Lore Hotspots inside #event-modal Vitrine */
+.modal-lore-hotspots {
+  position: absolute;
+  inset: 0 0 58px 0;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.lore-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lore-pin-dot {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #fffaf0;
+  background: rgba(7, 13, 34, 0.88);
+  border: 2px solid var(--modal-c1, var(--era-accent, #4dc7eb));
+  box-shadow: 0 0 16px color-mix(in srgb, var(--modal-c1, var(--era-accent, #4dc7eb)) 75%, transparent), 0 4px 12px rgba(2, 5, 16, 0.72);
+  transition: transform 180ms var(--ease-spring), background 180ms ease, color 180ms ease;
+}
+
+.lore-pin-dot::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--modal-c1, var(--era-accent, #4dc7eb));
+  opacity: 0.65;
+  animation: kzLorePulse 2.4s ease-out infinite;
+}
+
+@keyframes kzLorePulse {
+  0%   { transform: scale(0.85); opacity: 0.8; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+.lore-pin:hover .lore-pin-dot,
+.lore-pin.is-pinned .lore-pin-dot {
+  transform: scale(1.18);
+  background: var(--modal-c1, var(--era-accent, #4dc7eb));
+  color: #070d22;
+}
+
+.lore-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translate(-50%, 6px) scale(0.95);
+  width: min(230px, 60vw);
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(7, 12, 30, 0.94);
+  border: 1px solid color-mix(in srgb, var(--modal-c1, var(--era-accent)) 45%, rgba(255, 248, 231, 0.16));
+  box-shadow: 0 14px 36px rgba(2, 5, 16, 0.75);
+  backdrop-filter: blur(14px);
+  text-align: left;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms var(--ease-expo), transform 200ms var(--ease-expo);
+  z-index: 20;
+}
+
+.lore-pin:hover .lore-tooltip,
+.lore-pin:focus-visible .lore-tooltip,
+.lore-pin.is-pinned .lore-tooltip {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.lore-tip-tag {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--modal-c1, var(--era-accent));
+  margin-bottom: 4px;
+}
+
+.lore-tip-body {
+  display: block;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: #eef4ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lore-pin-dot::after,
+  .panorama-viewport.is-scale-morphing,
+  #world-map-modal .world-map-card,
+  #quiz-modal .quiz-card,
+  #poster-modal .poster-card,
+  #cmd-modal .cmd-card,
+  #badges-modal .badges-card,
+  #civ-drawer-modal .civ-drawer-card,
+  .kz-hchat-drawer {
+    animation: none !important;
+  }
+  body.poster-pullback .panorama-stage.theater-stage {
+    transform: none !important;
+    filter: none !important;
+  }
+}
