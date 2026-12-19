@@ -15,7 +15,7 @@ import { renderFutureScene } from './scenes/future.js?v=4';
 import { renderCosmicScene } from './scenes/cosmic.js?v=1';
 import { renderCustomDioramaInner } from './custom-milestone.js?v=2';
 import { seeded, signedJitter, setCurrentBirdContext } from './scenes/helpers.js?v=19';
-import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js?v=8';
+import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js?v=9';
 import { renderDioramaEasterEgg } from './easter-eggs.js?v=6';
 
 let uidCounter = 0;
