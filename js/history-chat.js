@@ -131,6 +131,71 @@ function injectHistoryChatStyles() {
       transition: transform 0.14s ease;
     }
     .kz-hchat-react-btn:hover { transform: scale(1.12); background: rgba(255, 255, 255, 0.18); }
+    .kz-hchat-ask {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      background: rgba(6, 12, 30, 0.85);
+      border-top: 1px solid rgba(255, 248, 231, 0.08);
+    }
+    .kz-hchat-input {
+      flex: 1;
+      border: 1px solid rgba(255, 248, 231, 0.16);
+      background: rgba(14, 22, 48, 0.86);
+      color: #fffaf0;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      outline: none;
+    }
+    .kz-hchat-input:focus { border-color: #4dc7eb; }
+    .kz-hchat-send {
+      border: 0;
+      border-radius: 999px;
+      padding: 7px 13px;
+      background: linear-gradient(135deg, #4dc7eb, #00f5d4);
+      color: #071226;
+      font-weight: 800;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .kz-hchat-send:disabled { opacity: 0.5; cursor: wait; }
+    .kz-hchat-prompts {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      padding: 6px 12px 2px;
+      background: rgba(6, 12, 30, 0.65);
+    }
+    .kz-hchat-chip {
+      border: 1px solid rgba(255, 248, 231, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cfe3ff;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.68rem;
+      cursor: pointer;
+    }
+    .kz-hchat-chip:hover { border-color: #4dc7eb; color: #fffaf0; }
+    .kz-hchat-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: rgba(0, 245, 212, 0.16);
+      color: #00f5d4;
+      border: 1px solid rgba(0, 245, 212, 0.35);
+      vertical-align: middle;
+    }
+    .kz-hchat-typing {
+      font-size: 0.74rem;
+      color: #ffe066;
+      padding: 4px 8px;
+      font-style: italic;
+    }
   `;
   document.head.appendChild(style);
 }
@@ -139,7 +204,64 @@ export function createHistoryGroupChat({ audio = null } = {}) {
   injectHistoryChatStyles();
 
   let visibleCount = 6;
+  let isDebating = false;
+  let liveMode = false;
   const userReplies = [];
+
+  const DEBATE_STARTERS = [
+    'Would AI amaze Da Vinci?',
+    'Fire vs. Internet: bigger leap?',
+    'Should humans colonize Mars?'
+  ];
+
+  async function askDebate(question) {
+    const q = String(question || '').trim();
+    if (!q || isDebating) return;
+    isDebating = true;
+    userReplies.push({
+      who: 'You (Moderator)',
+      era: 'Live Debate',
+      color: '#FFC857',
+      avatar: '🎙️',
+      text: q
+    });
+    if (audio?.playClick) audio.playClick();
+    render();
+
+    let replies = null;
+    try {
+      const resp = await fetch('/api/history-debate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: q })
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (Array.isArray(data?.replies) && data.replies.length) {
+          liveMode = Boolean(data.live);
+          replies = data.replies;
+        }
+      }
+    } catch {
+      // Offline / local static server fallback
+    }
+
+    if (!replies) {
+      replies = [
+        { who: 'Albert Einstein', era: '1915 CE', color: '#4DC7EB', avatar: '⚛️', text: `On "${q}"—curiosity bends the arc of physics more than certainty ever could.` },
+        { who: 'Cleopatra VII', era: '48 BCE', color: '#FFB800', avatar: '👑', text: `Bold claim, Albert—yet history remembers who turned "${q}" into power, alliances, and legend.` },
+        { who: 'Leonardo da Vinci', era: '1503 CE', color: '#00F5D4', avatar: '🎨', text: `Give me fresh vellum and a compass; I'll sketch three working machines for "${q}" before sunset.` },
+        { who: 'Ada Lovelace', era: '1843 CE', color: '#F472B6', avatar: '💻', text: `Sketch away, Leonardo—I've already designed the symbolic engine to compute "${q}" at scale.` }
+      ];
+    }
+
+    isDebating = false;
+    for (const r of replies) {
+      userReplies.push(r);
+    }
+    if (audio?.playHover) audio.playHover();
+    render();
+  }
 
   const drawer = document.createElement('aside');
   drawer.className = 'kz-hchat-drawer';
@@ -154,8 +276,8 @@ export function createHistoryGroupChat({ audio = null } = {}) {
     drawer.innerHTML = `
       <div class="kz-hchat-head">
         <div>
-          <div class="kz-hchat-title">💬 History Group Chat</div>
-          <div class="kz-hchat-sub">12 legends online • across 1.5M years</div>
+          <div class="kz-hchat-title">💬 History Debate Arena <span class="kz-hchat-badge">${liveMode ? 'GEMINI LIVE' : 'AI ARENA'}</span></div>
+          <div class="kz-hchat-sub">Einstein, Cleopatra, Da Vinci &amp; Ada • Ask anything</div>
         </div>
         <button type="button" class="kz-pass-btn is-close" id="kz-hc-close">✕</button>
       </div>
@@ -172,7 +294,15 @@ export function createHistoryGroupChat({ audio = null } = {}) {
             </div>
           </div>
         `).join('')}
+        ${isDebating ? '<div class="kz-hchat-typing">Einstein, Cleopatra, Da Vinci &amp; Ada are debating…</div>' : ''}
       </div>
+      <div class="kz-hchat-prompts">
+        ${DEBATE_STARTERS.map((s) => `<button type="button" class="kz-hchat-chip" data-hc-prompt="${s}">${s}</button>`).join('')}
+      </div>
+      <form class="kz-hchat-ask" id="kz-hc-form">
+        <input type="text" class="kz-hchat-input" id="kz-hc-input" placeholder="Ask Einstein, Cleopatra, Da Vinci & Ada..." maxlength="200" ${isDebating ? 'disabled' : ''} />
+        <button type="submit" class="kz-hchat-send" ${isDebating ? 'disabled' : ''}>Debate</button>
+      </form>
       <div class="kz-hchat-foot">
         <div class="kz-hchat-reacts">
           <button type="button" class="kz-hchat-react-btn" data-hc-react="🔥">🔥</button>
@@ -190,6 +320,14 @@ export function createHistoryGroupChat({ audio = null } = {}) {
     if (feed) feed.scrollTop = feed.scrollHeight;
 
     drawer.querySelector('#kz-hc-close').addEventListener('click', close);
+    drawer.querySelector('#kz-hc-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = drawer.querySelector('#kz-hc-input');
+      if (inp && inp.value.trim()) askDebate(inp.value.trim());
+    });
+    drawer.querySelectorAll('[data-hc-prompt]').forEach((chip) => {
+      chip.addEventListener('click', () => askDebate(chip.getAttribute('data-hc-prompt')));
+    });
     drawer.querySelector('#kz-hc-next').addEventListener('click', () => {
       if (visibleCount < CHAT_THREADS.length) {
         visibleCount++;
