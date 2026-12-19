@@ -573,29 +573,10 @@ function refreshScrollMetrics() {
 }
 
 const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-let eraWhisperTimer = null;
-function showEraChapterWhisper(era, eraIdx = 0) {
-  const wrap = document.getElementById('era-chapter-whisper');
-  if (!wrap || !era) return;
+function showEraChapterWhisper(era) {
+  if (!era) return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const numEl = document.getElementById('whisper-numeral');
-  const nameEl = document.getElementById('whisper-name');
-  const rangeEl = document.getElementById('whisper-range');
-  if (numEl) numEl.textContent = `CHAPTER ${ROMAN_NUMERALS[eraIdx] || eraIdx + 1}`;
-  if (nameEl) nameEl.textContent = era.name;
-  if (rangeEl) rangeEl.textContent = era.range || '';
-  wrap.style.setProperty('--whisper-color', era.color || '#00F5D4');
-  wrap.classList.remove('is-showing');
-  void wrap.offsetWidth;
-  wrap.classList.add('is-showing');
-  document.body.classList.add('whisper-active');
-  if (eraWhisperTimer) clearTimeout(eraWhisperTimer);
-  eraWhisperTimer = setTimeout(() => {
-    wrap.classList.remove('is-showing');
-    document.body.classList.remove('whisper-active');
-  }, 2100);
-
-  // Feature C: Anamorphic Era Transition Light-Leak Wipe
+  // Soft Kurzgesagt sunlit era bloom wave only (chapter whisper text overlay removed per user preference)
   const flareEl = document.getElementById('era-flare-wipe');
   if (flareEl) {
     flareEl.classList.remove('is-flashing');
