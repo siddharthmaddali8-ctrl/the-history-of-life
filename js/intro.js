@@ -88,6 +88,15 @@ function globeSVG() {
       <circle class="intro-ring" style="--i:1" cx="200" cy="200" r="138" fill="#102C68"/>
       <circle class="intro-ring" style="--i:0" cx="200" cy="200" r="116" fill="#18428F"/>
     </g>
+    <!-- Expressive Kurzgesagt Vector Orbital Telemetry Rings & Epoch Beacon Nodes -->
+    <g class="intro-telemetry" aria-hidden="true">
+      <circle cx="200" cy="200" r="148" fill="none" stroke="#4DC7EB" stroke-width="1" stroke-dasharray="3 7" opacity="0.42"/>
+      <circle cx="200" cy="200" r="178" fill="none" stroke="#FFF7DC" stroke-width="0.9" stroke-dasharray="1 10" opacity="0.28"/>
+      <ellipse cx="200" cy="200" rx="188" ry="64" transform="rotate(-18 200 200)" fill="none" stroke="#FFC857" stroke-width="1.2" stroke-dasharray="6 8" opacity="0.34"/>
+      <circle class="intro-beacon" cx="348" cy="200" r="3.6" fill="#FFC857"/>
+      <circle class="intro-beacon" cx="72" cy="142" r="3.2" fill="#FF5E7E"/>
+      <circle class="intro-beacon" cx="258" cy="336" r="3.4" fill="#00F5D4"/>
+    </g>
     <circle cx="200" cy="200" r="158" fill="url(#intro-glow)" class="intro-glow"/>
     <g class="intro-globe">
       <g clip-path="url(#intro-globe-clip)">
@@ -481,6 +490,10 @@ export function playIntro({ onReveal, onDone } = {}) {
       body.classList.add('intro-reveal');
       if (onReveal) onReveal();
     }, partMs));
+
+    timers.push(setTimeout(() => {
+      root.classList.add('is-fadeout');
+    }, Math.max(partMs + 120, endMs - 420)));
 
     timers.push(setTimeout(finish, endMs));
   }
