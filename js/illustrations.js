@@ -2,12 +2,12 @@
 // Checks dedicated event-specific monument & landmark scenes first, then routes to modular era renderers.
 // Wraps all 108 dioramas in a global Kurzgesagt directional depth, rim-light, grounded-shadow & ambient-mote pipeline.
 
-import { renderMonumentScene } from './scenes/monuments.js?v=20';
+import { renderMonumentScene } from './scenes/monuments.js?v=21';
 import { renderLandmarkScene } from './scenes/landmarks.js?v=21';
 import { renderUniqueEarlyScene } from './scenes/unique-early.js?v=21';
 import { renderUniqueMidScene } from './scenes/unique-mid.js?v=20';
 import { renderUniqueModernScene } from './scenes/unique-modern.js?v=20';
-import { renderPrehistoryScene } from './scenes/prehistory.js?v=21';
+import { renderPrehistoryScene } from './scenes/prehistory.js?v=22';
 import { renderAncientScene } from './scenes/ancient.js?v=20';
 import { renderMedievalScene } from './scenes/medieval.js?v=20';
 import { renderModernScene } from './scenes/modern.js?v=20';
@@ -17,6 +17,7 @@ import { renderCustomDioramaInner } from './custom-milestone.js?v=2';
 import { seeded, signedJitter, setCurrentBirdContext } from './scenes/helpers.js?v=20';
 import { kzCelestialBackdrop, kzRichClouds, kzHorizonScenery, kzForegroundFlora } from './scenes/textures.js?v=10';
 import { renderDioramaEasterEgg } from './easter-eggs.js?v=6';
+import { renderDioramaRichDetails } from './scenes/diorama-details.js?v=1';
 
 let uidCounter = 0;
 
@@ -257,9 +258,10 @@ export function renderEventSVG(event, variant = 'panorama') {
         <ellipse cx="${(shCx + 6).toFixed(1)}" cy="246.5" rx="${(shRx * 0.46).toFixed(1)}" ry="3.4" fill="${c2}" opacity="0.26"/>
         <ellipse cx="${shCx}" cy="245.5" rx="${(shRx * 0.24).toFixed(1)}" ry="1.8" fill="#FFF7DC" opacity="0.22"/>
       </g>
-      <!-- Plane 3: Main 3-light cel-shaded 3D hero diorama (warm rim + cool terminator + era bounce-light) -->
+      <!-- Plane 3: Main 3-light cel-shaded 3D hero diorama + collector-grade scene storytelling props -->
       <g class="kz-plane kz-plane-hero" filter="url(#${uid}-depth)">
         ${inner}
+        ${renderDioramaRichDetails(event, uid, palette)}
       </g>
       <!-- Plane 4: Lush deep-toned Kurzgesagt foreground framing flora, atmospheric motes & hidden Easter egg -->
       <g class="kz-plane kz-plane-fore">
