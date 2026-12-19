@@ -2,7 +2,7 @@
 // Zero boxes, zero hard edges — overlapping feathered dioramas flowing atop a
 // continuous full-era landscape backdrop and a bumpy, terrain-adapted era ribbon.
 
-import { renderEventSVG } from './illustrations.js?v=46';
+import { renderEventSVG } from './illustrations.js?v=47';
 import { getEraForEvent } from './data/events.js?v=7';
 import { ERAS, CIVILIZATION_BARS } from './data/eras.js?v=6';
 import { buildEventPinSpec } from './pin-styles.js?v=6';
@@ -370,6 +370,31 @@ function renderEraRibbonSVG(era, nextEra, widthPx, segIdx) {
   `;
 }
 
+// Bespoke Kurzgesagt Geometric Era Emblem SVGs for Sculptural Era Gateways
+function renderEraGatewayEmblem(eraId, color, accent) {
+  const c = color || '#4DC7EB';
+  const a = accent || '#FFE066';
+  const icons = {
+    'fire-dawn':        `<path d="M24 9 C31 18 34 25 32 32 C30 37 26 39 24 39 C20 39 16 35 16 29 C16 23 20 17 24 9 Z" fill="${c}"/><path d="M24 20 C27 24 28 29 26 33 C25 35 23 35 22 33 C20 30 21 25 24 20 Z" fill="${a}"/>`,
+    'neolithic':        `<path d="M24 38 L24 20" stroke="${a}" stroke-width="2.6" stroke-linecap="round"/><path d="M24 26 C15 26 12 18 16 14 C21 14 24 19 24 26 Z" fill="${c}"/><path d="M24 22 C33 22 36 14 32 10 C27 10 24 15 24 22 Z" fill="${a}"/>`,
+    'bronze-age':       `<polygon points="24,11 38,36 10,36" fill="${c}"/><polygon points="24,11 31,36 24,36" fill="${a}" opacity="0.72"/><circle cx="24" cy="11" r="2.8" fill="#FFF7DC"/>`,
+    'classical':        `<rect x="13" y="13" width="22" height="4" rx="2" fill="${a}"/><rect x="16" y="18" width="4" height="15" rx="1.5" fill="${c}"/><rect x="22" y="18" width="4" height="15" rx="1.5" fill="${c}"/><rect x="28" y="18" width="4" height="15" rx="1.5" fill="${c}"/><rect x="12" y="34" width="24" height="4" rx="2" fill="${a}"/>`,
+    'medieval':         `<path d="M14 37 L14 23 C14 14 34 14 34 23 L34 37 Z" fill="${c}" opacity="0.88"/><circle cx="24" cy="22" r="5" fill="none" stroke="${a}" stroke-width="2"/><circle cx="24" cy="22" r="2" fill="#FFF7DC"/>`,
+    'renaissance':      `<circle cx="24" cy="24" r="12" fill="none" stroke="${c}" stroke-width="2.4"/><polygon points="24,11 27,21 37,24 27,27 24,37 21,27 11,24 21,21" fill="${a}"/><circle cx="24" cy="24" r="2.6" fill="#071021"/>`,
+    'industrial':       `<circle cx="24" cy="24" r="9" fill="none" stroke="${c}" stroke-width="4" stroke-dasharray="4 3"/><circle cx="24" cy="24" r="4.5" fill="${a}"/><circle cx="24" cy="24" r="2" fill="#071021"/>`,
+    'atomic-flight':    `<ellipse cx="24" cy="24" rx="14" ry="5.5" transform="rotate(30 24 24)" fill="none" stroke="${c}" stroke-width="1.8"/><ellipse cx="24" cy="24" rx="14" ry="5.5" transform="rotate(-30 24 24)" fill="none" stroke="${a}" stroke-width="1.8"/><circle cx="24" cy="24" r="3.4" fill="#FFF7DC"/>`,
+    'space-digital':    `<path d="M24 10 C29 16 30 24 28 32 L20 32 C18 24 19 16 24 10 Z" fill="${c}"/><circle cx="24" cy="21" r="3" fill="#FFF7DC"/><path d="M20 27 L14 33 L20 32 Z M28 27 L34 33 L28 32 Z" fill="${a}"/>`,
+    'hypermodern':      `<polygon points="24,10 36,17 36,31 24,38 12,31 12,17" fill="none" stroke="${c}" stroke-width="2.2"/><circle cx="24" cy="24" r="5" fill="${a}"/><circle cx="24" cy="24" r="2.2" fill="#FFFFFF"/>`,
+    'cosmic-origin':    `<circle cx="24" cy="24" r="6" fill="${a}"/><circle cx="24" cy="24" r="12" fill="none" stroke="${c}" stroke-width="1.8" stroke-dasharray="3 4"/>`,
+    'primordial-life':  `<circle cx="24" cy="24" r="11" fill="${c}" opacity="0.35" stroke="${c}" stroke-width="2"/><circle cx="21" cy="22" r="4" fill="${a}"/><circle cx="28" cy="27" r="2.4" fill="#FFF7DC"/>`,
+    'age-of-giants':    `<path d="M13 34 C15 20 26 14 35 16 C31 23 27 29 26 34 Z" fill="${c}"/><circle cx="29" cy="20" r="2" fill="${a}"/>`,
+    'unwritten-future': `<circle cx="24" cy="24" r="10" fill="none" stroke="${c}" stroke-width="2"/><ellipse cx="24" cy="24" rx="16" ry="5" transform="rotate(-22 24 24)" fill="none" stroke="${a}" stroke-width="2"/><circle cx="24" cy="24" r="3" fill="#FFF7DC"/>`,
+    'deep-future':      `<path d="M24 10 Q27 21 38 24 Q27 27 24 38 Q21 27 10 24 Q21 21 24 10 Z" fill="${c}"/><circle cx="24" cy="24" r="3.4" fill="${a}"/>`
+  };
+  const body = icons[eraId] || icons['renaissance'];
+  return `<svg class="era-gateway-emblem" viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="rgba(7,13,34,0.88)" stroke="${c}" stroke-width="1.6"/>${body}</svg>`;
+}
+
 export function renderPanoramicTimeline(container, events, exploredSet, onSelectEvent) {
   container.innerHTML = '';
   if (!events.length) return;
@@ -505,7 +530,7 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
     segEl.style.setProperty('--era-accent', seg.era.accent || seg.era.color);
     segEl.style.setProperty('--era-next-color', nextColor);
 
-    // Soft atmospheric crossfade mist + glowing Kurzgesagt chapter portal at era transitions
+    // Soft atmospheric crossfade mist + Sculptural Kurzgesagt Era Gateway Monument at every era boundary
     if (segIdx > 0) {
       const mist = document.createElement('div');
       mist.className = 'era-transition-mist';
@@ -513,17 +538,21 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
       segEl.appendChild(mist);
 
       const portal = document.createElement('div');
-      portal.className = 'era-portal-gate';
+      portal.className = 'era-portal-gate era-gateway-monument';
+      portal.dataset.eraGateway = seg.era.id;
       portal.style.setProperty('--portal-color', seg.era.color);
+      portal.style.setProperty('--portal-accent', seg.era.accent || seg.era.color);
       portal.setAttribute('aria-hidden', 'true');
-      const archSvg = (seg.era.id === 'space-digital' || seg.era.id === 'hypermodern' || seg.era.id === 'unwritten-future' || seg.era.id === 'deep-future')
-        ? `<svg class="era-arch-svg" viewBox="0 0 80 120" width="64" height="96"><circle cx="40" cy="60" r="32" fill="none" stroke="${seg.era.color}" stroke-width="3" stroke-dasharray="10 6" opacity="0.65"/><circle cx="40" cy="60" r="22" fill="none" stroke="#FFF7DC" stroke-width="1.5" opacity="0.4"/></svg>`
-        : `<svg class="era-arch-svg" viewBox="0 0 80 120" width="64" height="96"><path d="M14 118 L14 48 C14 22 66 22 66 48 L66 118" fill="none" stroke="${seg.era.color}" stroke-width="4" stroke-linecap="round" opacity="0.52"/><path d="M22 118 L22 50 C22 32 58 32 58 50 L58 118" fill="none" stroke="#FFF7DC" stroke-width="1.4" opacity="0.32"/></svg>`;
+      const emblemSvg = renderEraGatewayEmblem(seg.era.id, seg.era.color, seg.era.accent);
       portal.innerHTML = `
-        ${archSvg}
-        <div class="era-portal-pill">
-          <span class="era-portal-dot"></span>
-          <span>${seg.era.shortName || seg.era.name}</span>
+        <div class="era-gateway-spire"></div>
+        <div class="era-gateway-card">
+          ${emblemSvg}
+          <div class="era-gateway-meta">
+            <span class="era-gateway-chapter">CHAPTER ${String(segIdx + 1).padStart(2, '0')}</span>
+            <strong class="era-gateway-title">${seg.era.shortName || seg.era.name}</strong>
+            <span class="era-gateway-span">${seg.era.range}</span>
+          </div>
         </div>
       `;
       segEl.appendChild(portal);
@@ -648,7 +677,9 @@ export function renderMinimap(container, events, eras = ERAS) {
   const segmentsHtml = eras.filter((era) => counts.has(era.id))
     .map((era) => {
       const pct = ((counts.get(era.id) / total) * 100).toFixed(2);
-      return `<div class="minimap-seg" style="width:${pct}%;background:${era.color}" title="${era.name} (${era.range})" data-era="${era.id}"></div>`;
+      const safeName = String(era.name).replace(/&/g, '&amp;');
+      const safeRange = String(era.range).replace(/&/g, '&amp;');
+      return `<div class="minimap-seg" style="width:${pct}%;background:${era.color}" title="${safeName} (${safeRange})" data-era="${era.id}" data-era-name="${safeName}" data-era-range="${safeRange}"></div>`;
     })
     .join('');
 
