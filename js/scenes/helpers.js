@@ -114,8 +114,9 @@ export function kzSparkles(seed, c1, c2) {
     const delay = ((i * 0.37) % 2.4).toFixed(2);
     if (i % 2 === 0) {
       return `<g class="kz-twinkle" style="animation-delay:${delay}s">
-        <path d="M${ox} ${oy - r * 2.1} Q${ox} ${oy} ${ox + r * 2.1} ${oy} Q${ox} ${oy} ${ox} ${oy + r * 2.1} Q${ox} ${oy} ${ox - r * 2.1} ${oy} Q${ox} ${oy} ${ox} ${oy - r * 2.1} Z" fill="${col}" opacity="0.92"/>
-        <circle cx="${ox}" cy="${oy}" r="${(r * 0.45).toFixed(2)}" fill="#FFFFFF" opacity="0.9"/>
+        <circle cx="${ox}" cy="${oy}" r="${(r * 2.2).toFixed(1)}" fill="${col}" opacity="0.16"/>
+        <path d="M${ox} ${oy - r * 2.1} Q${ox} ${oy} ${ox + r * 2.1} ${oy} Q${ox} ${oy} ${ox} ${oy + r * 2.1} Q${ox} ${oy} ${ox - r * 2.1} ${oy} Q${ox} ${oy} ${ox} ${oy - r * 2.1} Z" fill="${col}" opacity="0.94"/>
+        <circle cx="${ox}" cy="${oy}" r="${(r * 0.48).toFixed(2)}" fill="#FFFFFF" opacity="0.95"/>
       </g>`;
     }
     return `<circle class="kz-twinkle" style="animation-delay:${delay}s" cx="${ox}" cy="${oy}" r="${r}" fill="${col}" opacity="0.78"/>`;
@@ -148,6 +149,7 @@ export function kzTree(x, y, scale = 1, trunk = '#6B3423', leaf1 = '#00E07A', le
   if (type === 'pine') {
     inner = `
       <ellipse cx="0" cy="4" rx="20" ry="4.4" fill="#050B18" opacity="0.38"/>
+      <path d="M-9 4 Q-6 0 -3 4 M3 4 Q6 0 9 4" stroke="${leaf1}" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.52"/>
       <!-- Sculpted flared trunk with warm left rim & dark right terminator -->
       <path d="M-5.5 4 L-3.8 -18 L3.8 -18 L5.5 4 Z" fill="${trunk}"/>
       <path d="M0 -18 L3.8 -18 L5.5 4 L0.5 4 Z" fill="#071021" opacity="0.36"/>
