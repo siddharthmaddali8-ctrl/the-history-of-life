@@ -25,8 +25,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css?v=45" />
-  <link rel="stylesheet" href="./css/intro.css?v=14" />
-  <link rel="stylesheet" href="./css/hud-refresh.css?v=25" />
+  <link rel="stylesheet" href="./css/intro.css?v=15" />
+  <link rel="stylesheet" href="./css/hud-refresh.css?v=26" />
 </head>
 <body class="intro-active">
   <!-- Kurzgesagt-style Cosmic Globe Intro Sequence -->
@@ -43,6 +43,15 @@
 
   <!-- Powers-of-Ten Scale Warp Overlay -->
   <div id="scale-warp-overlay" class="scale-warp-overlay" aria-hidden="true"></div>
+
+  <!-- Feature C: Anamorphic Era Transition Light-Leak Wipe -->
+  <div id="era-flare-wipe" class="era-flare-wipe" aria-hidden="true"></div>
+
+  <!-- Feature A: IMAX 2.39:1 Documentary Glide Mode Letterbox & Live Subtitles -->
+  <div id="cinema-letterbox-top" class="cinema-letterbox cinema-letterbox-top" aria-hidden="true"></div>
+  <div id="cinema-letterbox-bot" class="cinema-letterbox cinema-letterbox-bot" aria-hidden="true">
+    <p id="cinema-subtitle-text" class="cinema-subtitle-text"></p>
+  </div>
 
   <!-- Edge HUD / Cinema Canvas Overlay (Zero full-width pill-soup bars!) -->
   <div class="progress-track edge-progress-hairline" aria-hidden="true">
@@ -251,6 +260,12 @@
       <h3>No historical moments match that search</h3>
       <p>Try searching for an era, civilization, or invention like "fire", "printing", "space", or "vaccine".</p>
       <button id="empty-reset-btn" class="btn-surprise" type="button">Reset Search</button>
+    </div>
+
+    <!-- Feature E: Time-Warp Velocity Speedometer HUD (appears on rapid flick-scroll) -->
+    <div id="warp-velocity-hud" class="warp-velocity-hud" aria-hidden="true">
+      <span class="warp-vel-dot"></span>
+      <span id="warp-vel-val">0 YRS / SEC</span>
     </div>
 
     <!-- Minimal Hairline Architectural Time-Ruler (Pinned to bottom edge, zero chunky box!) -->
@@ -593,6 +608,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=85"></script>
+  <script type="module" src="./js/app.js?v=86"></script>
 </body>
 </html>
