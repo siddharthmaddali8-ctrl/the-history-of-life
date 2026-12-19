@@ -114,6 +114,15 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
           <rect x="195" y="192" width="10" height="16" rx="3" fill="#B58A60"/>
         </g>
         ${seamlessGround(uid, '#B5835A', '#5C3D2E', 'desert', id)}
+        <!-- Glowing solstice fire bowls & carved limestone relief offering stone -->
+        <g transform="translate(170, 232)">
+          <rect x="-14" y="2" width="28" height="10" rx="3" fill="#7D6A5C"/>
+          <path class="kz-flame" d="M0 -12 C6 -4 6 2 0 4 C-6 2 -6 -4 0 -12 Z" fill="#FFB800"/>
+          <circle cx="0" cy="-2" r="2.2" fill="#FFF7DC"/>
+        </g>
+        <g stroke="#FFE066" stroke-width="1.2" stroke-dasharray="3 6" opacity="0.45" fill="none">
+          <path d="M58 96 Q170 52 282 96"/>
+        </g>
         ${kzBird(88, 218, 0.84, '#00D4E6', '#3A86FF', '#FFB800', false, 'none', 'hoopoe')}
         ${kzBird(254, 218, 0.84, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none', 'spiky')}
       `;
@@ -203,6 +212,13 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         <ellipse cx="170" cy="252" rx="54" ry="7.5" fill="#0096C7" opacity="0.9"/>
         <ellipse cx="168" cy="251" rx="36" ry="4.6" fill="#48CAE4" opacity="0.92"/>
         <ellipse cx="162" cy="250" rx="15" ry="2" fill="#FFF7DC" opacity="0.78"/>
+        <!-- Oasis spring amphorae & glowing watch-tower parapet brazier -->
+        <g transform="translate(68, 234)">
+          <ellipse cx="0" cy="4" rx="12" ry="3.5" fill="#180E24" opacity="0.4"/>
+          <path d="M-7 -6 C-10 0 -8 6 0 6 C8 6 10 0 7 -6 Z" fill="#C97E50"/>
+          <rect x="-5" y="-9" width="10" height="3" rx="1.5" fill="#FFE0A3"/>
+        </g>
+        <circle class="kz-pulse-soft" cx="170" cy="96" r="6" fill="#FFE066" opacity="0.55"/>
         ${kzBird(94, 216, 0.84, '#00D4E6', '#3A86FF', '#FFB800', false, 'helmet', 'pigeon')}
         ${kzBird(248, 216, 0.84, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none', 'parrot')}
       `;
@@ -305,6 +321,13 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         <circle cx="170" cy="209" r="5" fill="#FFB800"/>
         <path d="M154 219 L162 214 L170 219 L178 214 L186 219" stroke="#C94B2B" stroke-width="2" fill="none" stroke-linecap="round"/>
         ${seamlessGround(uid, '#B56E3E', '#5C2D1E', 'desert', id)}
+        <!-- Glowing rooftop hearth smoke wisps & woven Anatolian textiles drying -->
+        <g opacity="0.34" fill="none" stroke-linecap="round">
+          <path class="kz-float-up" d="M134 114 C126 98 142 84 132 68" stroke="#FFF3D1" stroke-width="4"/>
+          <path class="kz-float-up" style="animation-delay:0.8s" d="M214 118 C222 102 206 88 216 72" stroke="#FFE0A3" stroke-width="3.5"/>
+        </g>
+        <rect x="150" y="164" width="26" height="14" rx="2" fill="#FF4D79" opacity="0.9"/>
+        <path d="M153 171 L159 167 L165 171 L171 167 L174 171" stroke="#FFE066" stroke-width="1.8" fill="none"/>
         <!-- Birds perched right on the mudbrick rooftops! -->
         ${kzBird(88, 152, 0.78, '#00E07A', '#009E60', '#FFB800', false, 'none', 'chick')}
         ${kzBird(264, 154, 0.8, '#3A86FF', '#7CFF6B', '#FFB800', true, 'none', 'peacock')}
@@ -369,6 +392,13 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         <!-- Sunlit left staircase balustrade -->
         <polygon points="146,246 158,118 162,118 152,246" fill="#FFF7DC" opacity="0.72"/>
         ${seamlessGround(uid, '#D9A760', '#7D4E2D', 'desert', id)}
+        <!-- Shimmering Euphrates canal & crimson-gold Sumerian standards -->
+        <path d="M24 246 Q170 238 316 246" stroke="#00D4E6" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.62"/>
+        <path d="M68 244 Q170 239 272 244" stroke="#B8EEFF" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.78"/>
+        <g transform="translate(64, 210)">
+          <line x1="0" y1="26" x2="0" y2="-14" stroke="#FFE066" stroke-width="2.4"/>
+          <polygon points="0,-14 16,-8 0,-2" fill="#FF4D79"/>
+        </g>
         ${kzBird(94, 218, 0.85, '#FFB800', '#FF6B2B', '#FF4D79', false, 'crown', 'crane')}
         ${kzBird(250, 218, 0.82, '#00F5D4', '#3A86FF', '#FFB800', true, 'none', 'fantail')}
       `;
@@ -445,6 +475,9 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
           <rect x="198" y="226" width="32" height="3.5" rx="1.5" fill="#FFF7DC" opacity="0.65"/>
         </g>
         ${seamlessGround(uid, '#00C875', '#0B5E4F', 'hills', id)}
+        <!-- Solstice alignment sunbeam & concentric chalk henge aura -->
+        <ellipse cx="170" cy="242" rx="116" ry="9" fill="none" stroke="#FFF7DC" stroke-width="1.6" stroke-dasharray="6 8" opacity="0.42"/>
+        <polygon class="kz-pulse-soft" points="170,74 134,238 206,238" fill="#FFE066" opacity="0.16"/>
         ${kzBird(116, 218, 0.84, '#00F5D4', '#3A86FF', '#FFB800', false, 'none', 'owl')}
         ${kzBird(248, 218, 0.82, '#FF4D79', '#9B5CFF', '#FFB800', true, 'none', 'cardinal')}
       `;
@@ -509,6 +542,12 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         <path d="M161 244 L161 236 C161 231 179 231 179 236 L179 244 Z" fill="#00B4D8" opacity="0.65"/>
         ${kzTree(36, 240, 0.85, '#6B3423', '#00E07A', '#009E60', 'palm')}
         ${seamlessGround(uid, '#C97A4B', '#6B3423', 'desert', id)}
+        <!-- Terracotta trade jars & baked-brick water channel shimmer -->
+        <path d="M36 244 L304 244" stroke="#00D4E6" stroke-width="3.6" stroke-dasharray="18 8" opacity="0.58"/>
+        <g transform="translate(56, 232)">
+          <path d="M-7 -4 C-9 4 -5 9 0 9 C5 9 9 4 7 -4 Z" fill="#D14932"/>
+          <rect x="-5" y="-7" width="10" height="3" rx="1.5" fill="#FFE066"/>
+        </g>
         ${kzBird(88, 218, 0.84, '#00D4E6', '#3A86FF', '#FFB800', false, 'none', 'peacock')}
         ${kzBird(256, 218, 0.84, '#FFB800', '#FF6B2B', '#FF4D79', true, 'none', 'flapping')}
       `;
@@ -584,6 +623,13 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         </g>
         ${kzTree(296, 242, 0.85, '#6B3423', '#00E07A', '#009E60', 'palm')}
         ${seamlessGround(uid, '#E9B44C', '#B87333', 'desert', id)}
+        <!-- Golden electrum obelisk & shimmering Nile felucca sail -->
+        <g transform="translate(54, 212)">
+          <polygon points="0,-32 6,-22 8,28 -8,28 -6,-22" fill="#D99B5E"/>
+          <polygon points="0,-32 6,-22 0,-20 -6,-22" fill="#FFE066"/>
+          <polygon points="0,-32 6,-22 8,28 0,28" fill="#6E3522" opacity="0.35"/>
+        </g>
+        <path d="M34 246 Q170 238 306 246" stroke="#00D4E6" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.55"/>
         ${kzBird(248, 218, 0.85, '#00D4E6', '#3A86FF', '#FFB800', true, 'crown', 'hoopoe')}
       `;
 
@@ -594,6 +640,17 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         ${kzCloud(84, 62, 0.85, '#FFE066', 0.2)}
         ${kzTree(40, 240, 0.85, '#6B3423', '#00E07A', '#009E60', 'pine')}
         ${kzTree(300, 240, 0.85, '#6B3423', '#00E07A', '#009E60', 'pine')}
+        <!-- Twin crimson-and-gold Roman vexillum banners flanking the Colosseum piazza -->
+        <g transform="translate(56, 204)">
+          <line x1="0" y1="36" x2="0" y2="-18" stroke="#FFE066" stroke-width="2.4"/>
+          <rect x="-8" y="-14" width="16" height="18" rx="2" fill="#D9264E"/>
+          <circle cx="0" cy="-5" r="3.5" fill="#FFE066"/>
+        </g>
+        <g transform="translate(284, 204)">
+          <line x1="0" y1="36" x2="0" y2="-18" stroke="#FFE066" stroke-width="2.4"/>
+          <rect x="-8" y="-14" width="16" height="18" rx="2" fill="#D9264E"/>
+          <circle cx="0" cy="-5" r="3.5" fill="#FFE066"/>
+        </g>
         <!-- Grounded cast shadow beneath the amphitheater -->
         <ellipse cx="172" cy="245" rx="112" ry="8" fill="#132649" opacity="0.42"/>
         <!-- Inner recessed arena wall peeking behind the iconic broken right side -->
@@ -699,6 +756,9 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
           <circle cx="199" cy="237" r="2.2" fill="#00F5D4"/>
         </g>
         ${seamlessGround(uid, '#00C875', '#0B5E4F', 'hills', id)}
+        <!-- Glowing Kukulkan jade-gold equinox serpent shimmer along pyramid steps -->
+        <path class="kz-pulse-soft" d="M168 106 L158 134 L174 164 L156 196 L172 228" stroke="#00F5D4" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.72"/>
+        <circle cx="172" cy="230" r="4.5" fill="#FFE066"/>
         ${kzBird(94, 218, 0.85, '#00E5B8', '#FFE066', '#FFB800', false, 'none', 'parrot')}
         ${kzBird(254, 218, 0.85, '#00C875', '#FF6B9D', '#FFB800', true, 'none', 'fantail')}
       `;
@@ -757,6 +817,17 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
           <rect x="148" y="242" width="44" height="3.5" rx="1.7" fill="#FFE066"/>
           <rect x="114" y="248" width="112" height="3" rx="1.5" fill="#FFB800"/>
           <rect x="134" y="254" width="72" height="2.5" rx="1.2" fill="#FFF7DC"/>
+        </g>
+        <!-- Floating glowing pink lotus blossoms & golden moat lanterns -->
+        <g transform="translate(128, 244)">
+          <ellipse cx="0" cy="2" rx="10" ry="3" fill="#00B86B"/>
+          <path d="M-6 0 Q0 -8 6 0 Z" fill="#FF85A1"/>
+          <circle cx="0" cy="-2" r="2" fill="#FFE066"/>
+        </g>
+        <g transform="translate(212, 246)">
+          <ellipse cx="0" cy="2" rx="10" ry="3" fill="#00B86B"/>
+          <path d="M-6 0 Q0 -8 6 0 Z" fill="#FF85A1"/>
+          <circle cx="0" cy="-2" r="2" fill="#FFE066"/>
         </g>
         ${kzBird(84, 214, 0.84, '#3A86FF', '#7CFF6B', '#FFB800', false, 'none', 'peacock')}
         ${kzBird(256, 214, 0.84, '#FF3D5A', '#FFB800', '#FFE066', true, 'none', 'crane')}
@@ -823,6 +894,13 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
         <circle cx="170" cy="226" r="4" fill="#FFE066" opacity="0.85"/>
         ${kzTree(38, 240, 0.88, '#6B3423', '#00E07A', '#009E60', 'palm')}
         ${seamlessGround(uid, '#E9B44C', '#9E5632', 'desert', id)}
+        <!-- Illuminated Timbuktu gold-leaf manuscripts & spice baskets -->
+        <g transform="translate(170, 232)">
+          <rect x="-18" y="0" width="36" height="8" rx="4" fill="#FFF3D1"/>
+          <circle cx="-18" cy="4" r="4" fill="#FFB800"/>
+          <circle cx="18" cy="4" r="4" fill="#FFB800"/>
+          <line x1="-10" y1="4" x2="10" y2="4" stroke="#9E5632" stroke-width="1.4"/>
+        </g>
         ${kzBird(88, 218, 0.85, '#FFC800', '#0096C7', '#FF8C42', false, 'crown', 'spiky')}
         ${kzBird(256, 218, 0.84, '#00A884', '#00E6B8', '#FFB800', true, 'glasses', 'pigeon')}
       `;
@@ -891,6 +969,13 @@ export function renderMonumentScene(event, uid, [c1, c2, c3]) {
           <rect x="58" y="160" width="6" height="9" rx="1.5" fill="#FFF7DC"/>
         </g>
         ${seamlessGround(uid, '#00E07A', '#0B5E4F', 'hills', id)}
+        <!-- Drifting Andean cloud-forest mist & golden Intihuatana sun-stone -->
+        <ellipse class="kz-sway" cx="112" cy="148" rx="34" ry="8" fill="#E6FAFF" opacity="0.28"/>
+        <ellipse class="kz-sway" style="animation-delay:1.2s" cx="236" cy="136" rx="38" ry="9" fill="#E6FAFF" opacity="0.24"/>
+        <g transform="translate(170, 228)">
+          <rect x="-10" y="2" width="20" height="10" rx="3" fill="#7D94BF"/>
+          <rect x="-4" y="-8" width="8" height="12" rx="2" fill="#FFE066"/>
+        </g>
         ${kzBird(82, 218, 0.85, '#FFC800', '#00E5B8', '#FF6B2B', false, 'none', 'flapping')}
         ${kzBird(264, 218, 0.85, '#FF4D6D', '#C9184A', '#FFB800', true, 'none', 'hoopoe')}
       `;
