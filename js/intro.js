@@ -102,6 +102,23 @@ function globeSVG() {
       <circle class="intro-beacon" cx="348" cy="200" r="3.8" fill="#FFC857"/>
       <circle class="intro-beacon" cx="72" cy="142" r="3.4" fill="#FF5E7E"/>
       <circle class="intro-beacon" cx="258" cy="336" r="3.6" fill="#00F5D4"/>
+      <!-- Kurzgesagt DNA / Cellular / Cosmic 4-Point Diamond Starfield Accents -->
+      <path d="M56 82 Q60 92 70 96 Q60 100 56 110 Q52 100 42 96 Q52 92 56 82 Z" fill="#FFE066" opacity="0.86"/>
+      <path d="M342 78 Q345 86 353 89 Q345 92 342 100 Q339 92 331 89 Q339 86 342 78 Z" fill="#00F5D4" opacity="0.84"/>
+      <path d="M332 308 Q335 314 341 317 Q335 320 332 326 Q329 320 323 317 Q329 314 332 308 Z" fill="#FF5E7E" opacity="0.82"/>
+      <!-- Stylized Cellular & DNA Double-Helix Micro-Motifs Orbiting the Outer Ring -->
+      <g transform="translate(88, 304) rotate(-26)" opacity="0.72">
+        <path d="M-16 -6 C-8 -12, 8 12, 16 6" fill="none" stroke="#00F5D4" stroke-width="2" stroke-linecap="round"/>
+        <path d="M-16 6 C-8 12, 8 -12, 16 -6" fill="none" stroke="#FF5E7E" stroke-width="2" stroke-linecap="round"/>
+        <line x1="-8" y1="-4" x2="-8" y2="4" stroke="#FFF7DC" stroke-width="1.3"/>
+        <line x1="0" y1="-2" x2="0" y2="2" stroke="#FFC857" stroke-width="1.3"/>
+        <line x1="8" y1="-4" x2="8" y2="4" stroke="#FFF7DC" stroke-width="1.3"/>
+      </g>
+      <g transform="translate(314, 134)" opacity="0.74">
+        <circle cx="0" cy="0" r="10" fill="#102C68" stroke="#4DC7EB" stroke-width="1.6"/>
+        <circle cx="-2" cy="-1" r="4" fill="#00F5D4" opacity="0.85"/>
+        <circle cx="4" cy="3" r="2" fill="#FFE066"/>
+      </g>
     </g>
     <circle cx="200" cy="200" r="158" fill="url(#intro-glow)" class="intro-glow"/>
     <g class="intro-globe">
