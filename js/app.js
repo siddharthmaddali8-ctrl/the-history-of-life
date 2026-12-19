@@ -5,7 +5,7 @@ import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from 
 import { createCosmicEffects } from './effects.js?v=27';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
-import { playIntro } from './intro.js?v=9';
+import { playIntro } from './intro.js?v=10';
 import { createKurzgesagtAudio } from './audio.js?v=4';
 import {
   applyEraSky,
@@ -497,11 +497,12 @@ function renderEraPills() {
   const activeEvents = getActiveEvents();
   const activeEras = getActiveEras();
   const pills = [
-    { id: 'all', label: `Start (${activeEvents.length})`, color: '#00D4E6' },
-    ...activeEras.map((era) => ({
+    { id: 'all', label: `Start (${activeEvents.length})`, color: '#00D4E6', roman: '' },
+    ...activeEras.map((era, idx) => ({
       id: era.id,
       label: era.shortName,
-      color: era.color
+      color: era.color,
+      roman: ROMAN_NUMERALS[idx] ? `[ ${ROMAN_NUMERALS[idx]} ]` : ''
     }))
   ];
 
@@ -515,7 +516,7 @@ function renderEraPills() {
       aria-selected="${state.activeEra === p.id}"
     >
       <span class="era-pill-dot" style="background:${p.color}"></span>
-      ${p.label}
+      ${p.roman ? `<span class="era-roman">${p.roman}</span>` : ''}${p.label}
     </button>
   `).join('');
 
@@ -754,13 +755,44 @@ function openEventModal(eventId, pageDir = null) {
   const plateEraEl = document.getElementById('modal-plate-era');
   if (plateIdEl) plateIdEl.textContent = `PLATE ${String(idx + 1).padStart(3, '0')}`;
   if (plateEraEl) plateEraEl.textContent = (era.name || '').toUpperCase();
+  const provCat = document.getElementById('prov-catalog');
+  const provEpoch = document.getElementById('prov-epoch');
+  const provDate = document.getElementById('prov-date');
+  const provRegion = document.getElementById('prov-region');
+  if (provCat) provCat.textContent = `#${String(ev.id).padStart(3, '0')} / ${activeEvents.length}`;
+  if (provEpoch) provEpoch.textContent = era.shortName || era.name;
+  if (provDate) provDate.textContent = ev.date;
+  if (provRegion) provRegion.textContent = ev.location;
   els.modalDate.textContent = ev.date;
   els.modalLocation.textContent = ev.location;
   els.modalTitle.textContent = ev.title;
   els.modalBrief.textContent = ev.brief;
   els.modalWhat.textContent = ev.details.whatHappened;
   els.modalWhy.textContent = ev.details.whyItMatters;
-  els.modalFacts.innerHTML = ev.details.keyFacts.map((f) => `<li>${f}</li>`).join('');
+  els.modalFacts.innerHTML = ev.details.keyFacts.map((f, fIdx) => `
+    <li>
+      <span class="fact-text">${f}</span>
+      <button type="button" class="fact-copy-btn" data-fact-idx="${fIdx}" aria-label="Copy fact">Copy</button>
+    </li>
+  `).join('');
+  els.modalFacts.querySelectorAll('.fact-copy-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const fIdx = Number(btn.dataset.factIdx);
+      const text = ev.details.keyFacts[fIdx];
+      if (!text) return;
+      const citation = `"${text}" — ${ev.title} (${ev.date}), The History of Life`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(citation).catch(() => {});
+      }
+      kzAudio.playClick();
+      btn.textContent = '✓ Copied';
+      btn.classList.add('is-copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('is-copied');
+      }, 1500);
+    });
+  });
   els.modalNutshell.textContent = ev.details.kurzgesagtNote;
 
   const prevEv = idx > 0 ? activeEvents[idx - 1] : null;
@@ -893,6 +925,7 @@ function openEventModal(eventId, pageDir = null) {
     }
   }
   els.modal.hidden = false;
+  document.body.classList.add('modal-focus-pull');
   document.body.style.overflow = 'hidden';
   if (modalCard) modalCard.scrollTop = 0;
 }
@@ -901,6 +934,7 @@ function closeEventModal() {
   narrator.stop();
   if (!els.modal.hidden) kzAudio.playModalClose();
   els.modal.hidden = true;
+  document.body.classList.remove('modal-focus-pull');
   document.body.style.overflow = '';
   state.currentEventId = null;
   birdAI.refreshModal(null);
@@ -1349,32 +1383,60 @@ function bind3DDioramaTilt() {
 }
 
 function bindNewKurzgesagtFeatures() {
-  // 1. Web Audio Synth Toggle + first-gesture unlock
+  // 1. Web Audio Synth Toggle + Live 4-Bar Equalizer Button on Hairline Ruler
+  const rulerSoundBtn = document.getElementById('ruler-sound-btn');
   const syncSoundUI = () => {
-    if (!els.soundToggleBtn) return;
     const on = kzAudio.isEnabled();
-    els.soundToggleBtn.setAttribute('aria-pressed', String(on));
-    els.soundToggleBtn.classList.toggle('is-on', on);
-    els.soundToggleBtn.innerHTML = on ? '&#128266;' : '&#128263;';
+    if (els.soundToggleBtn) {
+      els.soundToggleBtn.setAttribute('aria-pressed', String(on));
+      els.soundToggleBtn.classList.toggle('is-on', on);
+      els.soundToggleBtn.innerHTML = on ? '&#128266;' : '&#128263;';
+    }
+    if (rulerSoundBtn) {
+      rulerSoundBtn.setAttribute('aria-pressed', String(on));
+      rulerSoundBtn.classList.toggle('is-on', on);
+    }
   };
   syncSoundUI();
+  if (rulerSoundBtn) {
+    rulerSoundBtn.addEventListener('click', () => {
+      kzAudio.toggle();
+      syncSoundUI();
+    });
+  }
 
   let lastSpotlightId = null;
+  const SCALE_EPOCH_LABELS = {
+    cosmic: 'COSMIC EPOCH',
+    human: 'HUMAN EPOCH',
+    future: 'FUTURE EPOCH'
+  };
   function setSpotlightByEventId(evId) {
     if (!evId || evId === lastSpotlightId) return;
-    const ev = getActiveEvents().find((e) => e.id === evId);
-    if (!ev) return;
+    const activeList = getActiveEvents();
+    const evIdx = activeList.findIndex((e) => e.id === evId);
+    if (evIdx === -1) return;
+    const ev = activeList[evIdx];
     lastSpotlightId = evId;
     const numEl = document.getElementById('spotlight-num');
     const dateEl = document.getElementById('spotlight-date');
     const locEl = document.getElementById('spotlight-loc');
     const titleEl = document.getElementById('spotlight-title');
     const briefEl = document.getElementById('spotlight-brief');
+    const railCounter = document.getElementById('rail-counter');
+    const railScale = document.getElementById('rail-scale');
     if (numEl) numEl.textContent = `#${String(ev.id).padStart(3, '0')}`;
     if (dateEl) dateEl.textContent = ev.date || '';
     if (locEl) locEl.textContent = ev.location || '';
-    if (titleEl) titleEl.textContent = ev.title || '';
+    if (titleEl) {
+      titleEl.textContent = ev.title || '';
+      titleEl.classList.remove('is-revealing');
+      void titleEl.offsetWidth;
+      titleEl.classList.add('is-revealing');
+    }
     if (briefEl) briefEl.textContent = ev.brief || '';
+    if (railCounter) railCounter.textContent = `${String(evIdx + 1).padStart(3, '0')} / ${activeList.length}`;
+    if (railScale) railScale.textContent = SCALE_EPOCH_LABELS[state.activeScale] || 'HUMAN EPOCH';
     els.timelineRoot?.querySelectorAll('.pano-node.is-spotlight').forEach((n) => n.classList.remove('is-spotlight'));
     const activeNode = els.timelineRoot?.querySelector(`.pano-node[data-event-id="${evId}"]`);
     if (activeNode) activeNode.classList.add('is-spotlight');
