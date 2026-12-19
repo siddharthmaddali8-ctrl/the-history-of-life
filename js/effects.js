@@ -167,6 +167,7 @@ export function createCosmicEffects(canvas) {
   let currentEra = 'fire-dawn';
   let lightAngleDeg = 325; // upper-left warm solar key light
   let bloomIntensity = 1.0;
+  let scaleWarpPulse = 0;
 
   const stars = [];
   const constellations = [];
@@ -174,6 +175,7 @@ export function createCosmicEffects(canvas) {
   const meteors = [];
   const sparks = [];
   const ambientParticles = [];
+  const foregroundBokeh = [];
 
   function initEntities() {
     const rng = mulberry32(20261209);
@@ -228,6 +230,19 @@ export function createCosmicEffects(canvas) {
         alpha: 0.28 + rng() * 0.52,
         phase: rng() * Math.PI * 2,
         freq: 1.6 + rng() * 1.8
+      });
+    }
+
+    // Foreground depth-of-field bokeh particles drifting faster than the camera along bottom 11%
+    foregroundBokeh.length = 0;
+    for (let i = 0; i < 16; i++) {
+      foregroundBokeh.push({
+        x0: rng() * 2200,
+        yFrac: 0.89 + rng() * 0.105,
+        r: 16 + rng() * 34,
+        alpha: 0.055 + rng() * 0.075,
+        phase: rng() * Math.PI * 2,
+        speed: 1.32 + rng() * 0.36
       });
     }
   }
@@ -534,7 +549,21 @@ export function createCosmicEffects(canvas) {
       ctx.globalAlpha = twinkle * 0.88;
       ctx.fillStyle = s.color;
 
-      if (warpStretch > 3 && s.parallax > 0.1) {
+      if (scaleWarpPulse > 0.02) {
+        const cx = width * 0.5;
+        const cy = height * 0.48;
+        const dx = sx - cx;
+        const dy = sy - cy;
+        const len = Math.max(1, Math.hypot(dx, dy));
+        const streak = scaleWarpPulse * (22 + s.parallax * 140);
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = s.r * 1.05;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + (dx / len) * streak, sy + (dy / len) * streak);
+        ctx.stroke();
+      } else if (warpStretch > 3 && s.parallax > 0.1) {
         ctx.strokeStyle = s.color;
         ctx.lineWidth = s.r * 0.9;
         ctx.lineCap = 'round';
@@ -593,9 +622,10 @@ export function createCosmicEffects(canvas) {
       ctx.restore();
     }
 
+    const windShift = Math.max(-0.045, Math.min(0.045, -scrollVelocity * 0.00055));
     for (let idx = 0; idx < ambientParticles.length; idx++) {
       const p = ambientParticles[idx];
-      let nx = wrapMod(p.x0 + tAmb * p.vx - tStory * 0.00014, 1);
+      let nx = wrapMod(p.x0 + tAmb * p.vx - tStory * 0.00014 + windShift, 1);
       let ny = wrapMod(p.y0 + tAmb * p.vy, 1);
 
       if (mode === 'embers') {
@@ -817,6 +847,81 @@ export function createCosmicEffects(canvas) {
       ctx.closePath();
       ctx.fill();
     }
+    // Soft atmospheric horizon mist band where painted ridges meet diorama ground plane
+    const mistGrad = ctx.createLinearGradient(0, height * 0.70, 0, height * 0.96);
+    mistGrad.addColorStop(0, 'rgba(8, 13, 34, 0)');
+    mistGrad.addColorStop(0.52, theme.nebula1.replace(/[\d.]+\)$/, '0.13)'));
+    mistGrad.addColorStop(0.82, theme.nebula2.replace(/[\d.]+\)$/, '0.10)'));
+    mistGrad.addColorStop(1, 'rgba(4, 8, 22, 0.22)');
+    ctx.fillStyle = mistGrad;
+    ctx.fillRect(0, height * 0.70, width, height * 0.26);
+
+    ctx.restore();
+  }
+
+  // Layer 2.2: Slowly Arcing Era-Adaptive Celestial Orb + Soft Atmospheric Backlight
+  function drawEraCelestialArc(theme, tAmb, tStory) {
+    const arcPhase = wrapMod(tStory * 0.00008 + 0.24, 1);
+    const orbX = width * (0.14 + arcPhase * 0.72) - pointerX * 18;
+    const orbY = height * (0.34 - Math.sin(arcPhase * Math.PI) * 0.16) - pointerY * 12;
+    const isNightEra = currentEra === 'medieval' || currentEra === 'space-digital' || currentEra === 'hypermodern' || currentEra === 'cosmic-origin' || currentEra === 'deep-future';
+    const orbR = isNightEra ? 22 : 28;
+
+    ctx.save();
+    if (bloomIntensity > 0.05) {
+      ctx.globalCompositeOperation = 'lighter';
+      const glowR = orbR * (5.2 + Math.sin(tAmb * 0.7) * 0.35) * Math.min(1.4, Math.max(0.5, bloomIntensity));
+      const halo = ctx.createRadialGradient(orbX, orbY, orbR * 0.2, orbX, orbY, glowR);
+      halo.addColorStop(0, theme.nebula1.replace(/[\d.]+\)$/, '0.24)'));
+      halo.addColorStop(0.45, theme.nebula2.replace(/[\d.]+\)$/, '0.09)'));
+      halo.addColorStop(1, 'rgba(8, 13, 34, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(orbX, orbY, glowR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 0.78;
+    const disc = ctx.createRadialGradient(orbX - orbR * 0.28, orbY - orbR * 0.28, 2, orbX, orbY, orbR);
+    disc.addColorStop(0, '#fffaf0');
+    disc.addColorStop(0.62, theme.particleColor || '#ffc857');
+    disc.addColorStop(1, 'rgba(255, 248, 231, 0.15)');
+    ctx.fillStyle = disc;
+    ctx.beginPath();
+    ctx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle crescent shadow for nocturnal/medieval eras
+    if (currentEra === 'medieval') {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.globalAlpha = 0.72;
+      ctx.beginPath();
+      ctx.arc(orbX + orbR * 0.42, orbY - orbR * 0.12, orbR * 0.88, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Layer 6: Foreground Cinema Depth-of-Field Bokeh (drifts faster than camera along bottom 11%)
+  function drawForegroundBokeh(theme, tAmb, tStory) {
+    const wrapW = 2200;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const b of foregroundBokeh) {
+      const bx = wrapMod(b.x0 - tStory * b.speed + tAmb * 8, wrapW) - 60 - pointerX * 36;
+      if (bx > width + 80) continue;
+      const by = b.yFrac * height + Math.sin(tAmb * 0.65 + b.phase) * 6 - pointerY * 14;
+      const g = ctx.createRadialGradient(bx, by, 0, bx, by, b.r);
+      g.addColorStop(0, theme.particleColor || '#ffc857');
+      g.addColorStop(0.55, theme.nebula1.replace(/[\d.]+\)$/, '0.18)'));
+      g.addColorStop(1, 'rgba(8, 13, 34, 0)');
+      ctx.globalAlpha = b.alpha * Math.min(1.25, Math.max(0.4, bloomIntensity));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -827,6 +932,7 @@ export function createCosmicEffects(canvas) {
 
     const theme = ERA_THEMES[currentEra] || ERA_THEMES['fire-dawn'];
     drawNebulae(theme, tAmb, tStory);
+    drawEraCelestialArc(theme, tAmb, tStory);
     drawAuroraRibbon(theme, tAmb, tStory);
     drawCelestialBodies(tAmb, tStory);
     drawConstellationsAndSkyActors(tAmb, tStory);
@@ -835,6 +941,7 @@ export function createCosmicEffects(canvas) {
     drawAmbientParticles(theme, tAmb, tStory);
     updateAndDrawMeteors(stepPhysics);
     updateAndDrawSparks(stepPhysics);
+    drawForegroundBokeh(theme, tAmb, tStory);
   }
 
   function tick(nowMs) {
@@ -868,6 +975,9 @@ export function createCosmicEffects(canvas) {
 
       scrollVelocity *= 0.9;
       if (Math.abs(scrollVelocity) < 0.05) scrollVelocity = 0;
+      if (scaleWarpPulse > 0) {
+        scaleWarpPulse = Math.max(0, scaleWarpPulse - dt * 2.4);
+      }
     }
   }
 
@@ -917,6 +1027,15 @@ export function createCosmicEffects(canvas) {
       if (!enabled || paused) return;
       for (let i = 0; i < count; i++) {
         setTimeout(() => spawnMeteor(16, 1), i * 110);
+      }
+    },
+    triggerScaleWarp() {
+      if (!enabled) return;
+      scaleWarpPulse = 1.0;
+      if (!paused) {
+        for (let i = 0; i < 4; i++) {
+          setTimeout(() => spawnMeteor(20, 1), i * 65);
+        }
       }
     },
     setEnabled(val) {
