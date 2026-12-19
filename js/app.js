@@ -2,7 +2,7 @@ import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
 import { renderEventSVG } from './illustrations.js?v=47';
 import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=43';
-import { createCosmicEffects } from './effects.js?v=30';
+import { createCosmicEffects } from './effects.js?v=31';
 import { createWebGLSky } from './webgl-sky.js?v=2';
 import { createBiomeAtmosphere } from './biome-atmosphere.js?v=1';
 import { createBirdAI } from './bird-ai.js?v=23';
@@ -565,10 +565,15 @@ function jumpToEra(eraId) {
   }
   const seg = els.timelineRoot.querySelector(`.era-segment[data-era-id="${eraId}"]`);
   if (seg) {
+    const eraObj = getActiveEras().find((e) => e.id === eraId);
+    if (eraObj) {
+      window.__kzChapterCurtain?.('ENTERING CHAPTER', eraObj.name, eraObj.range, eraObj.color);
+    }
     const targetLeft = Math.max(0, seg.offsetLeft - 48);
     panCameraTo(targetLeft, 780);
     cosmicFx.setEra(eraId);
-    cosmicFx.spawnBurst(5);
+    biomeAtmosphere.setEra(eraId);
+    cosmicFx.spawnBurst(3);
   }
 }
 
@@ -711,7 +716,7 @@ function updateMinimapAndVisibleEra() {
     const eraIdx = activeEras.findIndex((e) => e.id === foundEraId);
     const era = eraIdx >= 0 ? activeEras[eraIdx] : null;
     if (era) {
-      els.minimapEraName.textContent = `${era.name} (${era.range})`;
+      els.minimapEraName.textContent = era.shortName || era.name;
       els.minimapEraDot.style.background = era.color;
       syncEdgeMastheadEra(era);
       showEraChapterWhisper(era, eraIdx);
@@ -753,7 +758,7 @@ function renderTimeline() {
   els.viewport.scrollLeft = 0;
   const firstEra = filtered.length ? getEraForEvent(filtered[0]) : getActiveEras()[0];
   state.currentVisibleEra = firstEra.id;
-  els.minimapEraName.textContent = `${firstEra.name} (${firstEra.range})`;
+  els.minimapEraName.textContent = firstEra.shortName || firstEra.name;
   els.minimapEraDot.style.background = firstEra.color;
   syncEdgeMastheadEra(firstEra);
   cosmicFx.setEra(firstEra.id);
@@ -1102,6 +1107,15 @@ function bindHorizontalInteractions() {
       cosmicFx.onScroll(current, delta);
       webglSky.onScroll(current);
       biomeAtmosphere.onScroll(current);
+
+      // Awwwards Scroll-Velocity Kinetic Skew on the giant Z-depth background billboard word
+      const bbType = document.getElementById('era-billboard-type');
+      if (bbType && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        const skew = Math.max(-4.5, Math.min(4.5, delta * 0.085));
+        bbType.style.setProperty('--bb-skew', `${skew.toFixed(2)}deg`);
+        clearTimeout(window.__kzBbSkewTimer);
+        window.__kzBbSkewTimer = setTimeout(() => bbType.style.setProperty('--bb-skew', '0deg'), 130);
+      }
 
       // Feature E: Time-Warp Velocity Speedometer HUD on rapid flick-scroll
       const warpHud = document.getElementById('warp-velocity-hud');
@@ -1765,6 +1779,53 @@ function bindNewKurzgesagtFeatures() {
   window.__kzSyncSpotlight = syncSpotlightToCenter;
   requestAnimationFrame(syncSpotlightToCenter);
 
+  // Awwwards Editorial Chapter Curtain Wipe helper (GPU-only transform/opacity)
+  let curtainTimer = null;
+  function triggerChapterCurtain(kicker, title, range, accent = '#4DC7EB') {
+    const curtain = document.getElementById('chapter-curtain');
+    if (!curtain) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const kEl = document.getElementById('chapter-curtain-kicker');
+    const tEl = document.getElementById('chapter-curtain-title');
+    const rEl = document.getElementById('chapter-curtain-range');
+    if (kEl) kEl.textContent = kicker || 'ENTERING CHAPTER';
+    if (tEl) tEl.textContent = title || '';
+    if (rEl) rEl.textContent = range || '';
+    curtain.style.setProperty('--curtain-accent', accent);
+    curtain.classList.remove('is-active');
+    void curtain.offsetWidth;
+    curtain.classList.add('is-active');
+    clearTimeout(curtainTimer);
+    curtainTimer = setTimeout(() => curtain.classList.remove('is-active'), 720);
+  }
+  window.__kzChapterCurtain = triggerChapterCurtain;
+
+  // Awwwards Magnetic Micro-Pull (<= 4px GPU translate3d) on Primary HUD & Modal Controls (zero cursor bubble!)
+  if (finePointer && noReduced) {
+    document.querySelectorAll('#auth-open-btn, #cmd-open-btn, #hud-sound-toggle, #more-menu-btn, #modal-hero-prev, #modal-hero-next').forEach((btn) => {
+      btn.addEventListener('pointermove', (e) => {
+        const r = btn.getBoundingClientRect();
+        const dx = ((e.clientX - (r.left + r.width * 0.5)) / Math.max(1, r.width)) * 7;
+        const dy = ((e.clientY - (r.top + r.height * 0.5)) / Math.max(1, r.height)) * 7;
+        btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      }, { passive: true });
+      btn.addEventListener('pointerleave', () => {
+        btn.style.transform = '';
+      }, { passive: true });
+    });
+  }
+
+  // Modal Editorial Reading-Progress Hairline pinned to top of #event-modal .modal-card
+  const modalCardScroll = els.modal?.querySelector('.modal-card');
+  const readProgBar = document.getElementById('modal-read-progress');
+  if (modalCardScroll && readProgBar) {
+    modalCardScroll.addEventListener('scroll', () => {
+      const maxS = Math.max(1, modalCardScroll.scrollHeight - modalCardScroll.clientHeight);
+      const pct = Math.min(100, Math.max(0, (modalCardScroll.scrollTop / maxS) * 100));
+      readProgBar.style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
+    }, { passive: true });
+  }
+
   // 3-Scale Cosmic Atlas Switcher (Cosmic & Life | Human History | Deep Future)
   const timeCompareModal = createTimeCompareModal({
     allEvents: [...COSMIC_EVENTS, ...ALL_EVENTS, ...FUTURE_EVENTS, ...DEEP_FUTURE_EVENTS],
@@ -1808,6 +1869,12 @@ function bindNewKurzgesagtFeatures() {
         els.viewport.classList.add('is-scale-morphing');
         setTimeout(() => els.viewport.classList.remove('is-scale-morphing'), 420);
       }
+      const scaleMeta = {
+        cosmic: ['DEEP TIME ATLAS', 'Cosmic & Primordial Life', '13.8 Billion – 2M Years Ago', '#B388FF'],
+        human:  ['HUMAN EPOCH', 'The History of Life', '1.5M BCE – Present Day', '#4DC7EB'],
+        future: ['SPECULATIVE HORIZON', 'The Unwritten Future', '2030 CE – 10¹⁰⁰ Years', '#00F5D4']
+      }[nextScale];
+      if (scaleMeta) triggerChapterCurtain(...scaleMeta);
       cosmicFx.triggerScaleWarp?.();
       if (els.totalCount) els.totalCount.textContent = String(getActiveEvents().length);
       if (els.exploredTotal) els.exploredTotal.textContent = String(getActiveEvents().length);
