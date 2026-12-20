@@ -500,14 +500,18 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
     `;
   }
 
-  // Leading cosmic dawn cap seamlessly flowing into the first era
+  // Leading cosmic dawn cap seamlessly flowing into the first era (#5 Bespoke Kurzgesagt Start Monument)
   const startCap = document.createElement('div');
   startCap.className = 'panorama-cap panorama-cap-start';
   startCap.style.setProperty('--era-color', firstEra.color);
   startCap.innerHTML = `
     <div class="cap-stage">
-      <div class="cap-copy cap-copy-minimal">
-        <div class="cap-hint">SCROLL &rarr;</div>
+      <div class="cap-copy cap-copy-minimal cap-monument-start">
+        <svg class="cap-compass-svg" viewBox="0 0 48 48" width="42" height="42" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" fill="rgba(7,12,28,0.62)" stroke="${firstEra.color}" stroke-width="1.3" stroke-dasharray="14 6 8 6"/>
+          <path d="M17 24 L31 24 M26 19 L31 24 L26 29" fill="none" stroke="#FCF4E9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="cap-hint">GLIDE RIGHT</div>
       </div>
       <div class="era-landscape-backdrop">${renderCapLandscapeSVG(firstEra, 'start', 260)}</div>
     </div>
@@ -548,6 +552,7 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
         <div class="era-gateway-spire"></div>
         <div class="era-gateway-card">
           ${emblemSvg}
+          <span class="era-gateway-sep" aria-hidden="true"></span>
           <div class="era-gateway-meta">
             <span class="era-gateway-chapter">CHAPTER ${String(segIdx + 1).padStart(2, '0')}</span>
             <strong class="era-gateway-title">${seg.era.shortName || seg.era.name}</strong>
@@ -646,16 +651,21 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
     track.appendChild(segEl);
   });
 
-  // Trailing cosmic present cap seamlessly tapering out of the final era
+  // Trailing cosmic present cap seamlessly tapering out of the final era (#5 Horizon Monument + Future CTA)
   const endCap = document.createElement('div');
   endCap.className = 'panorama-cap panorama-cap-end';
   endCap.style.setProperty('--era-color', lastEra.color);
   endCap.innerHTML = `
     <div class="cap-stage">
-      <div class="cap-copy">
-        <div class="cap-badge">TO BE CONTINUED...</div>
+      <div class="cap-copy cap-monument-end">
+        <svg class="cap-horizon-svg" viewBox="0 0 64 42" width="56" height="36" aria-hidden="true">
+          <path d="M6 34 A26 26 0 0 1 58 34" fill="none" stroke="${lastEra.color}" stroke-width="1.6" stroke-dasharray="6 5"/>
+          <circle cx="32" cy="22" r="5" fill="#FCF4E9"/>
+          <circle cx="32" cy="22" r="10" fill="none" stroke="#FFE066" stroke-width="1.1" opacity="0.65"/>
+        </svg>
+        <div class="cap-badge">TO BE CONTINUED</div>
         <div class="cap-year">THE FUTURE</div>
-        <div class="cap-hint">What happens next is up to us &#10024;</div>
+        <button type="button" class="cap-future-cta" data-jump-future="1">Explore Future Scale &rarr;</button>
       </div>
       <div class="era-landscape-backdrop">${renderCapLandscapeSVG(lastEra, 'end', 260)}</div>
     </div>
