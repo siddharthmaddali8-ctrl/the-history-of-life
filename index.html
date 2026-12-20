@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css?v=45" />
   <link rel="stylesheet" href="./css/intro.css?v=21" />
-  <link rel="stylesheet" href="./css/hud-refresh.css?v=42" />
+  <link rel="stylesheet" href="./css/hud-refresh.css?v=43" />
 </head>
 <body class="intro-active">
   <!-- Kurzgesagt-style Cosmic Globe Intro Sequence -->
@@ -396,11 +396,18 @@
             <button type="button" class="edge-scale-btn" data-scale="future" role="tab" aria-selected="false">Future</button>
           </div>
           <span class="ruler-sep" aria-hidden="true"></span>
-          <button id="hud-filter-btn" class="ruler-btn" type="button" aria-expanded="false" aria-controls="hud-filter-popover" title="Filter milestones &amp; Story Trails">Filter</button>
-          <button id="cinema-toggle-btn" class="ruler-btn" type="button" aria-pressed="false" title="Auto-glide documentary cinema mode">Glide</button>
-          <button id="minimap-movie-btn" class="ruler-btn" type="button" title="Watch the 60-Second Cinematic History Movie">60s</button>
-          <button id="timescale-toggle-btn" class="ruler-btn" type="button" aria-expanded="false" title="Compare Story Scale vs True Time Scale">Scale</button>
-          <button id="ruler-civ-btn" class="ruler-btn" type="button" title="Open Civilizations &amp; Live Cosmic Clock">Atlas</button>
+          <div class="ruler-tools-wrap">
+            <button id="ruler-tools-trigger" class="ruler-btn ruler-tools-trigger" type="button" aria-expanded="false" aria-controls="ruler-tools-popover" title="Explore Filter, Glide, 60s Movie, Time Scale &amp; Atlas">
+              <span>Tools</span><span class="tools-caret" aria-hidden="true">&#9652;</span>
+            </button>
+            <div id="ruler-tools-popover" class="ruler-tools-popover" hidden role="region" aria-label="Timeline exploration tools">
+              <button id="hud-filter-btn" class="ruler-btn" type="button" aria-expanded="false" aria-controls="hud-filter-popover" title="Filter milestones &amp; Story Trails">Filter</button>
+              <button id="cinema-toggle-btn" class="ruler-btn" type="button" aria-pressed="false" title="Auto-glide documentary cinema mode">Glide</button>
+              <button id="minimap-movie-btn" class="ruler-btn" type="button" title="Watch the 60-Second Cinematic History Movie">60s</button>
+              <button id="timescale-toggle-btn" class="ruler-btn" type="button" aria-expanded="false" title="Compare Story Scale vs True Time Scale">Scale</button>
+              <button id="ruler-civ-btn" class="ruler-btn" type="button" title="Open Civilizations &amp; Live Cosmic Clock">Atlas</button>
+            </div>
+          </div>
         </div>
       </div>
       <div id="timescale-panel" class="timescale-panel" hidden></div>
@@ -700,6 +707,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=109"></script>
+  <script type="module" src="./js/app.js?v=110"></script>
 </body>
 </html>
