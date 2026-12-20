@@ -5090,3 +5090,432 @@ body.modal-focus-pull .panorama-viewport {
     animation: none !important;
   }
 }
+
+
+/* ==========================================================================
+   31. 25 AWWWARDS SOTY STUDIO-GRADE CRAFT UPGRADES
+       Atmosphere (#1,#3,#5,#22) · Typography (#6-#10) · Micro-Interactions (#11-#15)
+       Modals & Drawers (#16-#20) · Scrollbars, Toasts, Plaques & Responsive (#21,#23-#25)
+   ========================================================================== */
+
+/* #1: Era-Tinted Atmospheric Horizon Mist Rising Gently Above Ground Ribbon */
+.era-ribbon-bar {
+  position: relative;
+}
+
+.era-ribbon-bar::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 38px;
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--era-color, #4dc7eb) 22%, transparent) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* #3: Luminous Atmospheric Threshold Wash Behind Every Era Gateway Spire */
+.era-portal-gate.era-gateway-monument::before {
+  content: '';
+  position: absolute;
+  left: -34px;
+  top: 0;
+  bottom: 0;
+  width: 148px;
+  background: radial-gradient(ellipse 60% 55% at 50% 42%, color-mix(in srgb, var(--portal-color, #4dc7eb) 20%, transparent) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* #5: Bespoke Kurzgesagt Start & End Horizon Monuments */
+.cap-monument-start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.cap-compass-svg {
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--era-color, #ff6b2b) 45%, transparent));
+  animation: kzCompassPulse 3.4s ease-in-out infinite;
+}
+
+@keyframes kzCompassPulse {
+  0%, 100% { transform: translateX(0); opacity: 0.86; }
+  50%      { transform: translateX(4px); opacity: 1; }
+}
+
+.cap-monument-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.cap-future-cta {
+  margin-top: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--era-accent, #00f5d4) 55%, rgba(252, 244, 233, 0.2));
+  background: rgba(8, 13, 30, 0.82);
+  color: #FCF4E9;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: transform 180ms var(--ease-spring), border-color 180ms ease, background 180ms ease;
+}
+
+.cap-future-cta:hover {
+  transform: translateY(-2px);
+  background: color-mix(in srgb, var(--era-accent, #00f5d4) 24%, rgba(8, 13, 30, 0.92));
+  border-color: var(--era-accent, #00f5d4);
+}
+
+/* #6: True Editorial Drop-Cap Polish in #event-modal #modal-what */
+#event-modal #modal-what::first-letter {
+  font-family: var(--font-editorial, 'Fraunces', Georgia, serif) !important;
+  font-weight: 700 !important;
+  font-size: 2.9rem !important;
+  line-height: 0.86 !important;
+  padding: 3px 10px 0 0 !important;
+  color: var(--modal-c1, #ffe066) !important;
+  text-shadow: 0 4px 18px color-mix(in srgb, var(--modal-c1, #ffe066) 35%, transparent);
+}
+
+/* #7: Monospace Tabular Museum-Plate Scrub Preview Tooltip */
+.ruler-scrub-preview {
+  background: rgba(8, 11, 22, 0.94) !important;
+  border: 1px solid rgba(252, 244, 233, 0.14) !important;
+  border-left: 2.5px solid var(--era-accent, #4dc7eb) !important;
+  border-radius: 10px !important;
+  padding: 6px 12px !important;
+  box-shadow: 0 12px 32px rgba(2, 5, 16, 0.78) !important;
+  backdrop-filter: blur(16px) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* #8: Custom Editorial ::selection Highlight */
+::selection {
+  background: var(--era-accent, #4dc7eb);
+  color: #060912;
+}
+
+/* #9: Crisp Optical Tracking & Vertical Hairline Divider inside Era Gateway Cards */
+.era-gateway-sep {
+  width: 1px;
+  height: 26px;
+  background: rgba(252, 244, 233, 0.14);
+  flex-shrink: 0;
+}
+
+.era-gateway-span {
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: 0.04em;
+}
+
+/* #10: Tapered 1px Luminous Light-Beam Hairline under Spotlight Caption (replaces floating pin) */
+.spotlight-leader-line {
+  width: 1px !important;
+  height: 36px !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--era-accent, #4dc7eb) 72%, #FCF4E9) 0%, transparent 100%) !important;
+  opacity: 0.65 !important;
+}
+
+.spotlight-leader-gem {
+  display: none !important;
+}
+
+/* #11: Unified Haptic-Feel :active Button Compression Across All Controls */
+.edge-icon-btn:active,
+.edge-auth-btn:active,
+.edge-era-trigger:active,
+.ruler-btn:active,
+.edge-scale-btn:active,
+.modal-anim-btn:active,
+.causal-pill:active,
+.soty-edge-nav:active .soty-edge-ring {
+  transform: scale(0.955) !important;
+  transition-duration: 90ms !important;
+}
+
+/* #12: Staggered 18ms Entrance Choreography Inside Popovers */
+.edge-era-popover:not([hidden]) .era-pill,
+.ruler-tools-popover:not([hidden]) .ruler-btn,
+.edge-menu-popover:not([hidden]) .edge-quick-tile {
+  animation: kzPopoverStagger 260ms var(--ease-expo) both;
+}
+
+.ruler-tools-popover:not([hidden]) .ruler-btn:nth-child(2) { animation-delay: 18ms; }
+.ruler-tools-popover:not([hidden]) .ruler-btn:nth-child(3) { animation-delay: 36ms; }
+.ruler-tools-popover:not([hidden]) .ruler-btn:nth-child(4) { animation-delay: 54ms; }
+.ruler-tools-popover:not([hidden]) .ruler-btn:nth-child(5) { animation-delay: 72ms; }
+
+@keyframes kzPopoverStagger {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* #13: Interactive Hover Micro-Lift on Era Minimap Segments */
+.minimap-seg {
+  transition: transform 180ms var(--ease-spring), filter 180ms ease;
+  transform-origin: center center;
+}
+
+.minimap-seg:hover {
+  transform: scaleY(1.85);
+  filter: brightness(1.22);
+  z-index: 2;
+}
+
+/* #14: Staggered Lore Hotspot Pin Pop-In + Connecting Hairline Stem */
+#event-modal .modal-card.is-flip-opening .lore-pin:nth-child(1) { animation: kzPinPop 320ms var(--ease-spring) 220ms both; }
+#event-modal .modal-card.is-flip-opening .lore-pin:nth-child(2) { animation: kzPinPop 320ms var(--ease-spring) 310ms both; }
+#event-modal .modal-card.is-flip-opening .lore-pin:nth-child(3) { animation: kzPinPop 320ms var(--ease-spring) 400ms both; }
+
+@keyframes kzPinPop {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.lore-tooltip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: 10px;
+  background: var(--modal-c1, var(--era-accent));
+  opacity: 0.72;
+}
+
+/* #15: Whisper-Quiet Auto-Fading Keyboard Shortcut Micro-Cue */
+.soty-kbd-cue {
+  position: fixed;
+  right: 22px;
+  bottom: 54px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(6, 10, 22, 0.48);
+  border: 1px solid rgba(252, 244, 233, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: rgba(252, 244, 233, 0.64);
+  pointer-events: none;
+  transition: opacity 420ms ease, transform 420ms var(--ease-expo);
+}
+
+.soty-kbd-cue kbd {
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid rgba(252, 244, 233, 0.16);
+  background: rgba(252, 244, 233, 0.06);
+  color: #FCF4E9;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+}
+
+.soty-kbd-cue.is-dismissed,
+body.intro-active .soty-kbd-cue,
+body.modal-focus-pull .soty-kbd-cue {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* #16, #17, #18: Obsidian Matte Editorial Unification Across All Secondary Modals & Era Switcher */
+#cmd-modal .cmd-card,
+#world-map-modal .world-map-card,
+#quiz-modal .quiz-card,
+#badges-modal .badges-card,
+#civ-drawer-modal .civ-drawer-card,
+#poster-modal .poster-card,
+.tc-modal-card {
+  background: linear-gradient(180deg, #0B0F1E 0%, #080B16 60%, #060912 100%) !important;
+  border: 1px solid rgba(252, 244, 233, 0.12) !important;
+  border-top: 2px solid var(--era-accent, #4dc7eb) !important;
+  color: #FCF4E9 !important;
+  box-shadow: 0 36px 100px rgba(2, 4, 12, 0.9) !important;
+}
+
+#cmd-modal .cmd-item {
+  border-left: 2px solid transparent;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms var(--ease-expo);
+}
+
+#cmd-modal .cmd-item:hover,
+#cmd-modal .cmd-item.is-selected {
+  border-left-color: var(--era-accent, #4dc7eb);
+  background: rgba(252, 244, 233, 0.05) !important;
+}
+
+#hud-era-popover {
+  background: rgba(8, 11, 22, 0.96) !important;
+  border: 1px solid rgba(252, 244, 233, 0.13) !important;
+  border-top: 2px solid var(--era-accent, #4dc7eb) !important;
+}
+
+#hud-era-popover .era-pill {
+  border-top: 2px solid var(--pill-color, rgba(252, 244, 233, 0.18)) !important;
+  background: rgba(252, 244, 233, 0.03) !important;
+  transition: transform 180ms var(--ease-spring), background 180ms ease, border-color 180ms ease !important;
+}
+
+#hud-era-popover .era-pill:hover,
+#hud-era-popover .era-pill.is-active {
+  background: rgba(252, 244, 233, 0.08) !important;
+  transform: translateY(-2px);
+}
+
+/* #19: Archival Index-Card Styling for Causal Connections (Built On <- / Led To ->) */
+#modal-connections .causal-pill {
+  background: rgba(252, 244, 233, 0.03) !important;
+  border: 1px solid rgba(252, 244, 233, 0.1) !important;
+  border-radius: 12px !important;
+  padding: 9px 12px !important;
+  transition: transform 200ms var(--ease-expo), border-color 200ms ease, background 200ms ease !important;
+}
+
+#modal-connections .causal-pill:hover {
+  border-color: color-mix(in srgb, var(--modal-c1, var(--era-accent)) 60%, rgba(252, 244, 233, 0.2)) !important;
+  background: rgba(252, 244, 233, 0.07) !important;
+  transform: translateX(3px);
+}
+
+/* #20: Refined History Debate Arena Drawer Materiality & Broken-Arc Avatars */
+.kz-hchat-drawer {
+  background: linear-gradient(180deg, #0B0F1E 0%, #070A15 100%) !important;
+  border: 1px solid rgba(252, 244, 233, 0.13) !important;
+  border-top: 2px solid var(--era-accent, #4dc7eb) !important;
+}
+
+.kz-hchat-avatar {
+  box-shadow: 0 0 0 2px rgba(8, 11, 22, 0.9), 0 0 0 3px color-mix(in srgb, var(--era-accent, #4dc7eb) 55%, transparent);
+}
+
+/* #21: Custom Ultra-Thin 5px Archival Scrollbars Inside All Modals (Zero Chunky OS Scrollbars!) */
+#event-modal .modal-card,
+#cmd-modal .cmd-results,
+#world-map-modal .world-map-card,
+#civ-drawer-modal .civ-drawer-card,
+.kz-hchat-feed {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(252, 244, 233, 0.24) transparent;
+}
+
+#event-modal .modal-card::-webkit-scrollbar,
+#cmd-modal .cmd-results::-webkit-scrollbar,
+.kz-hchat-feed::-webkit-scrollbar {
+  width: 5px;
+}
+
+#event-modal .modal-card::-webkit-scrollbar-track,
+#cmd-modal .cmd-results::-webkit-scrollbar-track,
+.kz-hchat-feed::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#event-modal .modal-card::-webkit-scrollbar-thumb,
+#cmd-modal .cmd-results::-webkit-scrollbar-thumb,
+.kz-hchat-feed::-webkit-scrollbar-thumb {
+  background: rgba(252, 244, 233, 0.22);
+  border-radius: 999px;
+}
+
+#event-modal .modal-card::-webkit-scrollbar-thumb:hover {
+  background: var(--modal-c1, var(--era-accent));
+}
+
+/* #22: Subtle 48px Left/Right Horizontal Edge-Vignette Framing on Viewport */
+.panorama-stage.theater-stage::before,
+.panorama-stage.theater-stage::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 48px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.panorama-stage.theater-stage::before {
+  left: 0;
+  background: linear-gradient(90deg, rgba(4, 7, 18, 0.56) 0%, transparent 100%);
+}
+
+.panorama-stage.theater-stage::after {
+  right: 0;
+  background: linear-gradient(270deg, rgba(4, 7, 18, 0.56) 0%, transparent 100%);
+}
+
+/* #23: Obsidian Matte Achievement Toast with Era-Gold Top Hairline */
+.kz-badge-toast {
+  background: rgba(8, 11, 22, 0.94) !important;
+  border: 1px solid rgba(252, 244, 233, 0.14) !important;
+  border-top: 2px solid var(--era-accent, #ffe066) !important;
+  box-shadow: 0 16px 40px rgba(2, 4, 12, 0.78) !important;
+}
+
+/* #24: Refined Archival Explore -> Hover Plaque on Dioramas (Zero Cursor Bubble!) */
+.pano-node .pano-hover-pill {
+  background: rgba(8, 11, 22, 0.9) !important;
+  border: 1px solid color-mix(in srgb, var(--node-color, var(--era-accent)) 55%, rgba(252, 244, 233, 0.18)) !important;
+  color: #FCF4E9 !important;
+  font-family: var(--font-mono) !important;
+  font-size: 0.66rem !important;
+  letter-spacing: 0.08em !important;
+}
+
+/* #25: Tablet & Mobile Responsive Precision (<= 960px & <= 640px, Visible Top-Right Sign In!) */
+@media (max-width: 960px) {
+  .soty-kbd-cue,
+  .soty-archival-frame {
+    display: none !important;
+  }
+  .edge-hud {
+    padding: 12px 14px !important;
+  }
+  .edge-dock .hud-discovery-pill {
+    display: none !important;
+  }
+  .theater-stage .pano-node.is-landmark-hero {
+    margin-left: 10px;
+    margin-right: 10px;
+  }
+  .theater-stage .pano-node.is-landmark-hero .pano-art {
+    transform: scale(1.06) translateY(-4px);
+  }
+}
+
+@media (max-width: 640px) {
+  .edge-brand-title,
+  .edge-era-range {
+    display: none !important;
+  }
+  .edge-dock .edge-auth-btn {
+    padding: 0 10px !important;
+    font-size: 0.74rem !important;
+  }
+  #event-modal .modal-magazine-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cap-compass-svg,
+  .edge-era-popover .era-pill,
+  .ruler-tools-popover .ruler-btn,
+  .edge-menu-popover .edge-quick-tile,
+  .lore-pin {
+    animation: none !important;
+  }
+  .minimap-seg:hover,
+  #modal-connections .causal-pill:hover {
+    transform: none !important;
+  }
+}
