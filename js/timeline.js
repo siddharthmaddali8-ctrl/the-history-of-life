@@ -574,15 +574,17 @@ export function renderPanoramicTimeline(container, events, exploredSet, onSelect
     watermark.textContent = seg.era.range;
     segEl.appendChild(watermark);
 
-    seg.events.forEach((ev) => {
+    const LANDMARK_HERO_IDS = new Set([1, 12, 23, 27, 33, 46, 60, 70, 86, 87, 96, 98, 103, 104, 108, 110]);
+    seg.events.forEach((ev, evSegIdx) => {
       const isExplored = exploredSet.has(ev.id);
+      const isLandmark = LANDMARK_HERO_IDS.has(ev.id) || evSegIdx === 0;
       const pinTier = globalIndex % 3; // 0 = high, 1 = mid, 2 = low (staggered like Kurzgesagt poster)
       const tierClass = pinTier === 0 ? 'pin-high' : pinTier === 1 ? 'pin-mid' : 'pin-low';
       const numLabel = `#${String(events.length >= 100 ? globalIndex + 1 : ev.id).padStart(3, '0')}`;
       const pin = buildEventPinSpec(ev, seg.era.color);
 
       const node = document.createElement('article');
-      node.className = `pano-node ${tierClass}${isExplored ? ' explored' : ''}`;
+      node.className = `pano-node ${tierClass}${isExplored ? ' explored' : ''}${isLandmark ? ' is-landmark-hero' : ''}`;
       node.dataset.eventId = String(ev.id);
       node.dataset.eraId = seg.era.id;
       node.style.setProperty('--node-color', seg.era.color);
