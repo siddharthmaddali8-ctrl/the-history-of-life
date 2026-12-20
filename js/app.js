@@ -1,10 +1,10 @@
 import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
 import { renderEventSVG } from './illustrations.js?v=47';
-import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=44';
+import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=45';
 import { createCosmicEffects } from './effects.js?v=32';
 import { createWebGLSky } from './webgl-sky.js?v=2';
-import { createBiomeAtmosphere } from './biome-atmosphere.js?v=3';
+import { createBiomeAtmosphere } from './biome-atmosphere.js?v=4';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
 import { playIntro } from './intro.js?v=17';
@@ -1934,6 +1934,31 @@ function bindNewKurzgesagtFeatures() {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !toolsPopover.hidden) closeTools();
     });
+  }
+
+  // End-Cap "Explore Future Scale ->" CTA (#5)
+  els.timelineRoot?.addEventListener('click', (e) => {
+    const futureBtn = e.target.closest('[data-jump-future]');
+    if (!futureBtn) return;
+    const scaleBtn = document.querySelector('#atlas-scale-switcher .edge-scale-btn[data-scale="future"]');
+    scaleBtn?.click();
+  });
+
+  // Auto-fading Keyboard Shortcut Micro-Cue (#15): dismisses cleanly on first scroll or arrow key
+  const kbdCue = document.getElementById('soty-kbd-cue');
+  if (kbdCue) {
+    const dismissCue = () => {
+      kbdCue.classList.add('is-dismissed');
+      els.viewport?.removeEventListener('scroll', dismissCue);
+      window.removeEventListener('keydown', onCueKey);
+    };
+    const onCueKey = (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey))) {
+        dismissCue();
+      }
+    };
+    els.viewport?.addEventListener('scroll', dismissCue, { passive: true, once: true });
+    window.addEventListener('keydown', onCueKey, { passive: true });
   }
 
   // 3-Scale Cosmic Atlas Switcher (Cosmic & Life | Human History | Deep Future)
