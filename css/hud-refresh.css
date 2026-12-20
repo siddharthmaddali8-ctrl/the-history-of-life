@@ -4815,3 +4815,89 @@ body.modal-focus-pull .panorama-viewport {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   29. PHASE 2 APPROVED AWWWARDS AUDIT FIXES (P2–P4)
+       - Zero right-edge collision on .vertical-epoch-rail
+       - Zero cryptic bottom-left muted dots on #ruler-sound-btn
+       - Monet 100 editorial typography balance & warm archival cream (#FCF4E9)
+       - Two-tier Museum Vitrine Action Hierarchy in Centered 2-Col #event-modal
+   ========================================================================== */
+
+/* P2a: Reposition right vertical epoch rail to upper-right margin — 100% clear of > Next Chapter button */
+.vertical-epoch-rail {
+  top: 102px !important;
+  right: 22px !important;
+  transform: none !important;
+  opacity: 0.58 !important;
+  color: #FCF4E9 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* P2b: Eliminate cryptic "...." muted square in bottom-left ruler (top-right HUD speaker owns toggling;
+        ruler equalizer illuminates cleanly only when sound is actively playing!) */
+#ruler-sound-btn:not(.is-on) {
+  display: none !important;
+}
+
+/* P3: Balanced Monet-100 Editorial Spotlight Typography (zero orphan single-word wraps!) */
+.stage-spotlight-caption #spotlight-title {
+  color: #FCF4E9 !important;
+  text-wrap: balance;
+}
+
+.stage-spotlight-caption .spotlight-brief {
+  max-width: 50ch !important;
+  margin: 8px auto 0 !important;
+  line-height: 1.56 !important;
+  color: rgba(252, 244, 233, 0.84) !important;
+  text-wrap: balance !important;
+}
+
+.stage-spotlight-caption #spotlight-num,
+.stage-spotlight-caption #spotlight-date {
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* P4: Two-Tier Museum Control Dock inside Centered 2-Column #event-modal Vitrine */
+#event-modal .modal-hero-overlay {
+  gap: 6px !important;
+  padding: 20px 18px 13px !important;
+}
+
+/* Secondary utility actions: quiet, razor-thin frosted glass hairlines */
+#event-modal .modal-hero-overlay .modal-anim-btn {
+  background: rgba(7, 12, 30, 0.56) !important;
+  border: 1px solid rgba(252, 244, 233, 0.11) !important;
+  color: rgba(252, 244, 233, 0.78) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+  padding: 5px 11px !important;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms var(--ease-spring) !important;
+}
+
+#event-modal .modal-hero-overlay .modal-anim-btn:hover {
+  background: rgba(14, 22, 52, 0.88) !important;
+  border-color: rgba(252, 244, 233, 0.28) !important;
+  color: #FCF4E9 !important;
+  transform: translateY(-1px);
+}
+
+/* Primary storytelling actions (Peter Explains & What If?): luminous era-tinted hierarchy */
+#event-modal .modal-hero-overlay #modal-listen-btn,
+#event-modal .modal-hero-overlay #modal-whatif-btn {
+  background: color-mix(in srgb, var(--modal-c1, var(--era-accent)) 28%, rgba(10, 16, 40, 0.88)) !important;
+  border: 1px solid color-mix(in srgb, var(--modal-c1, var(--era-accent)) 68%, rgba(252, 244, 233, 0.25)) !important;
+  color: #FCF4E9 !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 252, 242, 0.2), 0 4px 16px color-mix(in srgb, var(--modal-c1, var(--era-accent)) 24%, transparent) !important;
+}
+
+#event-modal .modal-body {
+  color: rgba(252, 244, 233, 0.9) !important;
+}
+
+#event-modal .modal-title {
+  color: #FCF4E9 !important;
+  text-wrap: balance;
+}
