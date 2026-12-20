@@ -8,95 +8,102 @@
 
 const BIOME_CONFIGS = {
   'fire-dawn': {
-    sky: ['#140822', '#2B1136', '#4A1D3D'],
+    sky: ['#160922', '#3D1736', '#7A2D2F'],
     horizonGlow: '#FF6B2B',
     celestial: { type: 'eclipse', x: 0.78, y: 0.22, r: 46, c1: '#FFB800', c2: '#FF6B2B' },
     silhouettes: [
-      { color: '#1F0E2E', amp: 58, freq: 0.0042, base: 0.80, style: 'volcanic' },
-      { color: '#2F1536', amp: 42, freq: 0.0068, base: 0.86, style: 'volcanic' },
-      { color: '#3E1C38', amp: 26, freq: 0.0105, base: 0.92, style: 'ridges' }
+      { color: '#26102F', amp: 58, freq: 0.0042, base: 0.80, style: 'volcanic' },
+      { color: '#3E1A37', amp: 42, freq: 0.0068, base: 0.86, style: 'volcanic' },
+      { color: '#54233B', amp: 26, freq: 0.0105, base: 0.92, style: 'ridges' }
     ],
     particles: { kind: 'embers', color: '#FF8F4A', alt: '#FFE066', count: 38, speed: 24 }
   },
   'neolithic': {
-    sky: ['#091D2D', '#0E333E', '#184F4B'],
-    horizonGlow: '#00E07A',
-    celestial: { type: 'sun', x: 0.74, y: 0.21, r: 44, c1: '#FFE680', c2: '#00E07A' },
+    // Luminous Turquoise-Emerald Kurzgesagt Dawn Sky (dramatic temperature shift from volcanic night!)
+    sky: ['#092F42', '#105A63', '#1E8A72'],
+    horizonGlow: '#7CFF6B',
+    celestial: { type: 'sun', x: 0.74, y: 0.21, r: 48, c1: '#FFF2A6', c2: '#7CFF6B' },
     silhouettes: [
-      { color: '#0E2D36', amp: 44, freq: 0.0036, base: 0.81, style: 'hills' },
-      { color: '#154242', amp: 32, freq: 0.0058, base: 0.87, style: 'hills' },
-      { color: '#1E594D', amp: 18, freq: 0.009, base: 0.93, style: 'meadow' }
+      { color: '#0E434F', amp: 44, freq: 0.0036, base: 0.81, style: 'hills' },
+      { color: '#155C5B', amp: 32, freq: 0.0058, base: 0.87, style: 'hills' },
+      { color: '#1F7564', amp: 18, freq: 0.009, base: 0.93, style: 'meadow' }
     ],
-    particles: { kind: 'spores', color: '#7CFF6B', alt: '#00F5D4', count: 36, speed: 16 }
+    particles: { kind: 'spores', color: '#B7FF9E', alt: '#00F5D4', count: 36, speed: 16 }
   },
   'bronze-age': {
-    sky: ['#16112B', '#2E1E36', '#54332C'],
+    // Radiant Desert Golden-Hour Sunset Sky (warm terracotta & molten gold!)
+    sky: ['#221236', '#692C42', '#C76D34'],
     horizonGlow: '#FFB800',
-    celestial: { type: 'sun', x: 0.76, y: 0.20, r: 50, c1: '#FFF0A6', c2: '#FFB800' },
+    celestial: { type: 'sun', x: 0.76, y: 0.20, r: 52, c1: '#FFF3B0', c2: '#FFB800' },
     silhouettes: [
-      { color: '#2A1B2E', amp: 46, freq: 0.0038, base: 0.81, style: 'mesas' },
-      { color: '#452A2C', amp: 30, freq: 0.0062, base: 0.87, style: 'dunes' },
-      { color: '#613B2A', amp: 20, freq: 0.0095, base: 0.93, style: 'dunes' }
+      { color: '#3D1E38', amp: 46, freq: 0.0038, base: 0.81, style: 'mesas' },
+      { color: '#633036', amp: 30, freq: 0.0062, base: 0.87, style: 'dunes' },
+      { color: '#8C482E', amp: 20, freq: 0.0095, base: 0.93, style: 'dunes' }
     ],
     particles: { kind: 'dust', color: '#FFE066', alt: '#FFB800', count: 34, speed: 18 }
   },
   'classical': {
-    sky: ['#130C2E', '#24164A', '#411E4D'],
+    // Aegean Cobalt & Rose Twilight
+    sky: ['#101842', '#262C6E', '#6B3463'],
     horizonGlow: '#FF4D79',
     celestial: { type: 'crescent', x: 0.78, y: 0.21, r: 40, c1: '#FFF5D6', c2: '#FF85A1' },
     silhouettes: [
-      { color: '#1E133D', amp: 40, freq: 0.0044, base: 0.81, style: 'hills' },
-      { color: '#331C4A', amp: 28, freq: 0.0072, base: 0.87, style: 'ridges' },
-      { color: '#4B244E', amp: 18, freq: 0.011, base: 0.93, style: 'waves' }
+      { color: '#1D2052', amp: 40, freq: 0.0044, base: 0.81, style: 'hills' },
+      { color: '#36275E', amp: 28, freq: 0.0072, base: 0.87, style: 'ridges' },
+      { color: '#542D5C', amp: 18, freq: 0.011, base: 0.93, style: 'waves' }
     ],
     particles: { kind: 'stars', color: '#FF99B4', alt: '#FFF7DC', count: 36, speed: 12 }
   },
   'medieval': {
-    sky: ['#0E0B29', '#1D154A', '#342266'],
+    sky: ['#0E0B2C', '#221857', '#422B7D'],
     horizonGlow: '#9B5CFF',
     celestial: { type: 'crescent', x: 0.75, y: 0.19, r: 42, c1: '#E6DCFF', c2: '#9B5CFF' },
     silhouettes: [
-      { color: '#18113E', amp: 52, freq: 0.0046, base: 0.80, style: 'spires' },
-      { color: '#281C59', amp: 34, freq: 0.0074, base: 0.87, style: 'ridges' },
-      { color: '#3A2773', amp: 20, freq: 0.011, base: 0.93, style: 'hills' }
+      { color: '#181142', amp: 52, freq: 0.0046, base: 0.80, style: 'spires' },
+      { color: '#291D61', amp: 34, freq: 0.0074, base: 0.87, style: 'ridges' },
+      { color: '#3C2A7D', amp: 20, freq: 0.011, base: 0.93, style: 'hills' }
     ],
     particles: { kind: 'spores', color: '#C49BFF', alt: '#FFF7DC', count: 34, speed: 14 }
   },
   'renaissance': {
-    sky: ['#071933', '#0D2F54', '#164E6E'],
-    horizonGlow: '#00D4E6',
-    celestial: { type: 'sun', x: 0.76, y: 0.22, r: 42, c1: '#B8F6FF', c2: '#00D4E6' },
+    // Crisp Cerulean Maritime Daylight
+    sky: ['#09254D', '#104D7A', '#1E80A3'],
+    horizonGlow: '#6BF0FF',
+    celestial: { type: 'sun', x: 0.76, y: 0.22, r: 44, c1: '#D8FAFF', c2: '#00D4E6' },
     silhouettes: [
-      { color: '#0B2442', amp: 38, freq: 0.0042, base: 0.81, style: 'hills' },
-      { color: '#113A5E', amp: 26, freq: 0.0068, base: 0.87, style: 'waves' },
-      { color: '#185073', amp: 16, freq: 0.0105, base: 0.93, style: 'waves' }
+      { color: '#0C345E', amp: 38, freq: 0.0042, base: 0.81, style: 'hills' },
+      { color: '#124D78', amp: 26, freq: 0.0068, base: 0.87, style: 'waves' },
+      { color: '#1B688F', amp: 16, freq: 0.0105, base: 0.93, style: 'waves' }
     ],
-    particles: { kind: 'bubbles', color: '#6BF0FF', alt: '#FFF7DC', count: 34, speed: 18 }
+    particles: { kind: 'bubbles', color: '#8CF4FF', alt: '#FFF7DC', count: 34, speed: 18 }
   },
   'industrial': {
-    sky: ['#150E22', '#2A1B2E', '#4A2B2E'],
+    // Copper Forge Dusk
+    sky: ['#191024', '#402133', '#7A3E32'],
     horizonGlow: '#FF8C42',
     celestial: { type: 'eclipse', x: 0.78, y: 0.22, r: 44, c1: '#FFD166', c2: '#FF8C42' },
     silhouettes: [
-      { color: '#211629', amp: 46, freq: 0.0052, base: 0.81, style: 'mesas' },
-      { color: '#36222E', amp: 32, freq: 0.0085, base: 0.87, style: 'spires' },
-      { color: '#4E2F31', amp: 20, freq: 0.012, base: 0.93, style: 'ridges' }
+      { color: '#29172E', amp: 46, freq: 0.0052, base: 0.81, style: 'mesas' },
+      { color: '#452634', amp: 32, freq: 0.0085, base: 0.87, style: 'spires' },
+      { color: '#633536', amp: 20, freq: 0.012, base: 0.93, style: 'ridges' }
     ],
     particles: { kind: 'embers', color: '#FFD166', alt: '#FF8C42', count: 38, speed: 22 }
   },
   'atomic-flight': {
-    sky: ['#160B28', '#2F133A', '#521D42'],
+    // Crimson Stratosphere Horizon
+    sky: ['#170B2B', '#40143E', '#78214D'],
     horizonGlow: '#FF3D68',
     celestial: { type: 'nebula', x: 0.76, y: 0.22, r: 48, c1: '#FF7B9C', c2: '#FF3D68' },
     silhouettes: [
-      { color: '#231033', amp: 44, freq: 0.0045, base: 0.81, style: 'ridges' },
-      { color: '#3A1840', amp: 30, freq: 0.0074, base: 0.87, style: 'hills' },
-      { color: '#522048', amp: 18, freq: 0.011, base: 0.93, style: 'waves' }
+      { color: '#261036', amp: 44, freq: 0.0045, base: 0.81, style: 'ridges' },
+      { color: '#421947', amp: 30, freq: 0.0074, base: 0.87, style: 'hills' },
+      { color: '#612252', amp: 18, freq: 0.011, base: 0.93, style: 'waves' }
     ],
     particles: { kind: 'crystals', color: '#FF9BB3', alt: '#FFE066', count: 34, speed: 20 }
   },
   'space-digital': {
-    sky: ['#050D26', '#0A1D47', '#13326B'],
+    // Deep Orbital Midnight
+    sky: ['#040A21', '#0B1E4F', '#183E80'],
     horizonGlow: '#3A86FF',
     celestial: { type: 'ringed', x: 0.77, y: 0.21, r: 42, c1: '#72EFDD', c2: '#3A86FF' },
     silhouettes: [
@@ -107,13 +114,14 @@ const BIOME_CONFIGS = {
     particles: { kind: 'stars', color: '#72EFDD', alt: '#FFFFFF', count: 44, speed: 14 }
   },
   'hypermodern': {
-    sky: ['#041524', '#08293D', '#0F4559'],
+    // Bioluminescent Cyber Aurora
+    sky: ['#04182B', '#0A384F', '#126675'],
     horizonGlow: '#00F5D4',
     celestial: { type: 'ringed', x: 0.76, y: 0.20, r: 44, c1: '#00F5D4', c2: '#F15BB5' },
     silhouettes: [
-      { color: '#072033', amp: 46, freq: 0.0055, base: 0.81, style: 'skyline' },
-      { color: '#0C344A', amp: 32, freq: 0.0085, base: 0.87, style: 'skyline' },
-      { color: '#124961', amp: 18, freq: 0.012, base: 0.93, style: 'waves' }
+      { color: '#07243B', amp: 46, freq: 0.0055, base: 0.81, style: 'skyline' },
+      { color: '#0D3C57', amp: 32, freq: 0.0085, base: 0.87, style: 'skyline' },
+      { color: '#145570', amp: 18, freq: 0.012, base: 0.93, style: 'waves' }
     ],
     particles: { kind: 'crystals', color: '#00F5D4', alt: '#F15BB5', count: 40, speed: 22 }
   },
