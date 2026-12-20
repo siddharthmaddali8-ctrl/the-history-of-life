@@ -1181,25 +1181,23 @@ export function createCosmicEffects(canvas) {
   }
 
   // Pure deterministic frame renderer for any (ambientT, storyT) timestamp
+  // Unified Kurzgesagt Flat-Vector Sky: airbrushed 3D orbs, duplicate celestial arcs,
+  // and fuzzy bokeh circles are intentionally omitted so biome-atmosphere-canvas
+  // owns crisp flat-vector celestial bodies & silhouettes with zero style clash.
   function renderFrame(tAmb = ambientTime, tStory = storyTime, stepPhysics = false) {
     ctx.clearRect(0, 0, width, height);
     if (!enabled) return;
 
     const theme = ERA_THEMES[currentEra] || ERA_THEMES['fire-dawn'];
     drawNebulae(theme, tAmb, tStory);
-    drawEraCelestialArc(theme, tAmb, tStory);
     drawEraBiomeSpectacle(theme, tAmb);
     drawAuroraRibbon(theme, tAmb, tStory);
-    drawCelestialBodies(tAmb, tStory);
-    drawConstellationsAndSkyActors(tAmb, tStory);
     drawStars(tAmb, tStory);
-    drawPaintedHorizon(theme, tAmb, tStory);
     drawButterflyThreads(theme, tAmb);
     drawAmbientParticles(theme, tAmb, tStory);
     drawInteractiveFluidField(theme, tAmb, stepPhysics);
     updateAndDrawMeteors(stepPhysics);
     updateAndDrawSparks(stepPhysics);
-    drawForegroundBokeh(theme, tAmb, tStory);
   }
 
   function tick(nowMs) {
