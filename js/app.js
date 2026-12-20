@@ -1,10 +1,10 @@
 import { ERAS } from './data/eras.js?v=6';
 import { ALL_EVENTS, getEraForEvent } from './data/events.js?v=7';
 import { renderEventSVG } from './illustrations.js?v=47';
-import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=43';
+import { renderPanoramicTimeline, renderMinimap, renderCivilizationChart } from './timeline.js?v=44';
 import { createCosmicEffects } from './effects.js?v=32';
 import { createWebGLSky } from './webgl-sky.js?v=2';
-import { createBiomeAtmosphere } from './biome-atmosphere.js?v=2';
+import { createBiomeAtmosphere } from './biome-atmosphere.js?v=3';
 import { createBirdAI } from './bird-ai.js?v=23';
 import { EASTER_EGGS, renderEggBadgeSVG } from './easter-eggs.js?v=6';
 import { playIntro } from './intro.js?v=17';
@@ -1910,6 +1910,31 @@ function bindNewKurzgesagtFeatures() {
       jumpToEra(id);
     }
   });
+
+  // Serene Museum Ruler Tools Popover (tucks Filter, Glide, 60s, Scale, Atlas cleanly into 1 pill)
+  const toolsTrigger = document.getElementById('ruler-tools-trigger');
+  const toolsPopover = document.getElementById('ruler-tools-popover');
+  if (toolsTrigger && toolsPopover) {
+    const closeTools = () => {
+      toolsPopover.hidden = true;
+      toolsTrigger.setAttribute('aria-expanded', 'false');
+    };
+    toolsTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = toolsPopover.hidden;
+      toolsPopover.hidden = !willOpen;
+      toolsTrigger.setAttribute('aria-expanded', String(willOpen));
+      kzAudio.playClick?.();
+    });
+    document.addEventListener('click', (e) => {
+      if (!toolsPopover.hidden && !toolsPopover.contains(e.target) && e.target !== toolsTrigger) {
+        closeTools();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !toolsPopover.hidden) closeTools();
+    });
+  }
 
   // 3-Scale Cosmic Atlas Switcher (Cosmic & Life | Human History | Deep Future)
   const timeCompareModal = createTimeCompareModal({
