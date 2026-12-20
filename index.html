@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css?v=45" />
   <link rel="stylesheet" href="./css/intro.css?v=21" />
-  <link rel="stylesheet" href="./css/hud-refresh.css?v=43" />
+  <link rel="stylesheet" href="./css/hud-refresh.css?v=44" />
 </head>
 <body class="intro-active">
   <!-- Kurzgesagt-style Cosmic Globe Intro Sequence -->
@@ -87,6 +87,13 @@
       <div class="tele-stat tele-stat-wide"><span class="tele-k">VECTOR</span><strong id="tele-tech">FIRE &amp; FLINT</strong></div>
     </div>
   </aside>
+
+  <!-- Whisper-Quiet Auto-Fading Keyboard Shortcut Micro-Cue (#15) -->
+  <div id="soty-kbd-cue" class="soty-kbd-cue" aria-hidden="true">
+    <kbd>&larr;</kbd><kbd>&rarr;</kbd><span>Glide</span>
+    <span class="kbd-sep">&middot;</span>
+    <kbd>&#8984;K</kbd><span>Jump</span>
+  </div>
 
   <!-- Powers-of-Ten Scale Warp Overlay -->
   <div id="scale-warp-overlay" class="scale-warp-overlay" aria-hidden="true"></div>
@@ -707,6 +714,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=110"></script>
+  <script type="module" src="./js/app.js?v=111"></script>
 </body>
 </html>
