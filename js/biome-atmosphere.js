@@ -261,10 +261,11 @@ export function createBiomeAtmosphere(canvas) {
     ctx.fillStyle = hGlow;
     ctx.fillRect(0, height * 0.25, width, height * 0.75);
 
-    // Stylized Kurzgesagt celestial body with concentric glow halos
+    // Stylized Kurzgesagt celestial body with concentric glow halos + subtle scroll-driven time-of-day arc (#4)
     const cel = cfg.celestial;
+    const arcPhase = (scrollX * 0.00045) % (Math.PI * 2);
     const cx = width * cel.x - ((scrollX * 0.012) % (width * 0.14));
-    const cy = height * cel.y + Math.sin(t * 0.35) * 4;
+    const cy = height * cel.y + Math.sin(t * 0.35) * 4 + Math.sin(arcPhase) * 18;
     const r = cel.r;
 
     // Outer concentric flat-vector rings
@@ -341,18 +342,23 @@ export function createBiomeAtmosphere(canvas) {
       ctx.fill();
     }
 
-    // Subtle caustic light shafts for oceanic/primordial biomes
-    if (cfg.particles.kind === 'bubbles') {
+    // Subtle caustic light shafts for oceanic/primordial biomes & sunlit god-rays for dawn/golden-hour/daylight eras (#2)
+    const isSunlit = currentEraId === 'neolithic' || currentEraId === 'bronze-age' || currentEraId === 'renaissance';
+    if (cfg.particles.kind === 'bubbles' || isSunlit) {
       ctx.save();
-      ctx.globalAlpha = alpha * 0.08;
-      ctx.fillStyle = cfg.horizonGlow;
+      ctx.globalAlpha = alpha * (isSunlit ? 0.065 : 0.08);
+      const rayGrad = ctx.createLinearGradient(cx, 0, cx - 180, height * 0.85);
+      rayGrad.addColorStop(0, cel.c1);
+      rayGrad.addColorStop(0.65, cfg.horizonGlow);
+      rayGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rayGrad;
       for (let s = 0; s < 3; s++) {
-        const bx = width * (0.22 + s * 0.28) + Math.sin(t * 0.4 + s) * 18;
+        const bx = (isSunlit ? cx - 60 + s * 64 : width * (0.22 + s * 0.28)) + Math.sin(t * 0.35 + s) * 14;
         ctx.beginPath();
         ctx.moveTo(bx, 0);
-        ctx.lineTo(bx + 70, 0);
-        ctx.lineTo(bx - 60, height);
-        ctx.lineTo(bx - 140, height);
+        ctx.lineTo(bx + (isSunlit ? 52 : 70), 0);
+        ctx.lineTo(bx - (isSunlit ? 110 : 60), height);
+        ctx.lineTo(bx - (isSunlit ? 195 : 140), height);
         ctx.closePath();
         ctx.fill();
       }
