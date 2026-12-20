@@ -447,13 +447,16 @@ body.intro-active {
 
 /* ---------- Skip Pill ---------- */
 .intro-deep-counter {
+  position: relative;
+  z-index: 4;
   font-family: var(--font-mono, 'JetBrains Mono', monospace);
   font-variant-numeric: tabular-nums;
-  font-size: clamp(0.66rem, 1.35vmin, 0.78rem);
+  font-size: clamp(0.68rem, 1.35vmin, 0.8rem);
   font-weight: 600;
   letter-spacing: 0.2em;
-  color: rgba(255, 200, 87, 0.82);
-  margin-bottom: 6px;
+  color: rgba(255, 214, 107, 0.92);
+  margin-top: 22px;
+  margin-bottom: 8px;
   opacity: 0;
   transition: opacity 0.55s ease 0.35s;
 }
@@ -818,14 +821,14 @@ body.intro-reveal .panorama-stage {
 
 /* Phase 1: Interactive Orbit Hint & Kurzgesagt Expanding Portal Iris Ring */
 .intro-hint {
-  margin-top: 14px;
+  margin-top: 16px;
   font-family: var(--font-mono, 'JetBrains Mono', monospace);
   font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(192, 210, 242, 0.56);
+  color: rgba(252, 244, 233, 0.72);
   opacity: 0;
-  transition: opacity 0.7s ease 1.15s;
+  transition: opacity 0.6s ease 0.45s;
 }
 
 .intro.is-text .intro-hint {
